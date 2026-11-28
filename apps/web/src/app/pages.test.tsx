@@ -8,20 +8,16 @@ import { metadata as onboarding } from "@/app/onboarding/page";
 import { metadata as settings } from "@/app/settings/page";
 import { metadata as signIn } from "@/app/signin/page";
 import { metadata as today } from "@/app/today/page";
+import { productName } from "@/platform/product";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), push: vi.fn() }), useSearchParams: () => new URLSearchParams() }));
 
 describe("route titles", () => {
   it("name each route with the product name", () => {
     const titles = [signIn, confirm, onboarding, today, settings, deleteAccount].map((page) => page.title);
-    expect(titles).toEqual([
-      "Sign in · Clearline",
-      "Confirm sign-in · Clearline",
-      "Get started · Clearline",
-      "Today · Clearline",
-      "Settings · Clearline",
-      "Delete account · Clearline",
-    ]);
+    expect(titles).toEqual(
+      ["Sign in", "Confirm sign-in", "Get started", "Today", "Settings", "Delete account"].map((name) => `${name} · ${productName}`),
+    );
   });
 });
 
