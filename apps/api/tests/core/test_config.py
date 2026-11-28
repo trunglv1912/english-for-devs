@@ -22,6 +22,7 @@ from tests.support import API_DIR, EMAIL, PRODUCTION, allowlist, last_token, pro
         ({"auth_hash_key": "short"}, "AUTH_HASH_KEY must be a secret"),
         ({"trust_proxy_secret": ""}, "TRUST_PROXY_SECRET must be a secret"),
         ({"trust_proxy_secret": "p" * 31}, "TRUST_PROXY_SECRET must be a secret"),
+        ({"smtp_starttls": False}, "SMTP_STARTTLS must be true"),
     ],
 )
 @pytest.mark.parametrize("env", ["staging", "production"])
@@ -53,6 +54,18 @@ def test_empty_env_values_fall_back_to_defaults(monkeypatch: pytest.MonkeyPatch)
     settings = Settings(_env_file=None, app_env="test")
 
     assert (settings.web_dist, settings.trust_proxy_secret) == (None, "")
+
+
+@pytest.mark.parametrize("credentials", [{"smtp_username": "mailer"}, {"smtp_password": "smtp-pass"}])
+def test_smtp_username_and_password_come_together(credentials: dict[str, Any]) -> None:
+    with pytest.raises(ValidationError, match="SMTP_USERNAME and SMTP_PASSWORD"):
+        Settings(_env_file=None, app_env="test", **credentials)
+
+
+def test_nfr05_smtp_password_never_shows_in_settings_output() -> None:
+    settings = Settings(_env_file=None, app_env="test", smtp_username="mailer", smtp_password="smtp-pass")
+
+    assert "smtp-pass" not in f"{settings!r} {settings}"
 
 
 def test_startup_fails_without_app_env(monkeypatch: pytest.MonkeyPatch) -> None:

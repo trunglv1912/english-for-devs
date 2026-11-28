@@ -34,7 +34,15 @@ class Container:
 def build_sender(settings: Settings) -> EmailSender:
     if settings.email_provider == "memory":
         return MemorySender()
-    return SmtpSender(settings.smtp_host, settings.smtp_port, settings.mail_from, settings.product_name)
+    return SmtpSender(
+        settings.smtp_host,
+        settings.smtp_port,
+        settings.mail_from,
+        settings.product_name,
+        starttls=settings.smtp_starttls,
+        username=settings.smtp_username,
+        password=settings.smtp_password,
+    )
 
 
 def build_container(settings: Settings) -> Container:

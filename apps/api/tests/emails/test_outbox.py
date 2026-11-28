@@ -1,10 +1,12 @@
 import smtplib
+import ssl
 from datetime import timedelta
 from email.message import EmailMessage
 from typing import Any, ClassVar, Self
 
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import SecretStr
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -113,6 +115,7 @@ def test_unknown_template_is_refused() -> None:
 
 class CapturingSmtp:
     messages: ClassVar[list[EmailMessage]] = []
+    calls: ClassVar[list[tuple[object, ...]]] = []
 
     def __init__(self, host: str, port: int, timeout: int) -> None:
         self.address = (host, port, timeout)
@@ -123,17 +126,51 @@ class CapturingSmtp:
     def __exit__(self, *_: object) -> None:
         return None
 
+    def starttls(self, context: ssl.SSLContext) -> None:
+        self.calls.append(("starttls", context.verify_mode, context.check_hostname))
+
+    def login(self, user: str, password: str) -> None:
+        self.calls.append(("login", user, password))
+
     def send_message(self, message: EmailMessage) -> None:
+        self.calls.append(("send",))
         self.messages.append(message)
 
 
-def test_smtp_sender_sends_multipart_text_and_html_from_product_name(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.fixture
+def smtp(monkeypatch: pytest.MonkeyPatch) -> type[CapturingSmtp]:
     monkeypatch.setattr(smtplib, "SMTP", CapturingSmtp)
-    email = render("email.signIn", EMAIL, {"link": "http://x.example.com/?t=a"}, PRODUCT)
+    CapturingSmtp.calls.clear()
+    return CapturingSmtp
 
-    SmtpSender("127.0.0.1", 1025, "hello@example.com", PRODUCT).send(email)
 
-    message = CapturingSmtp.messages[-1]
+def smtp_sender(**overrides: Any) -> SmtpSender:
+    options: dict[str, Any] = {"starttls": False, "username": "", "password": None, **overrides}
+    return SmtpSender("127.0.0.1", 1025, "hello@example.com", PRODUCT, **options)
+
+
+def sign_in_email() -> Email:
+    return render("email.signIn", EMAIL, {"link": "http://x.example.com/?t=a"}, PRODUCT)
+
+
+def test_smtp_sender_sends_multipart_text_and_html_from_product_name(smtp: type[CapturingSmtp]) -> None:
+    smtp_sender().send(sign_in_email())
+
+    assert smtp.calls == [("send",)]
+    message = smtp.messages[-1]
     assert message["From"] == f"{PRODUCT} <hello@example.com>"
     assert message.get_content_type() == "multipart/alternative"
     assert [part.get_content_type() for part in message.iter_parts()] == ["text/plain", "text/html"]
+
+
+def test_nfr08_smtp_sender_upgrades_to_verified_tls_before_login(smtp: type[CapturingSmtp]) -> None:
+    sender = smtp_sender(starttls=True, username="mailer", password=SecretStr("smtp-pass-for-tests"))
+
+    sender.send(sign_in_email())
+
+    assert smtp.calls == [
+        ("starttls", ssl.CERT_REQUIRED, True),
+        ("login", "mailer", "smtp-pass-for-tests"),
+        ("send",),
+    ]
+    assert "smtp-pass-for-tests" not in repr(vars(sender))

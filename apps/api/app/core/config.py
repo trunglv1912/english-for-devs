@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import Literal, Self
 
-from pydantic import model_validator
+from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 LOCAL_HASH_KEY = "local-only-auth-hash-key-not-secret"
@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     app_origin: str = "http://127.0.0.1:3000"
     smtp_host: str = "127.0.0.1"
     smtp_port: int = 1025
+    smtp_starttls: bool = False
+    smtp_username: str = ""
+    smtp_password: SecretStr | None = None
     mail_from: str = "hello@example.com"
     email_provider: Literal["smtp", "memory"] = "smtp"
     session_cookie_secure: bool = False
@@ -24,6 +27,12 @@ class Settings(BaseSettings):
     web_dist: Path | None = None
     product_name: str = "Clearline"
     auth_hash_key: str = LOCAL_HASH_KEY
+
+    @model_validator(mode="after")
+    def smtp_credentials_come_together(self) -> Self:
+        if bool(self.smtp_username) != (self.smtp_password is not None):
+            raise ValueError("SMTP_USERNAME and SMTP_PASSWORD must be set together")
+        return self
 
     @model_validator(mode="after")
     def refuse_unsafe_config(self) -> Self:
@@ -36,6 +45,7 @@ class Settings(BaseSettings):
                 ("APP_ORIGIN must be https", not self.app_origin.startswith("https://")),
                 ("WEB_DIST must be empty", self.web_dist is not None),
                 ("EMAIL_PROVIDER must be smtp", self.email_provider != "smtp"),
+                ("SMTP_STARTTLS must be true", not self.smtp_starttls),
                 (
                     "AUTH_HASH_KEY must be a secret of 32+ characters",
                     self.auth_hash_key == LOCAL_HASH_KEY or len(self.auth_hash_key) < MIN_SECRET,

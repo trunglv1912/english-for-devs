@@ -38,6 +38,7 @@ PRODUCTION: dict[str, Any] = {
     "session_cookie_secure": True,
     "auth_hash_key": "k" * 40,
     "trust_proxy_secret": "p" * 40,
+    "smtp_starttls": True,
     "database_url": TEST_DATABASE_URL,
 }
 
