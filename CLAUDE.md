@@ -2,7 +2,7 @@
 
 Project codename **English for Devs**. The product name is not final: always write it as the token `{product.name}` (working name *Clearline*). Never hard-code a name in copy, keys or strings.
 
-**Phase 1 (product, business, UX/UI) is current. No application code yet.** Phase 2 tech drafts are parked and not binding. Templates for Phase 2 docs are ready in `docs/_templates/`.
+**Roadmap phase P0 (Foundation) is being built** (approved by CY, 2026-11-28, as an exception to the Phase 1 sign-off rule). Phase 1 docs are still *In review* and still win on every conflict. Binding tech decisions are the accepted ADRs in `docs/adr/` and the specs in `docs/specs/`; the Phase 2 drafts in `docs/architecture/` stay parked. Design direction: Web/PWA, phone-first (CY, 2026-11-28).
 
 ## Reading order
 
@@ -44,4 +44,34 @@ Also: `docs/product/feature-deep-dive.md` (options and recommendations for 26 de
 - Privacy masking is an NFR built into code (NFR-05): never a setting, never an onboarding step.
 - Sample data comes only from the fixtures in `docs/ux/ux-writing.md`; no real people, companies or URLs (`example.com` only).
 - Work ticket by ticket: start from a user story ID and its acceptance criteria.
-- Do not write application code until Phase 1 is signed off and asked for.
+- Application code is allowed only for a ticket with an approved SPEC. Today that is P0: SPEC-001 and SPEC-002. Anything outside them needs `/efd-plan` first.
+
+## Code map
+
+| Path | What it is |
+| --- | --- |
+| `apps/api/` | FastAPI app (Python 3.13, uv, SQLAlchemy 2, Alembic). `openapi.json` is generated and committed |
+| `apps/web/` | Next.js static export (TypeScript, pnpm). Tokens in `src/styles/tokens.css`, copy in `src/copy/en.json` |
+| `tests/e2e/` | Playwright flows named by scenario ID, 390 px then 1280 px, with axe |
+| `compose.yaml`, `Makefile`, `mise.toml`, `scripts/`, `.github/` | Local stack, entry points (`make help`), CI |
+| `.claude/` | efd-team agents, skills (`/efd-plan`, `/efd-run`, `/efd-review`) and the guard hook |
+
+`make check` must pass before a PR. Never deploy, merge a PR, push to `main` or touch secret values: prepare the command, the owner runs it (the guard hook in `.claude/hooks/guard.py` blocks these).
+
+## Agent team (efd-team)
+
+The main session orchestrates: it talks to the owner, writes specs and ADRs from the architect's draft, briefs each agent, merges, owns the repo docs, and re-runs `make check`. Subagents do the work. Models: Fable for design and review, Opus for code (CY, 2026-11-28).
+
+| Agent | Phase | Model | Owns / checks |
+| --- | --- | --- | --- |
+| `solution-architect` | Plan | fable | SPEC and ADR drafts, build briefs; read-only |
+| `backend-dev` | Build | opus | `apps/api/**` |
+| `frontend-dev` | Build | opus | `apps/web/**`, `tests/e2e/**` |
+| `devops-engineer` | Build | opus | `compose.yaml`, `Makefile`, `mise.toml`, `scripts/**`, `.github/**`, root tooling files, later `infra/**` |
+| `e2e` | Verify | fable | Runs the stack, unit suites, Playwright and axe; never edits |
+| `reviewer` | Verify | fable | Bugs, AC and scenario coverage, repo-doc drift; read-only |
+| `security-reviewer` | Verify | fable | Auth, sessions, authorization, privacy, injection, supply chain; read-only |
+| `design-reviewer` | Verify | fable | Screens vs boards, DS tokens, copy rules; read-only |
+| `code-simplifier` | Verify | fable | Needless complexity; read-only |
+
+The orchestrator owns `README.md`, `CLAUDE.md`, `.claude/**`, `docs/**` (repo docs only) and `content/**`. An `ai-engineer` joins at P2. Build agents work in their own worktrees on disjoint paths; verify agents never edit.
