@@ -35,8 +35,15 @@
   line-height: var(--line-height-h1);
   font-weight: 700;
   letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 .secondary {
   color: var(--color-text-secondary);
+}
+
+.muted {
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
 }

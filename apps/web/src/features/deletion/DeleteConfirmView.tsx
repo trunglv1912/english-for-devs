@@ -1,22 +1,32 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Button, ButtonLink } from "@/components/Button/Button";
 import { Card } from "@/components/Card/Card";
 import { CenteredPage } from "@/components/Page/Page";
-import { LiveRegion } from "@/components/Status/Status";
+import { Loading, LiveRegion } from "@/components/Status/Status";
 import { api, ApiError, call } from "@/platform/api/client";
 import { t } from "@/platform/copy";
 import { shortDate } from "@/platform/format";
 import styles from "./deletion.module.css";
 
+function isGone(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 410;
+}
+
 export function DeleteConfirmView({ token }: { token: string }) {
+  const preview = useQuery({
+    queryKey: ["deletion-preview", token],
+    queryFn: () => call(api.POST("/api/me/deletion/confirm/preview", { body: { token } })),
+    enabled: token.length > 0,
+    retry: false,
+    staleTime: Infinity,
+  });
   const confirm = useMutation({
     mutationFn: () => call(api.POST("/api/me/deletion/confirm", { body: { token } })),
   });
-  const gone = !token || (confirm.error instanceof ApiError && confirm.error.status === 410);
 
-  if (gone) {
+  if (!token || isGone(preview.error) || isGone(confirm.error)) {
     return (
       <CenteredPage>
         <Card>
@@ -51,18 +61,23 @@ export function DeleteConfirmView({ token }: { token: string }) {
   return (
     <CenteredPage>
       <Card labelledBy="delete-title">
-        <div className={styles.stack}>
-          <h1 id="delete-title" className={styles.heading}>
-            {t("settings.deletion.title")}
-          </h1>
-          <p className={styles.secondary}>{t("settings.deletion.body")}</p>
-          <span>
-            <Button variant="danger" disabled={confirm.isPending} onClick={() => confirm.mutate()}>
-              {confirm.isPending ? t("settings.deletion.deleting") : t("settings.deletion.confirm")}
-            </Button>
-          </span>
-          <LiveRegion tone="error">{confirm.isError ? t("common.saveError") : ""}</LiveRegion>
-        </div>
+        {preview.isPending && <Loading label={t("settings.deletion.checking")} />}
+        {preview.isError && <LiveRegion tone="error">{t("settings.deletion.error")}</LiveRegion>}
+        {preview.data && (
+          <div className={styles.stack}>
+            <h1 id="delete-title" className={styles.heading}>
+              {t("settings.deletion.title")}
+            </h1>
+            <p className={styles.secondary}>{t("settings.deletion.body")}</p>
+            <span>
+              <Button variant="danger" disabled={confirm.isPending} onClick={() => confirm.mutate()}>
+                {confirm.isPending ? t("settings.deletion.deleting") : t("settings.deletion.confirm")}
+              </Button>
+            </span>
+            <p className={styles.muted}>{t("settings.deletion.account", { email: preview.data.email })}</p>
+            <LiveRegion tone="error">{confirm.isError ? t("common.saveError") : ""}</LiveRegion>
+          </div>
+        )}
       </Card>
     </CenteredPage>
   );
