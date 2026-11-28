@@ -1,0 +1,104 @@
+[project]
+name = "efd-api"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "alembic>=1.20.1",
+    "email-validator>=2.4.0",
+    "fastapi>=0.165.0",
+    "psycopg[binary]>=3.3.9",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.3",
+    "sqlalchemy>=2.1.9",
+    "uvicorn>=0.54.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.16.2",
+    "hypothesis>=6.170.23",
+    "import-linter>=2.17",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "S", "T20", "ERA", "N", "RUF", "PT"]
+
+[tool.ruff.lint.pep8-naming]
+classmethod-decorators = ["sqlalchemy.orm.declared_attr", "sqlalchemy.orm.declared_attr.directive"]
+
+[tool.ruff.lint.per-file-ignores]
+# S101: pytest asserts are the test mechanism. S105/S106: tests use literal fake tokens and keys.
+"tests/**" = ["S101", "S105", "S106"]
+
+[tool.mypy]
+strict = true
+python_version = "3.13"
+files = ["app", "tests", "migrations"]
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+filterwarnings = ["error"]
+
+[tool.importlinter]
+root_packages = ["app"]
+
+[[tool.importlinter.contracts]]
+name = "core imports no module"
+type = "forbidden"
+source_modules = ["app.core"]
+forbidden_modules = ["app.modules", "app.main", "app.cli"]
+
+[[tool.importlinter.contracts]]
+name = "only the composition root picks adapters"
+type = "forbidden"
+source_modules = ["app.core", "app.modules"]
+forbidden_modules = ["app.adapters"]
+ignore_imports = ["app.core.container -> app.adapters.**"]
+
+[[tool.importlinter.contracts]]
+name = "modules never reach the entry points"
+type = "forbidden"
+source_modules = ["app.modules", "app.adapters"]
+forbidden_modules = ["app.main", "app.cli", "app.models"]
+
+[[tool.importlinter.contracts]]
+name = "account is reached only through its service"
+type = "protected"
+protected_modules = ["app.modules.account.models", "app.modules.account.repo", "app.modules.account.router", "app.modules.account.schemas"]
+allowed_importers = ["app.modules.account", "app.main", "app.models"]
+
+[[tool.importlinter.contracts]]
+name = "auth is reached only through its service"
+type = "protected"
+protected_modules = ["app.modules.auth.models", "app.modules.auth.repo", "app.modules.auth.router", "app.modules.auth.schemas"]
+allowed_importers = ["app.modules.auth", "app.main", "app.models"]
+
+[[tool.importlinter.contracts]]
+name = "emails is reached only through its service"
+type = "protected"
+protected_modules = ["app.modules.emails.models", "app.modules.emails.repo", "app.modules.emails.templates"]
+allowed_importers = ["app.modules.emails", "app.models"]
+
+[[tool.importlinter.contracts]]
+name = "content is reached only through its service"
+type = "protected"
+protected_modules = ["app.modules.content.models", "app.modules.content.repo", "app.modules.content.router", "app.modules.content.schemas", "app.modules.content.loader"]
+allowed_importers = ["app.modules.content", "app.main", "app.models"]
+
+[[tool.importlinter.contracts]]
+name = "meta is reached only through its service"
+type = "protected"
+protected_modules = ["app.modules.meta.router", "app.modules.meta.schemas"]
+allowed_importers = ["app.modules.meta", "app.main"]
