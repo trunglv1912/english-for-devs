@@ -41,6 +41,14 @@ def _route_template(request: Request) -> str:
 
 def install_middleware(app: FastAPI, settings: Settings) -> None:
     @app.middleware("http")
+    async def unhandled_errors(request: Request, call_next: Handler) -> Response:
+        try:
+            return await call_next(request)
+        except Exception as error:
+            request.state.error = type(error).__name__
+            return error_json(500, ErrorCode.INTERNAL_ERROR, "internal error")
+
+    @app.middleware("http")
     async def csrf(request: Request, call_next: Handler) -> Response:
         if request.method in UNSAFE_METHODS and not is_same_origin(request, settings.origin):
             return error_json(403, ErrorCode.CSRF_REJECTED, "cross-site request rejected")
@@ -60,14 +68,16 @@ def install_middleware(app: FastAPI, settings: Settings) -> None:
     async def request_log(request: Request, call_next: Handler) -> Response:
         started = time.perf_counter()
         request.state.user_id = None
+        request.state.error = None
         response = await call_next(request)
         log.info(
-            "request id=%s method=%s route=%s status=%s ms=%.1f user=%s",
+            "request id=%s method=%s route=%s status=%s ms=%.1f user=%s error=%s",
             uuid.uuid4().hex,
             request.method,
             _route_template(request),
             response.status_code,
             (time.perf_counter() - started) * 1000,
             request.state.user_id,
+            request.state.error,
         )
         return response

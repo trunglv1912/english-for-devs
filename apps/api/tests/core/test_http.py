@@ -27,6 +27,25 @@ def test_nfr08_security_headers_on_api_responses(client: TestClient) -> None:
     assert response.headers["cache-control"] == "no-store"
 
 
+def test_nfr05_nfr08_unhandled_error_keeps_headers_and_logs_only_the_type(
+    app: FastAPI, caplog: pytest.LogCaptureFixture
+) -> None:
+    @app.get("/api/test-boom/{item}")
+    def boom(item: str) -> None:
+        raise RuntimeError(f"failed for {EMAIL}")
+
+    caplog.set_level(logging.INFO)
+
+    response = TestClient(app, raise_server_exceptions=False).get("/api/test-boom/x")
+
+    assert (response.status_code, response.json()["error"]["code"]) == (500, "internal_error")
+    assert BASE_HEADERS.items() <= dict(response.headers).items()
+    assert response.headers["cache-control"] == "no-store"
+    assert "route=/api/test-boom/{item} status=500" in caplog.text
+    assert "error=RuntimeError" in caplog.text
+    assert EMAIL not in caplog.text
+
+
 def test_unknown_api_path_is_a_json_404(client: TestClient) -> None:
     response = client.get("/api/nope")
 

@@ -1,4 +1,3 @@
-import logging
 from enum import StrEnum
 from typing import Any
 
@@ -7,8 +6,6 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
-
-log = logging.getLogger("app.errors")
 
 
 class ErrorCode(StrEnum):
@@ -73,8 +70,3 @@ def install_error_handlers(app: FastAPI) -> None:
     def validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
         fields = sorted({".".join(str(part) for part in err["loc"]) for err in exc.errors()})
         return error_json(422, ErrorCode.INVALID_REQUEST, f"invalid fields: {', '.join(fields)}")
-
-    @app.exception_handler(Exception)
-    def unhandled(_: Request, exc: Exception) -> JSONResponse:
-        log.error("unhandled error type=%s", type(exc).__name__)
-        return error_json(500, ErrorCode.INTERNAL_ERROR, "internal error")
