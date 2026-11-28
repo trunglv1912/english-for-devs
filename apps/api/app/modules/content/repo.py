@@ -45,6 +45,44 @@ def visible_units(db: Session, pack: str, statuses: Collection[str]) -> list[Con
     return list(db.scalars(query.order_by(ContentUnit.level, ContentUnit.kind, ContentUnit.order)))
 
 
+def visible_words(
+    db: Session, pack: str, statuses: Collection[str], ids: Collection[str]
+) -> list[ContentWord]:
+    query = select(ContentWord).where(
+        ContentWord.pack == pack, ContentWord.status.in_(statuses), ContentWord.id.in_(ids)
+    )
+    return list(db.scalars(query))
+
+
+def visible_word_ids(db: Session, pack: str, statuses: Collection[str]) -> list[str]:
+    query = select(ContentWord.id).where(ContentWord.pack == pack, ContentWord.status.in_(statuses))
+    return list(db.scalars(query.order_by(ContentWord.id)))
+
+
+def words_from_level(
+    db: Session,
+    pack: str,
+    statuses: Collection[str],
+    start_level: str,
+    exclude_ids: Collection[str],
+    limit: int,
+) -> list[ContentWord]:
+    start = select(ContentLevel.order).where(ContentLevel.pack == pack, ContentLevel.id == start_level)
+    query = (
+        select(ContentWord)
+        .join(ContentLevel, ContentLevel.id == ContentWord.level)
+        .where(
+            ContentWord.pack == pack,
+            ContentWord.status.in_(statuses),
+            ContentWord.id.not_in(exclude_ids),
+            ContentLevel.order >= start.scalar_subquery(),
+        )
+        .order_by(ContentLevel.order, ContentWord.order, ContentWord.id)
+        .limit(limit)
+    )
+    return list(db.scalars(query))
+
+
 def visible_unit(db: Session, pack: str, unit_id: str, statuses: Collection[str]) -> ContentUnit | None:
     query = select(ContentUnit).where(
         ContentUnit.pack == pack, ContentUnit.id == unit_id, ContentUnit.status.in_(statuses)

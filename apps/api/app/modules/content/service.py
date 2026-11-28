@@ -1,3 +1,5 @@
+from collections.abc import Collection
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
@@ -5,12 +7,25 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError, ErrorCode
 from app.modules.content import loader, repo
-from app.modules.content.models import STATUSES, ContentPack
+from app.modules.content.models import STATUSES, ContentPack, ContentWord
 from app.modules.content.schemas import ContentCounts, LevelOut, LevelUnits, SummaryOut, UnitOut
 
 DEFAULT_PACK_DIR = Path(__file__).resolve().parents[5] / "content" / "content"
 SHIPPABLE = ("approved",)
 PREVIEWABLE = tuple(status for status in STATUSES if status != "retired")
+START_LEVEL = "A2"
+
+
+@dataclass(frozen=True)
+class Word:
+    id: str
+    topic: str
+    term: str
+    pos: str
+    meaning_vi: str
+    example: str
+    collocations: tuple[str, ...]
+    register: str
 
 
 def visible_statuses(is_production: bool) -> tuple[str, ...]:
@@ -59,3 +74,43 @@ def unit(db: Session, unit_id: str, is_production: bool) -> UnitOut:
     if row is None:
         raise ApiError(404, ErrorCode.NOT_FOUND, "unit not found")
     return UnitOut.model_validate(row)
+
+
+def _word(row: ContentWord) -> Word:
+    body = row.body
+    return Word(
+        id=row.id,
+        topic=row.topic,
+        term=body["term"],
+        pos=body["pos"],
+        meaning_vi=body["meaning_vi"],
+        example=body["example"],
+        collocations=tuple(body["collocations"]),
+        register=body["register"],
+    )
+
+
+def _pack_id(db: Session) -> str | None:
+    pack = repo.latest_pack(db)
+    return pack.pack if pack else None
+
+
+def words(db: Session, is_production: bool, ids: Collection[str]) -> dict[str, Word]:
+    pack = _pack_id(db)
+    if pack is None or not ids:
+        return {}
+    rows = repo.visible_words(db, pack, visible_statuses(is_production), ids)
+    return {row.id: _word(row) for row in rows}
+
+
+def word_ids(db: Session, is_production: bool) -> list[str]:
+    pack = _pack_id(db)
+    return repo.visible_word_ids(db, pack, visible_statuses(is_production)) if pack else []
+
+
+def new_words(db: Session, is_production: bool, exclude_ids: Collection[str], limit: int) -> list[Word]:
+    pack = _pack_id(db)
+    if pack is None or limit <= 0:
+        return []
+    rows = repo.words_from_level(db, pack, visible_statuses(is_production), START_LEVEL, exclude_ids, limit)
+    return [_word(row) for row in rows]
