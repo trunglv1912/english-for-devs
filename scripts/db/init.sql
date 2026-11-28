@@ -1,0 +1,4 @@
+CREATE DATABASE efd_test OWNER efd;
+CREATE EXTENSION IF NOT EXISTS citext;
+\connect efd_test
+CREATE EXTENSION IF NOT EXISTS citext;

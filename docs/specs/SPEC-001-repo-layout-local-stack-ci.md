@@ -49,7 +49,7 @@ apps/
     src/components/    shared components (Brand, NavLinks, …)
     src/styles/tokens.css
     src/copy/en.json
-    src/api/           generated schema.d.ts + client
+    src/platform/      api (generated schema.d.ts + client), product name, effects
     public/            manifest.webmanifest, icons
 tests/e2e/             Playwright specs by scenario ID (frontend-dev)
 content/               seed pack (data; orchestrator + validator)
