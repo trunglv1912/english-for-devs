@@ -12,15 +12,107 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
 <style>
 body{margin:0}
+:focus-visible{outline:var(--focus-ring);outline-offset:var(--focus-offset)}
+.mask{display:inline-block;padding:0 6px;border-radius:4px;background:var(--color-surface-inverse);color:var(--color-text-inverse);font-family:var(--font-mono);font-size:13px;line-height:1.6}
 </style>
 </helmet>
-<div style="width: 390px; min-height: 1900px; background: var(--color-bg); font-family: var(--font-sans); color: var(--color-text)">
-<dc-import name="Review" hint-size="390px,1900px"></dc-import>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: 16px; line-height: 1.5; overflow: hidden">
+
+<header style="flex: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 12px 16px">
+<a href="Phone-Messages.dc.html" aria-label="Back to today's messages" style="flex: 0 0 44px; height: 44px; border-radius: 12px; border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text); display: flex; align-items: center; justify-content: center; text-decoration: none">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<span aria-hidden="true" style="flex: 1; height: 8px; border-radius: var(--radius-pill); background: var(--color-surface-muted); overflow: hidden"><span style="display: block; height: 100%; width: {{pct}}; background: var(--color-success)"></span></span>
+<span role="progressbar" aria-label="Fixes" aria-valuemin="0" aria-valuemax="3" aria-valuenow="{{done}}" style="font-family: var(--font-mono); font-size: 13px; color: var(--color-text-muted)">{{done}} / 3 fixed</span>
+</header>
+
+<main style="flex: 1 1 auto; min-height: 0; overflow: auto; padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 14px">
+<div>
+<p style="margin: 0; font-size: 13px; color: var(--color-text-muted)">Slack · to <strong style="color: var(--color-text)">Client</strong> · checked 21:12</p>
+<h1 style="margin: 2px 0 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em">Three fixes. Then you’re done.</h1>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<span style="padding: 4px 10px; border-radius: var(--radius-pill); background: var(--color-attention-subtle); color: var(--color-attention-text); font-size: 13px; font-weight: 600">Tone · too casual for a client</span>
+<span style="padding: 4px 10px; border-radius: var(--radius-pill); background: var(--color-violet-subtle); color: var(--color-violet); font-size: 13px; font-weight: 600">Tense · 1 error</span>
+</div>
+
+<figure style="margin: 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 12px 14px">
+<figcaption style="font-size: 13px; color: var(--color-text-muted); margin-bottom: 4px">Your message</figcaption>
+<p style="margin: 0; line-height: 1.9">Hi <span class="mask" aria-label="masked client name">[CLIENT]</span> team, <mark style="background: var(--color-highlight-issue); color: inherit; border-radius: 4px; padding: 1px 2px">we already deploy the fix</mark><sup>1</sup> for <span class="mask" aria-label="masked project name">[PROJECT]</span> yesterday, <mark style="background: var(--color-highlight-issue); color: inherit; border-radius: 4px; padding: 1px 2px">you can check at</mark><sup>2</sup> <span class="mask" aria-label="masked link">[URL]</span>. <mark style="background: var(--color-highlight-issue); color: inherit; border-radius: 4px; padding: 1px 2px">Sorry for late reply.</mark><sup>3</sup></p>
+</figure>
+
+<sc-for list="{{issues}}" as="it" hint-placeholder-count="3">
+<section aria-label="Issue {{it.n}}" style="{{it.cardStyle}}">
+<div style="display: flex; align-items: center; gap: 8px">
+<span aria-hidden="true" style="{{it.dot}}">{{it.mark}}</span>
+<span style="font-size: 13px; font-weight: 600; color: var(--color-text-muted)">{{it.cat}}</span>
+</div>
+<p style="margin: 0; font-weight: 600">“{{it.orig}}”</p>
+<sc-if value="{{it.open}}" hint-placeholder-val="{{ true }}">
+<p lang="vi" style="margin: 0; font-size: 15px; color: var(--color-text-secondary)">{{it.why}}</p>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Your rewrite
+<input type="text" placeholder="{{it.hint}}" style="min-height: 48px; padding: 0 12px; border-radius: var(--radius-md); border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text); font: 400 16px var(--font-sans)">
+</label>
+<div style="display: flex; gap: 8px">
+<button type="button" onClick="{{it.check}}" style="flex: 1; min-height: 48px; border-radius: var(--radius-pill); border: 0; background: var(--color-accent); color: var(--color-text-inverse); font: 600 16px var(--font-sans); cursor: pointer">Check</button>
+<button type="button" style="min-height: 48px; padding: 0 16px; border-radius: var(--radius-pill); border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text); font: 600 15px var(--font-sans)">Disagree</button>
+</div>
+</sc-if>
+<sc-if value="{{it.fixed}}" hint-placeholder-val="{{ false }}">
+<p role="status" style="margin: 0; font-size: 15px; color: var(--color-success-strong)"><strong>Fixed.</strong> “{{it.model}}”</p>
+</sc-if>
+</section>
+</sc-for>
+
+<sc-if value="{{allDone}}" hint-placeholder-val="{{ false }}">
+<section aria-labelledby="nat-h" style="background: var(--color-success-subtle); border: 1px solid var(--color-success-border); border-radius: var(--radius-lg); padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<h2 id="nat-h" style="margin: 0; font-size: 16px; font-weight: 700; color: var(--color-success-strong)">Natural version</h2>
+<p style="margin: 0">Hi [CLIENT] team, we deployed the fix for [PROJECT] yesterday. Could you please verify it at [URL]? Apologies for the delayed response.</p>
+<p style="margin: 0; font-size: 13px; color: var(--color-text-secondary)">Copy puts real names back on this device only.</p>
+</section>
+</sc-if>
+<sc-if value="{{notDone}}" hint-placeholder-val="{{ true }}">
+<p style="margin: 0; font-size: 14px; color: var(--color-text-muted)">Fix all three to unlock the natural version.</p>
+</sc-if>
+</main>
+
+<div style="flex: 0 0 auto; padding: 10px 16px 28px; background: var(--color-bg); border-top: 1px solid var(--color-border); display: flex; gap: 10px">
+<sc-if value="{{allDone}}" hint-placeholder-val="{{ false }}">
+<button type="button" style="flex: 0 0 auto; min-height: 52px; padding: 0 16px; border-radius: var(--radius-pill); border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text); font: 600 15px var(--font-sans)">Copy</button>
+<a href="SessionDone.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-text-inverse); text-decoration: none; font-weight: 600; font-size: 17px">Finish session</a>
+</sc-if>
+<sc-if value="{{notDone}}" hint-placeholder-val="{{ true }}">
+<span style="flex: 1; display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: var(--radius-pill); background: var(--color-surface-muted); color: var(--color-text-muted); font-weight: 600; font-size: 16px">{{left}}</span>
+</sc-if>
+</div>
+
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
-renderVals() { return {}; }
+constructor(props) { super(props); this.state = { fixed: { 0: true } }; }
+renderVals() {
+// One issue open at a time: the first unfixed one. Check marks it fixed and opens the next.
+const f = this.state.fixed;
+const raw = [
+{ cat: 'Tense', orig: 'we already deploy the fix … yesterday', why: 'Có “yesterday” (mốc đã qua) nên dùng Past Simple. “already” thường đi với Present Perfect, không đi với mốc thời gian.', hint: 'we … the fix for [PROJECT] yesterday', model: 'we deployed the fix for [PROJECT] yesterday' },
+{ cat: 'Tone · client', orig: 'you can check at', why: 'Với client nên nhờ một cách lịch sự, dùng câu hỏi: Could you please…?', hint: 'Could you please … it at [URL]?', model: 'Could you please verify it at [URL]?' },
+{ cat: 'Natural · client', orig: 'Sorry for late reply.', why: 'Thiếu “the”. Với client, “Apologies for…” trang trọng hơn “Sorry for…”.', hint: '… for the delayed response.', model: 'Apologies for the delayed response.' }
+];
+const done = raw.filter((_, i) => f[i]).length;
+const openIdx = raw.findIndex((_, i) => !f[i]);
+return {
+done, pct: Math.round(done / 3 * 100) + '%', allDone: done === 3, notDone: done < 3,
+left: (3 - done) + (3 - done === 1 ? ' fix left' : ' fixes left'),
+issues: raw.map((it, i) => {
+const fixed = !!f[i], open = i === openIdx;
+return { ...it, n: i + 1, fixed, open, mark: fixed ? '✓' : String(i + 1),
+check: () => this.setState({ fixed: { ...f, [i]: true } }),
+dot: 'flex: 0 0 24px; height: 24px; border-radius: var(--radius-pill); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; ' + (fixed ? 'background: var(--color-success-subtle); color: var(--color-success)' : 'background: var(--color-accent-subtle); color: var(--color-accent-strong)'),
+cardStyle: 'background: var(--color-surface); border-radius: var(--radius-lg); padding: 14px; display: flex; flex-direction: column; gap: 10px; ' + (fixed ? 'border: 1px solid var(--color-success-border)' : open ? 'border: 2px solid var(--color-accent)' : 'border: 1px solid var(--color-border); opacity: .7') };
+})
+};
+}
 }
 </script>
 </body>

@@ -52,7 +52,7 @@ Grouped by IA section. "Canvas title" is the board title in `canvas.json`.
 | **Learn** | | | | | |
 | S16 | Levels (CEFR A1–C1) | `Levels.dc.html` | S16 · Learn › Levels (CEFR A1–C1) | F-15 | |
 | S05 | Tenses | `Tenses.dc.html` | 05 · Learn › Tenses | F-05 | |
-| S06 | Phrases | `Phrases.dc.html` | 06 · Learn › Phrases | F-04 | |
+| S06 | Phrases | `Phrases.dc.html` | 06 · Learn › Phrases | F-04 | `Phone-Phrases` |
 | S15 | Practice | `Practice.dc.html` | S15 · Learn › Practice | F-13 | |
 | S15 | Practice: 5 exercise types and answer states | `Exercises.dc.html` | S15 · Practice › Exercise types (5) and answer states | F-13 | (360 px cards) |
 | S17 | Notebook | `Notebook.dc.html` | S17 · Learn › Notebook | F-16 | |
@@ -72,14 +72,15 @@ Future: `Onboarding-Packs.dc.html` — S13 · Future (P4) · Onboarding with ind
 
 ## Phone views (390 px)
 
-Each phone board embeds the desktop board with `dc-import`, so it changes when the desktop board changes.
+Phone-first: the 390 × 844 boards are the primary layout for these screens; the desktop board is the wide variant. Native boards are drawn for the phone; `Phone-Settings` still embeds the desktop board with `dc-import`.
 
-| File | Embeds | Screen |
+| File | Kind | Screen |
 | --- | --- | --- |
-| `Phone-Today.dc.html` | `Main` | S01 |
-| `Phone-Messages.dc.html` | `Messages` | S02 |
-| `Phone-Review.dc.html` | `Review` | S03 |
-| `Phone-Settings.dc.html` | `Settings` | S14 |
+| `Phone-Today.dc.html` | Native, with `TabBar` | S01 |
+| `Phone-Messages.dc.html` | Native, in-session header | S02 |
+| `Phone-Review.dc.html` | Native, in-session header | S03 |
+| `Phone-Phrases.dc.html` | Native, in-session header | S06 |
+| `Phone-Settings.dc.html` | Embeds `Settings` | S14 |
 
 ## Design system v0.2
 
@@ -102,6 +103,7 @@ Edit these once; every board that imports them updates.
 | `NavLinks.dc.html` | Main menu | S01–S08, S11, S14–S17 |
 | `SubNav.dc.html` | Section tabs (Write, Learn, Progress) | S02, S04–S08, S11, S15–S17 |
 | `SessionBar.dc.html` | Evening session steps; Finish opens SessionDone | S02, S03, S05, S06 |
+| `TabBar.dc.html` | Phone tab bar: the NavLinks sections at 390 px | Phone-Today; every phone board outside a session |
 | `Lesson.dc.html` | Lesson sheet: key rule, watch-out, pattern, Vietnamese gloss, teammate vs client | Not imported yet; for Tenses, Levels units, Practice intros, Phrases |
 
 ## Specs and coverage boards
@@ -117,6 +119,7 @@ Edit these once; every board that imports them updates.
 
 ## Change log
 
+- Nov 28, 2026: phone-first (canvas version 49). `Phone-Today`, `Phone-Messages` and `Phone-Review` redrawn as native 390 × 844 boards; added `Phone-Phrases` (S06 review with interval buttons) and the `TabBar` component; accent colour now comes only from `tokens.css` (the Tweaks accent was removed).
 - Nov 28, 2026: P0 from the design review. Added `tokens.css` and DS 0 · Tokens; replaced 1,640 hex values on 35 boards with tokens; added `Exercises` (S15, five types × four answer states), `SessionDone` (S01 end states) and the `Lesson` component; SessionBar Finish now opens SessionDone.
 
 - Nov 1, 2026: page created from the design-folder review. Boards and `canvas.json` unchanged.

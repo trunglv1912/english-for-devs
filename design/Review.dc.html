@@ -74,7 +74,7 @@ main{padding-bottom:104px !important}
 <span style="padding: 2px 8px; border-radius: 6px; background: var(--color-surface-muted); font-size: 12px; font-weight: 600; color: var(--color-text-secondary)">{{it.cat}}</span>
 <span style="font-size: 14px; color: var(--color-text-secondary)">“{{it.orig}}”</span>
 </div>
-<p style="margin: 0; font-size: 14px">{{it.why}}</p>
+<p lang="vi" style="margin: 0; font-size: 14px">{{it.why}}</p>
 <sc-if value="{{it.open}}" hint-placeholder-val="{{ true }}">
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Your rewrite
 <input type="text" placeholder="{{it.hint}}" style="min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--color-border-strong); font: inherit; font-weight: 400; width: 100%">
@@ -93,8 +93,8 @@ main{padding-bottom:104px !important}
 <details style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; padding: 12px 16px">
 <summary style="min-height: 28px; font-size: 14px; font-weight: 600; color: var(--color-text-secondary)">+2 minor notes (optional)</summary>
 <ul style="margin: 8px 0 0; padding-left: 18px; font-size: 14px; color: var(--color-text-secondary)">
-<li>Câu đầu hơi dài; tách thành 2 câu ngắn sẽ dễ đọc hơn trên Slack.</li>
-<li>Có thể thêm câu kết: “Please let us know if you notice anything else.”</li>
+<li lang="vi">Câu đầu hơi dài; tách thành 2 câu ngắn sẽ dễ đọc hơn trên Slack.</li>
+<li lang="vi">Có thể thêm câu kết: “Please let us know if you notice anything else.”</li>
 </ul>
 </details>
 
@@ -129,7 +129,7 @@ main{padding-bottom:104px !important}
 </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#1F5AE6","options":["#1F5AE6","#1D4ED8","#C2410C","#15173D"]},"$preview":{"width":1280,"height":1200}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1200}}'>
 class Component extends DCLogic {
 constructor(props) { super(props); this.state = { fixed: { 0: true } }; }
 renderVals() {
