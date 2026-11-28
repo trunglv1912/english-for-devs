@@ -2,7 +2,7 @@ from collections.abc import Collection
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
 from app.core.db import affected
@@ -12,6 +12,24 @@ from app.modules.emails.models import EmailOutbox
 def add(db: Session, template: str, to_email: str, payload: dict[str, Any], now: datetime) -> None:
     db.add(EmailOutbox(template=template, to_email=to_email, payload=payload, created_at=now, send_after=now))
     db.flush()
+
+
+def last_sent_at(db: Session, template: str, to_email: str, since: datetime) -> datetime | None:
+    query = select(func.max(EmailOutbox.sent_at)).where(
+        EmailOutbox.template == template,
+        EmailOutbox.to_email == to_email,
+        EmailOutbox.status == "sent",
+        EmailOutbox.created_at >= since,
+    )
+    return db.scalar(query)
+
+
+def delete_unsent(db: Session, template: str, to_email: str) -> None:
+    db.execute(
+        delete(EmailOutbox).where(
+            EmailOutbox.template == template, EmailOutbox.to_email == to_email, EmailOutbox.status != "sent"
+        )
+    )
 
 
 def claim_due(db: Session, now: datetime, limit: int) -> list[EmailOutbox]:

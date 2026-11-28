@@ -66,6 +66,12 @@ def _expect(counts: dict[str, int], manifest: Item) -> None:
 def load(db: Session, directory: Path, now: datetime) -> dict[str, int]:
     manifest = _read(directory, "manifest.json")
     pack, status = manifest["pack"], manifest["status"]
+    others = sorted(db.scalars(select(ContentPack.pack).where(ContentPack.pack != pack)))
+    if others:
+        raise ValueError(
+            f"database holds pack {', '.join(others)}; one pack at a time in P0: "
+            f"reset the content tables before loading {pack}"
+        )
     db.execute(
         insert(ContentPack)
         .values(pack=pack, version=manifest["version"], status=status, loaded_at=now, manifest=manifest)

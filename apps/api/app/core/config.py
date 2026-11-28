@@ -10,7 +10,9 @@ MIN_SECRET = 32
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_ignore_empty=True, extra="ignore", frozen=True)
+    model_config = SettingsConfigDict(
+        env_file=".env", env_ignore_empty=True, extra="ignore", frozen=True, hide_input_in_errors=True
+    )
 
     app_env: Literal["local", "test", "staging", "production"]
     database_url: str = "postgresql+psycopg://efd:efd@127.0.0.1:5432/efd"
@@ -23,10 +25,10 @@ class Settings(BaseSettings):
     mail_from: str = "hello@example.com"
     email_provider: Literal["smtp", "memory"] = "smtp"
     session_cookie_secure: bool = False
-    trust_proxy_secret: str = ""
+    trust_proxy_secret: SecretStr = SecretStr("")
     web_dist: Path | None = None
     product_name: str = "Clearline"
-    auth_hash_key: str = LOCAL_HASH_KEY
+    auth_hash_key: SecretStr = SecretStr(LOCAL_HASH_KEY)
 
     @model_validator(mode="after")
     def smtp_credentials_come_together(self) -> Self:
@@ -49,11 +51,12 @@ class Settings(BaseSettings):
                 ("PRODUCT_NAME must be set", "product_name" not in self.model_fields_set),
                 (
                     "AUTH_HASH_KEY must be a secret of 32+ characters",
-                    self.auth_hash_key == LOCAL_HASH_KEY or len(self.auth_hash_key) < MIN_SECRET,
+                    self.auth_hash_key.get_secret_value() == LOCAL_HASH_KEY
+                    or len(self.auth_hash_key.get_secret_value()) < MIN_SECRET,
                 ),
                 (
                     "TRUST_PROXY_SECRET must be a secret of 32+ characters",
-                    len(self.trust_proxy_secret) < MIN_SECRET,
+                    len(self.trust_proxy_secret.get_secret_value()) < MIN_SECRET,
                 ),
             )
             if unsafe

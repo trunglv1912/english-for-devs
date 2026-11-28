@@ -8,11 +8,13 @@ from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.runtime.migration import MigrationContext
 from alembic.script import ScriptDirectory
-from sqlalchemy import Engine, create_engine, func, insert, make_url, text, update
+from sqlalchemy import Connection, Engine, create_engine, func, insert, make_url, text, update
 from sqlalchemy.exc import IntegrityError
 
 from app.models import metadata
+from app.modules.auth import models as auth_models
 from app.modules.content import models as content_models
+from app.modules.emails import models as email_models
 from app.modules.meta import service as meta
 from tests.support import TEST_DATABASE_URL, alembic_config, public_tables
 
@@ -49,39 +51,69 @@ def test_m3_models_and_migrations_do_not_drift(engine: Engine) -> None:
         assert compare_metadata(context, metadata) == []
 
 
+CONTENT_TABLES = (
+    "content_levels",
+    "content_units",
+    "content_practice_items",
+    "content_words",
+    "content_placement_items",
+)
+
+
 def option_columns() -> list[tuple[str, str, object]]:
     settings = [
         ("user_settings", column, value)
         for column, options in meta.SETTING_OPTIONS.items()
         for value in options
     ]
-    return [*settings, *(("content_levels", "status", status) for status in content_models.STATUSES)]
+    content = [(table, "status", status) for table in CONTENT_TABLES for status in content_models.STATUSES]
+    outbox = [("email_outbox", "status", status) for status in email_models.STATUSES]
+    tokens = [("login_tokens", "purpose", purpose) for purpose in auth_models.PURPOSES]
+    return [*settings, *content, *outbox, *tokens]
+
+
+def one_row_per_checked_table(connection: Connection) -> None:
+    tables = metadata.tables
+    user_id = connection.scalar(
+        insert(tables["users"])
+        .values(email="minh.tran@example.com", consent_at=func.now(), consent_version="test")
+        .returning(tables["users"].c.id)
+    )
+    item = {"pack": "software", "order": 1, "status": "draft", "version": 1, "body": {}}
+    rows: list[tuple[str, dict[str, object]]] = [
+        ("user_settings", {"user_id": user_id}),
+        (
+            "content_packs",
+            {"pack": "software", "version": "0", "status": "draft", "loaded_at": func.now(), "manifest": {}},
+        ),
+        ("content_levels", {**item, "id": "A1"}),
+        ("content_units", {**item, "id": "A1-T-01", "level": "A1", "kind": "tense"}),
+        ("content_practice_items", {**item, "id": "P1", "level": "A1", "unit_id": "A1-T-01", "type": "mcq"}),
+        ("content_words", {**item, "id": "W1", "level": "A1", "topic": "standup"}),
+        ("content_placement_items", {**item, "id": "PL1", "level": "A1", "type": "mcq"}),
+        ("email_outbox", {"template": "email.waitlist", "to_email": "minh.tran@example.com", "payload": {}}),
+        (
+            "login_tokens",
+            {
+                "token_hash": b"t" * 32,
+                "email": "minh.tran@example.com",
+                "purpose": "sign_in",
+                "expires_at": func.now(),
+            },
+        ),
+    ]
+    for table, values in rows:
+        connection.execute(insert(tables[table]).values(values))
 
 
 def test_m3_every_option_value_passes_the_migrated_checks(engine: Engine) -> None:
-    tables = metadata.tables
+    rejected = []
     with engine.connect() as connection:
-        user_id = connection.scalar(
-            insert(tables["users"])
-            .values(email="minh.tran@example.com", consent_at=func.now(), consent_version="test")
-            .returning(tables["users"].c.id)
-        )
-        connection.execute(insert(tables["user_settings"]).values(user_id=user_id))
-        pack = {
-            "pack": "software",
-            "version": "0",
-            "status": "draft",
-            "loaded_at": func.now(),
-            "manifest": {},
-        }
-        connection.execute(insert(tables["content_packs"]).values(pack))
-        level = {"id": "A1", "pack": "software", "order": 1, "status": "draft", "version": 1, "body": {}}
-        connection.execute(insert(tables["content_levels"]).values(level))
-        rejected = []
+        one_row_per_checked_table(connection)
         for table, column, value in option_columns():
             savepoint = connection.begin_nested()
             try:
-                connection.execute(update(tables[table]).values({column: value}))
+                connection.execute(update(metadata.tables[table]).values({column: value}))
                 savepoint.commit()
             except IntegrityError:
                 savepoint.rollback()

@@ -3,6 +3,7 @@ from datetime import timedelta
 
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import SecretStr
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -36,7 +37,7 @@ def link(client: TestClient, email: str, ip: str = "203.0.113.7") -> tuple[int, 
 
 @pytest.fixture
 def proxied(container: Container, clock: FixedClock, sender: MemorySender) -> TestClient:
-    settings = container.settings.model_copy(update={"trust_proxy_secret": PROXY_SECRET})
+    settings = container.settings.model_copy(update={"trust_proxy_secret": SecretStr(PROXY_SECRET)})
     return client_with(container, settings, clock, sender)
 
 

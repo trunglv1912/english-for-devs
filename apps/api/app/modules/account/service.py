@@ -104,8 +104,9 @@ def save_onboarding(db: Session, user_id: uuid.UUID, update: OnboardingUpdate, n
 
 
 def _save_settings(db: Session, user_id: uuid.UUID, values: dict[str, Any], now: datetime) -> None:
-    if values.get("role", OTHER_ROLE) != OTHER_ROLE:
-        values = {**values, "role_other": None}
+    if "role_other" in values or "role" in values:
+        role = values.get("role") or repo.get_settings(db, user_id).role
+        values = values if role == OTHER_ROLE else {**values, "role_other": None}
     repo.update_settings(db, user_id, {**values, "updated_at": now})
 
 
@@ -191,12 +192,18 @@ def short_date(moment: datetime, timezone: str, now: datetime) -> str:
     return f"{local:%b} {local.day}" if same_year else f"{local:%b} {local.day}, {local.year}"
 
 
-def _queue_reminder(db: Session, user: User, due_at: datetime, origin: str, now: datetime) -> None:
-    due = short_date(due_at, repo.get_settings(db, user.id).timezone, now)
-    days_left = math.ceil((due_at - now) / timedelta(days=1))
+def _remind(db: Session, user: User, origin: str, now: datetime) -> bool:
+    if user.deletion_requested_at is None or user.deletion_due_at is None:
+        return False
+    delivered = emails.sent_at(db, "email.deletionReminder", user.email, user.deletion_requested_at)
+    if delivered is not None:
+        repo.update_user(db, user.id, {"deletion_reminded_at": delivered})
+        return False
+    due = short_date(user.deletion_due_at, repo.get_settings(db, user.id).timezone, now)
+    days_left = math.ceil((user.deletion_due_at - now) / timedelta(days=1))
     payload = {"due_date": due, "days_left": str(days_left), "link": f"{origin}/settings/"}
-    emails.queue(db, "email.deletionReminder", user.email, payload, now)
-    repo.update_user(db, user.id, {"deletion_reminded_at": now})
+    emails.requeue(db, "email.deletionReminder", user.email, payload, now)
+    return True
 
 
 @dataclass(frozen=True)
@@ -206,11 +213,7 @@ class Purged:
 
 
 def purge(db: Session, origin: str, now: datetime) -> Purged:
-    due_users = [
-        (user, user.deletion_due_at)
-        for user in repo.users_to_remind(db, now + REMINDER_LEAD, now)
-        if user.deletion_due_at
-    ]
-    for user, due_at in due_users:
-        _queue_reminder(db, user, due_at, origin, now)
-    return Purged(reminded=len(due_users), emails=repo.delete_users_due(db, now))
+    reminded = sum(
+        _remind(db, user, origin, now) for user in repo.users_to_remind(db, now + REMINDER_LEAD, now)
+    )
+    return Purged(reminded=reminded, emails=repo.delete_users_due(db, now))
