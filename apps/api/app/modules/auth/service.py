@@ -19,7 +19,7 @@ from app.core.security import (
 )
 from app.modules.account import service as account
 from app.modules.auth import repo
-from app.modules.auth.models import AuthAttempt
+from app.modules.auth.models import AuthAttempt, Purpose
 from app.modules.auth.schemas import DeletionScheduledOut, PreviewOut
 from app.modules.emails import service as emails
 
@@ -29,8 +29,6 @@ RATE_WINDOW = timedelta(hours=1)
 RATE_LIMIT = 5
 TOUCH_EVERY = timedelta(hours=1)
 RETENTION = timedelta(hours=24)
-
-Purpose = Literal["sign_in", "delete_account"]
 
 
 @dataclass(frozen=True)

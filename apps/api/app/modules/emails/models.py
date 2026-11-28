@@ -6,12 +6,15 @@ from sqlalchemy.dialects.postgresql import CITEXT, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, CreatedAtMixin, IdMixin
+from app.modules.meta import service as meta
+
+STATUSES = ("pending", "sent", "failed")
 
 
 class EmailOutbox(IdMixin, CreatedAtMixin, Base):
     __tablename__ = "email_outbox"
     __table_args__ = (
-        CheckConstraint("status IN ('pending', 'sent', 'failed')", name="status"),
+        CheckConstraint(meta.sql_in("status", STATUSES), name="status"),
         Index(None, "send_after", postgresql_where=text("status = 'pending'")),
     )
 
