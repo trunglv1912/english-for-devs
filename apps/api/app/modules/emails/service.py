@@ -1,0 +1,71 @@
+import logging
+from collections.abc import Callable
+from datetime import datetime, timedelta
+from functools import partial
+from typing import Annotated
+
+from fastapi import Depends
+from sqlalchemy.orm import Session, sessionmaker
+
+from app.core.deps import ClockDep, JobsDep, SenderDep, SessionFactoryDep, SettingsDep
+from app.core.ports import Clock, Email, EmailSender
+from app.modules.emails import repo
+from app.modules.emails.models import EmailOutbox
+from app.modules.emails.templates import TemplateName, render
+
+log = logging.getLogger("app.emails")
+
+PAYLOAD_LIFETIME = timedelta(minutes=15)
+SENT_RETENTION = timedelta(days=7)
+BATCH_SIZE = 20
+MAX_ATTEMPTS = 5
+
+
+def queue(db: Session, template: TemplateName, to_email: str, payload: dict[str, str], now: datetime) -> None:
+    repo.add(db, template, to_email, payload, now)
+
+
+def _send_one(row: EmailOutbox, sender: EmailSender, product: str, now: datetime) -> bool:
+    rendered = render(row.template, row.payload or {}, product)
+    try:
+        sender.send(Email(to=row.to_email, subject=rendered.subject, text=rendered.text, html=rendered.html))
+    except Exception:
+        row.attempts += 1
+        row.send_after = now + timedelta(minutes=row.attempts)
+        row.status = "failed" if row.attempts >= MAX_ATTEMPTS else "pending"
+        row.payload = None if row.status == "failed" else row.payload
+        log.warning("email send failed id=%s attempts=%s", row.id, row.attempts)
+        return False
+    row.status = "sent"
+    row.sent_at = now
+    row.payload = None
+    return True
+
+
+def drain(factory: sessionmaker[Session], sender: EmailSender, clock: Clock, product: str) -> int:
+    with factory() as db:
+        now = clock.now()
+        repo.fail_stale(db, now - PAYLOAD_LIFETIME)
+        sent = sum(_send_one(row, sender, product, now) for row in repo.claim_due(db, now, BATCH_SIZE))
+        db.commit()
+    log.info("outbox drained sent=%s", sent)
+    return sent
+
+
+def drain_later(
+    jobs: JobsDep, factory: SessionFactoryDep, sender: SenderDep, clock: ClockDep, settings: SettingsDep
+) -> Callable[[], None]:
+    def kick() -> None:
+        jobs.enqueue(partial(drain, factory, sender, clock, settings.product_name))
+
+    return kick
+
+
+DrainLater = Annotated[Callable[[], None], Depends(drain_later)]
+
+
+def cleanup(db: Session, now: datetime) -> dict[str, int]:
+    return {
+        "outbox_scrubbed": repo.fail_stale(db, now - PAYLOAD_LIFETIME),
+        "outbox_deleted": repo.delete_sent_before(db, now - SENT_RETENTION),
+    }

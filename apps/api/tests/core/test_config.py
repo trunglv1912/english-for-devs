@@ -1,0 +1,93 @@
+import dataclasses
+from pathlib import Path
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+from pydantic import ValidationError
+from sqlalchemy.orm import Session
+
+from app.adapters.memory.fakes import FixedClock, MemorySender
+from app.core.config import Settings
+from app.core.container import Container
+from tests.conftest import make_app
+from tests.support import EMAIL, allowlist, last_token
+
+PRODUCTION: dict[str, Any] = {
+    "app_env": "production",
+    "app_origin": "https://app.example.com",
+    "session_cookie_secure": True,
+    "auth_hash_key": "k" * 40,
+}
+
+
+def production(**overrides: Any) -> Settings:
+    return Settings(_env_file=None, **{**PRODUCTION, **overrides})
+
+
+@pytest.mark.parametrize(
+    ("override", "problem"),
+    [
+        ({"session_cookie_secure": False}, "SESSION_COOKIE_SECURE must be true"),
+        ({"app_origin": "http://app.example.com"}, "APP_ORIGIN must be https"),
+        ({"web_dist": Path("out")}, "WEB_DIST must be empty"),
+        ({"email_provider": "memory"}, "EMAIL_PROVIDER must be smtp"),
+        ({"auth_hash_key": "short"}, "AUTH_HASH_KEY must be a secret"),
+    ],
+)
+@pytest.mark.parametrize("env", ["staging", "production"])
+def test_startup_refuses_unsafe_config_outside_local_and_test(
+    env: str, override: dict[str, Any], problem: str
+) -> None:
+    with pytest.raises(ValidationError, match=problem):
+        production(app_env=env, **override)
+
+
+def test_startup_refuses_the_local_hash_key_outside_local_and_test() -> None:
+    with pytest.raises(ValidationError, match="AUTH_HASH_KEY"):
+        Settings(
+            _env_file=None, **{**PRODUCTION, "auth_hash_key": Settings.model_fields["auth_hash_key"].default}
+        )
+
+
+@pytest.mark.parametrize("env", ["local", "test"])
+def test_local_and_test_allow_relaxed_config(env: str) -> None:
+    settings = Settings(_env_file=None, app_env=env, web_dist=Path("out"), email_provider="memory")
+
+    assert settings.session_cookie_secure is False
+
+
+def test_empty_env_values_fall_back_to_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("WEB_DIST", "")
+    monkeypatch.setenv("TRUST_PROXY_SECRET", "")
+
+    settings = Settings(_env_file=None)
+
+    assert (settings.web_dist, settings.trust_proxy_secret) == (None, "")
+
+
+def confirm_cookie(container: Container, settings: Settings, db: Session) -> str:
+    sender = MemorySender()
+    app = make_app(dataclasses.replace(container, settings=settings), FixedClock(), sender)
+    client = TestClient(app, headers={"Origin": settings.origin})
+    allowlist(db)
+    client.post("/api/auth/link", json={"email": EMAIL})
+    response = client.post("/api/auth/confirm", json={"token": last_token(sender)})
+    assert response.status_code == 200
+    return response.headers["set-cookie"]
+
+
+def test_ac10_10_cookie_flags_local(container: Container, settings: Settings, db: Session) -> None:
+    cookie = confirm_cookie(container, settings, db)
+
+    assert cookie.startswith("efd_session=")
+    assert all(flag in cookie for flag in ("HttpOnly", "Max-Age=2592000", "Path=/", "SameSite=lax"))
+    assert "Secure" not in cookie
+
+
+def test_ac10_10_cookie_flags_production(container: Container, db: Session) -> None:
+    cookie = confirm_cookie(container, production(database_url=container.settings.database_url), db)
+
+    assert cookie.startswith("__Host-efd_session=")
+    assert all(flag in cookie for flag in ("HttpOnly", "Secure", "Path=/", "SameSite=lax"))
+    assert "Domain" not in cookie
