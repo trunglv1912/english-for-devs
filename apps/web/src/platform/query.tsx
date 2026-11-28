@@ -3,6 +3,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useRef, useState, type ReactNode } from "react";
 import { ApiError } from "@/platform/api/client";
+import { usePageRestore } from "@/platform/effects";
 
 function retryable(failures: number, error: unknown): boolean {
   const clientError = error instanceof ApiError && error.status >= 400 && error.status < 500;
@@ -33,5 +34,7 @@ export function useSingleFlight(): (run: () => Promise<unknown>) => void {
 
 export function QueryProvider({ children }: { children: ReactNode }) {
   const [client] = useState(createQueryClient);
+  const [recheck] = useState(() => () => void client.resetQueries());
+  usePageRestore(recheck);
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }

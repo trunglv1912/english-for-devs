@@ -20,7 +20,7 @@ export async function fetchMe(): Promise<Me> {
 }
 
 export function useMe() {
-  return useQuery({ queryKey: queryKeys.me, queryFn: fetchMe, retry: false });
+  return useQuery({ queryKey: queryKeys.me, queryFn: fetchMe, retry: false, refetchOnWindowFocus: true });
 }
 
 export function useOptions() {

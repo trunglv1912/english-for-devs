@@ -40,6 +40,16 @@ export function useFocusOnChange<T extends HTMLElement>(key: unknown): RefObject
   return ref;
 }
 
+export function usePageRestore(onRestore: () => void): void {
+  useEffect(() => {
+    const restore = (event: PageTransitionEvent) => {
+      if (event.persisted) onRestore();
+    };
+    window.addEventListener("pageshow", restore);
+    return () => window.removeEventListener("pageshow", restore);
+  }, [onRestore]);
+}
+
 export function useAppearance(appearance: string | undefined): void {
   useEffect(() => {
     if (isAppearance(appearance)) applyAppearance(appearance);
