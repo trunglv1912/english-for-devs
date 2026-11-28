@@ -10,7 +10,7 @@ from app.adapters.memory.fakes import FixedClock, MemorySender
 from app.core.container import Container
 from app.core.security import client_ip
 from tests.conftest import client_with
-from tests.support import EMAIL, allowlist, last_token, request_link
+from tests.support import EMAIL, allowlist, last_token, production, request_link
 
 BASE_HEADERS = {
     "x-content-type-options": "nosniff",
@@ -37,6 +37,20 @@ def test_wrong_method_uses_the_error_shape(client: TestClient) -> None:
     response = client.put("/api/health")
 
     assert (response.status_code, response.json()["error"]["code"]) == (405, "method_not_allowed")
+
+
+def test_api_docs_are_served_under_api_in_test(client: TestClient) -> None:
+    assert client.get("/api/docs").status_code == 200
+    assert client.get("/api/openapi.json").json()["info"]["title"]
+    assert [client.get(path).status_code for path in ("/docs", "/redoc", "/openapi.json", "/api/redoc")] == [
+        404
+    ] * 4
+
+
+def test_nfr08_api_docs_are_off_in_production(container: Container) -> None:
+    client = client_with(container, production(), FixedClock(), MemorySender(), base_url="https://testserver")
+
+    assert [client.get(path).status_code for path in ("/api/docs", "/api/openapi.json", "/docs")] == [404] * 3
 
 
 @pytest.fixture

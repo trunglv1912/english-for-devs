@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.core.config import Settings
+from app.core.config import SAFE_TO_RELAX, Settings
 from app.core.container import Container, build_container
 from app.core.errors import install_error_handlers
 from app.core.middleware import install_middleware
@@ -23,7 +23,15 @@ def create_app(container: Container | None = None) -> FastAPI:
         yield
         container.close()
 
-    app = FastAPI(title="English for Devs API", version="0.1.0", lifespan=lifespan)
+    docs = container.settings.app_env in SAFE_TO_RELAX
+    app = FastAPI(
+        title="English for Devs API",
+        version="0.1.0",
+        lifespan=lifespan,
+        docs_url="/api/docs" if docs else None,
+        openapi_url="/api/openapi.json" if docs else None,
+        redoc_url=None,
+    )
     app.state.container = container
     for router in (meta_router, auth_router, account_router, content_router):
         app.include_router(router)
