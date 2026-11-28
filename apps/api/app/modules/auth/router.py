@@ -24,8 +24,9 @@ LINK_GONE = error_responses(410)
 def request_link(
     body: LinkRequest, request: Request, db: DbDep, settings: SettingsDep, clock: ClockDep, drain: DrainLater
 ) -> OkOut:
-    ip = client_ip(request, settings.trust_proxy_secret)
-    service.request_link(db, settings.auth_hash_key, settings.origin, body.email, ip, clock.now())
+    ip = client_ip(request, settings.trust_proxy_secret.get_secret_value())
+    hash_key = settings.auth_hash_key.get_secret_value()
+    service.request_link(db, hash_key, settings.origin, body.email, ip, clock.now())
     drain()
     return OkOut()
 
