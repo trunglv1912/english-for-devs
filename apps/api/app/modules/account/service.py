@@ -36,6 +36,7 @@ DELETION_GRACE = timedelta(days=30)
 REMINDER_LEAD = timedelta(days=7)
 LAST_STEP = 3
 TEACHER_EMAIL_KEY = "uq_teachers_user_id_email"
+OTHER_ROLE = "other"
 STEP_DEFAULTS: dict[int, dict[str, Any]] = {
     1: {"explanation_lang": meta.DEFAULTS.explanation_lang, "role": meta.DEFAULTS.role, "role_other": None},
     2: {"goal": meta.DEFAULTS.goal},
@@ -89,8 +90,11 @@ def save_onboarding(db: Session, user_id: uuid.UUID, update: OnboardingUpdate, n
     done = user.onboarded_at is not None
     if not done and update.step > user.onboarding_step:
         raise ApiError(409, ErrorCode.ONBOARDING_STEP_LOCKED, "finish the earlier steps first")
-    values = STEP_DEFAULTS[update.step] if update.data is None else update.data.model_dump()
-    repo.update_settings(db, user_id, {**values, "updated_at": now})
+    completed = done or update.step < user.onboarding_step
+    if update.data is not None:
+        _save_settings(db, user_id, update.data.model_dump(), now)
+    elif not completed:
+        _save_settings(db, user_id, STEP_DEFAULTS[update.step], now)
     progress: dict[str, Any] = {"onboarding_step": min(max(user.onboarding_step, update.step + 1), LAST_STEP)}
     if update.step == LAST_STEP and not done:
         progress["onboarded_at"] = now
@@ -99,10 +103,16 @@ def save_onboarding(db: Session, user_id: uuid.UUID, update: OnboardingUpdate, n
     return me(db, user_id)
 
 
+def _save_settings(db: Session, user_id: uuid.UUID, values: dict[str, Any], now: datetime) -> None:
+    if values.get("role", OTHER_ROLE) != OTHER_ROLE:
+        values = {**values, "role_other": None}
+    repo.update_settings(db, user_id, {**values, "updated_at": now})
+
+
 def update_settings(db: Session, user_id: uuid.UUID, patch: SettingsUpdate, now: datetime) -> SettingsOut:
     values = patch.model_dump(exclude_unset=True)
     if values:
-        repo.update_settings(db, user_id, {**values, "updated_at": now})
+        _save_settings(db, user_id, values, now)
         db.commit()
     return SettingsOut.model_validate(repo.get_settings(db, user_id))
 

@@ -37,12 +37,38 @@ def test_ac10_2_three_steps_save_and_finish(learner: TestClient) -> None:
 
 
 def test_a9_skipping_every_step_stores_the_defaults(learner: TestClient) -> None:
-    save(learner, {"step": 1, "data": {"explanation_lang": "en", "role": "qa_engineer"}})
     for step in (1, 2, 3):
         me = save(learner, {"step": step, "skip": True})
 
     assert me["onboarding"]["done"] is True
     assert {key: me["settings"][key] for key in A9_DEFAULTS} == A9_DEFAULTS
+
+
+def test_a8_skip_on_a_completed_step_keeps_the_saved_answers(learner: TestClient) -> None:
+    save(learner, {"step": 1, "data": {"explanation_lang": "en", "role": "other", "role_other": "SRE"}})
+    for step in (1, 2, 3):
+        me = save(learner, {"step": step, "skip": True})
+    finished = save(learner, {"step": 3, "skip": True})
+
+    assert (me["onboarding"]["done"], finished["onboarding"]["done"]) == (True, True)
+    assert {key: me["settings"][key] for key in ("explanation_lang", "role", "role_other")} == {
+        "explanation_lang": "en",
+        "role": "other",
+        "role_other": "SRE",
+    }
+    assert {key: me["settings"][key] for key in ("goal", "session_minutes")} == {
+        "goal": "clients",
+        "session_minutes": 10,
+    }
+    assert finished["settings"] == me["settings"]
+
+
+def test_ac10_3_onboarding_drops_other_role_text_with_a_listed_role(learner: TestClient) -> None:
+    me = save(
+        learner, {"step": 1, "data": {"explanation_lang": "vi", "role": "tech_lead", "role_other": "SRE"}}
+    )
+
+    assert me["settings"]["role_other"] is None
 
 
 def test_a8_sign_in_resumes_at_the_saved_step(

@@ -74,6 +74,20 @@ def test_ac10_3_br15_invalid_or_unknown_settings_are_rejected(
     assert (status, body["error"]["code"]) == (422, "invalid_request")
 
 
+def test_ac10_3_choosing_a_listed_role_clears_the_other_role_text(learner: TestClient) -> None:
+    assert patch(learner, {"role": "other", "role_other": "SRE"})[1]["role_other"] == "SRE"
+
+    status, after = patch(learner, {"role": "tech_lead"})
+
+    assert (status, after["role"], after["role_other"]) == (200, "tech_lead", None)
+
+
+def test_ac10_3_other_role_text_is_dropped_with_a_listed_role(learner: TestClient) -> None:
+    status, after = patch(learner, {"role": "qa_engineer", "role_other": "SRE"})
+
+    assert (status, after["role_other"]) == (200, None)
+
+
 def test_empty_settings_patch_changes_nothing(learner: TestClient) -> None:
     before = learner.get("/api/me").json()["settings"]
 
