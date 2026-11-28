@@ -6,12 +6,9 @@ API_DIR="$ROOT/apps/api"
 WEB_DIR="$ROOT/apps/web"
 export ROOT API_DIR WEB_DIR
 
-require_dir() {
-  if [ ! -d "$1" ]; then
-    echo "skip: ${1#"$ROOT"/} not found" >&2
-    exit 0
-  fi
-}
+if [ ! -f "$API_DIR/.env" ]; then
+  export APP_ENV="${APP_ENV:-local}"
+fi
 
 reachable() {
   (exec 3<>"/dev/tcp/$1/$2") 2>/dev/null

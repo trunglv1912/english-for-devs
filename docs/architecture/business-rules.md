@@ -23,13 +23,13 @@ tests, so a change starts there (change request), never here. A rule without a t
 | BR-05 | One flow for sign up and sign in | New email → onboarding; known → Today; consent recorded at first confirm | AC-10.8 | `auth.service` | `tests/auth` |
 | BR-06 | Session lifetime | 30 days without use; sign out here or everywhere | AC-10.10 | `auth.service` | `tests/auth` |
 | BR-07 | Onboarding | 3 steps, each skippable; progress saved per step | AC-10.2, A8 | `account.service` | `tests/account`, e2e A8 |
-| BR-08 | Onboarding defaults | Tiếng Việt, Software engineer, "Sound professional with clients", 10 min, 21:00 | A9 | `meta.options` | `tests/account` |
+| BR-08 | Onboarding defaults | Tiếng Việt, Software engineer, "Sound professional with clients", 10 min, 21:00 | A9 | `meta.service` `DEFAULTS`, `account.service` | `tests/account` |
 | BR-09 | Explanation languages | Tiếng Việt, English; list is data | AC-10.6 | `meta.options` | `tests/meta` |
 | BR-10 | Changing work settings keeps history | Industry, role, goal editable any time | AC-10.3 | `account.service` | `tests/account` |
 | BR-11 | Keep original text | Off by default | AC-10.4 | `user_settings` default | `tests/account` |
-| BR-12 | Account deletion | Confirm by email → 30-day grace → purge; reminder 7 days before; cancel any time before purge; same email later is a new account | AC-10.11, AC-10.13, A12 | `account.service`, `cli purge` | `tests/account` |
+| BR-12 | Account deletion | Confirm by email → 30-day grace → purge; reminder within 7 days before, stating the days left; cancel any time before purge; a second confirmation keeps the due date; same email later is a new account (the invitation is kept) | AC-10.11, AC-10.13, A12 | `account.service`, `cli purge` | `tests/account` |
 | BR-13 | Appearance | System (default), Light, Dark; per account | AC-10.7 | `account.service`, web theme | `tests/account`, web unit |
-| BR-14 | Content visibility | Only `approved` items in production; drafts allowed in dev and staging; `retired` hidden | Content pack README | `content.repo` | `tests/content` |
+| BR-14 | Content visibility | Only `approved` items in production; drafts allowed in dev and staging; `retired` hidden | Content pack README | `content.service` | `tests/content` |
 | BR-15 | Built-in behaviour has no settings | Masking, security, retention | AC-10.3, NFR-05 | No such column or route exists | Review |
 
 ## Planned (rule decided in Phase 1, built later)

@@ -39,8 +39,9 @@ apps/
       main.py          app factory, middleware, router mount, optional static mount (ADR-015 D2)
       core/            settings, db session, security (tokens, cookies, CSRF), errors, logging
       modules/<name>/  router.py, service.py, repo.py, schemas.py, models.py
-      emails/          templates (text + HTML) and the sender interface
-      cli.py           seed, outbox drain, allowlist, purge
+      adapters/        one folder per provider behind the ports in core/ports.py (smtp, system, memory)
+      models.py        model registry for Alembic
+      cli.py           seed, export-openapi, drain-outbox, cleanup, purge, allowlist
     migrations/        Alembic
     tests/
     openapi.json       generated, committed; the web client builds from it
@@ -78,18 +79,23 @@ scheduler will call later.
 
 | Name | Local default | Meaning |
 | --- | --- | --- |
-| `APP_ENV` | `local` | `local`, `test`, `staging`, `production` |
+| `APP_ENV` | none: required (`.env.example` sets `local`; the dev scripts and `make openapi` fall back to `local` only when `apps/api/.env` is missing) | `local`, `test`, `staging`, `production` |
 | `DATABASE_URL` | `postgresql+psycopg://efd:efd@127.0.0.1:5432/efd` | SQLAlchemy URL |
 | `APP_ORIGIN` | `http://127.0.0.1:3000` | The one allowed origin (CSRF check, links in email) |
 | `SMTP_HOST`, `SMTP_PORT` | `127.0.0.1`, `1025` | Mail sink |
 | `MAIL_FROM` | `hello@example.com` | Sender address |
-| `SESSION_COOKIE_SECURE` | `false` locally, forced `true` outside `local`/`test` | Cookie flag |
-| `TRUST_PROXY_SECRET` | empty | When set, `X-Forwarded-For` is trusted only with a matching `X-Origin-Auth` (ADR-008) |
+| `SESSION_COOKIE_SECURE` | `false` locally; must be `true` outside `local`/`test` | Cookie flag |
+| `TRUST_PROXY_SECRET` | empty | When set, `X-Client-IP` from the edge is trusted only with a matching `X-Origin-Auth` (ADR-008); ≥ 32 characters, required outside `local`/`test` |
+| `SMTP_STARTTLS`, `SMTP_USERNAME`, `SMTP_PASSWORD` | `false`, empty, empty | STARTTLS and login for the relay; STARTTLS is required outside `local`/`test` |
 | `WEB_DIST` | empty | Folder of the static export to serve (never set on Lambda) |
+| `AUTH_HASH_KEY` | local default | Key for the rate-limit hashes; ≥ 32 characters and not the default outside `local`/`test` |
+| `EMAIL_PROVIDER` | `smtp` | Adapter behind the `EmailSender` port (`smtp`, `memory`) |
 | `PRODUCT_NAME` | `Clearline` | Value of `{product.name}` in emails |
 
-Startup fails outside `local`/`test` if `SESSION_COOKIE_SECURE` is false, `APP_ORIGIN` is not `https`, or
-`WEB_DIST` is set.
+Startup fails when `APP_ENV` is missing, and outside `local`/`test` if `SESSION_COOKIE_SECURE` is false,
+`APP_ORIGIN` is not `https`, `WEB_DIST` is set, `EMAIL_PROVIDER` is not `smtp`, `SMTP_STARTTLS` is off,
+`AUTH_HASH_KEY` or `TRUST_PROXY_SECRET` is short or default, or `PRODUCT_NAME` is not set explicitly. API docs
+(`/api/docs`, `/api/openapi.json`) are served in `local`/`test` only.
 
 ## Make targets
 

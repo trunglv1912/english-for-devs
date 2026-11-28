@@ -11,7 +11,7 @@ from repo_files import relative, repo_files, skipped
 NAME = re.compile("clearline", re.IGNORECASE)
 ALLOWED = frozenset(
     {
-        "apps/api/app/core/settings.py",
+        "apps/api/app/core/config.py",
         "apps/api/.env.example",
         "apps/web/src/platform/product.ts",
     }

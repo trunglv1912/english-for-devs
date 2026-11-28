@@ -61,6 +61,12 @@ Written during the import from claude.ai artifacts. Not a source doc: it records
 | D9 | P0 roadmap row vs accepted ADRs | PRD roadmap P0: "Supabase auth and schema, Drizzle migrations"; ADR-009 (SQLAlchemy + Alembic) and ADR-012 (own email-link sign-in) were accepted on 2026-11-02. The build follows the ADRs; fix the PRD row at the claude.ai source |
 | D10 | Explanation languages on the boards | S13 and S14 boards list six languages; AC-10.6 ships Tiếng Việt and English only (list is data-driven). The build shows the two MVP languages |
 | D11 | Data download format | S14 board: "as a ZIP"; AC-10.4 only says "download all my data". P0 ships one JSON file (SPEC-002); decide ZIP when messages and journal exist (P2) |
+| D12 | "Keep my account" in the reminder email | AC-10.13 says the learner "can cancel until then"; confirming deletion ends every session, so the email button leads to Sign in first. P0 ships sign in, then a banner on Settings. Decide whether the email should cancel in one tap (BA review, 2026-11-28) |
+| D13 | Waitlist | A7 says "join the list", but no list is stored (NFR-05). P0 email makes no promise of a follow-up. Decide whether to store not-invited emails, with consent and retention wording |
+| D14 | Invitation after deletion | AC-10.13 "everything else is removed" vs A12 "same email later is a new account". P0 keeps the `allowlist` row so A12 works |
+| D15 | Time zone | The API stores `timezone` (default `Asia/Ho_Chi_Minh`); no AC or board shows it. P0 web sets it from the device without a visible setting |
+| D16 | S12 copy "Open it on this device" | A2 allows another device and the API supports it. P0 web does not say "this device" |
+| D17 | Onboarding "Work in another industry? Tell us" | The API stores only `role_other`. Industry free text is treated as P4 (Onboarding-Packs) |
 
 ## Repo reorganisation (Nov 1, 2026)
 

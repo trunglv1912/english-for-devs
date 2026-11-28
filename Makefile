@@ -8,6 +8,7 @@ WEB := apps/web
 PYTHON ?= python3
 COMMITS ?= main..HEAD
 PRE_COMMIT := uvx pre-commit@4.7.0
+LOCAL_ENV := $(if $(wildcard $(API)/.env),,APP_ENV=local)
 GENERATED := $(API)/openapi.json $(WEB)/src/platform/api/schema.d.ts
 export TEST_DATABASE_URL ?= postgresql+psycopg://efd:efd@127.0.0.1:5432/efd_test
 
@@ -67,7 +68,7 @@ test: ## Lint script tests, pytest, vitest
 	$(call in_web,pnpm test)
 
 openapi: ## Regenerate apps/api/openapi.json and the web schema types
-	$(call in_api,uv run python -m app.cli export-openapi)
+	$(call in_api,$(LOCAL_ENV) uv run python -m app.cli export-openapi)
 	$(call in_web,pnpm gen:api)
 
 check: lint typecheck test ## What a PR must pass: lint, types, tests, web build, OpenAPI drift
