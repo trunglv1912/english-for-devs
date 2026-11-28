@@ -104,8 +104,9 @@ def save_onboarding(db: Session, user_id: uuid.UUID, update: OnboardingUpdate, n
 
 
 def _save_settings(db: Session, user_id: uuid.UUID, values: dict[str, Any], now: datetime) -> None:
-    if values.get("role", OTHER_ROLE) != OTHER_ROLE:
-        values = {**values, "role_other": None}
+    if "role_other" in values or "role" in values:
+        role = values.get("role") or repo.get_settings(db, user_id).role
+        values = values if role == OTHER_ROLE else {**values, "role_other": None}
     repo.update_settings(db, user_id, {**values, "updated_at": now})
 
 

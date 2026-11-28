@@ -88,6 +88,13 @@ def test_ac10_3_other_role_text_is_dropped_with_a_listed_role(learner: TestClien
     assert (status, after["role_other"]) == (200, None)
 
 
+def test_ac10_3_other_role_text_alone_needs_the_stored_role_other(learner: TestClient) -> None:
+    assert patch(learner, {"role_other": "SRE"})[1]["role_other"] is None
+
+    patch(learner, {"role": "other", "role_other": "SRE"})
+    assert patch(learner, {"role_other": "Platform"})[1]["role_other"] == "Platform"
+
+
 def test_empty_settings_patch_changes_nothing(learner: TestClient) -> None:
     before = learner.get("/api/me").json()["settings"]
 
