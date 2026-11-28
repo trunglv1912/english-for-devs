@@ -62,7 +62,7 @@ Modules live in `apps/api/app/modules/<name>/` and call each other only through 
 | `emails` | `email_outbox`, templates | Built |
 | `content` | `content_*` | Built (load + read) |
 | `meta` | Option lists (code, no table) | Built |
-| `session`, `phrases`, `tenses`, `practice`, `levels`, `notebook` | Study loop | Planned (P1) |
+| `study` (planned as `session`), `phrases`, `tenses`, `practice`, `levels`, `notebook` | Study loop | Planned (P1) |
 | `review`, `masking`, `ai`, `journal`, `progress` | AI writing loop | Planned (P2) |
 | `teacher`, `report` | Teacher loop | Planned (P3) |
 
