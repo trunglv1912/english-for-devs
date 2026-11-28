@@ -4,3 +4,23 @@
 # Personal Claude Code settings
 CLAUDE.local.md
 .claude/settings.local.json
+
+# Python
+__pycache__/
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Node
+node_modules/
+.next/
+out/
+test-results/
+playwright-report/
+
+# Local env and worktrees
+.env
+.env.*
+!.env.example
+.claude/worktrees/

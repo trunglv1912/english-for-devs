@@ -58,6 +58,9 @@ Written during the import from claude.ai artifacts. Not a source doc: it records
 | D6 | Duplicate AC IDs | PRD has two AC-02.5 entries (code blocks excluded; Vietnamese-majority text) |
 | D7 | Masking model in Phase 2 drafts | ADR-006 and architecture: private name list, learner confirms preview; PRD NFR-05: business rule sets, no user list (README already flags Phase 2 gaps) |
 | D8 | Phase 2 drafts vs Phase 1 (other) | Drafts miss F-12…F-17 data and modules, AC-02.6 pre-checks, AC-10.12 confirm page, AC-10.13 lifecycle, explanation language (`explanation_vi`). Listed with IDs in `docs/architecture/reviews/2026-11-01-phase2-drafts-review.md` §4; Phase 1 wins |
+| D9 | P0 roadmap row vs accepted ADRs | PRD roadmap P0: "Supabase auth and schema, Drizzle migrations"; ADR-009 (SQLAlchemy + Alembic) and ADR-012 (own email-link sign-in) were accepted on 2026-11-02. The build follows the ADRs; fix the PRD row at the claude.ai source |
+| D10 | Explanation languages on the boards | S13 and S14 boards list six languages; AC-10.6 ships Tiếng Việt and English only (list is data-driven). The build shows the two MVP languages |
+| D11 | Data download format | S14 board: "as a ZIP"; AC-10.4 only says "download all my data". P0 ships one JSON file (SPEC-002); decide ZIP when messages and journal exist (P2) |
 
 ## Repo reorganisation (Nov 1, 2026)
 
