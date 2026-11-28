@@ -60,7 +60,7 @@ def test_empty_env_values_fall_back_to_defaults(monkeypatch: pytest.MonkeyPatch)
 
     settings = Settings(_env_file=None, app_env="test")
 
-    assert (settings.web_dist, settings.trust_proxy_secret) == (None, "")
+    assert (settings.web_dist, settings.trust_proxy_secret.get_secret_value()) == (None, "")
 
 
 @pytest.mark.parametrize("credentials", [{"smtp_username": "mailer"}, {"smtp_password": "smtp-pass"}])
@@ -69,10 +69,25 @@ def test_smtp_username_and_password_come_together(credentials: dict[str, Any]) -
         Settings(_env_file=None, app_env="test", **credentials)
 
 
-def test_nfr05_smtp_password_never_shows_in_settings_output() -> None:
-    settings = Settings(_env_file=None, app_env="test", smtp_username="mailer", smtp_password="smtp-pass")
+SECRETS: dict[str, Any] = {
+    "smtp_password": "smtp-pass-value",
+    "auth_hash_key": "h" * 40,
+    "trust_proxy_secret": "t" * 40,
+}
 
-    assert "smtp-pass" not in f"{settings!r} {settings}"
+
+def test_nfr05_secrets_never_show_in_settings_output() -> None:
+    settings = Settings(_env_file=None, app_env="test", smtp_username="mailer", **SECRETS)
+
+    assert not [secret for secret in SECRETS.values() if secret in f"{settings!r} {settings}"]
+
+
+@pytest.mark.parametrize("problem", [{"session_cookie_secure": False}, {"smtp_username": ""}])
+def test_nfr05_config_errors_never_print_secrets(problem: dict[str, Any]) -> None:
+    with pytest.raises(ValidationError) as error:
+        production(**{"smtp_username": "mailer", **SECRETS, **problem})
+
+    assert not [secret for secret in SECRETS.values() if secret in str(error.value)]
 
 
 def test_startup_fails_without_app_env(monkeypatch: pytest.MonkeyPatch) -> None:

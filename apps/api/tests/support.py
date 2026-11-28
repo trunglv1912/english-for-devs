@@ -1,5 +1,6 @@
 import os
 import re
+import smtplib
 from pathlib import Path
 from typing import Any
 
@@ -10,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.adapters.memory.fakes import MemorySender
 from app.core.config import Settings
+from app.core.ports import Email
 
 TEST_DATABASE_URL = os.environ.get(
     "TEST_DATABASE_URL", "postgresql+psycopg://efd:efd@127.0.0.1:5432/efd_test"
@@ -46,6 +48,11 @@ PRODUCTION: dict[str, Any] = {
 
 def production(**overrides: Any) -> Settings:
     return Settings(_env_file=None, **{**PRODUCTION, **overrides})
+
+
+class BrokenSender:
+    def send(self, email: Email) -> None:
+        raise smtplib.SMTPServerDisconnected("mail server down")
 
 
 def alembic_config(url: str) -> Config:

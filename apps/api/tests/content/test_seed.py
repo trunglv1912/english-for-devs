@@ -64,6 +64,18 @@ def test_br14_seed_refuses_a_pack_that_drops_loaded_items(
 
 
 @pytest.mark.usefixtures("seeded")
+def test_seed_refuses_a_second_pack_such_as_a_rename(db: Session, clock: FixedClock, tmp_path: Path) -> None:
+    pack = shutil.copytree(content.DEFAULT_PACK_DIR, tmp_path / "pack")
+    (pack / "manifest.json").write_text(json.dumps({**MANIFEST, "pack": "software-v2"}))
+
+    with pytest.raises(ValueError, match=r"holds pack software;.* one pack at a time"):
+        content.seed(db, pack, clock.now())
+    db.rollback()
+    assert db.scalars(text("SELECT DISTINCT pack FROM content_units")).all() == ["software"]
+    assert db.scalars(text("SELECT pack FROM content_packs")).all() == ["software"]
+
+
+@pytest.mark.usefixtures("seeded")
 def test_unit_of_an_older_pack_is_not_served(learner: TestClient, db: Session) -> None:
     db.execute(
         text(

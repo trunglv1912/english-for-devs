@@ -25,10 +25,20 @@ def queue(db: Session, template: TemplateName, to_email: str, payload: dict[str,
     repo.add(db, template, to_email, payload, now)
 
 
+def sent_at(db: Session, template: TemplateName, to_email: str, since: datetime) -> datetime | None:
+    return repo.last_sent_at(db, template, to_email, since)
+
+
+def requeue(
+    db: Session, template: TemplateName, to_email: str, payload: dict[str, str], now: datetime
+) -> None:
+    repo.delete_unsent(db, template, to_email)
+    repo.add(db, template, to_email, payload, now)
+
+
 def _send_one(row: EmailOutbox, sender: EmailSender, product: str, now: datetime) -> bool:
-    email = render(row.template, row.to_email, row.payload or {}, product)
     try:
-        sender.send(email)
+        sender.send(render(row.template, row.to_email, row.payload or {}, product))
     except Exception:
         row.attempts += 1
         row.send_after = now + timedelta(minutes=row.attempts)
@@ -42,14 +52,25 @@ def _send_one(row: EmailOutbox, sender: EmailSender, product: str, now: datetime
     return True
 
 
-def drain(factory: sessionmaker[Session], sender: EmailSender, clock: Clock, product: str) -> int:
+def _drain_batch(
+    factory: sessionmaker[Session], sender: EmailSender, now: datetime, product: str
+) -> tuple[int, int]:
     with factory() as db:
-        now = clock.now()
         repo.fail_stale(db, TOKEN_TEMPLATES, now - PAYLOAD_LIFETIME)
-        sent = sum(_send_one(row, sender, product, now) for row in repo.claim_due(db, now, BATCH_SIZE))
+        rows = repo.claim_due(db, now, BATCH_SIZE)
+        sent = sum(_send_one(row, sender, product, now) for row in rows)
         db.commit()
-    log.info("outbox drained sent=%s", sent)
-    return sent
+    return len(rows), sent
+
+
+def drain(factory: sessionmaker[Session], sender: EmailSender, clock: Clock, product: str) -> int:
+    total = 0
+    claimed = BATCH_SIZE
+    while claimed == BATCH_SIZE:
+        claimed, sent = _drain_batch(factory, sender, clock.now(), product)
+        total += sent
+    log.info("outbox drained sent=%s", total)
+    return total
 
 
 def drain_later(

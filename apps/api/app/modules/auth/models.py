@@ -1,11 +1,16 @@
 import uuid
 from datetime import datetime
+from typing import Literal, get_args
 
 from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, LargeBinary, String
 from sqlalchemy.dialects.postgresql import CITEXT
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, CreatedAtMixin, IdMixin
+from app.modules.meta import service as meta
+
+Purpose = Literal["sign_in", "delete_account"]
+PURPOSES: tuple[str, ...] = get_args(Purpose)
 
 
 class Allowlist(CreatedAtMixin, Base):
@@ -17,7 +22,7 @@ class Allowlist(CreatedAtMixin, Base):
 
 class LoginToken(IdMixin, CreatedAtMixin, Base):
     __tablename__ = "login_tokens"
-    __table_args__ = (CheckConstraint("purpose IN ('sign_in', 'delete_account')", name="purpose"),)
+    __table_args__ = (CheckConstraint(meta.sql_in("purpose", PURPOSES), name="purpose"),)
 
     token_hash: Mapped[bytes] = mapped_column(LargeBinary, unique=True)
     email: Mapped[str] = mapped_column(CITEXT)

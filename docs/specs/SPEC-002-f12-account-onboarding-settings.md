@@ -101,7 +101,7 @@ Times are UTC. RLS is enabled with no policies on every table (ADR-009 backstop;
 | `sessions` | `token_hash bytea UNIQUE`, `user_id → users CASCADE`, `last_seen_at`, `expires_at`, `user_agent varchar(200)` | `last_seen_at` written at most once per hour per session |
 | `email_outbox` | `template`, `to_email`, `payload jsonb`, `status` (`pending` \| `sent` \| `failed`), `attempts`, `send_after`, `sent_at` | `payload` set to null when sent or after 15 min (ADR-015 D4) |
 | `content_packs` | `pack PK`, `version`, `status`, `loaded_at`, `manifest jsonb` | |
-| `content_levels`, `content_units`, `content_practice_items`, `content_words`, `content_placement_items` | `id text PK`, `pack`, `level`, `kind`/`type`/`topic`, `order`, `status`, `version`, `body jsonb` | ADR-015 D7; loader upserts by `id` |
+| `content_levels`, `content_units`, `content_practice_items`, `content_words`, `content_placement_items` | `id text PK`, `pack`, `level`, `kind`/`type`/`topic`, `order`, `status`, `version`, `body jsonb` | ADR-015 D7; loader upserts by `id`, one pack at a time, and refuses a load that drops ids or changes the pack |
 
 Clean-up (`python -m app.cli cleanup`): delete used or expired `login_tokens` older than 24 h,
 `auth_attempts` older than 24 h, expired `sessions`, sent and failed `email_outbox` rows older than 7 days
@@ -152,8 +152,9 @@ Rules:
 - **Deletion:** while `deletion_due_at` is set the user can still sign in and sees a banner with "Keep my
   account". `python -m app.cli purge` deletes users whose `deletion_due_at` has passed (cascade, plus their
   outbox rows and login tokens; the allowlist row stays so the same email can start again, A12), queues
-  `email.deletionReminder` once for users within 7 days of deletion (the mail states the real days left)
-  and drains the outbox. A second confirmation keeps the first due date. The delete page calls
+  `email.deletionReminder` for users within 7 days of deletion (the mail states the real days left), drains
+  the whole outbox and prints `{reminded, purged, outbox_sent}`. `deletion_reminded_at` is set only after the
+  reminder was sent; until then every run re-queues it. A second confirmation keeps the first due date. The delete page calls
   `POST /api/me/deletion/confirm/preview` first (never consumes; `410 link_invalid` for a dead link).
 - **Security headers** on every response: `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`
   (the confirm URL carries a token), `X-Frame-Options: DENY`, `Cache-Control: no-store` on `/api/*`, and a

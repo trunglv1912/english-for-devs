@@ -88,7 +88,7 @@ scheduler will call later.
 | `TRUST_PROXY_SECRET` | empty | When set, `X-Client-IP` from the edge is trusted only with a matching `X-Origin-Auth` (ADR-008); ≥ 32 characters, required outside `local`/`test` |
 | `SMTP_STARTTLS`, `SMTP_USERNAME`, `SMTP_PASSWORD` | `false`, empty, empty | STARTTLS and login for the relay; STARTTLS is required outside `local`/`test` |
 | `WEB_DIST` | empty | Folder of the static export to serve (never set on Lambda) |
-| `AUTH_HASH_KEY` | local default | Key for the rate-limit hashes; ≥ 32 characters and not the default outside `local`/`test` |
+| `AUTH_HASH_KEY` | local default | Secret (never printed, like `TRUST_PROXY_SECRET` and `SMTP_PASSWORD`). Key for the rate-limit hashes; ≥ 32 characters and not the default outside `local`/`test` |
 | `EMAIL_PROVIDER` | `smtp` | Adapter behind the `EmailSender` port (`smtp`, `memory`) |
 | `PRODUCT_NAME` | `Clearline` | Value of `{product.name}` in emails |
 
