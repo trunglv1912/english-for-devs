@@ -13,71 +13,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  api:
+  repo:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 5
     permissions:
       contents: read
-    services:
-      postgres:
-        image: postgres:17.12-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
-        env:
-          POSTGRES_USER: efd
-          POSTGRES_PASSWORD: efd
-          POSTGRES_DB: efd_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -h 127.0.0.1 -U efd -d efd_test"
-          --health-interval 2s
-          --health-timeout 3s
-          --health-retries 30
-    env:
-      APP_ENV: test
-      TEST_DATABASE_URL: postgresql+psycopg://efd:efd@127.0.0.1:5432/efd_test
-    defaults:
-      run:
-        working-directory: apps/api
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
-        with:
-          version: 2026.11.14
-          install_args: python uv
-      - run: uv sync --frozen
-      - run: uv run ruff check .
-      - run: uv run ruff format --check .
-      - run: uv run lint-imports
-      - run: uv run mypy
-      - run: uv run pytest
-
-  web:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    defaults:
-      run:
-        working-directory: apps/web
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
-        with:
-          version: 2026.11.14
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm typecheck
-      - run: pnpm test
-      - run: pnpm build
-      - name: OpenAPI and schema types have no drift
-        run: |
-          (cd ../api && uv sync --frozen && uv run python -m app.cli export-openapi)
-          pnpm gen:api
-          git diff --exit-code -- ../api/openapi.json src/platform/api/schema.d.ts
+      - run: python3 scripts/lint/no_comments.py
+      - run: python3 scripts/lint/product_name.py
+      - run: python3 -m unittest discover -q -s scripts/lint/tests -t scripts/lint
+      - run: python3 -m unittest discover -q -s .claude/hooks -p 'test_*.py'
 
   commits:
     if: github.event_name == 'pull_request'

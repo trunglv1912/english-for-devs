@@ -1,39 +1,34 @@
 # English for Devs
 
-A web app (PWA, phone-first) that helps a Vietnamese software engineer write natural English at work in a
-10 to 20 minute evening session. Codename only; the product name is the token `{product.name}`.
+## Running locally
 
-Status: roadmap phase **P0 Foundation** (sign-in, onboarding, settings, seed content). Deploy comes later.
+1. Install [mise](https://mise.jdx.dev) and Docker, then run `mise install`
+2. Run `./run.sh`
+3. Open the URLs printed after a successful start:
 
-## Run it locally
+   ```text
+   - App:     http://127.0.0.1:3000
+   - API:     http://127.0.0.1:8000/api/docs
+   - Mailbox: http://127.0.0.1:8025
+   ```
 
-Needs Python 3.13, Node 22, `uv`, `pnpm` (`mise install` pins them) and Docker, or any Postgres 16+ and
-Mailpit already running.
+## Notes
 
-```sh
-make setup     # install dependencies
-make up        # Postgres + Mailpit, migrate, seed
-make dev       # API on :8000, web on :3000
-make check     # lint, types, tests, build, contract drift
-make e2e       # Playwright at 390 and 1280 px
-```
+- Sign-in is invite only. Invite yourself with `cd apps/api && uv run python -m app.cli allowlist add you@example.com`; the sign-in link arrives in the local mailbox.
+- No Docker? Any Postgres 16+ and Mailpit already running on the default ports work too.
+- **Do not** deploy, merge or push to `main` from a dev machine. The owner merges PRs.
+- Everything else is in [`docs/`](docs/README.md): [local development](docs/runbooks/local-development.md), [architecture](docs/architecture/README.md), [decisions](docs/adr/README.md), [specs](docs/specs/README.md).
 
-Sign-in links arrive in Mailpit at http://127.0.0.1:8025. Invite an email first:
-`cd apps/api && uv run python -m app.cli allowlist add you@example.com`.
+## Testing
 
-## Where things are
+Run every check a PR must pass
 
-| Path | What |
-| --- | --- |
-| `apps/api` | FastAPI, SQLAlchemy, Alembic |
-| `apps/web` | Next.js static export |
-| `tests/e2e` | Playwright flows by scenario ID |
-| `content` | Seed curriculum |
-| `design` | Canvas export (read-only) |
-| `docs` | Product docs, ADRs, specs, [architecture](docs/architecture/README.md) |
-| `.claude` | Agent team, skills and hooks ([CLAUDE.md](CLAUDE.md)) |
+> make check
 
-## Contributing
+Run the end-to-end flows
 
-One small PR per change, Conventional Commits with the IDs (`US-xx`, `AC-xx.y`, `SPEC-0xx`) in the body,
-tests with the change, `make check` green. The owner merges.
+> make e2e
+
+Run one API test file
+
+> cd apps/api && uv run pytest tests/auth/test_link.py

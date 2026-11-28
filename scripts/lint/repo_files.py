@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SCAN_ROOTS = ("apps", "tests/e2e")
+GENERATED_FILES = frozenset({"schema.d.ts", "next-env.d.ts"})
 SKIP_DIRS = frozenset({"node_modules", ".next", "out", ".venv", "__pycache__", ".git"})
 
 
@@ -19,7 +20,8 @@ def relative(path: Path) -> str:
 
 
 def skipped(path: Path) -> bool:
-    return any(part in SKIP_DIRS for part in relative(path).split("/"))
+    parts = relative(path).split("/")
+    return parts[-1] in GENERATED_FILES or any(part in SKIP_DIRS for part in parts)
 
 
 def repo_files(roots: Iterable[str] = SCAN_ROOTS) -> list[Path]:
