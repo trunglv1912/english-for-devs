@@ -94,13 +94,12 @@ export function OnboardingFlow({ me, options }: { me: Me; options: Options }) {
   const advance = (skip: boolean) => {
     if (step === 4) return;
     save.mutate(stepBody(step, answers, skip), {
-      onSuccess: () => {
-        if (skip) {
-          const defaults = answersFrom(options.defaults);
-          if (step === 1) set({ explanation_lang: defaults.explanation_lang, role: defaults.role, role_other: "" });
-          if (step === 2) set({ goal: defaults.goal });
-          if (step === 3) set({ minutes: defaults.minutes, reminder: defaults.reminder });
-        }
+      onSuccess: (saved) => {
+        queryClient.setQueryData<Me>(queryKeys.me, saved);
+        const kept = answersFrom(saved.settings);
+        if (step === 1) set({ explanation_lang: kept.explanation_lang, role: kept.role, role_other: kept.role_other });
+        if (step === 2) set({ goal: kept.goal });
+        if (step === 3) set({ minutes: kept.minutes, reminder: kept.reminder });
         setStep((step + 1) as Step);
       },
     });
