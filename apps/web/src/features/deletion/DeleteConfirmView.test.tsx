@@ -35,3 +35,16 @@ describe.each(views)("$name link preview", ({ path, render }) => {
     expect(await screen.findByRole("heading", { name: "This link has expired" })).toBeTruthy();
   });
 });
+
+describe("AC-10.11 deletion scheduled", () => {
+  it("lets Sign in prefill the account's email", async () => {
+    route("POST", {
+      "/api/me/deletion/confirm/preview": () => reply({ email: "minh.tran@example.com", state: "valid" }),
+      "/api/me/deletion/confirm": () => reply({ requested_at: "2026-11-28T00:00:00Z", due_at: "2026-12-28T00:00:00Z" }),
+    });
+    renderWithClient(<DeleteConfirmView token="abc" />);
+    fireEvent.click(await screen.findByRole("button", { name: "Delete account" }));
+    expect(await screen.findByRole("link", { name: "Sign in" })).toBeTruthy();
+    expect(sessionStorage.getItem("efd.lastEmail")).toBe("minh.tran@example.com");
+  });
+});

@@ -29,4 +29,5 @@ export function writeStored(kind: Area, key: string, value: string | null): void
 export const STORAGE_KEYS = {
   appearance: "efd.appearance",
   lastEmail: "efd.lastEmail",
+  returnTo: "efd.returnTo",
 } as const;

@@ -16,9 +16,11 @@ import styles from "./auth.module.css";
 
 const PROBLEM_COPY = { required: "auth.signIn.emailRequired", invalid: "auth.signIn.emailInvalid" } as const;
 
-export function SignInView({ expired }: { expired: boolean }) {
+export function SignInView({ expired: expiredParam }: { expired: boolean }) {
   useSession("guest");
-  const [email, setEmail] = useState(() => (expired ? (readStored("session", STORAGE_KEYS.lastEmail) ?? "") : ""));
+  const [known] = useState(() => readStored("session", STORAGE_KEYS.lastEmail));
+  const expired = expiredParam && known !== null;
+  const [email, setEmail] = useState(known ?? "");
   const [problem, setProblem] = useState<keyof typeof PROBLEM_COPY | null>(null);
   const [suggestion, setSuggestion] = useState<TypoSuggestion | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);

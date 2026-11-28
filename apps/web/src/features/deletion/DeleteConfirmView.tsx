@@ -8,6 +8,7 @@ import { Loading, LiveRegion } from "@/components/Status/Status";
 import { api, call } from "@/platform/api/client";
 import { t } from "@/platform/copy";
 import { shortDate } from "@/platform/format";
+import { rememberEmail } from "@/platform/navigation";
 import { LinkCheckFailed } from "@/features/auth/LinkCheckFailed";
 import { isDeadLink, useLinkPreview } from "@/features/auth/useLinkPreview";
 import styles from "./deletion.module.css";
@@ -16,6 +17,9 @@ export function DeleteConfirmView({ token }: { token: string }) {
   const preview = useLinkPreview("/api/me/deletion/confirm/preview", token);
   const confirm = useMutation({
     mutationFn: () => call(api.POST("/api/me/deletion/confirm", { body: { token } })),
+    onSuccess: () => {
+      if (preview.email) rememberEmail(preview.email);
+    },
   });
 
   if (preview.state === "dead" || isDeadLink(confirm.error)) {

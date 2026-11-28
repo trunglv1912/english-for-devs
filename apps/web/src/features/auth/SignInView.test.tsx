@@ -40,4 +40,16 @@ describe("S12 sign-in form", () => {
     expect(screen.getByLabelText("Email")).toHaveProperty("value", "minh.tran@example.com");
     expect(screen.getByRole("button", { name: "Send sign-in link" })).toBeTruthy();
   });
+
+  it("keeps the normal copy when no session was seen in this tab (X12)", () => {
+    renderWithClient(<SignInView expired />);
+    expect(screen.getByRole("heading", { name: "Sound natural at work." })).toBeTruthy();
+  });
+
+  it("prefills a known email after a scheduled deletion", () => {
+    sessionStorage.setItem("efd.lastEmail", "minh.tran@example.com");
+    renderWithClient(<SignInView expired={false} />);
+    expect(screen.getByRole("heading", { name: "Sound natural at work." })).toBeTruthy();
+    expect(screen.getByLabelText("Email")).toHaveProperty("value", "minh.tran@example.com");
+  });
 });

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { api, call, type Schemas } from "@/platform/api/client";
-import { STORAGE_KEYS, writeStored } from "@/platform/storage";
+import { rememberEmail } from "@/platform/navigation";
 
 export type Me = Schemas["MeOut"];
 export type Options = Schemas["OptionsOut"];
@@ -15,7 +15,7 @@ export const queryKeys = {
 
 export async function fetchMe(): Promise<Me> {
   const me = await call(api.GET("/api/me"));
-  writeStored("session", STORAGE_KEYS.lastEmail, me.email);
+  rememberEmail(me.email);
   return me;
 }
 

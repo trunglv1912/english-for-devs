@@ -1,11 +1,14 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type RefObject } from "react";
+import { forgetReturn } from "@/platform/navigation";
 import { applyAppearance, isAppearance } from "@/platform/theme";
 
 export function useRedirect(target: string | null): void {
   const router = useRouter();
   useEffect(() => {
-    if (target) router.replace(target);
+    if (!target) return;
+    if (!target.startsWith("/signin/")) forgetReturn();
+    router.replace(target);
   }, [router, target]);
 }
 

@@ -1,6 +1,6 @@
 import createClient, { type Middleware } from "openapi-fetch";
 import type { components, paths } from "@/platform/api/schema";
-import { readStored, STORAGE_KEYS } from "@/platform/storage";
+import { rememberReturn, signInPath } from "@/platform/navigation";
 
 export type Schemas = components["schemas"];
 export type ErrorCode = Schemas["ErrorCode"];
@@ -19,14 +19,13 @@ export class ApiError extends Error {
 
 type ErrorBody = { error?: { code?: ErrorCode }; email?: string | null };
 
-export function signInPath(): string {
-  return readStored("session", STORAGE_KEYS.lastEmail) ? "/signin/?expired=1" : "/signin/";
-}
-
 export const routeToSignIn: Middleware = {
   onResponse({ response }) {
     const onGuestPage = GUEST_PATHS.some((path) => window.location.pathname.startsWith(path));
-    if (response.status === 401 && !onGuestPage) window.location.replace(signInPath());
+    if (response.status === 401 && !onGuestPage) {
+      rememberReturn(window.location.pathname);
+      window.location.replace(signInPath());
+    }
     return undefined;
   },
 };
