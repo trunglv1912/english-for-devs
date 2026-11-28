@@ -45,7 +45,6 @@ class ApiError(Exception):
 HTTP_CODES = {
     404: ErrorCode.NOT_FOUND,
     405: ErrorCode.METHOD_NOT_ALLOWED,
-    401: ErrorCode.NOT_AUTHENTICATED,
 }
 
 

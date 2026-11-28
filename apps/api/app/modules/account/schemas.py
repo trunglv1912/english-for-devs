@@ -3,21 +3,12 @@ from datetime import datetime
 from typing import Annotated, Literal, Self
 from zoneinfo import available_timezones
 
-from pydantic import (
-    AfterValidator,
-    BaseModel,
-    ConfigDict,
-    EmailStr,
-    Field,
-    StringConstraints,
-    model_validator,
-)
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-from app.core.security import normalize_email
+from app.core.schemas import Input, NormalizedEmail
 from app.modules.meta import service as meta
 
 ShortText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
-NormalizedEmail = Annotated[EmailStr, AfterValidator(normalize_email)]
 
 
 def _known_timezone(value: str) -> str:
@@ -27,10 +18,6 @@ def _known_timezone(value: str) -> str:
 
 
 Timezone = Annotated[str, AfterValidator(_known_timezone)]
-
-
-class Input(BaseModel):
-    model_config = ConfigDict(extra="forbid")
 
 
 class SettingsOut(BaseModel):

@@ -26,6 +26,3 @@ class FixedClock:
 class InlineJobQueue:
     def enqueue(self, job: Callable[[], object]) -> None:
         job()
-
-    def close(self) -> None:
-        return None

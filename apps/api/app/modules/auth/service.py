@@ -8,9 +8,17 @@ from sqlalchemy.orm import Session
 
 from app.core.deps import ClockDep, DbDep, SettingsDep
 from app.core.errors import ApiError, ErrorCode
-from app.core.security import hash_token, keyed_hash, new_token, session_cookie_name, set_session_cookie
+from app.core.security import (
+    SESSION_IDLE,
+    hash_token,
+    keyed_hash,
+    new_token,
+    session_cookie_name,
+    set_session_cookie,
+)
 from app.modules.account import service as account
 from app.modules.auth import repo
+from app.modules.auth.models import AuthAttempt
 from app.modules.auth.schemas import DeletionScheduledOut, PreviewOut
 from app.modules.emails import service as emails
 
@@ -18,7 +26,6 @@ LINK_LIFETIME = timedelta(minutes=15)
 PREVIEW_WINDOW = timedelta(hours=24)
 RATE_WINDOW = timedelta(hours=1)
 RATE_LIMIT = 5
-SESSION_IDLE = timedelta(days=30)
 TOUCH_EVERY = timedelta(hours=1)
 RETENTION = timedelta(hours=24)
 
@@ -46,14 +53,16 @@ class SessionInfo:
     user_agent: str | None
 
 
-def link_invalid(email: str | None = None) -> ApiError:
-    return ApiError(410, ErrorCode.LINK_INVALID, "link expired, used or unknown", {"email": email})
+def link_invalid(**extra: object) -> ApiError:
+    return ApiError(410, ErrorCode.LINK_INVALID, "link expired, used or unknown", extra)
 
 
 def is_limited(db: Session, email_hash: bytes, ip_hash: bytes, now: datetime) -> bool:
     since = now - RATE_WINDOW
-    by_email = repo.count_attempts_by_email(db, email_hash, since)
-    return by_email > RATE_LIMIT or repo.count_attempts_by_ip(db, ip_hash, since) > RATE_LIMIT
+    return any(
+        repo.count_attempts(db, column, value, since) > RATE_LIMIT
+        for column, value in ((AuthAttempt.email_hash, email_hash), (AuthAttempt.ip_hash, ip_hash))
+    )
 
 
 def _issue_link(db: Session, email: str, purpose: Purpose, ip_hash: bytes | None, now: datetime) -> str:
@@ -80,7 +89,7 @@ def preview_link(db: Session, token: str, now: datetime) -> PreviewOut:
     row = repo.find_token(db, hash_token(token), "sign_in")
     if row and row.used_at is None and row.expires_at > now:
         return PreviewOut(email=row.email)
-    raise link_invalid(row.email if row and row.created_at > now - PREVIEW_WINDOW else None)
+    raise link_invalid(email=row.email if row and row.created_at > now - PREVIEW_WINDOW else None)
 
 
 def _start_session(db: Session, user_id: uuid.UUID, user_agent: str | None, now: datetime) -> str:
@@ -96,7 +105,7 @@ def confirm_sign_in(
 ) -> SignIn:
     email = repo.consume_token(db, hash_token(token), "sign_in", now)
     if email is None:
-        raise ApiError(410, ErrorCode.LINK_INVALID, "link expired, used or unknown")
+        raise link_invalid()
     user = account.get_or_create_user(db, email, now)
     if presented:
         repo.delete_sessions_by_hash(db, hash_token(presented))
@@ -169,7 +178,7 @@ def confirm_deletion(db: Session, token: str, now: datetime) -> DeletionSchedule
     user = account.find_user(db, email) if email else None
     if user is None:
         db.rollback()
-        raise ApiError(410, ErrorCode.LINK_INVALID, "link expired, used or unknown")
+        raise link_invalid()
     state = account.schedule_deletion(db, user.id, now)
     repo.delete_user_sessions(db, user.id)
     db.commit()

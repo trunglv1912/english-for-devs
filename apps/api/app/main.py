@@ -15,8 +15,8 @@ from app.modules.content.router import router as content_router
 from app.modules.meta.router import router as meta_router
 
 
-def create_app(settings: Settings | None = None, container: Container | None = None) -> FastAPI:
-    container = container or build_container(settings or Settings())
+def create_app(container: Container | None = None) -> FastAPI:
+    container = container or build_container(Settings())
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:

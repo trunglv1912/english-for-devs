@@ -8,7 +8,7 @@ from fastapi import Depends
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.deps import ClockDep, JobsDep, SenderDep, SessionFactoryDep, SettingsDep
-from app.core.ports import Clock, Email, EmailSender
+from app.core.ports import Clock, EmailSender
 from app.modules.emails import repo
 from app.modules.emails.models import EmailOutbox
 from app.modules.emails.templates import TemplateName, render
@@ -26,9 +26,9 @@ def queue(db: Session, template: TemplateName, to_email: str, payload: dict[str,
 
 
 def _send_one(row: EmailOutbox, sender: EmailSender, product: str, now: datetime) -> bool:
-    rendered = render(row.template, row.payload or {}, product)
+    email = render(row.template, row.to_email, row.payload or {}, product)
     try:
-        sender.send(Email(to=row.to_email, subject=rendered.subject, text=rendered.text, html=rendered.html))
+        sender.send(email)
     except Exception:
         row.attempts += 1
         row.send_after = now + timedelta(minutes=row.attempts)

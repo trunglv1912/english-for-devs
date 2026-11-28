@@ -61,22 +61,18 @@ def load(db: Session, directory: Path, now: datetime) -> dict[str, int]:
         )
     )
 
-    def rows(name: str, **columns: str) -> list[Item]:
+    def rows(name: str, *columns: str) -> list[Item]:
         return [
-            _row(item, pack, status, index, **{column: item[key] for column, key in columns.items()})
+            _row(item, pack, status, index, **{column: item[column] for column in columns})
             for index, item in enumerate(_read(directory, name), start=1)
         ]
 
     counts = {
         "levels": _upsert(db, ContentLevel, rows("levels.json")),
-        "units": _upsert(db, ContentUnit, rows("units.json", level="level", kind="kind")),
-        "practice_items": _upsert(
-            db, ContentPracticeItem, rows("practice.json", level="level", unit_id="unit_id", type="type")
-        ),
-        "words": _upsert(db, ContentWord, rows("words.json", level="level", topic="topic")),
-        "placement_items": _upsert(
-            db, ContentPlacementItem, rows("placement.json", level="level", type="type")
-        ),
+        "units": _upsert(db, ContentUnit, rows("units.json", "level", "kind")),
+        "practice_items": _upsert(db, ContentPracticeItem, rows("practice.json", "level", "unit_id", "type")),
+        "words": _upsert(db, ContentWord, rows("words.json", "level", "topic")),
+        "placement_items": _upsert(db, ContentPlacementItem, rows("placement.json", "level", "type")),
     }
     _expect(counts, manifest)
     db.commit()

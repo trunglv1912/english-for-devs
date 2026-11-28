@@ -2,6 +2,8 @@ from dataclasses import dataclass
 from html import escape
 from typing import Literal
 
+from app.core.ports import Email
+
 TemplateName = Literal["email.signIn", "email.waitlist", "email.deleteConfirm", "email.deletionReminder"]
 
 
@@ -105,13 +107,6 @@ def _html(content: Content, product: str) -> str:
     )
 
 
-@dataclass(frozen=True)
-class Rendered:
-    subject: str
-    text: str
-    html: str
-
-
-def render(template: str, payload: dict[str, str], product: str) -> Rendered:
+def render(template: str, to: str, payload: dict[str, str], product: str) -> Email:
     content = _content(template, payload, product)
-    return Rendered(subject=content.subject, text=_text(content, product), html=_html(content, product))
+    return Email(to=to, subject=content.subject, text=_text(content, product), html=_html(content, product))

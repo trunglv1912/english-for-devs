@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import subprocess
-from collections.abc import Iterable
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -24,9 +23,9 @@ def skipped(path: Path) -> bool:
     return parts[-1] in GENERATED_FILES or any(part in SKIP_DIRS for part in parts)
 
 
-def repo_files(roots: Iterable[str] = SCAN_ROOTS) -> list[Path]:
+def repo_files() -> list[Path]:
     listing = subprocess.run(
-        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", *roots],
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", *SCAN_ROOTS],
         cwd=ROOT,
         check=True,
         capture_output=True,

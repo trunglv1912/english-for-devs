@@ -1,18 +1,14 @@
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, StringConstraints
+from pydantic import BaseModel, StringConstraints
 
 from app.core.errors import ErrorDetail
-from app.core.security import normalize_email
-
-
-class Input(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+from app.core.schemas import Input, NormalizedEmail
 
 
 class LinkRequest(Input):
-    email: Annotated[EmailStr, AfterValidator(normalize_email)]
+    email: NormalizedEmail
 
 
 class TokenIn(Input):

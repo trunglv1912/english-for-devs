@@ -16,10 +16,6 @@ from app.modules.emails import service as emails
 OPENAPI_PATH = Path(__file__).resolve().parents[1] / "openapi.json"
 
 
-def _report(result: object) -> None:
-    sys.stdout.write(f"{json.dumps(result, sort_keys=True)}\n")
-
-
 def seed(container: Container, args: argparse.Namespace) -> object:
     with container.session_factory() as db:
         return content.seed(db, args.dir, container.clock.now())
@@ -88,7 +84,7 @@ def main(argv: list[str] | None = None) -> None:
     run: Command = args.run
     container = build_container(Settings())
     try:
-        _report(run(container, args))
+        sys.stdout.write(f"{json.dumps(run(container, args), sort_keys=True)}\n")
     finally:
         container.close()
 

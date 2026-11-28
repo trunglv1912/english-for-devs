@@ -3,7 +3,7 @@ from datetime import datetime
 
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import InstrumentedAttribute, Session
 
 from app.core.db import affected
 from app.modules.auth.models import Allowlist, AuthAttempt, AuthSession, LoginToken
@@ -14,13 +14,8 @@ def add_attempt(db: Session, email_hash: bytes, ip_hash: bytes, now: datetime) -
     db.flush()
 
 
-def count_attempts_by_email(db: Session, email_hash: bytes, since: datetime) -> int:
-    query = select(func.count()).where(AuthAttempt.email_hash == email_hash, AuthAttempt.created_at > since)
-    return db.scalars(query).one()
-
-
-def count_attempts_by_ip(db: Session, ip_hash: bytes, since: datetime) -> int:
-    query = select(func.count()).where(AuthAttempt.ip_hash == ip_hash, AuthAttempt.created_at > since)
+def count_attempts(db: Session, column: InstrumentedAttribute[bytes], value: bytes, since: datetime) -> int:
+    query = select(func.count()).where(column == value, AuthAttempt.created_at > since)
     return db.scalars(query).one()
 
 

@@ -171,7 +171,7 @@ def short_date(moment: datetime, timezone: str, now: datetime) -> str:
 
 
 def _queue_reminder(db: Session, user: User, due_at: datetime, origin: str, now: datetime) -> None:
-    due = short_date(due_at, repo.settings_timezone(db, user.id), now)
+    due = short_date(due_at, repo.get_settings(db, user.id).timezone, now)
     payload = {"due_date": due, "link": f"{origin}/settings/"}
     emails.queue(db, "email.deletionReminder", user.email, payload, now)
     repo.update_user(db, user.id, {"deletion_reminded_at": now})

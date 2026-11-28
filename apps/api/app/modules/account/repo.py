@@ -58,10 +58,6 @@ def users_to_remind(db: Session, remind_from: datetime, now: datetime) -> list[U
     return list(db.scalars(query))
 
 
-def settings_timezone(db: Session, user_id: uuid.UUID) -> str:
-    return db.scalars(select(UserSettings.timezone).where(UserSettings.user_id == user_id)).one()
-
-
 def delete_users_due(db: Session, now: datetime) -> int:
     return affected(db, delete(User).where(User.deletion_due_at <= now))
 

@@ -1,12 +1,13 @@
 import hashlib
 import hmac
 import secrets
+from datetime import timedelta
 
 from fastapi import Request, Response
 
 from app.core.config import Settings
 
-SESSION_MAX_AGE_SECONDS = 30 * 24 * 3600
+SESSION_IDLE = timedelta(days=30)
 
 
 def new_token() -> str:
@@ -41,7 +42,7 @@ def set_session_cookie(response: Response, settings: Settings, token: str) -> No
     response.set_cookie(
         session_cookie_name(settings),
         token,
-        max_age=SESSION_MAX_AGE_SECONDS,
+        max_age=int(SESSION_IDLE.total_seconds()),
         path="/",
         secure=settings.session_cookie_secure,
         httponly=True,

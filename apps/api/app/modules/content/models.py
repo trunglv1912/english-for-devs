@@ -6,9 +6,10 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, declared_attr, mapped_column
 
 from app.core.db import Base
+from app.modules.meta import service as meta
 
 STATUSES = ("draft", "in_review", "approved", "needs_changes", "retired")
-STATUS_CHECK = "status IN ('draft', 'in_review', 'approved', 'needs_changes', 'retired')"
+STATUS_CHECK = meta.sql_in("status", STATUSES)
 
 
 class ContentPack(Base):

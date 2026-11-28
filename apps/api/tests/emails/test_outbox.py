@@ -79,7 +79,7 @@ def test_adr015_d4_cleanup_scrubs_stale_payloads(db: Session, clock: FixedClock)
 def test_email_templates_have_short_subjects_text_and_escaped_html(
     template: str, payload: dict[str, str], subject: str
 ) -> None:
-    rendered = render(template, payload, PRODUCT)
+    rendered = render(template, EMAIL, payload, PRODUCT)
 
     assert rendered.subject == subject
     assert len(rendered.subject) < 45
@@ -92,7 +92,7 @@ def test_email_templates_have_short_subjects_text_and_escaped_html(
 
 def test_unknown_template_is_refused() -> None:
     with pytest.raises(ValueError, match="unknown email template"):
-        render("email.nope", {}, PRODUCT)
+        render("email.nope", EMAIL, {}, PRODUCT)
 
 
 class CapturingSmtp:
@@ -113,11 +113,9 @@ class CapturingSmtp:
 
 def test_smtp_sender_sends_multipart_text_and_html_from_product_name(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(smtplib, "SMTP", CapturingSmtp)
-    rendered = render("email.signIn", {"link": "http://x.example.com/?t=a"}, PRODUCT)
+    email = render("email.signIn", EMAIL, {"link": "http://x.example.com/?t=a"}, PRODUCT)
 
-    SmtpSender("127.0.0.1", 1025, "hello@example.com", PRODUCT).send(
-        Email(to=EMAIL, subject=rendered.subject, text=rendered.text, html=rendered.html)
-    )
+    SmtpSender("127.0.0.1", 1025, "hello@example.com", PRODUCT).send(email)
 
     message = CapturingSmtp.messages[-1]
     assert message["From"] == f"{PRODUCT} <hello@example.com>"
