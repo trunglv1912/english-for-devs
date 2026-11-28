@@ -72,6 +72,23 @@ Written during the import from claude.ai artifacts. Not a source doc: it records
 | D20 | Board vs DS values | Input radius 12 px on screen boards vs `--radius-md` 8 px; phone gutter 16 px (DS, Phone-Today) vs 20 px (Settings board); card radius 20 px on SignIn/Onboarding vs 16 px in DS; body line-height 1.5 on boards vs token 1.6; 14 px text has no token. The web follows the tokens, and the screen board for gutter and card radius |
 | D21 | Copy without a board | "Keep original" on-state hint, session-expired body (board X12 mentions a draft), waitlist and delete-confirm emails, not-found and error pages. Plain wording by the UX writing rules, for the designer to confirm |
 | D22 | Ready screen and Today list | Always "6 phrases for clients" whatever the goal (A9 expects a real first session). P0 placeholder until sessions exist (P1) |
+| D23 | F-15 Levels and F-16 Notebook have no roadmap phase | PRD scope lists both (Must, Should); the roadmap rows P0 to P4 name neither. P1 ships: P1 uses level A2 as a constant (AC-12.3); S16, S17, level check and "Save to notebook" are not built. Place them in a phase |
+| D24 | Phrase pairs | AC-04.1 and the `Phone-Phrases` board need casual ↔ client-safe pairs; pack v0.1 has 96 single words and no pairs. P1 ships: Word cards only; pairs with pack v0.2 |
+| D25 | Tense unit shape | AC-05.1 and the `Lesson` board (watch-out, pattern segments with notes, teammate and client pairs) vs unit fields in pack v0.1. P1 ships: Mapping in the plan §2; pairs block hidden when a unit has none |
+| D26 | Guided practice size | `Phone-Tenses`: "Practise this · 7 questions"; AC-05.2: ≥ 80%; pack: 1 to 3 items per unit. P1 ships: Uses the unit's items; with 1 item the step is pass or fail |
+| D27 | `rewrite` grading without AI | Pack: `ai_rubric`; P1 has no AI. P1 ships: Listed answers match; otherwise self-check against the sample, stored as self-graded, to be re-graded or ignored from P2 |
+| D28 | Practice topics and types | AC-11.1 names six work topics, AC-11.3 five types; pack items have no topic and three types. P1 ships: Sets per level and kind; three types |
+| D29 | English-only learners | AC-10.6 lets a learner choose English; `meaning_vi` and `explain_vi` have no English twin. P1 ships: Vietnamese shown for everyone on words and item explanations |
+| D30 | Draft content and the P1 gate | BR-14: only `approved` items in production; every item is `draft`. P1 ships: Gate measured on staging (drafts allowed) or after expert approval; decide which |
+| D31 | Session step 3 in P1 | AC-01.2: step 3 is "review messages" (AI, P2). P1 ships: A practice set stands in from SPEC-005; before that the session is shorter |
+| D32 | Leave dialog copy | `SessionDone`: "Answers from this session are not saved yet"; T1: state is saved per step. P1 ships: Each rating is saved; dialog says progress is saved until 04:00 |
+| D33 | When a session counts | Deep-dive F-01: step 1 and one more step; T9 (P2): step 3 submitted or 8+ minutes; AC-01.8: "finished sessions". P1 ships: Finished with at least one step done |
+| D34 | "5 of 7 this week" | Calendar week or rolling 7 days is not stated; the board also shows a 14-day strip. P1 ships: Monday to Sunday in the learner's zone; the strip is the last 14 study days |
+| D35 | Unlock rule before P2 | AC-05.2 needs one correct real use; real writing is checked only from P2 (deep-dive adds a 7-day fallback prompt, also AI-checked). P1 ships: Practice ≥ 80% opens the next unit in P1; the missing real use is shown (L4) and enforced from P2 for units opened after that |
+| D36 | Earning a streak freeze | AC-01.8: "earned by practice", no number. P1 ships: 1 freeze per 5 counted sessions, at most 2 held (SPEC-007) |
+| D37 | Time zone after travel | X7: "home time zone from Settings"; P0 silently saves the device zone (D15). P1 ships: The saved zone follows the device; a session keeps the study day it was created with |
+| D38 | Word-card design | `Phone-Phrases` draws a pair card only; no layout for a single word, the strength pips rule, or Today's "nothing due" and "done" states. P1 ships: Stated rules in SPEC-003 (G1 to G4), for the designer to confirm |
+| D39 | Session length in P1 | AC-01.2: 20 minutes adds a role-play (P4). P1 ships: The 10 / 20 choice is stored and shown; both give the same plan until role-play exists |
 
 ## Repo reorganisation (Nov 1, 2026)
 
