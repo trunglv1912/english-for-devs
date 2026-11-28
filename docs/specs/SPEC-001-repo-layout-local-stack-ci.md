@@ -39,7 +39,8 @@ apps/
       main.py          app factory, middleware, router mount, optional static mount (ADR-015 D2)
       core/            settings, db session, security (tokens, cookies, CSRF), errors, logging
       modules/<name>/  router.py, service.py, repo.py, schemas.py, models.py
-      emails/          templates (text + HTML) and the sender interface
+      adapters/        one folder per provider behind the ports in core/ports.py (smtp, system, memory)
+      models.py        model registry for Alembic
       cli.py           seed, outbox drain, allowlist, purge
     migrations/        Alembic
     tests/
@@ -83,9 +84,11 @@ scheduler will call later.
 | `APP_ORIGIN` | `http://127.0.0.1:3000` | The one allowed origin (CSRF check, links in email) |
 | `SMTP_HOST`, `SMTP_PORT` | `127.0.0.1`, `1025` | Mail sink |
 | `MAIL_FROM` | `hello@example.com` | Sender address |
-| `SESSION_COOKIE_SECURE` | `false` locally, forced `true` outside `local`/`test` | Cookie flag |
+| `SESSION_COOKIE_SECURE` | `false` locally; must be `true` outside `local`/`test` | Cookie flag |
 | `TRUST_PROXY_SECRET` | empty | When set, `X-Forwarded-For` is trusted only with a matching `X-Origin-Auth` (ADR-008) |
 | `WEB_DIST` | empty | Folder of the static export to serve (never set on Lambda) |
+| `AUTH_HASH_KEY` | local default | Key for the rate-limit hashes; ≥ 32 characters and not the default outside `local`/`test` |
+| `EMAIL_PROVIDER` | `smtp` | Adapter behind the `EmailSender` port (`smtp`, `memory`) |
 | `PRODUCT_NAME` | `Clearline` | Value of `{product.name}` in emails |
 
 Startup fails outside `local`/`test` if `SESSION_COOKIE_SECURE` is false, `APP_ORIGIN` is not `https`, or
