@@ -71,13 +71,6 @@ def get_teacher(db: Session, user_id: uuid.UUID, teacher_id: uuid.UUID) -> Teach
     return db.scalar(select(Teacher).where(Teacher.user_id == user_id, Teacher.id == teacher_id))
 
 
-def teacher_email_taken(db: Session, user_id: uuid.UUID, email: str, except_id: uuid.UUID | None) -> bool:
-    query = select(Teacher.id).where(Teacher.user_id == user_id, Teacher.email == email)
-    if except_id is not None:
-        query = query.where(Teacher.id != except_id)
-    return db.scalar(query) is not None
-
-
 def add_teacher(db: Session, user_id: uuid.UUID, name: str, email: str, now: datetime) -> Teacher:
     teacher = Teacher(user_id=user_id, name=name, email=email, created_at=now)
     db.add(teacher)

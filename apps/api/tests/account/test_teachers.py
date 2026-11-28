@@ -1,10 +1,17 @@
+import threading
 import uuid
+from collections.abc import Callable
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.adapters.memory.fakes import MemorySender
+from app.adapters.memory.fakes import FixedClock, MemorySender
+from app.core.container import Container
+from app.core.errors import ApiError
+from app.modules.account import service as account
+from app.modules.account.schemas import TeacherIn, TeacherUpdate
 from tests.support import OTHER_EMAIL, sign_in
 
 LAN = {"name": "Lan Pham", "email": "lan.pham@example.com"}
@@ -43,6 +50,57 @@ def test_ac10_5_duplicate_teacher_email_is_a_conflict(learner: TestClient) -> No
 
     assert {duplicate.status_code, renamed.status_code} == {409}
     assert duplicate.json()["error"]["code"] == "teacher_exists"
+
+
+def race(container: Container, *jobs: Callable[[Session], object]) -> list[str]:
+    barrier = threading.Barrier(len(jobs))
+    outcomes: list[str] = []
+
+    def run(job: Callable[[Session], object]) -> None:
+        with container.session_factory() as session:
+            barrier.wait()
+            try:
+                job(session)
+                outcomes.append("saved")
+            except ApiError as error:
+                outcomes.append(error.code.value)
+
+    threads = [threading.Thread(target=run, args=(job,)) for job in jobs]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    return sorted(outcomes)
+
+
+def learner_id(db: Session) -> uuid.UUID:
+    return uuid.UUID(str(db.scalar(text("SELECT id FROM users"))))
+
+
+@pytest.mark.usefixtures("learner")
+def test_ac10_5_parallel_duplicate_add_is_a_conflict(
+    container: Container, db: Session, clock: FixedClock
+) -> None:
+    owner = learner_id(db)
+
+    def add_lan(session: Session) -> object:
+        return account.add_teacher(session, owner, TeacherIn(**LAN), clock.now())
+
+    assert race(container, add_lan, add_lan) == ["saved", "teacher_exists"]
+
+
+def test_ac10_5_parallel_rename_onto_the_same_email_is_a_conflict(
+    learner: TestClient, container: Container, db: Session
+) -> None:
+    owner = learner_id(db)
+    ids = [uuid.UUID(add(learner, {"name": name, "email": f"{name}@example.com"})["id"]) for name in "ab"]
+
+    def rename(teacher_id: uuid.UUID) -> Callable[[Session], object]:
+        return lambda session: account.update_teacher(
+            session, owner, teacher_id, TeacherUpdate(email=LAN["email"])
+        )
+
+    assert race(container, *(rename(teacher_id) for teacher_id in ids)) == ["saved", "teacher_exists"]
 
 
 def test_ac10_5_adr009_teachers_of_another_user_are_not_found(

@@ -1,11 +1,14 @@
 import math
 import uuid
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from psycopg.errors import UniqueViolation
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError, ErrorCode
@@ -32,6 +35,7 @@ CONSENT_VERSION = "draft-0"
 DELETION_GRACE = timedelta(days=30)
 REMINDER_LEAD = timedelta(days=7)
 LAST_STEP = 3
+TEACHER_EMAIL_KEY = "uq_teachers_user_id_email"
 STEP_DEFAULTS: dict[int, dict[str, Any]] = {
     1: {"explanation_lang": meta.DEFAULTS.explanation_lang, "role": meta.DEFAULTS.role, "role_other": None},
     2: {"goal": meta.DEFAULTS.goal},
@@ -107,15 +111,21 @@ def list_teachers(db: Session, user_id: uuid.UUID) -> list[TeacherOut]:
     return [TeacherOut.model_validate(teacher) for teacher in repo.list_teachers(db, user_id)]
 
 
-def _ensure_free_email(db: Session, user_id: uuid.UUID, email: str, teacher_id: uuid.UUID | None) -> None:
-    if repo.teacher_email_taken(db, user_id, email, teacher_id):
-        raise ApiError(409, ErrorCode.TEACHER_EXISTS, "a teacher with this email exists")
+@contextmanager
+def _committed_teacher(db: Session) -> Iterator[None]:
+    try:
+        yield
+        db.commit()
+    except IntegrityError as error:
+        db.rollback()
+        if isinstance(error.orig, UniqueViolation) and error.orig.diag.constraint_name == TEACHER_EMAIL_KEY:
+            raise ApiError(409, ErrorCode.TEACHER_EXISTS, "a teacher with this email exists") from error
+        raise
 
 
 def add_teacher(db: Session, user_id: uuid.UUID, data: TeacherIn, now: datetime) -> TeacherOut:
-    _ensure_free_email(db, user_id, data.email, None)
-    teacher = repo.add_teacher(db, user_id, data.name, data.email, now)
-    db.commit()
+    with _committed_teacher(db):
+        teacher = repo.add_teacher(db, user_id, data.name, data.email, now)
     return TeacherOut.model_validate(teacher)
 
 
@@ -127,12 +137,9 @@ def update_teacher(db: Session, user_id: uuid.UUID, teacher_id: uuid.UUID, data:
     teacher = repo.get_teacher(db, user_id, teacher_id)
     if teacher is None:
         raise _teacher_not_found()
-    if data.email is not None:
-        _ensure_free_email(db, user_id, data.email, teacher_id)
-        teacher.email = data.email
-    if data.name is not None:
-        teacher.name = data.name
-    db.commit()
+    with _committed_teacher(db):
+        teacher.email = data.email or teacher.email
+        teacher.name = data.name or teacher.name
     return TeacherOut.model_validate(teacher)
 
 
