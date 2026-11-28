@@ -8,9 +8,12 @@ from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.runtime.migration import MigrationContext
 from alembic.script import ScriptDirectory
-from sqlalchemy import Engine, create_engine, make_url, text
+from sqlalchemy import Engine, create_engine, func, insert, make_url, text, update
+from sqlalchemy.exc import IntegrityError
 
 from app.models import metadata
+from app.modules.content import models as content_models
+from app.modules.meta import service as meta
 from tests.support import TEST_DATABASE_URL, alembic_config, public_tables
 
 FILE_NAME = re.compile(r"^\d{8}_\d{4}_[a-z0-9_]+\.py$")
@@ -44,6 +47,48 @@ def test_m3_models_and_migrations_do_not_drift(engine: Engine) -> None:
     with engine.connect() as connection:
         context = MigrationContext.configure(connection, opts={"compare_type": True})
         assert compare_metadata(context, metadata) == []
+
+
+def option_columns() -> list[tuple[str, str, object]]:
+    settings = [
+        ("user_settings", column, value)
+        for column, options in meta.SETTING_OPTIONS.items()
+        for value in options
+    ]
+    return [*settings, *(("content_levels", "status", status) for status in content_models.STATUSES)]
+
+
+def test_m3_every_option_value_passes_the_migrated_checks(engine: Engine) -> None:
+    tables = metadata.tables
+    with engine.connect() as connection:
+        user_id = connection.scalar(
+            insert(tables["users"])
+            .values(email="minh.tran@example.com", consent_at=func.now(), consent_version="test")
+            .returning(tables["users"].c.id)
+        )
+        connection.execute(insert(tables["user_settings"]).values(user_id=user_id))
+        pack = {
+            "pack": "software",
+            "version": "0",
+            "status": "draft",
+            "loaded_at": func.now(),
+            "manifest": {},
+        }
+        connection.execute(insert(tables["content_packs"]).values(pack))
+        level = {"id": "A1", "pack": "software", "order": 1, "status": "draft", "version": 1, "body": {}}
+        connection.execute(insert(tables["content_levels"]).values(level))
+        rejected = []
+        for table, column, value in option_columns():
+            savepoint = connection.begin_nested()
+            try:
+                connection.execute(update(tables[table]).values({column: value}))
+                savepoint.commit()
+            except IntegrityError:
+                savepoint.rollback()
+                rejected.append((table, column, value))
+        connection.rollback()
+
+    assert rejected == []
 
 
 def test_m6_every_constraint_and_index_has_a_conventional_name(engine: Engine) -> None:

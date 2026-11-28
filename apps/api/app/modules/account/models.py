@@ -45,17 +45,9 @@ class User(IdMixin, CreatedAtMixin, Base):
 
 class UserSettings(CreatedAtMixin, Base):
     __tablename__ = "user_settings"
-    __table_args__ = (
-        CheckConstraint(meta.sql_in("explanation_lang", meta.LANGUAGE_IDS), name="explanation_lang"),
-        CheckConstraint(meta.sql_in("industry", meta.INDUSTRIES), name="industry"),
-        CheckConstraint(meta.sql_in("role", meta.ROLES), name="role"),
-        CheckConstraint(meta.sql_in("goal", meta.GOALS), name="goal"),
-        CheckConstraint(meta.sql_in("session_minutes", meta.SESSION_MINUTES), name="session_minutes"),
-        CheckConstraint(meta.sql_in("reminder_time", meta.REMINDER_TIMES), name="reminder_time"),
-        CheckConstraint(
-            meta.sql_in("new_phrases_per_day", meta.NEW_PHRASES_PER_DAY), name="new_phrases_per_day"
-        ),
-        CheckConstraint(meta.sql_in("appearance", meta.APPEARANCES), name="appearance"),
+    __table_args__ = tuple(
+        CheckConstraint(meta.sql_in(column, options), name=column)
+        for column, options in meta.SETTING_OPTIONS.items()
     )
 
     user_id: Mapped[uuid.UUID] = mapped_column(user_fk(), primary_key=True)

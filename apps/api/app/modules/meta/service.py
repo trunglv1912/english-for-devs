@@ -18,6 +18,16 @@ REMINDER_TIMES = ("20:30", "21:00", "21:30", None)
 NEW_PHRASES_PER_DAY = (5, 10, 20)
 
 LANGUAGE_IDS = tuple(language.id for language in LANGUAGES)
+SETTING_OPTIONS: dict[str, tuple[object, ...]] = {
+    "explanation_lang": LANGUAGE_IDS,
+    "industry": INDUSTRIES,
+    "role": ROLES,
+    "goal": GOALS,
+    "session_minutes": SESSION_MINUTES,
+    "reminder_time": REMINDER_TIMES,
+    "new_phrases_per_day": NEW_PHRASES_PER_DAY,
+    "appearance": APPEARANCES,
+}
 
 DEFAULTS = Defaults(
     explanation_lang="vi",
