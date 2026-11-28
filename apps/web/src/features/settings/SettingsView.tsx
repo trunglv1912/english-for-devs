@@ -2,13 +2,12 @@
 
 import { Segmented } from "@/components/Choice/Choice";
 import { SelectField } from "@/components/Field/Field";
-import { Loading } from "@/components/Status/Status";
-import { useOptions, type Me, type Options } from "@/platform/api/queries";
+import type { Me, Options } from "@/platform/api/queries";
 import { t } from "@/platform/copy";
 import { applyAppearance, isAppearance } from "@/platform/theme";
 import { keyedChoices, languageChoices, minuteChoices, reminderChoices, reminderValue, NO_REMINDER } from "@/features/session/options";
 import { AppPage } from "@/features/session/AppPage";
-import { PageError } from "@/features/session/SessionGate";
+import { OptionsGate } from "@/features/session/OptionsGate";
 import { AccountSection } from "@/features/settings/AccountSection";
 import { PrivacySection } from "@/features/settings/PrivacySection";
 import { TeachersSection } from "@/features/settings/TeachersSection";
@@ -22,18 +21,11 @@ export function SettingsView() {
       {(me) => (
         <>
           <h1 className={styles.title}>{t("settings.title")}</h1>
-          <SettingsSections me={me} />
+          <OptionsGate>{(options) => <SettingsForm me={me} options={options} />}</OptionsGate>
         </>
       )}
     </AppPage>
   );
-}
-
-function SettingsSections({ me }: { me: Me }) {
-  const options = useOptions();
-  if (options.isError) return <PageError onRetry={() => void options.refetch()} />;
-  if (!options.data) return <Loading label={t("common.loading")} />;
-  return <SettingsForm me={me} options={options.data} />;
 }
 
 export function SettingsForm({ me, options }: { me: Me; options: Options }) {

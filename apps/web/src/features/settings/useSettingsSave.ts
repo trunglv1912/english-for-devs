@@ -2,21 +2,23 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api, call, type Schemas } from "@/platform/api/client";
 import { queryKeys, type Me } from "@/platform/api/queries";
-import { t, type CopyKey } from "@/platform/copy";
+import { t, type CopyKey, type CopyVars } from "@/platform/copy";
 
 export type SectionId = "language" | "work" | "session" | "teachers" | "privacy" | "account";
 export type SectionStatus = { section: SectionId; text: string; tone: "success" | "error" } | null;
 type Settings = Me["settings"];
 type Patch = Partial<Settings> & Schemas["SettingsUpdate"];
 
-export function useStatus() {
+export type Say = (section: SectionId, key: CopyKey, tone?: "success" | "error", vars?: CopyVars) => void;
+
+export function useStatus(): { status: SectionStatus; say: Say } {
   const [status, setStatus] = useState<SectionStatus>(null);
-  const say = (section: SectionId, key: CopyKey, tone: "success" | "error" = "success", vars = {}) =>
+  const say: Say = (section, key, tone = "success", vars = {}) =>
     setStatus({ section, text: t(key, vars), tone });
   return { status, say };
 }
 
-export function useSettingsSave(initial: Settings, say: ReturnType<typeof useStatus>["say"]) {
+export function useSettingsSave(initial: Settings, say: Say) {
   const queryClient = useQueryClient();
   const [settings, setSettings] = useState(initial);
   const mutation = useMutation({

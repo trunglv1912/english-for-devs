@@ -1,16 +1,10 @@
 import type { ReactNode } from "react";
 import styles from "./Card.module.css";
 
-type CardProps = { children: ReactNode; labelledBy?: string; tone?: "default" | "attention"; as?: "section" | "div" };
-
-export function Card({ children, labelledBy, tone = "default", as: Tag = "section" }: CardProps) {
+export function Card({ children, labelledBy }: { children: ReactNode; labelledBy?: string }) {
   return (
-    <Tag aria-labelledby={labelledBy} className={`${styles.card} ${tone === "attention" ? styles.attention : ""}`}>
+    <section aria-labelledby={labelledBy} className={styles.card}>
       {children}
-    </Tag>
+    </section>
   );
-}
-
-export function Stack({ children, gap = "md" }: { children: ReactNode; gap?: "sm" | "md" | "lg" }) {
-  return <div className={`${styles.stack} ${styles[gap]}`}>{children}</div>;
 }

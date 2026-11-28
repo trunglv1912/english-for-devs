@@ -23,10 +23,10 @@ export function PageError({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-type SessionGateProps = { page: Exclude<PageKind, "guest">; hold?: boolean; children: (me: Me) => ReactNode };
+type SessionGateProps = { page: Exclude<PageKind, "guest">; children: (me: Me) => ReactNode };
 
-export function SessionGate({ page, hold = false, children }: SessionGateProps) {
-  const { me, state, redirecting } = useSession(page, hold);
+export function SessionGate({ page, children }: SessionGateProps) {
+  const { me, state, redirecting } = useSession(page);
   if (state.status === "error") {
     return (
       <CenteredPage>

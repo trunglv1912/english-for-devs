@@ -5,10 +5,9 @@ import type { Me } from "@/platform/api/queries";
 import { t } from "@/platform/copy";
 import { leaveToSignIn } from "@/platform/navigation";
 import { Section } from "@/features/settings/Section";
-import type { SectionStatus, useStatus } from "@/features/settings/useSettingsSave";
+import type { Say, SectionStatus } from "@/features/settings/useSettingsSave";
 import styles from "./settings.module.css";
 
-type Say = ReturnType<typeof useStatus>["say"];
 
 export function AccountSection({ me, status, say }: { me: Me; status: SectionStatus; say: Say }) {
   const signOut = useMutation({

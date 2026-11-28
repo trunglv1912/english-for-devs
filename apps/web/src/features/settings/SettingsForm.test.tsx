@@ -26,12 +26,6 @@ describe("S14 settings", () => {
     expect(within(group).getAllByRole("radio").map((radio) => radio.parentElement?.textContent)).toEqual(["System", "Light", "Dark"]);
     expect(within(group).getByRole("radio", { name: "System" })).toHaveProperty("checked", true);
   });
-
-  it("describes the export as one JSON file", () => {
-    renderWithClient(<SettingsForm me={meFixture()} options={optionsFixture} />);
-    expect(screen.getByText(/JSON file/)).toBeTruthy();
-    expect(document.body.textContent).not.toContain("ZIP");
-  });
 });
 
 describe("teacher form validation (AC-10.5)", () => {

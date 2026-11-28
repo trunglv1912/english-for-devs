@@ -7,13 +7,14 @@ import { Button } from "@/components/Button/Button";
 import { RadioCards } from "@/components/Choice/Choice";
 import { SelectField, TextField } from "@/components/Field/Field";
 import { CenteredPage } from "@/components/Page/Page";
-import { Loading, LiveRegion } from "@/components/Status/Status";
+import { LiveRegion } from "@/components/Status/Status";
 import { api, call, stepTag, type Schemas } from "@/platform/api/client";
-import { queryKeys, useOptions, type Me, type Options } from "@/platform/api/queries";
+import { queryKeys, type Me, type Options } from "@/platform/api/queries";
 import { t, tOr, type CopyKey } from "@/platform/copy";
 import { useFocusOnChange } from "@/platform/effects";
 import { keyedChoices, languageChoices, minuteChoices, reminderChoices, reminderValue, NO_REMINDER } from "@/features/session/options";
-import { PageError, SessionGate } from "@/features/session/SessionGate";
+import { OptionsGate } from "@/features/session/OptionsGate";
+import { SessionGate } from "@/features/session/SessionGate";
 import styles from "./onboarding.module.css";
 
 type StepBody = Schemas["AboutYouStep"] | Schemas["GoalStep"] | Schemas["SessionStep"];
@@ -63,26 +64,15 @@ export function readySummary(options: Options, answers: Answers): string {
 }
 
 export function OnboardingView() {
-  return <SessionGate page="onboarding">{(me) => <OnboardingLoader me={me} />}</SessionGate>;
-}
-
-function OnboardingLoader({ me }: { me: Me }) {
-  const options = useOptions();
-  if (options.isError) {
-    return (
-      <CenteredPage width="wide">
-        <PageError onRetry={() => void options.refetch()} />
-      </CenteredPage>
-    );
-  }
-  if (!options.data) {
-    return (
-      <CenteredPage width="wide">
-        <Loading label={t("common.loading")} />
-      </CenteredPage>
-    );
-  }
-  return <OnboardingFlow me={me} options={options.data} />;
+  return (
+    <SessionGate page="onboarding">
+      {(me) => (
+        <OptionsGate frame={(content) => <CenteredPage width="wide">{content}</CenteredPage>}>
+          {(options) => <OnboardingFlow me={me} options={options} />}
+        </OptionsGate>
+      )}
+    </SessionGate>
+  );
 }
 
 function clampStep(step: number): 1 | 2 | 3 {

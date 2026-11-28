@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from "react";
+import type { ReactNode } from "react";
 import { Brand } from "@/components/Brand/Brand";
 import styles from "./Page.module.css";
 
@@ -15,30 +15,6 @@ export function CenteredPage({ width = "narrow", aside, footer, children }: Cent
         {children}
         {footer}
       </main>
-    </div>
-  );
-}
-
-export function Heading({
-  id,
-  title,
-  subtitle,
-  headingRef,
-  level = 1,
-}: {
-  id?: string;
-  title: string;
-  subtitle?: ReactNode;
-  headingRef?: Ref<HTMLHeadingElement>;
-  level?: 1 | 2;
-}) {
-  const Tag = level === 1 ? "h1" : "h2";
-  return (
-    <div className={styles.heading}>
-      <Tag id={id} ref={headingRef} tabIndex={headingRef ? -1 : undefined} className={styles.title}>
-        {title}
-      </Tag>
-      {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
     </div>
   );
 }

@@ -9,10 +9,9 @@ import { t } from "@/platform/copy";
 import { emailProblem } from "@/features/auth/emailTypo";
 import { PageError } from "@/features/session/SessionGate";
 import { Section } from "@/features/settings/Section";
-import type { SectionStatus, useStatus } from "@/features/settings/useSettingsSave";
+import type { Say, SectionStatus } from "@/features/settings/useSettingsSave";
 import styles from "./settings.module.css";
 
-type Say = ReturnType<typeof useStatus>["say"];
 type Draft = { name: string; email: string };
 const MAX_NAME = 80;
 

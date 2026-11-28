@@ -7,10 +7,9 @@ import { t } from "@/platform/copy";
 import { useDialog } from "@/platform/dialog";
 import { saveJson } from "@/platform/download";
 import { Section } from "@/features/settings/Section";
-import type { SectionStatus, useStatus } from "@/features/settings/useSettingsSave";
+import type { Say, SectionStatus } from "@/features/settings/useSettingsSave";
 import styles from "./settings.module.css";
 
-type Say = ReturnType<typeof useStatus>["say"];
 
 async function downloadExport(): Promise<void> {
   const data = await call(api.GET("/api/me/export"));

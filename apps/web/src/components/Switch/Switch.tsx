@@ -1,9 +1,9 @@
 import { useId } from "react";
 import styles from "./Switch.module.css";
 
-type SwitchProps = { label: string; hint?: string; checked: boolean; onChange: (checked: boolean) => void; disabled?: boolean };
+type SwitchProps = { label: string; hint?: string; checked: boolean; onChange: (checked: boolean) => void };
 
-export function Switch({ label, hint, checked, onChange, disabled = false }: SwitchProps) {
+export function Switch({ label, hint, checked, onChange }: SwitchProps) {
   const id = useId();
   return (
     <div className={styles.row}>
@@ -23,7 +23,6 @@ export function Switch({ label, hint, checked, onChange, disabled = false }: Swi
           type="checkbox"
           role="switch"
           checked={checked}
-          disabled={disabled}
           aria-describedby={hint ? `${id}-hint` : undefined}
           onChange={(event) => onChange(event.target.checked)}
           className={styles.input}
