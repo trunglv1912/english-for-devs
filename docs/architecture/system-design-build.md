@@ -77,7 +77,7 @@ same commands later (ADR-010).
 | Lambda cold start vs NFR-01 | No work at import time; `/api/health` without a database call for a warm-up ping | First deploy: measure |
 | One database connection per Lambda (ADR-009) | Sync sessions, short transactions | Streaming AI responses (P2) |
 | Supabase pause after 7 idle days | Daily keep-alive (planned with ADR-010) | Deploy |
-| Email delivery failure | Outbox retries with backoff at each drain (a request, `drain-outbox`, `cleanup` or `purge`); token mail is dropped after 15 minutes; "Resend" in the UI after 30 s | SES bounce handling (P3) |
+| Email delivery failure | Outbox retries with backoff at each drain (a request, `drain-outbox`, `cleanup` or `purge`); token mail is dropped after 15 minutes; a drain runs until nothing is due and a bad row fails alone; "Resend" in the UI after 30 s | SES bounce handling (P3) |
 | Growth to 10x users | Stateless API scales out; rate-limit and session tables are indexed by hash | 400 MB database (ADR-009) |
 
 ## Verification
