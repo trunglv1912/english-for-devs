@@ -7,14 +7,19 @@ description: Branching, Conventional Commits, PR title and body format, and the 
 
 ## Branches
 
-- Default branch `main`. Nobody pushes to it; the owner merges PRs (squash).
-- Branch names: `<type>/<short-slug>` or `<phase>-<slug>` (`feat/signin-typo-hint`, `p0-api`).
+- Default branch `main`, protected: changes land only through a PR with green checks; squash merge only;
+  linear history; no force pushes. The owner merges.
+- Names, checked by `scripts/lint/commit_msg.py --branch` (pre-push hook and CI): `<type>/<short-slug>`
+  with a commit type (`feat/signin-typo-hint`, `fix/session-expiry`) or `p<0-4>-<slug>` for roadmap phase
+  work (`p0-api`).
 - One lane per PR (API, web, tooling, docs). A change that needs two lanes is two stacked PRs, lower
   layer first. Aim for a diff a person can review in 15 minutes.
+- Short-lived: rebase on `main` before review; delete the branch after merge.
 
 ## Commits
 
-`type(scope): subject`, checked by `scripts/lint/commit_msg.py` (pre-commit `commit-msg`).
+`type(scope): subject`, checked by `scripts/lint/commit_msg.py` (`commit-msg` hook; CI job `commits` checks
+every commit and the PR title). `make setup` installs the hooks.
 
 | Part | Rule |
 | --- | --- |
