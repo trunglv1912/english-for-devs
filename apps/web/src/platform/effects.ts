@@ -68,6 +68,26 @@ export function useTimezoneSync(saved: string | undefined, send: (timezone: stri
   }, [saved, send]);
 }
 
+export function useFocusAfterRender(): (id: string) => void {
+  const pending = useRef<string | null>(null);
+  useEffect(() => {
+    if (!pending.current) return;
+    document.getElementById(pending.current)?.focus();
+    pending.current = null;
+  });
+  return (id) => {
+    pending.current = id;
+  };
+}
+
+export function useFocusOnMount<T extends HTMLElement>(): RefObject<T | null> {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    ref.current?.focus();
+  }, []);
+  return ref;
+}
+
 export function useAppearance(appearance: string | undefined): void {
   useEffect(() => {
     if (isAppearance(appearance)) applyAppearance(appearance);

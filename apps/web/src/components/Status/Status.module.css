@@ -1,6 +1,7 @@
 .live {
   min-height: 1lh;
   font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
 .live:empty {

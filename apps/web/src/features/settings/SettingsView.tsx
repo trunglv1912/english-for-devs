@@ -28,7 +28,7 @@ export function SettingsView() {
 }
 
 export function SettingsForm({ me, options }: { me: Me; options: Options }) {
-  const { status, say } = useStatus();
+  const { status, say, clear } = useStatus();
   const save = useSettingsSave(say);
   const settings = me.settings;
   const appearanceChoices = keyedChoices(options.appearances);
@@ -102,7 +102,7 @@ export function SettingsForm({ me, options }: { me: Me; options: Options }) {
         />
       </Section>
 
-      <TeachersSection status={status} say={say} />
+      <TeachersSection status={status} say={say} clear={clear} />
       <PrivacySection keepOriginal={settings.keep_original} status={status} say={say} onKeepOriginal={(keep_original) => save("privacy", { keep_original })} />
       <AccountSection me={me} status={status} say={say} />
     </>

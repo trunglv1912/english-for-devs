@@ -47,10 +47,14 @@ export function suggestEmail(email: string): TypoSuggestion | null {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export type EmailProblem = "required" | "invalid" | null;
+// WHY: the API validates with email-validator, which rejects addresses over 254 characters; openapi.json carries no maxLength.
+export const MAX_EMAIL = 254;
+
+export type EmailProblem = "required" | "invalid" | "tooLong" | null;
 
 export function emailProblem(email: string): EmailProblem {
   const value = email.trim();
   if (!value) return "required";
+  if (value.length > MAX_EMAIL) return "tooLong";
   return EMAIL.test(value) ? null : "invalid";
 }

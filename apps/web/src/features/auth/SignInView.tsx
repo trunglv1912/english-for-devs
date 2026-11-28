@@ -14,7 +14,11 @@ import { useSendLink } from "@/features/auth/useSendLink";
 import { useSession } from "@/features/session/useSession";
 import styles from "./auth.module.css";
 
-const PROBLEM_COPY = { required: "auth.signIn.emailRequired", invalid: "auth.signIn.emailInvalid" } as const;
+const PROBLEM_COPY = {
+  required: "auth.signIn.emailRequired",
+  invalid: "auth.signIn.emailInvalid",
+  tooLong: "auth.signIn.emailTooLong",
+} as const;
 
 export function SignInView({ expired: expiredParam }: { expired: boolean }) {
   useSession("guest");

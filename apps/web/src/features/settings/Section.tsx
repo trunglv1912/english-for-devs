@@ -20,7 +20,7 @@ export function Section({
   const own = status?.section === id ? status : null;
   return (
     <section aria-labelledby={`${id}-title`} className={styles.section}>
-      <h2 id={`${id}-title`} className={styles.sectionTitle}>
+      <h2 id={`${id}-title`} tabIndex={-1} className={styles.sectionTitle}>
         {t(title)}
       </h2>
       {hint && <p className={styles.sectionHint}>{t(hint)}</p>}

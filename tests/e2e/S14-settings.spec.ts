@@ -58,6 +58,15 @@ test.describe("S14 settings", () => {
     await teachers.getByRole("button", { name: "Remove teacher" }).click();
     await expect(teachers.getByRole("status")).toHaveText("Lan Pham can no longer see your work.");
     await expect(teachers.getByText("lan.pham+new@example.com")).toHaveCount(0);
+
+    const longName = "Nguyễn".repeat(13);
+    await teachers.getByRole("button", { name: "Add teacher" }).click();
+    await expect(teachers.getByLabel("Name")).toBeFocused();
+    await teachers.getByLabel("Name").fill(longName);
+    await teachers.getByLabel("Email").fill("lan.pham@example.com");
+    await teachers.getByRole("button", { name: "Save" }).click();
+    await expect(teachers.getByRole("status")).toHaveText(`${longName} added.`);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
   test("data download is one JSON file and keep original is off (AC-10.4)", async ({ page }) => {

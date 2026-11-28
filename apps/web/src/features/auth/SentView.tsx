@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/Button/Button";
 import { LiveRegion } from "@/components/Status/Status";
 import { t, tRich } from "@/platform/copy";
-import { useCountdown, useFocusOnChange } from "@/platform/effects";
+import { useCountdown, useFocusOnMount } from "@/platform/effects";
 import { useSendLink } from "@/features/auth/useSendLink";
 import styles from "./auth.module.css";
 
@@ -14,7 +14,7 @@ export function SentView({ email, onChangeEmail }: SentViewProps) {
   const [sends, setSends] = useState(0);
   const left = useCountdown(RESEND_AFTER_SECONDS, sends);
   const resend = useSendLink();
-  const headingRef = useFocusOnChange<HTMLHeadingElement>(email);
+  const headingRef = useFocusOnMount<HTMLHeadingElement>();
   const status = resend.isError ? t("auth.signIn.networkError") : resend.isSuccess && sends > 0 ? t("auth.sent.resent") : "";
 
   return (

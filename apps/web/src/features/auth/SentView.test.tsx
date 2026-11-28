@@ -30,6 +30,11 @@ describe("A6 resend timer", () => {
     expect(ready).toHaveProperty("disabled", false);
   });
 
+  it("moves focus to the heading when it replaces the form", () => {
+    renderWithClient(<SentView email="minh.tran@example.com" />);
+    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Check your inbox" }));
+  });
+
   it("shows where the link went without asking for this device (A2)", () => {
     renderWithClient(<SentView email="minh.tran@example.com" />);
     expect(screen.getByRole("heading", { name: "Check your inbox" })).toBeTruthy();
