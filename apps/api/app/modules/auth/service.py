@@ -87,8 +87,8 @@ def request_link(db: Session, hash_key: str, origin: str, email: str, ip: str, n
     db.commit()
 
 
-def preview_link(db: Session, token: str, now: datetime) -> PreviewOut:
-    row = repo.find_token(db, hash_token(token), "sign_in")
+def preview_link(db: Session, token: str, purpose: Purpose, now: datetime) -> PreviewOut:
+    row = repo.find_token(db, hash_token(token), purpose)
     if row and row.used_at is None and row.expires_at > now:
         return PreviewOut(email=row.email)
     raise link_invalid(email=row.email if row and row.created_at > now - PREVIEW_WINDOW else None)

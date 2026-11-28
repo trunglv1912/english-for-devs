@@ -14,7 +14,7 @@ from app.adapters.memory.fakes import FixedClock, MemorySender
 from app.core.config import Settings
 from app.core.container import Container
 from app.modules.account import service as account
-from tests.support import EMAIL, OTHER_EMAIL, last_token, request_link, sign_in
+from tests.support import EMAIL, OTHER_EMAIL, allowlist, last_token, request_link, sign_in
 
 Purge = Callable[[], dict[str, int]]
 
@@ -152,6 +152,43 @@ def test_ac10_13_cancelled_deletion_is_never_purged(
     clock.advance(timedelta(days=31))
 
     assert purge() == {"reminded": 0, "purged": 0, "sent": 0}
+
+
+def preview_deletion(client: TestClient, token: str) -> tuple[int, dict[str, object]]:
+    response = client.post("/api/me/deletion/confirm/preview", json={"token": token})
+    return response.status_code, response.json()
+
+
+def test_a1_ac10_11_deletion_preview_shows_the_account_and_never_consumes(
+    learner: TestClient, other_client: TestClient, sender: MemorySender
+) -> None:
+    token = request_deletion(learner, sender)
+
+    for _ in range(2):
+        assert preview_deletion(other_client, token) == (200, {"email": EMAIL, "state": "valid"})
+    assert learner.get("/api/me").json()["deletion"] is None
+    confirm_deletion(other_client, token)
+
+
+def test_a3_ac10_11_dead_deletion_link_is_link_invalid(
+    learner: TestClient, other_client: TestClient, sender: MemorySender, clock: FixedClock
+) -> None:
+    used = request_deletion(learner, sender)
+    expired = request_deletion(learner, sender)
+    confirm_deletion(other_client, used)
+    clock.advance(timedelta(minutes=16))
+    invalid = {"error": {"code": "link_invalid", "message": "link expired, used or unknown"}, "email": EMAIL}
+
+    assert preview_deletion(other_client, used) == (410, invalid)
+    assert preview_deletion(other_client, expired) == (410, invalid)
+    assert preview_deletion(other_client, "unknown-token") == (410, {**invalid, "email": None})
+
+
+def test_sign_in_token_has_no_deletion_preview(client: TestClient, db: Session, sender: MemorySender) -> None:
+    allowlist(db)
+    request_link(client)
+
+    assert preview_deletion(client, last_token(sender))[0] == 410
 
 
 def test_deletion_token_cannot_sign_in(learner: TestClient, sender: MemorySender) -> None:

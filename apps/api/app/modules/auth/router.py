@@ -34,7 +34,7 @@ def request_link(
     "/auth/confirm/preview", operation_id="previewSignInLink", responses={410: {"model": LinkInvalidOut}}
 )
 def preview_link(body: TokenIn, db: DbDep, clock: ClockDep) -> PreviewOut:
-    return service.preview_link(db, body.token, clock.now())
+    return service.preview_link(db, body.token, "sign_in", clock.now())
 
 
 @router.post("/auth/confirm", operation_id="confirmSignInLink", responses=LINK_GONE)
@@ -71,6 +71,15 @@ def request_deletion(
     service.request_deletion(db, settings.origin, principal.user_id, clock.now())
     drain()
     return OkOut()
+
+
+@router.post(
+    "/me/deletion/confirm/preview",
+    operation_id="previewAccountDeletion",
+    responses={410: {"model": LinkInvalidOut}},
+)
+def preview_deletion(body: TokenIn, db: DbDep, clock: ClockDep) -> PreviewOut:
+    return service.preview_link(db, body.token, "delete_account", clock.now())
 
 
 @router.post("/me/deletion/confirm", operation_id="confirmAccountDeletion", responses=LINK_GONE)
