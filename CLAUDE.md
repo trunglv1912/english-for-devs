@@ -68,7 +68,7 @@ Trust comes from the environment, in this order (CY, 2026-11-28):
 
 Small PRs, one lane each, Conventional Commits with IDs in the body, tests with the change, review by the verify agents before the owner. Be concise in code, docs and messages. Keep `docs/architecture/` (architecture, system design, tech stack, database, business rules) true in the same PR that changes the behaviour.
 
-`make check` must pass before a PR. Never deploy, merge a PR, push to `main` or touch secret values: prepare the command, the owner runs it (the guard hook in `.claude/hooks/guard.py` blocks these).
+`make check` must pass before a PR. Never deploy, push to `main` or touch secret values: prepare the command, the owner runs it (the guard hook in `.claude/hooks/guard.py` blocks these). A PR is squash-merged only by the orchestrator, and only when CI is green and the review gate in `/efd-review` has passed (CY, 2026-11-28).
 
 ## Agent team (efd-team)
 
@@ -85,5 +85,7 @@ The main session orchestrates: it talks to the owner, writes specs and ADRs from
 | `security-reviewer` | Verify | fable | Auth, sessions, authorization, privacy, injection, supply chain; read-only |
 | `design-reviewer` | Verify | fable | Screens vs boards, DS tokens, copy rules; read-only |
 | `code-simplifier` | Verify | fable | Needless complexity; read-only |
+| `business-analyst` | Verify | fable | Stories, AC, business rules and scenarios from the product's view; read-only |
+| `qa` | Verify | fable | Tests the flows as a learner in a browser at 390 and 1280 px; never edits |
 
 The orchestrator owns `README.md`, `CLAUDE.md`, `.claude/**`, `docs/**` (repo docs only) and `content/**`. An `ai-engineer` joins at P2. Build agents work in their own worktrees on disjoint paths; verify agents never edit.

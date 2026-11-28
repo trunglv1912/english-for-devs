@@ -14,8 +14,8 @@ Target: `$ARGUMENTS` (ask if empty).
 2. **Merge.** One small PR per lane, stacked. A conflict means an agent left its lane: stop and show the
    owner. Re-run `make check`.
 3. **Docs (you).** Update the repo docs the change made untrue. Never edit a mirror or `design/**`.
-4. **Verify (parallel).** `e2e`, `reviewer`, `security-reviewer`, `code-simplifier`, plus `design-reviewer`
-   when `apps/web/**` changed, each with the IDs and `git diff --name-only main...HEAD`.
+4. **Verify (parallel).** `e2e`, `reviewer`, `security-reviewer`, `code-simplifier`, `business-analyst`,
+   plus `qa` and `design-reviewer` when `apps/web/**` changed, each with the IDs and `git diff --name-only main...HEAD`.
 5. **Fix loop (max 2 rounds).** Critical/High findings, bugs and new e2e failures go back to the owning
    agent. A finding that can recur becomes a lint rule or a test, not a sentence in a prompt. Medium/Low are
    listed for the owner.
