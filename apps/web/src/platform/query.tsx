@@ -1,9 +1,12 @@
 "use client";
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { notifyManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useRef, useState, type ReactNode } from "react";
 import { ApiError } from "@/platform/api/client";
 import { usePageRestore } from "@/platform/effects";
+
+// WHY: optimistic cache writes must reach controlled inputs before the browser paints, or a tapped radio or switch flips back for a frame.
+notifyManager.setScheduler(queueMicrotask);
 
 function retryable(failures: number, error: unknown): boolean {
   const clientError = error instanceof ApiError && error.status >= 400 && error.status < 500;

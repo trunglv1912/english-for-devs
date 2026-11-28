@@ -95,7 +95,8 @@ export function OnboardingFlow({ me, options }: { me: Me; options: Options }) {
     if (step === 4) return;
     save.mutate(stepBody(step, answers, skip), {
       onSuccess: (saved) => {
-        queryClient.setQueryData<Me>(queryKeys.me, saved);
+        // WHY: a finished onboarding in the cache would make the onboarding gate leave before the ready screen; Start reloads it.
+        if (!saved.onboarding.done) queryClient.setQueryData<Me>(queryKeys.me, saved);
         const kept = answersFrom(saved.settings);
         if (step === 1) set({ explanation_lang: kept.explanation_lang, role: kept.role, role_other: kept.role_other });
         if (step === 2) set({ goal: kept.goal });

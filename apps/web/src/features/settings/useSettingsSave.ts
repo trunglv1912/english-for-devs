@@ -42,7 +42,6 @@ export function useSettingsSave(say: Say) {
 
   return (section: SectionId, patch: Patch) => {
     const me = queryClient.getQueryData<Me>(queryKeys.me);
-    void queryClient.cancelQueries({ queryKey: queryKeys.me });
     merge(patch);
     mutation.mutate({ section, patch, previous: me ? pick(me.settings, patch) : {} });
   };
