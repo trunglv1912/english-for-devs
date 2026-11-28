@@ -35,7 +35,7 @@ def _content(template: str, payload: dict[str, str], product: str) -> Content:
                 subject=f"{product} is not open yet",
                 preview="It's invite-only for now.",
                 heading="Not open yet",
-                body=f"{product} is invite-only for now. We'll write when it opens to more people.",
+                body=f"Sign-up to {product} is by invitation for now.",
                 footer="Didn't ask to sign in? Ignore this email.",
             )
         case "email.deleteConfirm":

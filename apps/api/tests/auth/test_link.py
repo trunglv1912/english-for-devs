@@ -90,11 +90,13 @@ def test_ac10_9_a7_right_template_is_queued(
     assert [mail.to for mail in sender.sent] == [EMAIL]
 
 
-def test_a7_waitlist_email_has_no_link(client: TestClient, sender: MemorySender) -> None:
+def test_a7_waitlist_email_has_no_link_and_no_promise(client: TestClient, sender: MemorySender) -> None:
     client.post("/api/auth/link", json={"email": EMAIL})
 
-    assert "?t=" not in sender.sent[0].text
-    assert "invite-only" in sender.sent[0].text
+    mail = sender.sent[0]
+    assert "?t=" not in mail.text
+    assert "by invitation for now" in mail.text
+    assert "write" not in f"{mail.text} {mail.html}"
 
 
 def test_a4_limit_per_email_same_response_and_no_mail(
