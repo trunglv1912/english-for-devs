@@ -1,51 +1,39 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, ButtonLink } from "@/components/Button/Button";
 import { Card } from "@/components/Card/Card";
 import { CenteredPage, Muted } from "@/components/Page/Page";
 import { Loading, LiveRegion } from "@/components/Status/Status";
-import { api, ApiError, call } from "@/platform/api/client";
-import { fetchMe, queryKeys } from "@/platform/api/queries";
+import { api, call } from "@/platform/api/client";
+import { queryKeys } from "@/platform/api/queries";
 import { t } from "@/platform/copy";
+import { LinkCheckFailed } from "@/features/auth/LinkCheckFailed";
 import { SentView } from "@/features/auth/SentView";
+import { isDeadLink, useLinkPreview } from "@/features/auth/useLinkPreview";
 import { useSendLink } from "@/features/auth/useSendLink";
-import { homeFor } from "@/features/session/guard";
 import styles from "./auth.module.css";
 
-function usePreview(token: string) {
-  return useQuery({
-    queryKey: ["preview", token],
-    queryFn: () => call(api.POST("/api/auth/confirm/preview", { body: { token } })),
-    enabled: token.length > 0,
-    retry: false,
-    staleTime: Infinity,
-  });
-}
-
 export function ConfirmView({ token }: { token: string }) {
-  const preview = usePreview(token);
+  const preview = useLinkPreview("/api/auth/confirm/preview", token);
   const router = useRouter();
   const queryClient = useQueryClient();
   const confirm = useMutation({
-    mutationFn: async () => {
-      await call(api.POST("/api/auth/confirm", { body: { token } }));
+    mutationFn: () => call(api.POST("/api/auth/confirm", { body: { token } })),
+    onSuccess: () => {
       queryClient.removeQueries({ queryKey: queryKeys.me });
-      return queryClient.fetchQuery({ queryKey: queryKeys.me, queryFn: fetchMe });
+      router.replace("/");
     },
-    onSuccess: (me) => router.replace(homeFor(me.onboarding.done, me.deletion !== null)),
   });
-  const linkGone = !token || (preview.error instanceof ApiError && preview.error.status === 410) || (confirm.error instanceof ApiError && confirm.error.status === 410);
   const footer = <Muted center>{t("common.privacyLine")}</Muted>;
 
-  if (linkGone) {
-    const known = preview.error instanceof ApiError ? preview.error.email : (preview.data?.email ?? null);
+  if (preview.state === "dead" || isDeadLink(confirm.error)) {
     return (
       <CenteredPage footer={footer}>
         <Card>
-          <ExpiredLink email={known} />
+          <ExpiredLink email={preview.knownEmail} />
         </Card>
       </CenteredPage>
     );
@@ -54,9 +42,9 @@ export function ConfirmView({ token }: { token: string }) {
   return (
     <CenteredPage footer={footer}>
       <Card labelledBy="confirm-title">
-        {preview.isPending && <Loading label={t("auth.confirm.checking")} />}
-        {preview.isError && <LiveRegion tone="error">{t("auth.confirm.error")}</LiveRegion>}
-        {preview.data && (
+        {preview.state === "checking" && <Loading label={t("auth.confirm.checking")} />}
+        {preview.state === "failed" && <LinkCheckFailed message="auth.confirm.checkError" onRetry={preview.retry} />}
+        {preview.email && (
           <div className={styles.stack}>
             <h1 id="confirm-title" className={styles.title}>
               {t("auth.confirm.title")}
@@ -67,7 +55,7 @@ export function ConfirmView({ token }: { token: string }) {
                 {confirm.isPending || confirm.isSuccess ? t("auth.confirm.signingIn") : t("auth.confirm.continue")}
               </Button>
             </span>
-            <p className={styles.muted}>{t("auth.confirm.signingInAs", { email: preview.data.email })}</p>
+            <p className={styles.muted}>{t("auth.confirm.signingInAs", { email: preview.email })}</p>
             <LiveRegion tone="error">{confirm.isError ? t("auth.confirm.error") : ""}</LiveRegion>
           </div>
         )}
