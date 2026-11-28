@@ -4,7 +4,6 @@ import { Segmented } from "@/components/Choice/Choice";
 import { SelectField } from "@/components/Field/Field";
 import type { Me, Options } from "@/platform/api/queries";
 import { t } from "@/platform/copy";
-import { applyAppearance, isAppearance } from "@/platform/theme";
 import { keyedChoices, languageChoices, minuteChoices, reminderChoices, reminderValue, NO_REMINDER } from "@/features/session/options";
 import { AppPage } from "@/features/session/AppPage";
 import { OptionsGate } from "@/features/session/OptionsGate";
@@ -30,7 +29,8 @@ export function SettingsView() {
 
 export function SettingsForm({ me, options }: { me: Me; options: Options }) {
   const { status, say } = useStatus();
-  const { settings, save } = useSettingsSave(me.settings, say);
+  const save = useSettingsSave(say);
+  const settings = me.settings;
   const appearanceChoices = keyedChoices(options.appearances);
   const phraseChoices = options.new_phrases_per_day.map((count) => ({ value: String(count), label: String(count) }));
 
@@ -49,10 +49,7 @@ export function SettingsForm({ me, options }: { me: Me; options: Options }) {
           legend={t("settings.appearance.label")}
           choices={appearanceChoices}
           value={settings.appearance}
-          onChange={(appearance) => {
-            if (isAppearance(appearance)) applyAppearance(appearance);
-            save("language", { appearance });
-          }}
+          onChange={(appearance) => save("language", { appearance })}
         />
       </Section>
 

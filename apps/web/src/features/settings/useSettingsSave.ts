@@ -6,38 +6,44 @@ import { t, type CopyKey, type CopyVars } from "@/platform/copy";
 
 export type SectionId = "language" | "work" | "session" | "teachers" | "privacy" | "account";
 export type SectionStatus = { section: SectionId; text: string; tone: "success" | "error" } | null;
+export type Say = (section: SectionId, key: CopyKey, tone?: "success" | "error", vars?: CopyVars) => void;
 type Settings = Me["settings"];
 type Patch = Partial<Settings> & Schemas["SettingsUpdate"];
+type Save = { section: SectionId; patch: Patch; previous: Partial<Settings> };
 
-export type Say = (section: SectionId, key: CopyKey, tone?: "success" | "error", vars?: CopyVars) => void;
-
-export function useStatus(): { status: SectionStatus; say: Say } {
+export function useStatus(): { status: SectionStatus; say: Say; clear: (section: SectionId) => void } {
   const [status, setStatus] = useState<SectionStatus>(null);
-  const say: Say = (section, key, tone = "success", vars = {}) =>
-    setStatus({ section, text: t(key, vars), tone });
-  return { status, say };
+  const say: Say = (section, key, tone = "success", vars = {}) => setStatus({ section, text: t(key, vars), tone });
+  const clear = (section: SectionId) => setStatus((current) => (current?.section === section ? null : current));
+  return { status, say, clear };
 }
 
-export function useSettingsSave(initial: Settings, say: Say) {
+function pick(settings: Settings, patch: Patch): Partial<Settings> {
+  return Object.fromEntries(Object.keys(patch).map((key) => [key, settings[key as keyof Settings]]));
+}
+
+export function useSettingsSave(say: Say) {
   const queryClient = useQueryClient();
-  const [settings, setSettings] = useState(initial);
+  const merge = (values: Partial<Settings>) =>
+    queryClient.setQueryData<Me>(queryKeys.me, (me) => (me ? { ...me, settings: { ...me.settings, ...values } } : me));
+
   const mutation = useMutation({
-    mutationFn: ({ patch }: { section: SectionId; patch: Patch; previous: Settings }) =>
-      call(api.PATCH("/api/me/settings", { body: patch })),
-    onSuccess: (saved, { section }) => {
-      setSettings(saved);
-      queryClient.setQueryData<Me>(queryKeys.me, (me) => (me ? { ...me, settings: saved } : me));
+    scope: { id: "settings" },
+    mutationFn: ({ patch }: Save) => call(api.PATCH("/api/me/settings", { body: patch })),
+    onSuccess: (saved, { section, patch }) => {
+      merge(pick(saved, patch));
       say(section, section === "work" ? "settings.work.saved" : "common.saved");
     },
     onError: (_error, { section, previous }) => {
-      setSettings(previous);
+      merge(previous);
       say(section, "common.saveError", "error");
     },
   });
 
-  const save = (section: SectionId, patch: Patch) => {
-    setSettings({ ...settings, ...patch });
-    mutation.mutate({ section, patch, previous: settings });
+  return (section: SectionId, patch: Patch) => {
+    const me = queryClient.getQueryData<Me>(queryKeys.me);
+    void queryClient.cancelQueries({ queryKey: queryKeys.me });
+    merge(patch);
+    mutation.mutate({ section, patch, previous: me ? pick(me.settings, patch) : {} });
   };
-  return { settings, save };
 }
