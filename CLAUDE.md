@@ -54,7 +54,7 @@ Also: `docs/product/feature-deep-dive.md` (options and recommendations for 26 de
 | `apps/web/` | Next.js static export (TypeScript, pnpm). Tokens in `src/styles/tokens.css`, copy in `src/copy/en.json` |
 | `tests/e2e/` | Playwright flows named by scenario ID, 390 px then 1280 px, with axe |
 | `compose.yaml`, `Makefile`, `mise.toml`, `scripts/`, `.github/` | Local stack, entry points (`make help`), CI |
-| `.claude/`, `.mcp.json` | efd-team agents, skills (`/efd-plan`, `/efd-run`, `/efd-review`, `/efd-verify`), hooks (guard, lint on edit), Playwright MCP |
+| `.claude/`, `.mcp.json` | efd-team agents, skills (`/efd-plan`, `/efd-run`, `/efd-review`, `/efd-verify`, `adr-authoring`, `pr-conventions`), hooks (guard, lint on edit), Playwright MCP |
 | `docs/architecture/` | Current: high-level architecture, system design, tech stack, database design, business rules. Parked drafts: `architecture-overview.md`, `system-design.md` |
 
 ## Engineering standard
