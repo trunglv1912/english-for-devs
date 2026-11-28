@@ -4,7 +4,10 @@ import { renderWithClient } from "@/platform/testing";
 import { SignInView } from "@/features/auth/SignInView";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), push: vi.fn() }) }));
-vi.mock("@/platform/api/queries", () => ({ useMe: () => ({ isPending: true, isFetching: true, isError: false }) }));
+vi.mock("@/platform/api/queries", () => ({
+  useMe: () => ({ isPending: true, isFetching: true, isError: false }),
+  useSaveTimezone: () => ({ mutate: vi.fn() }),
+}));
 
 function submit(email: string) {
   fireEvent.change(screen.getByLabelText("Email"), { target: { value: email } });
