@@ -26,7 +26,7 @@ test("AC-10.10 Sign out everywhere ends the sessions on other devices (A11)", as
   await expect(page).toHaveURL(/\/signin\/$/);
 
   await other.bringToFront();
-  await other.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await other.evaluate(() => document.dispatchEvent(new Event("visibilitychange", { bubbles: true })));
   await expect(other).toHaveURL(/\/signin\//);
   await other.context().close();
 });

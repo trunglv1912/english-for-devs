@@ -17,7 +17,8 @@ def reset(emails: list[str]) -> None:
     container = build_container(settings)
     try:
         with container.session_factory() as db:
-            hashes = [keyed_hash(settings.auth_hash_key, email) for email in emails]
+            key = settings.auth_hash_key.get_secret_value()
+            hashes = [keyed_hash(key, email) for email in emails]
             db.execute(delete(User).where(User.email.in_(emails)))
             db.execute(delete(LoginToken).where(LoginToken.email.in_(emails)))
             db.execute(delete(AuthAttempt).where(AuthAttempt.email_hash.in_(hashes)))
