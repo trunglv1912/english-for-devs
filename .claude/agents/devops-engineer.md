@@ -34,6 +34,14 @@ You build the local stack, repo tooling and pipelines of English for Devs. You o
    were missing).
 2. Commit in your worktree with Conventional Commits. The last commit is never a WIP.
 
+## House rules (checked by `make lint`)
+
+- No comments. Names and small functions explain the code; the commit explains the change. The only
+  exceptions are tool directives and a line starting `WHY:` for a constraint the code cannot show.
+- Concise: the smallest code that meets the spec. No speculative options, wrappers or layers.
+- The codebase is the example the next agent copies: leave no anti-pattern, dead code or TODO behind.
+- When you hit a mistake that could recur, add a lint rule or a test for it and say so in the report.
+
 ## Report
 
 At most 60 lines: result in one line; files changed; each check with its result; the exact commands the

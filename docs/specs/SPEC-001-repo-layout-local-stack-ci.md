@@ -107,6 +107,29 @@ Startup fails outside `local`/`test` if `SESSION_COOKIE_SECURE` is false, `APP_O
 
 No deploy targets, ever.
 
+## Deterministic checks
+
+A mistake an agent or a person can repeat becomes a check, not a sentence in a prompt (CY, 2026-11-28).
+All run in `make lint` and in the Claude `PostToolUse` hook on the edited file.
+
+| Rule | Tool | Owner |
+| --- | --- | --- |
+| No comments in product code, except tool directives and lines starting `WHY:` | `scripts/lint/no_comments.py` | devops-engineer |
+| The product name literal appears only in config (`PRODUCT_NAME`, `product.ts`) | `scripts/lint/product_name.py` | devops-engineer |
+| Conventional Commit subject | `scripts/lint/commit_msg.py` (pre-commit `commit-msg`) | devops-engineer |
+| API modules import each other only through `service`; `core` imports no module | import-linter | backend-dev |
+| Strict types | `mypy --strict`; `tsc` strict + `noUncheckedIndexedAccess` | both |
+| No commented-out code, no unused code, no `print` | ruff (`ERA`, `F`, `T20`, `S`, `B`, `UP`, `SIM`) | backend-dev |
+| Web layers `app → features → components → platform`, imports only point down | ESLint `no-restricted-imports` per folder | frontend-dev |
+| No `useEffect` / `useLayoutEffect` outside `src/platform/` | ESLint `no-restricted-imports` | frontend-dev |
+| No string literals in JSX (copy keys only) | ESLint `react/jsx-no-literals` | frontend-dev |
+| No colour literals outside `tokens.css` | stylelint `color-no-hex`, `color-named: never`, no `rgb()`/`hsl()` | frontend-dev |
+| API types come only from the generated schema | ESLint ban on hand-written `fetch` outside `src/platform/api` | frontend-dev |
+
+Verification on top of the checks: property-based tests (hypothesis) for email normalisation, tokens and
+the rate-limit window; Playwright screenshots per screen and viewport in `tests/e2e/artifacts/` as the
+review artifact.
+
 ## CI (`.github/workflows/ci.yml`)
 
 One simple workflow (CY, 2026-11-28): lint, type check, test and build, on `pull_request` and on `push` to

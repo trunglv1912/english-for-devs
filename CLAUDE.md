@@ -54,7 +54,19 @@ Also: `docs/product/feature-deep-dive.md` (options and recommendations for 26 de
 | `apps/web/` | Next.js static export (TypeScript, pnpm). Tokens in `src/styles/tokens.css`, copy in `src/copy/en.json` |
 | `tests/e2e/` | Playwright flows named by scenario ID, 390 px then 1280 px, with axe |
 | `compose.yaml`, `Makefile`, `mise.toml`, `scripts/`, `.github/` | Local stack, entry points (`make help`), CI |
-| `.claude/` | efd-team agents, skills (`/efd-plan`, `/efd-run`, `/efd-review`) and the guard hook |
+| `.claude/`, `.mcp.json` | efd-team agents, skills (`/efd-plan`, `/efd-run`, `/efd-review`, `/efd-verify`), hooks (guard, lint on edit), Playwright MCP |
+| `docs/architecture/` | Current: high-level architecture, system design, tech stack, database design, business rules. Parked drafts: `architecture-overview.md`, `system-design.md` |
+
+## Engineering standard
+
+Trust comes from the environment, in this order (CY, 2026-11-28):
+
+1. **Codebase.** It is the example every agent copies: no anti-patterns, dead code or TODOs left behind.
+2. **Deterministic checks.** A mistake that can recur becomes a lint rule, a type or a test (list in SPEC-001), not a line here. No comments in product code except tool directives and `WHY:` lines. Module and layer boundaries, `useEffect`, colour literals, JSX strings and the product name are all linted.
+3. **Verification.** Run it: `/efd-verify` (`make check`, `make e2e`, screenshots at 390 and 1280 px, Playwright MCP). A PR carries its verification artifacts.
+4. **Prose.** This file and the agent files hold only what needs judgment.
+
+Small PRs, one lane each, Conventional Commits with IDs in the body, tests with the change, review by the verify agents before the owner. Be concise in code, docs and messages. Keep `docs/architecture/` (architecture, system design, tech stack, database, business rules) true in the same PR that changes the behaviour.
 
 `make check` must pass before a PR. Never deploy, merge a PR, push to `main` or touch secret values: prepare the command, the owner runs it (the guard hook in `.claude/hooks/guard.py` blocks these).
 

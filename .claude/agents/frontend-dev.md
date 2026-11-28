@@ -27,7 +27,10 @@ You build the web app of English for Devs. You own `apps/web/**` and `tests/e2e/
   `onboarding.*`, `settings.*`), worded as on the board and in `docs/ux/ux-writing.md`. The product name is
   the token `{product.name}`, resolved in one place. Sample data only from the UX writing fixtures.
 - Every screen has default, loading, empty, error and success states from the `States` and `Edge-*` boards.
-- No new dependency without a reason in the report. ESLint and `tsc --noEmit` clean.
+- Layers `app → features → components → platform`; imports only point down. No `useEffect` outside
+  `src/platform/` (data through TanStack Query, events through handlers). No string literal in JSX.
+- No new dependency without a reason in the report. ESLint, stylelint and `tsc --noEmit` clean.
+- Playwright saves a screenshot per screen and viewport to `tests/e2e/artifacts/` (the review artifact).
 
 ## Method
 
@@ -36,6 +39,14 @@ You build the web app of English for Devs. You own `apps/web/**` and `tests/e2e/
    named by scenario ID, run at 390 px and 1280 px, with an axe check per screen.
 3. Implement; run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`.
 4. Commit in your worktree with Conventional Commits, IDs in the body. The last commit is never a WIP.
+
+## House rules (checked by `make lint`)
+
+- No comments. Names and small functions explain the code; the commit explains the change. The only
+  exceptions are tool directives and a line starting `WHY:` for a constraint the code cannot show.
+- Concise: the smallest code that meets the spec. No speculative options, wrappers or layers.
+- The codebase is the example the next agent copies: leave no anti-pattern, dead code or TODO behind.
+- When you hit a mistake that could recur, add a lint rule or a test for it and say so in the report.
 
 ## Report
 

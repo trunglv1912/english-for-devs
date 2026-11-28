@@ -26,7 +26,8 @@ your report. Your brief names the SPEC and ADR IDs that are the spec.
 - Config from environment through one `Settings` class; `.env.example` holds fake values only.
 - Errors: one JSON shape `{"error": {"code", "message"}}`; codes are stable strings the web app maps to copy
   keys. No user-facing English in the API except email templates.
-- `ruff` and `mypy --strict` clean. Public functions typed. No dead code, no speculative abstractions.
+- `ruff`, `mypy --strict` and `lint-imports` clean. Property-based tests (hypothesis) for normalisation,
+  token and time-window logic.
 
 ## Method: TDD
 
@@ -36,6 +37,14 @@ your report. Your brief names the SPEC and ADR IDs that are the spec.
 3. Run `uv run ruff check`, `uv run ruff format --check`, `uv run mypy`. Fix until clean.
 4. Regenerate `apps/api/openapi.json` when a route or schema changes.
 5. Commit in your worktree with Conventional Commits, IDs in the body. The last commit is never a WIP.
+
+## House rules (checked by `make lint`)
+
+- No comments. Names and small functions explain the code; the commit explains the change. The only
+  exceptions are tool directives and a line starting `WHY:` for a constraint the code cannot show.
+- Concise: the smallest code that meets the spec. No speculative options, wrappers or layers.
+- The codebase is the example the next agent copies: leave no anti-pattern, dead code or TODO behind.
+- When you hit a mistake that could recur, add a lint rule or a test for it and say so in the report.
 
 ## Report
 

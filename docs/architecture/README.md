@@ -2,10 +2,20 @@
 title: Architecture
 type: meta
 status: Active
-updated: 2026-11-01
+updated: 2026-11-28
 ---
 
 # Architecture
+
+Current, kept up to date with every merged spec:
+
+| Doc | Answers |
+| --- | --- |
+| [High-level architecture](high-level-architecture.md) | The parts and how they talk; built vs planned |
+| [System design (as built)](system-design-build.md) | Request path, API and web conventions, jobs, reliability, verification |
+| [Tech stack](tech-stack.md) | Every technology choice and the ADR behind it |
+| [Database design](database-design.md) | Conventions, entities, retention, trade-offs |
+| [Business rules](business-rules.md) | Each product rule, its value, and the code and test that enforce it |
 
 Phase 2 drafts, parked and not binding: [Architecture overview](architecture-overview.md) and [System design](system-design.md), mirrored from claude.ai. Known gaps are listed in [`../README.md`](../README.md) › Current focus. New architecture docs use [`../_templates/architecture.md`](../_templates/architecture.md).
 

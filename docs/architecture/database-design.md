@@ -1,0 +1,73 @@
+---
+title: Database design
+type: architecture
+status: In progress
+owner: Tech Lead
+related: [ADR-009, ADR-012, ADR-015, SPEC-002, NFR-05, NFR-08]
+updated: 2026-11-28
+---
+
+# Database design
+
+Postgres 17. The Alembic migrations in `apps/api/migrations/` are the source of truth; this page explains
+them. Only built tables are listed; planned ones arrive with their spec.
+
+## Conventions
+
+| Topic | Rule |
+| --- | --- |
+| Keys | `id UUID DEFAULT gen_random_uuid()`; content rows keep their pack ID as a text key |
+| Time | `timestamptz`, UTC; the learner's zone is `user_settings.timezone` |
+| Email | `citext`, trimmed and lower-cased before any lookup |
+| Secrets | Tokens are never stored: only `SHA-256(token)`. Rate-limit keys are keyed HMAC hashes |
+| Ownership | Every user-owned table has `user_id → users ON DELETE CASCADE`; every query filters by it (ADR-009) |
+| RLS | Enabled with no policies on every table: a backstop if a non-owner role ever connects |
+| Migrations | Never edited after merge; each has a working downgrade |
+| Deletion | Hard delete by cascade from `users` on purge (AC-10.13); no soft-delete flags |
+
+## Entities (P0)
+
+```mermaid
+erDiagram
+  users ||--|| user_settings : has
+  users ||--o{ teachers : saves
+  users ||--o{ sessions : "signed in on"
+  login_tokens }o..o| users : "by email, before the user exists"
+  content_packs ||--o{ content_levels : contains
+  content_levels ||--o{ content_units : groups
+  content_units ||--o{ content_practice_items : drills
+  content_levels ||--o{ content_words : lists
+  content_packs ||--o{ content_placement_items : checks
+```
+
+| Table | Purpose | Key columns | Indexes and constraints |
+| --- | --- | --- | --- |
+| `users` | One learner | `email`, `consent_at`, `consent_version`, `onboarding_step`, `onboarded_at`, `deletion_requested_at`, `deletion_due_at`, `deletion_reminded_at` | `UNIQUE(email)`; partial index on `deletion_due_at` |
+| `user_settings` | Onboarding answers and settings (1:1) | `explanation_lang`, `industry`, `role`, `role_other`, `goal`, `session_minutes`, `reminder_time`, `new_phrases_per_day`, `appearance`, `keep_original`, `timezone` | PK `user_id`; `CHECK` on enumerated values |
+| `teachers` | Teacher contacts (AC-10.5) | `user_id`, `name`, `email` | `UNIQUE(user_id, email)` |
+| `allowlist` | Invited emails (AC-10.9) | `email`, `note` | PK `email` |
+| `login_tokens` | One-time links (sign in, delete account) | `token_hash`, `email`, `purpose`, `expires_at`, `used_at` | `UNIQUE(token_hash)`; index on `expires_at` |
+| `auth_attempts` | Rate-limit window (A4) | `email_hash`, `ip_hash`, `created_at` | `(email_hash, created_at)`, `(ip_hash, created_at)` |
+| `sessions` | Signed-in devices (AC-10.10) | `token_hash`, `user_id`, `last_seen_at`, `expires_at`, `user_agent` | `UNIQUE(token_hash)`; index on `user_id` |
+| `email_outbox` | Mail to send (ADR-015 D4) | `template`, `to_email`, `payload`, `status`, `attempts`, `send_after`, `sent_at` | Partial index on `send_after WHERE status = 'pending'` |
+| `content_packs` | Loaded pack and version | `pack`, `version`, `status`, `manifest` | PK `pack` |
+| `content_levels`, `content_units`, `content_practice_items`, `content_words`, `content_placement_items` | Seed curriculum (ADR-015 D7) | `id`, `pack`, `level`, kind column, `order`, `status`, `version`, `body JSONB` | PK `id`; index on `(pack, level)`; units and practice also on parent ID |
+
+## Retention
+
+| Data | Kept for | Removed by |
+| --- | --- | --- |
+| Used or expired `login_tokens`, `auth_attempts` | 24 hours | `cli cleanup` |
+| `sessions` | 30 days idle | `cli cleanup` |
+| `email_outbox.payload` | Until sent, at most 15 minutes | Drain |
+| Sent `email_outbox` rows | 7 days | `cli cleanup` |
+| Everything owned by a user | 30 days after a confirmed deletion | `cli purge` |
+
+## Trade-offs
+
+| Choice | Instead of | Why | Revisit when |
+| --- | --- | --- | --- |
+| Settings as typed columns | One JSONB blob | `CHECK` constraints and simple queries; the list is short and stable | Settings pass ~25 columns |
+| Content as key columns + JSONB | Fully normalised tables | The pack schema is still in expert review | A body field needs an index |
+| Session rows | Signed JWT cookies | Sign out everywhere and idle expiry need server state | Never, for cookie auth |
+| Hash-only tokens | Encrypted tokens | A leaked table cannot sign anyone in | — |

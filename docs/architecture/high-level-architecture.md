@@ -1,0 +1,78 @@
+---
+title: High-level architecture
+type: architecture
+status: In progress
+owner: Tech Lead
+related: [ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-015, NFR-01, NFR-05, NFR-06]
+updated: 2026-11-28
+---
+
+# High-level architecture
+
+A static web app (PWA, phone-first) talks to one FastAPI service on the same origin; the service owns all
+rules and data in one Postgres database. Reasons are in the ADRs; this page only shows the parts.
+Built = exists in the repo today (P0). Planned = decided or drafted, not built.
+
+## System context
+
+```mermaid
+flowchart LR
+  learner([Learner · phone or laptop]) -->|HTTPS| edge
+  teacher([Teacher · link only, P3]) -->|HTTPS| edge
+  subgraph cloudflare [Cloudflare · free]
+    edge[Static assets + proxy Worker]
+  end
+  subgraph aws [AWS ap-southeast-1 · free tier]
+    api[FastAPI on Lambda]
+    worker[Worker Lambda · SQS, P2]
+    ses[SES email]
+  end
+  edge -->|/api, /r| api
+  api --> db[(Supabase Postgres)]
+  api --> ses
+  api -.-> worker
+  worker --> db
+  worker -->|masked text only| ai[AI model API · P2]
+```
+
+Locally the API serves the static export itself and Mailpit stands in for SES (ADR-015 D2), so the whole
+system runs on one machine with no cloud account.
+
+## Containers
+
+| Container | Tech | Responsibility | State |
+| --- | --- | --- | --- |
+| Web | Next.js static export, TypeScript | Screens S01…S18, PWA shell; no business rules | Built: S12, S13, S14, Today shell |
+| Edge | Cloudflare assets + Worker | Serve the export, proxy `/api`, security headers, outer rate limit | Planned (deploy) |
+| API | FastAPI, Python 3.13 | Auth, accounts, content, all rules; the only writer to the database | Built: auth, account, content, meta, emails |
+| Database | Postgres 17 | All data; RLS deny-all backstop | Built locally |
+| Jobs | Outbox + CLI now; SQS + worker Lambda + EventBridge later | Email, clean-up, purge; AI checks from P2 | Built: outbox, CLI |
+| Email | Mailpit locally; SES later | Sign-in links and notices | Built locally |
+| AI | Model API behind the masking step | Feedback on learner writing | Planned (P2) |
+
+## Domain modules (API)
+
+Modules live in `apps/api/app/modules/<name>/` and call each other only through `service.py`
+(checked by import-linter).
+
+| Module | Owns | State |
+| --- | --- | --- |
+| `auth` | `login_tokens`, `sessions`, `auth_attempts`, `allowlist` | Built |
+| `account` | `users`, `user_settings`, `teachers` | Built |
+| `emails` | `email_outbox`, templates | Built |
+| `content` | `content_*` | Built (load + read) |
+| `meta` | Option lists (code, no table) | Built |
+| `session`, `phrases`, `tenses`, `practice`, `levels`, `notebook` | Study loop | Planned (P1) |
+| `review`, `masking`, `ai`, `journal`, `progress` | AI writing loop | Planned (P2) |
+| `teacher`, `report` | Teacher loop | Planned (P3) |
+
+## Cross-cutting
+
+| Concern | How |
+| --- | --- |
+| Identity | Email link + confirm page, server-side sessions in an HttpOnly cookie (ADR-012) |
+| Authorization | In the app: every query on user data filters by `user_id` (ADR-009) |
+| CSRF | SameSite=Lax + Fetch Metadata / Origin check (ADR-015 D3) |
+| Privacy | Masking before any AI call, fail closed (NFR-05); no learner text, emails or tokens in logs |
+| Contract | `openapi.json` committed; TypeScript types generated; CI fails on drift |
+| Cost | Free tiers only; ≤ USD 5 a month including AI (NFR-06) |
