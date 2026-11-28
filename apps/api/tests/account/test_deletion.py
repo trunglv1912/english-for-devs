@@ -154,6 +154,20 @@ def test_ac10_13_cancelled_deletion_is_never_purged(
     assert purge() == {"reminded": 0, "purged": 0, "sent": 0}
 
 
+def test_ac10_11_second_confirmation_keeps_the_due_date_and_reminder(
+    learner: TestClient, db: Session, sender: MemorySender, clock: FixedClock, purge: Purge
+) -> None:
+    first = confirm_deletion(learner, request_deletion(learner, sender))
+    clock.advance(timedelta(days=23))
+    assert purge()["reminded"] == 1
+    sign_in(learner, db, sender)
+
+    second = confirm_deletion(learner, request_deletion(learner, sender))
+
+    assert second == first
+    assert purge() == {"reminded": 0, "purged": 0, "sent": 0}
+
+
 def preview_deletion(client: TestClient, token: str) -> tuple[int, dict[str, object]]:
     response = client.post("/api/me/deletion/confirm/preview", json={"token": token})
     return response.status_code, response.json()

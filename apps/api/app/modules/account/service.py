@@ -170,6 +170,9 @@ def export(db: Session, user_id: uuid.UUID, sessions: Sequence[object], now: dat
 
 
 def schedule_deletion(db: Session, user_id: uuid.UUID, now: datetime) -> DeletionOut:
+    scheduled = _deletion(repo.get_user(db, user_id))
+    if scheduled is not None:
+        return scheduled
     due = now + DELETION_GRACE
     values = {"deletion_requested_at": now, "deletion_due_at": due, "deletion_reminded_at": None}
     repo.update_user(db, user_id, values)
