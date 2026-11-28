@@ -56,11 +56,27 @@ def test_adr015_d4_failed_send_retries_then_is_scrubbed_after_15_minutes(
     assert memory.sent == []
 
 
-def test_adr015_d4_cleanup_scrubs_stale_payloads(db: Session, clock: FixedClock) -> None:
+def test_adr015_d4_cleanup_scrubs_stale_token_payloads_only(db: Session, clock: FixedClock) -> None:
+    emails.queue(db, "email.signIn", EMAIL, {"link": "http://x.example.com/?t=a"}, clock.now())
     emails.queue(db, "email.waitlist", EMAIL, {}, clock.now())
     db.commit()
 
     assert emails.cleanup(db, clock.now() + timedelta(minutes=16))["outbox_scrubbed"] == 1
+
+
+def test_ac10_13_mail_without_a_token_is_still_sent_after_15_minutes(
+    container: Container, db: Session, clock: FixedClock
+) -> None:
+    payload = {"due_date": "Dec 1", "days_left": "7", "link": "http://x.example.com/settings/"}
+    emails.queue(db, "email.deletionReminder", EMAIL, payload, clock.now())
+    db.commit()
+    assert emails.drain(container.session_factory, BrokenSender(), clock, PRODUCT) == 0
+
+    clock.advance(timedelta(minutes=20))
+    memory = MemorySender()
+
+    assert emails.drain(container.session_factory, memory, clock, PRODUCT) == 1
+    assert [mail.to for mail in memory.sent] == [EMAIL]
 
 
 @pytest.mark.parametrize(
@@ -71,7 +87,7 @@ def test_adr015_d4_cleanup_scrubs_stale_payloads(db: Session, clock: FixedClock)
         ("email.deleteConfirm", {"link": "http://x.example.com/?t=a"}, "Confirm account deletion"),
         (
             "email.deletionReminder",
-            {"due_date": "Dec 1", "link": "http://x"},
+            {"due_date": "Dec 1", "days_left": "7", "link": "http://x"},
             "Your account will be deleted Dec 1",
         ),
     ],

@@ -46,7 +46,7 @@ def test_cli_seed_loads_the_pack(capsys: pytest.CaptureFixture[str]) -> None:
 
 @pytest.mark.usefixtures("cli_env")
 def test_cli_purge_drain_and_cleanup_run(capsys: pytest.CaptureFixture[str]) -> None:
-    assert run(capsys, "purge") == {"purged": 0, "reminded": 0}
+    assert run(capsys, "purge") == {"purged": 0, "reminded": 0, "sent": 0}
     assert run(capsys, "drain-outbox") == {"sent": 0}
     assert set(run(capsys, "cleanup")) == {
         "attempts_deleted",

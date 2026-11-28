@@ -1,3 +1,6 @@
+import argparse
+import dataclasses
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -6,10 +9,14 @@ from sqlalchemy import func, select, text
 from sqlalchemy import table as sa_table
 from sqlalchemy.orm import Session
 
+from app import cli
 from app.adapters.memory.fakes import FixedClock, MemorySender
 from app.core.config import Settings
+from app.core.container import Container
 from app.modules.account import service as account
 from tests.support import EMAIL, last_token, sign_in
+
+Purge = Callable[[], dict[str, int]]
 
 
 def request_deletion(client: TestClient, sender: MemorySender) -> str:
@@ -25,8 +32,10 @@ def confirm_deletion(client: TestClient, token: str) -> dict[str, str]:
     return dict(response.json())
 
 
-def purge(db: Session, settings: Settings, clock: FixedClock) -> dict[str, int]:
-    return account.purge(db, settings.origin, clock.now())
+@pytest.fixture
+def purge(container: Container, clock: FixedClock, sender: MemorySender) -> Purge:
+    worker = dataclasses.replace(container, clock=clock, sender=sender)
+    return lambda: cli.purge(worker, argparse.Namespace())
 
 
 def user_id(db: Session) -> object:
@@ -63,20 +72,33 @@ def test_ac10_13_s5_signed_in_during_grace_sees_deletion_and_can_cancel(
     assert learner.get("/api/me").json()["deletion"] is None
 
 
-def test_ac10_13_reminder_is_queued_once_7_days_before(
-    learner: TestClient, db: Session, sender: MemorySender, settings: Settings, clock: FixedClock
+def test_ac10_13_reminder_is_sent_once_7_days_before(
+    learner: TestClient, sender: MemorySender, settings: Settings, clock: FixedClock, purge: Purge
 ) -> None:
     clock.current = datetime(2026, 11, 1, 3, 0, tzinfo=UTC)
     confirm_deletion(learner, request_deletion(learner, sender))
 
     clock.advance(timedelta(days=22))
-    assert purge(db, settings, clock) == {"reminded": 0, "purged": 0}
+    assert purge() == {"reminded": 0, "purged": 0, "sent": 0}
     clock.advance(timedelta(days=1))
-    assert purge(db, settings, clock) == {"reminded": 1, "purged": 0}
-    assert purge(db, settings, clock) == {"reminded": 0, "purged": 0}
+    assert purge() == {"reminded": 1, "purged": 0, "sent": 1}
+    assert purge() == {"reminded": 0, "purged": 0, "sent": 0}
 
-    query = text("SELECT payload FROM email_outbox WHERE template = 'email.deletionReminder'")
-    assert db.scalars(query).all() == [{"due_date": "Dec 1", "link": f"{settings.origin}/settings/"}]
+    reminder = sender.sent[-1]
+    assert (reminder.to, reminder.subject) == (EMAIL, "Your account will be deleted Dec 1")
+    assert "7 days left" in reminder.text
+    assert f"Keep my account: {settings.origin}/settings/" in reminder.text
+
+
+def test_ac10_13_reminder_states_the_days_actually_left(
+    learner: TestClient, sender: MemorySender, clock: FixedClock, purge: Purge
+) -> None:
+    confirm_deletion(learner, request_deletion(learner, sender))
+    clock.advance(timedelta(days=29, hours=1))
+
+    assert purge()["sent"] == 1
+    assert "1 day left" in sender.sent[-1].text
+    assert "7 days" not in sender.sent[-1].text
 
 
 def test_a12_purge_deletes_everything_and_same_email_is_a_new_user(
@@ -84,15 +106,15 @@ def test_a12_purge_deletes_everything_and_same_email_is_a_new_user(
     other_client: TestClient,
     db: Session,
     sender: MemorySender,
-    settings: Settings,
     clock: FixedClock,
+    purge: Purge,
 ) -> None:
     learner.post("/api/me/teachers", json={"name": "Lan Pham", "email": "lan.pham@example.com"})
     old_id = user_id(db)
     confirm_deletion(learner, request_deletion(learner, sender))
     clock.advance(timedelta(days=30))
 
-    assert purge(db, settings, clock)["purged"] == 1
+    assert purge()["purged"] == 1
     for name in ("users", "user_settings", "teachers", "sessions"):
         assert db.scalar(select(func.count()).select_from(sa_table(name))) == 0
 
@@ -102,14 +124,14 @@ def test_a12_purge_deletes_everything_and_same_email_is_a_new_user(
 
 
 def test_ac10_13_cancelled_deletion_is_never_purged(
-    learner: TestClient, db: Session, sender: MemorySender, settings: Settings, clock: FixedClock
+    learner: TestClient, db: Session, sender: MemorySender, clock: FixedClock, purge: Purge
 ) -> None:
     confirm_deletion(learner, request_deletion(learner, sender))
     sign_in(learner, db, sender)
     learner.delete("/api/me/deletion")
     clock.advance(timedelta(days=31))
 
-    assert purge(db, settings, clock) == {"reminded": 0, "purged": 0}
+    assert purge() == {"reminded": 0, "purged": 0, "sent": 0}
 
 
 def test_deletion_token_cannot_sign_in(learner: TestClient, sender: MemorySender) -> None:

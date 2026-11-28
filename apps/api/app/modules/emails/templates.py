@@ -5,6 +5,7 @@ from typing import Literal
 from app.core.ports import Email
 
 TemplateName = Literal["email.signIn", "email.waitlist", "email.deleteConfirm", "email.deletionReminder"]
+TOKEN_TEMPLATES: tuple[TemplateName, ...] = ("email.signIn", "email.deleteConfirm")
 
 
 @dataclass(frozen=True)
@@ -49,11 +50,12 @@ def _content(template: str, payload: dict[str, str], product: str) -> Content:
                 "Didn't ask for it? Ignore this email; your account stays.",
             )
         case "email.deletionReminder":
-            due = payload["due_date"]
+            due, days = payload["due_date"], int(payload["days_left"])
+            left = "1 day left" if days == 1 else f"{days} days left"
             return Content(
                 subject=f"Your account will be deleted {due}",
-                preview="7 days left to change your mind.",
-                heading="7 days left",
+                preview=f"{left} to change your mind.",
+                heading=left,
                 body=f"On {due} we delete your messages, journal, notebook and progress. "
                 "This can't be undone.",
                 button="Keep my account",

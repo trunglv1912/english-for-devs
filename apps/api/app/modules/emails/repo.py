@@ -1,3 +1,4 @@
+from collections.abc import Collection
 from datetime import datetime
 from typing import Any
 
@@ -24,10 +25,14 @@ def claim_due(db: Session, now: datetime, limit: int) -> list[EmailOutbox]:
     return list(db.scalars(query))
 
 
-def fail_stale(db: Session, created_before: datetime) -> int:
+def fail_stale(db: Session, templates: Collection[str], created_before: datetime) -> int:
     query = (
         update(EmailOutbox)
-        .where(EmailOutbox.status == "pending", EmailOutbox.created_at < created_before)
+        .where(
+            EmailOutbox.status == "pending",
+            EmailOutbox.template.in_(templates),
+            EmailOutbox.created_at < created_before,
+        )
         .values(status="failed", payload=None)
     )
     return affected(db, query)

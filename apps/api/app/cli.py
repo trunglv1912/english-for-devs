@@ -29,13 +29,13 @@ def export_openapi(_: Container, args: argparse.Namespace) -> object:
     return {"written": str(args.out)}
 
 
+def _drain(container: Container) -> int:
+    product = container.settings.product_name
+    return emails.drain(container.session_factory, container.sender, container.clock, product)
+
+
 def drain_outbox(container: Container, _: argparse.Namespace) -> object:
-    settings = container.settings
-    return {
-        "sent": emails.drain(
-            container.session_factory, container.sender, container.clock, settings.product_name
-        )
-    }
+    return {"sent": _drain(container)}
 
 
 def cleanup(container: Container, _: argparse.Namespace) -> object:
@@ -46,9 +46,10 @@ def cleanup(container: Container, _: argparse.Namespace) -> object:
         return result
 
 
-def purge(container: Container, _: argparse.Namespace) -> object:
+def purge(container: Container, _: argparse.Namespace) -> dict[str, int]:
     with container.session_factory() as db:
-        return account.purge(db, container.settings.origin, container.clock.now())
+        result = account.purge(db, container.settings.origin, container.clock.now())
+    return {**result, "sent": _drain(container)}
 
 
 def allowlist_add(container: Container, args: argparse.Namespace) -> object:

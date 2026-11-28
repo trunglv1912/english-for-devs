@@ -1,3 +1,4 @@
+import math
 import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -172,7 +173,8 @@ def short_date(moment: datetime, timezone: str, now: datetime) -> str:
 
 def _queue_reminder(db: Session, user: User, due_at: datetime, origin: str, now: datetime) -> None:
     due = short_date(due_at, repo.get_settings(db, user.id).timezone, now)
-    payload = {"due_date": due, "link": f"{origin}/settings/"}
+    days_left = math.ceil((due_at - now) / timedelta(days=1))
+    payload = {"due_date": due, "days_left": str(days_left), "link": f"{origin}/settings/"}
     emails.queue(db, "email.deletionReminder", user.email, payload, now)
     repo.update_user(db, user.id, {"deletion_reminded_at": now})
 

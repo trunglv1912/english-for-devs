@@ -11,7 +11,7 @@ from app.core.deps import ClockDep, JobsDep, SenderDep, SessionFactoryDep, Setti
 from app.core.ports import Clock, EmailSender
 from app.modules.emails import repo
 from app.modules.emails.models import EmailOutbox
-from app.modules.emails.templates import TemplateName, render
+from app.modules.emails.templates import TOKEN_TEMPLATES, TemplateName, render
 
 log = logging.getLogger("app.emails")
 
@@ -45,7 +45,7 @@ def _send_one(row: EmailOutbox, sender: EmailSender, product: str, now: datetime
 def drain(factory: sessionmaker[Session], sender: EmailSender, clock: Clock, product: str) -> int:
     with factory() as db:
         now = clock.now()
-        repo.fail_stale(db, now - PAYLOAD_LIFETIME)
+        repo.fail_stale(db, TOKEN_TEMPLATES, now - PAYLOAD_LIFETIME)
         sent = sum(_send_one(row, sender, product, now) for row in repo.claim_due(db, now, BATCH_SIZE))
         db.commit()
     log.info("outbox drained sent=%s", sent)
@@ -66,6 +66,6 @@ DrainLater = Annotated[Callable[[], None], Depends(drain_later)]
 
 def cleanup(db: Session, now: datetime) -> dict[str, int]:
     return {
-        "outbox_scrubbed": repo.fail_stale(db, now - PAYLOAD_LIFETIME),
+        "outbox_scrubbed": repo.fail_stale(db, TOKEN_TEMPLATES, now - PAYLOAD_LIFETIME),
         "outbox_deleted": repo.delete_sent_before(db, now - SENT_RETENTION),
     }
