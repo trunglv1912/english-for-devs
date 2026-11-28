@@ -46,6 +46,7 @@ class Settings(BaseSettings):
                 ("WEB_DIST must be empty", self.web_dist is not None),
                 ("EMAIL_PROVIDER must be smtp", self.email_provider != "smtp"),
                 ("SMTP_STARTTLS must be true", not self.smtp_starttls),
+                ("PRODUCT_NAME must be set", "product_name" not in self.model_fields_set),
                 (
                     "AUTH_HASH_KEY must be a secret of 32+ characters",
                     self.auth_hash_key == LOCAL_HASH_KEY or len(self.auth_hash_key) < MIN_SECRET,

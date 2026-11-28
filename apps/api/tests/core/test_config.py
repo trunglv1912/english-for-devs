@@ -40,6 +40,13 @@ def test_startup_refuses_the_local_hash_key_outside_local_and_test() -> None:
         )
 
 
+def test_startup_refuses_the_default_product_name_outside_local_and_test() -> None:
+    implicit = {key: value for key, value in PRODUCTION.items() if key != "product_name"}
+
+    with pytest.raises(ValidationError, match="PRODUCT_NAME must be set"):
+        Settings(_env_file=None, **implicit)
+
+
 @pytest.mark.parametrize("env", ["local", "test"])
 def test_local_and_test_allow_relaxed_config(env: str) -> None:
     settings = Settings(_env_file=None, app_env=env, web_dist=Path("out"), email_provider="memory")

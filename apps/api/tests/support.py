@@ -39,6 +39,7 @@ PRODUCTION: dict[str, Any] = {
     "auth_hash_key": "k" * 40,
     "trust_proxy_secret": "p" * 40,
     "smtp_starttls": True,
+    "product_name": "Working Name",
     "database_url": TEST_DATABASE_URL,
 }
 
