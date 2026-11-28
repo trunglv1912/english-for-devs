@@ -1,4 +1,3 @@
-import dataclasses
 import json
 import shutil
 from pathlib import Path
@@ -9,11 +8,10 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.adapters.memory.fakes import FixedClock, MemorySender
-from app.core.config import Settings
 from app.core.container import Container
 from app.modules.content import service as content
-from tests.conftest import make_app
-from tests.support import sign_in
+from tests.conftest import client_with
+from tests.support import production, sign_in
 
 MANIFEST = json.loads((content.DEFAULT_PACK_DIR / "manifest.json").read_text())
 COUNTS = {
@@ -24,12 +22,6 @@ COUNTS = {
 @pytest.fixture
 def seeded(db: Session, clock: FixedClock) -> dict[str, int]:
     return content.seed(db, content.DEFAULT_PACK_DIR, clock.now())
-
-
-@pytest.fixture
-def learner(client: TestClient, db: Session, sender: MemorySender, seeded: dict[str, int]) -> TestClient:
-    sign_in(client, db, sender)
-    return client
 
 
 def test_p0_seed_counts_match_the_manifest(seeded: dict[str, int]) -> None:
@@ -55,12 +47,14 @@ def test_seed_refuses_a_pack_whose_counts_disagree(db: Session, clock: FixedCloc
     assert db.scalar(text("SELECT count(*) FROM content_units")) == 0
 
 
+@pytest.mark.usefixtures("seeded")
 def test_p0_summary_returns_the_pack_counts(learner: TestClient) -> None:
     summary = learner.get("/api/content/summary").json()
 
     assert summary == {"pack": "software", "version": "0.1.0", "status": "draft", "counts": COUNTS}
 
 
+@pytest.mark.usefixtures("seeded")
 def test_levels_list_units_by_kind(learner: TestClient) -> None:
     levels = learner.get("/api/content/levels").json()
 
@@ -71,6 +65,7 @@ def test_levels_list_units_by_kind(learner: TestClient) -> None:
     )
 
 
+@pytest.mark.usefixtures("seeded")
 def test_unit_returns_its_body(learner: TestClient) -> None:
     unit = learner.get("/api/content/units/A1-T-01").json()
 
@@ -82,6 +77,7 @@ def test_content_needs_a_session(client: TestClient, seeded: dict[str, int]) -> 
     assert client.get("/api/content/summary").status_code == 401
 
 
+@pytest.mark.usefixtures("seeded")
 def test_br14_retired_items_are_hidden(learner: TestClient, db: Session) -> None:
     db.execute(text("UPDATE content_units SET status = 'retired' WHERE id = 'A1-T-01'"))
     db.commit()
@@ -96,17 +92,8 @@ def test_br14_production_shows_only_approved_items(
     db.execute(text("UPDATE content_units SET status = 'approved' WHERE id = 'A1-T-02'"))
     db.execute(text("UPDATE content_levels SET status = 'approved' WHERE id = 'A1'"))
     db.commit()
-    settings = Settings(
-        _env_file=None,
-        app_env="production",
-        app_origin="https://app.example.com",
-        session_cookie_secure=True,
-        auth_hash_key="k" * 40,
-        database_url=container.settings.database_url,
-    )
     sender = MemorySender()
-    app = make_app(dataclasses.replace(container, settings=settings), FixedClock(), sender)
-    client = TestClient(app, base_url="https://testserver", headers={"Origin": settings.origin})
+    client = client_with(container, production(), FixedClock(), sender, base_url="https://testserver")
     sign_in(client, db, sender)
 
     counts = client.get("/api/content/summary").json()["counts"]

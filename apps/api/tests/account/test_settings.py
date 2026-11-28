@@ -2,16 +2,8 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
 
-from app.adapters.memory.fakes import MemorySender
-from tests.support import EMAIL, sign_in
-
-
-@pytest.fixture
-def learner(client: TestClient, db: Session, sender: MemorySender) -> TestClient:
-    sign_in(client, db, sender)
-    return client
+from tests.support import DEFAULTS, EMAIL
 
 
 def patch(client: TestClient, body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
@@ -24,19 +16,7 @@ def test_ac10_4_ac10_7_new_account_settings_defaults(learner: TestClient) -> Non
 
     assert me["email"] == EMAIL
     assert me["deletion"] is None
-    assert me["settings"] == {
-        "explanation_lang": "vi",
-        "industry": "software",
-        "role": "software_engineer",
-        "role_other": None,
-        "goal": "clients",
-        "session_minutes": 10,
-        "reminder_time": "21:00",
-        "new_phrases_per_day": 10,
-        "appearance": "system",
-        "keep_original": False,
-        "timezone": "Asia/Ho_Chi_Minh",
-    }
+    assert me["settings"] == {**DEFAULTS, "role_other": None}
 
 
 def test_ac10_3_s1_changing_work_settings_touches_nothing_else(learner: TestClient) -> None:

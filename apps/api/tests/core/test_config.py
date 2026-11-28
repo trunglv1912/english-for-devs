@@ -1,28 +1,15 @@
-import dataclasses
 from pathlib import Path
 from typing import Any
 
 import pytest
-from fastapi.testclient import TestClient
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
 from app.adapters.memory.fakes import FixedClock, MemorySender
 from app.core.config import Settings
 from app.core.container import Container
-from tests.conftest import make_app
-from tests.support import EMAIL, allowlist, last_token
-
-PRODUCTION: dict[str, Any] = {
-    "app_env": "production",
-    "app_origin": "https://app.example.com",
-    "session_cookie_secure": True,
-    "auth_hash_key": "k" * 40,
-}
-
-
-def production(**overrides: Any) -> Settings:
-    return Settings(_env_file=None, **{**PRODUCTION, **overrides})
+from tests.conftest import client_with
+from tests.support import EMAIL, PRODUCTION, allowlist, last_token, production
 
 
 @pytest.mark.parametrize(
@@ -68,8 +55,7 @@ def test_empty_env_values_fall_back_to_defaults(monkeypatch: pytest.MonkeyPatch)
 
 def confirm_cookie(container: Container, settings: Settings, db: Session) -> str:
     sender = MemorySender()
-    app = make_app(dataclasses.replace(container, settings=settings), FixedClock(), sender)
-    client = TestClient(app, headers={"Origin": settings.origin})
+    client = client_with(container, settings, FixedClock(), sender)
     allowlist(db)
     client.post("/api/auth/link", json={"email": EMAIL})
     response = client.post("/api/auth/confirm", json={"token": last_token(sender)})
@@ -86,7 +72,7 @@ def test_ac10_10_cookie_flags_local(container: Container, settings: Settings, db
 
 
 def test_ac10_10_cookie_flags_production(container: Container, db: Session) -> None:
-    cookie = confirm_cookie(container, production(database_url=container.settings.database_url), db)
+    cookie = confirm_cookie(container, production(), db)
 
     assert cookie.startswith("__Host-efd_session=")
     assert all(flag in cookie for flag in ("HttpOnly", "Secure", "Path=/", "SameSite=lax"))

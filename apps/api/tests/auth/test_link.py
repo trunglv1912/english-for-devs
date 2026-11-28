@@ -1,4 +1,3 @@
-import dataclasses
 from datetime import timedelta
 
 import pytest
@@ -8,8 +7,8 @@ from sqlalchemy.orm import Session
 
 from app.adapters.memory.fakes import FixedClock, MemorySender
 from app.core.container import Container
-from tests.conftest import make_app
-from tests.support import EMAIL, ORIGIN, OTHER_EMAIL, allowlist, finish_onboarding, sign_in
+from tests.conftest import client_with
+from tests.support import EMAIL, OTHER_EMAIL, allowlist, finish_onboarding, sign_in
 
 PROXY_SECRET = "edge-secret-for-tests"
 OK_BODY = '{"ok":true}'
@@ -28,8 +27,7 @@ def link(client: TestClient, email: str, ip: str = "203.0.113.7") -> tuple[int, 
 @pytest.fixture
 def proxied(container: Container, clock: FixedClock, sender: MemorySender) -> TestClient:
     settings = container.settings.model_copy(update={"trust_proxy_secret": PROXY_SECRET})
-    app = make_app(dataclasses.replace(container, settings=settings), clock, sender)
-    return TestClient(app, headers={"Origin": ORIGIN})
+    return client_with(container, settings, clock, sender)
 
 
 def test_ac10_9_a7_same_response_for_known_unknown_not_invited_and_limited(

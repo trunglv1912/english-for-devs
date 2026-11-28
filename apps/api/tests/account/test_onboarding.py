@@ -5,21 +5,10 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.adapters.memory.fakes import MemorySender
-from tests.support import sign_in
+from tests.support import DEFAULTS, sign_in
 
-A9_DEFAULTS = {
-    "explanation_lang": "vi",
-    "role": "software_engineer",
-    "goal": "clients",
-    "session_minutes": 10,
-    "reminder_time": "21:00",
-}
-
-
-@pytest.fixture
-def learner(client: TestClient, db: Session, sender: MemorySender) -> TestClient:
-    assert sign_in(client, db, sender) == "onboarding"
-    return client
+ONBOARDING_KEYS = ("explanation_lang", "role", "goal", "session_minutes", "reminder_time")
+A9_DEFAULTS = {key: DEFAULTS[key] for key in ONBOARDING_KEYS}
 
 
 def save(client: TestClient, body: dict[str, Any]) -> dict[str, Any]:

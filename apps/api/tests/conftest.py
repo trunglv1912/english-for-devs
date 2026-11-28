@@ -1,4 +1,6 @@
+import dataclasses
 from collections.abc import Iterator
+from typing import Any
 
 import pytest
 from alembic import command
@@ -12,7 +14,7 @@ from app.core.config import Settings
 from app.core.container import Container, build_container
 from app.core.deps import get_clock, get_jobs, get_sender
 from app.main import create_app
-from tests.support import ORIGIN, TEST_DATABASE_URL, alembic_config, public_tables
+from tests.support import ORIGIN, TEST_DATABASE_URL, alembic_config, public_tables, sign_in
 
 
 @pytest.fixture(scope="session")
@@ -67,6 +69,13 @@ def make_app(container: Container, clock: FixedClock, sender: MemorySender) -> F
     return app
 
 
+def client_with(
+    container: Container, settings: Settings, clock: FixedClock, sender: MemorySender, **options: Any
+) -> TestClient:
+    app = make_app(dataclasses.replace(container, settings=settings), clock, sender)
+    return TestClient(app, headers={"Origin": settings.origin}, **options)
+
+
 @pytest.fixture
 def app(container: Container, clock: FixedClock, sender: MemorySender) -> FastAPI:
     return make_app(container, clock, sender)
@@ -80,6 +89,12 @@ def client(app: FastAPI) -> TestClient:
 @pytest.fixture
 def other_client(app: FastAPI) -> TestClient:
     return TestClient(app, headers={"Origin": ORIGIN})
+
+
+@pytest.fixture
+def learner(client: TestClient, db: Session, sender: MemorySender) -> TestClient:
+    sign_in(client, db, sender)
+    return client
 
 
 @pytest.fixture

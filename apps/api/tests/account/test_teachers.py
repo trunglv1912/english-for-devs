@@ -11,12 +11,6 @@ LAN = {"name": "Lan Pham", "email": "lan.pham@example.com"}
 
 
 @pytest.fixture
-def learner(client: TestClient, db: Session, sender: MemorySender) -> TestClient:
-    sign_in(client, db, sender)
-    return client
-
-
-@pytest.fixture
 def stranger(other_client: TestClient, db: Session, sender: MemorySender) -> TestClient:
     sign_in(other_client, db, sender, OTHER_EMAIL)
     return other_client

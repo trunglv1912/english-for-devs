@@ -1,6 +1,7 @@
 import os
 import re
 from pathlib import Path
+from typing import Any
 
 from alembic.config import Config
 from fastapi.testclient import TestClient
@@ -19,6 +20,29 @@ EMAIL = "minh.tran@example.com"
 OTHER_EMAIL = "linh.nguyen@example.com"
 PRODUCT = str(Settings.model_fields["product_name"].default)
 LINK_TOKEN = re.compile(r"\?t=([A-Za-z0-9_-]+)")
+DEFAULTS: dict[str, Any] = {
+    "explanation_lang": "vi",
+    "industry": "software",
+    "role": "software_engineer",
+    "goal": "clients",
+    "session_minutes": 10,
+    "reminder_time": "21:00",
+    "new_phrases_per_day": 10,
+    "appearance": "system",
+    "keep_original": False,
+    "timezone": "Asia/Ho_Chi_Minh",
+}
+PRODUCTION: dict[str, Any] = {
+    "app_env": "production",
+    "app_origin": "https://app.example.com",
+    "session_cookie_secure": True,
+    "auth_hash_key": "k" * 40,
+    "database_url": TEST_DATABASE_URL,
+}
+
+
+def production(**overrides: Any) -> Settings:
+    return Settings(_env_file=None, **{**PRODUCTION, **overrides})
 
 
 def alembic_config(url: str) -> Config:

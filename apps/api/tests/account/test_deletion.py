@@ -12,12 +12,6 @@ from app.modules.account import service as account
 from tests.support import EMAIL, last_token, sign_in
 
 
-@pytest.fixture
-def learner(client: TestClient, db: Session, sender: MemorySender) -> TestClient:
-    sign_in(client, db, sender)
-    return client
-
-
 def request_deletion(client: TestClient, sender: MemorySender) -> str:
     assert client.post("/api/me/deletion").status_code == 202
     assert sender.sent[-1].subject == "Confirm account deletion"

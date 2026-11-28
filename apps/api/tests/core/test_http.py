@@ -1,4 +1,3 @@
-import dataclasses
 import logging
 from pathlib import Path
 
@@ -10,8 +9,8 @@ from sqlalchemy.orm import Session
 from app.adapters.memory.fakes import FixedClock, MemorySender
 from app.core.container import Container
 from app.core.security import client_ip
-from tests.conftest import make_app
-from tests.support import EMAIL, ORIGIN, allowlist, last_token, request_link
+from tests.conftest import client_with
+from tests.support import EMAIL, allowlist, last_token, request_link
 
 BASE_HEADERS = {
     "x-content-type-options": "nosniff",
@@ -52,8 +51,7 @@ def web_dist(tmp_path: Path) -> Path:
 @pytest.fixture
 def web_client(container: Container, web_dist: Path) -> TestClient:
     settings = container.settings.model_copy(update={"web_dist": web_dist})
-    app = make_app(dataclasses.replace(container, settings=settings), FixedClock(), MemorySender())
-    return TestClient(app, headers={"Origin": ORIGIN})
+    return client_with(container, settings, FixedClock(), MemorySender())
 
 
 def test_adr015_d2_export_serves_trailing_slash_routes_with_csp(web_client: TestClient) -> None:

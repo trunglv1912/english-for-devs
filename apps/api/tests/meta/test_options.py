@@ -1,5 +1,7 @@
 from fastapi.testclient import TestClient
 
+from tests.support import DEFAULTS
+
 
 def test_ac10_6_explanation_languages_come_from_data(client: TestClient) -> None:
     options = client.get("/api/meta/options").json()
@@ -35,15 +37,4 @@ def test_s13_s14_option_lists_match_the_boards(client: TestClient) -> None:
 def test_a9_br08_defaults(client: TestClient) -> None:
     defaults = client.get("/api/meta/options").json()["defaults"]
 
-    assert defaults == {
-        "explanation_lang": "vi",
-        "industry": "software",
-        "role": "software_engineer",
-        "goal": "clients",
-        "session_minutes": 10,
-        "reminder_time": "21:00",
-        "new_phrases_per_day": 10,
-        "appearance": "system",
-        "keep_original": False,
-        "timezone": "Asia/Ho_Chi_Minh",
-    }
+    assert defaults == DEFAULTS
