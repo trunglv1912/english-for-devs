@@ -174,17 +174,25 @@ Static export routes (all client components; `trailingSlash: true`):
 | `/signin/` | S12 | default; A5 typo suggestion; sending; "Check your inbox" with A6 resend after 30 s; error (network) |
 | `/auth/confirm/?t=` | S12 · A1 | loading; "Continue to {product.name}" with the email; A3 expired with "Send a new link"; signing in |
 | `/onboarding/` | S13 | step 1 language + role, step 2 goal, step 3 session + reminder, ready screen; A8 "Pick up where you left off"; Skip on every step; Back |
-| `/today/` | S01 shell | P0: app shell (top bar and bottom tabs on phone, side nav from 1024 px) and the "Your first session is ready" card; deletion banner when pending |
+| `/today/` | S01 shell | P0: app shell (top bar and bottom tab bar on phone, side nav from 761 px, per the TabBar board) and the "Your first session is ready" card; deletion banner when pending |
 | `/settings/` | S14 | Language and appearance; Your work; Evening session; Teachers (list, add, edit, remove); Data and privacy (keep original, download, delete with confirm dialog); Account (sign out, sign out everywhere); save feedback through an `aria-live` region |
-| `/account/delete/?t=` | S14 · AC-10.11 | Confirm deletion page (same pattern as the sign-in confirm page) |
+| `/account/delete/?t=` | S14 · AC-10.11 | Preview shows the account, delete only on the button; dead link sends the user to Settings |
+| `404.html`, error page | — | Not-found and error pages with a link home; every route has its own title |
 
 - Guard: a client-side `useMe()` (TanStack Query on `/api/me`) redirects `401` to `/signin/`, an
   un-onboarded user to `/onboarding/`, and a signed-in user away from `/signin/`. Authorization is always
-  enforced by the API; the guard is only navigation.
-- Tokens: `src/styles/tokens.css` from `DS-Foundations` (light) and `DS-Dark`; no colour literals elsewhere.
-- Copy keys `auth.*`, `onboarding.*`, `settings.*`, `today.*` in `src/copy/en.json`; wording from the boards.
+  enforced by the API; the guard is only navigation. A user with a pending deletion lands on `/settings/`
+  with the "Keep my account" banner. Confirm ignores any `next` value and reads `/api/me`. `me` is refetched
+  on window focus and re-checked on a back-forward cache restore, so a signed-out tab shows no account data.
+- Session storage only, cleared on sign-out: `efd.lastEmail` (prefill on `/signin/?expired=1` after a `401`,
+  X12) and `efd.returnTo` (`/today/` or `/settings/`, to return to the same screen after signing in again;
+  never a URL parameter). Local storage holds only the theme.
+- Time zone: the device zone is saved silently when it differs from `settings.timezone` (D15); no setting.
+- Settings saves run one at a time per section with an optimistic update; a failed field rolls back.
+- Tokens: `src/styles/tokens.css`, the same declarations as `design/tokens.css` (v0.2); no colour literals elsewhere.
+- Copy keys `auth.*`, `onboarding.*`, `settings.*`, `today.*`, `common.*` in `src/copy/en.json`; wording from the boards.
 - Vietnamese option labels carry `lang="vi"`.
-- PWA: `manifest.webmanifest` (name from the product-name token at build time, `display: standalone`,
+- PWA: `manifest.webmanifest` built from `src/app/manifest.ts` (name from the product-name token at build time, `display: standalone`,
   theme colour from tokens), icons, `viewport-fit=cover` with safe-area padding on the bottom tab bar.
 
 ### Emails

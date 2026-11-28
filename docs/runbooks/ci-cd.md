@@ -14,7 +14,7 @@ updated: 2026-11-28
 
 | Workflow | Trigger | Does | Permissions |
 | --- | --- | --- | --- |
-| `ci.yml` | `pull_request`, push to `main` | `repo`: lint scripts, hook tests, `make lint-github`. `commits`: PR title, branch and commit headers (skipped for Dependabot). `api` and `web` jobs arrive with each app's PR (SPEC-001) | `contents: read` |
+| `ci.yml` | `pull_request`, push to `main` | `repo`: lint scripts, hook tests, `make lint-github`. `commits`: PR title, branch and commit headers (skipped for Dependabot). `api`: ruff, import-linter, mypy, pytest on Postgres 17. `web`: eslint, stylelint, tsc, vitest, static build, OpenAPI drift. Playwright stays local (`make e2e`, SPEC-001) | `contents: read` |
 | `release.yml` | push to `main` | release-please CLI: tags and publishes a merged release PR, then opens or updates the next one | `contents: write`, `pull-requests: write` |
 | Dependabot | Monday 06:00 ICT | `uv` (`apps/api`), `npm` (`apps/web`, pnpm lockfile), `docker-compose` (`compose.yaml`), `github-actions` | n/a |
 
@@ -37,7 +37,6 @@ Versioning is one version for the whole repo (API and web ship together). No dep
 - Minor and patch updates are grouped per ecosystem (`api`, `web`, `images`, `actions`); majors come as
   single PRs. Security updates come as single PRs and skip the cooldown.
 - `cooldown: 7 days` keeps freshly published versions out (supply-chain risk).
-- Entries for `apps/api` and `apps/web` report "dependency file not found" until those apps land.
 - Review: read the changelog of majors, let CI run, squash-merge.
 
 ## One-time repo settings (owner)
