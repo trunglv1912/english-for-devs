@@ -1,0 +1,43 @@
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
+default_stages: [pre-commit]
+exclude: ^(design|docs|content)/
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+      - id: detect-private-key
+
+  - repo: local
+    hooks:
+      - id: no-comments
+        name: no comments in product code
+        entry: python3 scripts/lint/no_comments.py
+        language: system
+        files: ^(apps|tests/e2e|scripts)/.*\.(py|ts|tsx|css|mjs|js)$
+      - id: product-name
+        name: product name only in config
+        entry: python3 scripts/lint/product_name.py
+        language: system
+        files: ^(apps|tests/e2e)/
+      - id: commit-msg
+        name: conventional commit subject
+        entry: python3 scripts/lint/commit_msg.py
+        language: system
+        stages: [commit-msg]
+      - id: branch-name
+        name: branch name
+        entry: bash -c 'python3 scripts/lint/commit_msg.py --branch "$(git rev-parse --abbrev-ref HEAD)"'
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
