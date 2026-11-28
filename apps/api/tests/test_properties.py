@@ -59,7 +59,7 @@ def test_a4_rate_limit_counts_only_the_last_hour(db: Session, minutes_ago: list[
 
     in_window = sum(minutes < 60 for minutes in minutes_ago)
 
-    assert auth.is_limited(db, email_hash, ip_hash, NOW) == (in_window > auth.RATE_LIMIT)
-    assert auth.is_limited(db, email_hash, b"other-ip", NOW) == (in_window > auth.RATE_LIMIT)
+    assert auth.is_limited(db, email_hash, ip_hash, NOW) == (in_window >= auth.RATE_LIMIT)
+    assert auth.is_limited(db, email_hash, b"other-ip", NOW) == (in_window >= auth.RATE_LIMIT)
     assert auth.is_limited(db, b"other-email", b"other-ip", NOW) is False
     db.rollback()

@@ -8,6 +8,13 @@ from sqlalchemy.orm import InstrumentedAttribute, Session
 from app.core.db import affected
 from app.modules.auth.models import Allowlist, AuthAttempt, AuthSession, LoginToken
 
+EMAIL_LOCK_SPACE, IP_LOCK_SPACE = 1, 2
+
+
+def lock_attempts(db: Session, email_hash: bytes, ip_hash: bytes) -> None:
+    for space, value in ((EMAIL_LOCK_SPACE, email_hash), (IP_LOCK_SPACE, ip_hash)):
+        db.execute(select(func.pg_advisory_xact_lock(space, int.from_bytes(value[:4], signed=True))))
+
 
 def add_attempt(db: Session, email_hash: bytes, ip_hash: bytes, now: datetime) -> None:
     db.add(AuthAttempt(email_hash=email_hash, ip_hash=ip_hash, created_at=now))

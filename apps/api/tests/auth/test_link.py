@@ -1,3 +1,4 @@
+import threading
 from datetime import timedelta
 
 import pytest
@@ -7,8 +8,17 @@ from sqlalchemy.orm import Session
 
 from app.adapters.memory.fakes import FixedClock, MemorySender
 from app.core.container import Container
+from app.modules.auth import service
 from tests.conftest import client_with
-from tests.support import EMAIL, OTHER_EMAIL, allowlist, finish_onboarding, sign_in
+from tests.support import (
+    EMAIL,
+    ORIGIN,
+    OTHER_EMAIL,
+    allowlist,
+    finish_onboarding,
+    request_link,
+    sign_in,
+)
 
 PROXY_SECRET = "edge-secret-for-tests"
 OK_BODY = '{"ok":true}'
@@ -135,6 +145,44 @@ def test_a4_limit_lifts_after_one_hour(
     link(proxied, EMAIL)
 
     assert len(sender.sent) == 6
+
+
+def test_a4_limited_requests_do_not_extend_the_lock_out(
+    client: TestClient, db: Session, sender: MemorySender, clock: FixedClock
+) -> None:
+    allowlist(db)
+    for _ in range(5):
+        request_link(client)
+    clock.advance(timedelta(minutes=30))
+    for _ in range(5):
+        request_link(client)
+    clock.advance(timedelta(minutes=31))
+
+    request_link(client)
+
+    assert len(sender.sent) == 6
+    assert db.scalar(text("SELECT count(*) FROM auth_attempts")) == 6
+
+
+def test_a4_parallel_requests_never_exceed_the_limit(
+    container: Container, db: Session, clock: FixedClock
+) -> None:
+    allowlist(db)
+    barrier = threading.Barrier(10)
+
+    def attempt() -> None:
+        with container.session_factory() as session:
+            barrier.wait()
+            service.request_link(session, "key", ORIGIN, EMAIL, "203.0.113.7", clock.now())
+
+    threads = [threading.Thread(target=attempt) for _ in range(10)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    assert db.scalar(text("SELECT count(*) FROM auth_attempts")) == 5
+    assert db.scalar(text("SELECT count(*) FROM email_outbox")) == 5
 
 
 def test_a4_rate_limit_table_holds_no_address(client: TestClient, db: Session) -> None:

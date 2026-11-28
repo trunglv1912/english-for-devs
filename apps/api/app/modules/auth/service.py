@@ -60,7 +60,7 @@ def link_invalid(**extra: object) -> ApiError:
 def is_limited(db: Session, email_hash: bytes, ip_hash: bytes, now: datetime) -> bool:
     since = now - RATE_WINDOW
     return any(
-        repo.count_attempts(db, column, value, since) > RATE_LIMIT
+        repo.count_attempts(db, column, value, since) >= RATE_LIMIT
         for column, value in ((AuthAttempt.email_hash, email_hash), (AuthAttempt.ip_hash, ip_hash))
     )
 
@@ -73,10 +73,11 @@ def _issue_link(db: Session, email: str, purpose: Purpose, ip_hash: bytes | None
 
 def request_link(db: Session, hash_key: str, origin: str, email: str, ip: str, now: datetime) -> None:
     email_hash, ip_hash = keyed_hash(hash_key, email), keyed_hash(hash_key, ip)
-    repo.add_attempt(db, email_hash, ip_hash, now)
+    repo.lock_attempts(db, email_hash, ip_hash)
     if is_limited(db, email_hash, ip_hash, now):
-        db.commit()
+        db.rollback()
         return
+    repo.add_attempt(db, email_hash, ip_hash, now)
     if account.find_user(db, email) is None and not repo.is_allowlisted(db, email):
         emails.queue(db, "email.waitlist", email, {}, now)
     else:
