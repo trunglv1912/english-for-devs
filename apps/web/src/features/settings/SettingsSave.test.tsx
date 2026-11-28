@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type * as Client from "@/platform/api/client";
-import { failure, reply, route, settle } from "@/platform/apiMock";
+import { apiMock, failure, reply, route, settle } from "@/platform/apiMock";
 import { meFixture, optionsFixture, renderWithClient } from "@/platform/testing";
 import { SettingsView } from "@/features/settings/SettingsView";
 
@@ -52,5 +52,21 @@ describe("S14 saving settings", () => {
     expect(document.documentElement.dataset.theme).toBe("system");
     expect(localStorage.getItem("efd.appearance")).not.toBe("dark");
     expect(screen.getByRole("radio", { name: "System" })).toHaveProperty("checked", true);
+  });
+
+  it("shows and saves the free-text role for Something else (AC-10.6)", async () => {
+    const other = meFixture({ onboarding: { step: 3, done: true }, settings: { ...me.settings, role: "other", role_other: "Data engineer" } });
+    route("GET", {
+      "/api/me": () => reply(other),
+      "/api/meta/options": () => reply(optionsFixture),
+      "/api/me/teachers": () => reply([]),
+    });
+    route("PATCH", { "/api/me/settings": (_path, init) => reply({ ...other.settings, ...(init?.body as object) }) });
+    renderWithClient(<SettingsView />);
+    const field = await screen.findByLabelText("Your role (optional)");
+    expect(field).toHaveProperty("value", "Data engineer");
+    fireEvent.change(field, { target: { value: "Data platform engineer" } });
+    fireEvent.blur(field);
+    await waitFor(() => expect(apiMock.PATCH).toHaveBeenCalledWith("/api/me/settings", { body: { role_other: "Data platform engineer" } }));
   });
 });

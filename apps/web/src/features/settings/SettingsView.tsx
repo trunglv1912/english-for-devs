@@ -1,7 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { Segmented } from "@/components/Choice/Choice";
-import { SelectField } from "@/components/Field/Field";
+import { SelectField, TextField } from "@/components/Field/Field";
 import type { Me, Options } from "@/platform/api/queries";
 import { t } from "@/platform/copy";
 import { keyedChoices, languageChoices, minuteChoices, reminderChoices, reminderValue, NO_REMINDER } from "@/features/session/options";
@@ -24,6 +25,26 @@ export function SettingsView() {
         </>
       )}
     </AppPage>
+  );
+}
+
+const MAX_ROLE_OTHER = 80;
+
+function RoleOther({ saved, onSave }: { saved: string; onSave: (value: string | null) => void }) {
+  const [draft, setDraft] = useState(saved);
+  return (
+    <div className={styles.row}>
+      <TextField
+        label={t("onboarding.roleOther.label")}
+        maxLength={MAX_ROLE_OTHER}
+        value={draft}
+        onChange={(event) => setDraft(event.target.value)}
+        onBlur={() => {
+          const value = draft.trim();
+          if (value !== saved) onSave(value || null);
+        }}
+      />
+    </div>
   );
 }
 
@@ -68,6 +89,9 @@ export function SettingsForm({ me, options }: { me: Me; options: Options }) {
           value={settings.role}
           onChange={(event) => save("work", { role: event.target.value })}
         />
+        {settings.role === "other" && (
+          <RoleOther saved={settings.role_other ?? ""} onSave={(role_other) => save("work", { role_other })} />
+        )}
         <SelectField
           inline
           label={t("settings.goal.label")}
