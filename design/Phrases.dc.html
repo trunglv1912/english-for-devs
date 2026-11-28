@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Learn — Phrases</title>
 <script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
 </head>
 <body>
 <x-dc>
@@ -11,33 +12,33 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#F5F7FC}
-a{color:#1F5AE6}a:hover{color:#1A47B8}
-:focus-visible{outline:2px solid #1F5AE6;outline-offset:2px}
-.nav{padding:28px 16px;border-right:1px solid #DDE3F0;display:flex;flex-direction:column;gap:20px}
-.brand{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:15px;padding:0 12px}
+body{margin:0;background:var(--color-bg)}
+a{color:var(--color-accent)}a:hover{color:var(--color-accent-strong)}
+:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+.nav{padding:28px 16px;border-right:1px solid var(--color-border);display:flex;flex-direction:column;gap:20px}
+.brand{font-family: var(--font-mono);font-weight:600;font-size:15px;padding:0 12px}
 .nav-links{display:flex;flex-direction:column;gap:2px}
-.nav-link{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 12px;border-radius:8px;text-decoration:none;color:#5B6380}
-.nav-link:hover{background:#EEF1F8;color:#15173D}
-.nav-link[aria-current="page"]{background:#E8EEFF;color:#1A47B8;font-weight:600}
-.badge{min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:#C2410C;color:#FFFFFF;font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
-.subnav{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid #DDE3F0}
-.subnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;text-decoration:none;color:#5B6380;border-bottom:2px solid transparent;white-space:nowrap;margin-bottom:-1px}
-.subnav a[aria-current="page"]{color:#15173D;font-weight:600;border-bottom-color:#1F5AE6}
+.nav-link{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 12px;border-radius:8px;text-decoration:none;color:var(--color-text-muted)}
+.nav-link:hover{background:var(--color-surface-muted);color:var(--color-text)}
+.nav-link[aria-current="page"]{background:var(--color-accent-subtle);color:var(--color-accent-strong);font-weight:600}
+.badge{min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:var(--color-attention);color:var(--color-text-inverse);font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.subnav{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--color-border)}
+.subnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;text-decoration:none;color:var(--color-text-muted);border-bottom:2px solid transparent;white-space:nowrap;margin-bottom:-1px}
+.subnav a[aria-current="page"]{color:var(--color-text);font-weight:600;border-bottom-color:var(--color-accent)}
 .strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
 @media (max-width:760px){
-.nav{flex:1 1 100% !important;flex-direction:row;align-items:center;justify-content:space-between;min-height:56px;padding:8px 16px;border-right:0;border-bottom:1px solid #DDE3F0}
+.nav{flex:1 1 100% !important;flex-direction:row;align-items:center;justify-content:space-between;min-height:56px;padding:8px 16px;border-right:0;border-bottom:1px solid var(--color-border)}
 .brand{padding:0}
-.nav-links{position:fixed;left:0;right:0;bottom:0;z-index:30;flex-direction:row;justify-content:space-around;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:#FFFFFF;border-top:1px solid #DDE3F0}
+.nav-links{position:fixed;left:0;right:0;bottom:0;z-index:30;flex-direction:row;justify-content:space-around;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:var(--color-surface);border-top:1px solid var(--color-border)}
 .nav-link{position:relative;flex:1 1 0;justify-content:center;min-height:56px;padding:4px 2px;border-radius:12px;font-size:11px}
-.nav-link[aria-current="page"]{background:transparent;color:#1F5AE6}
+.nav-link[aria-current="page"]{background:transparent;color:var(--color-accent)}
 main{padding-bottom:104px !important}
 }
 </style>
 </helmet>
-<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F5F7FC; color: #15173D; font-family: 'Inter', system-ui, sans-serif; font-size: 15px; line-height: 1.5">
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: 15px; line-height: 1.5">
 
-<nav class="nav" aria-label="Main" style="flex: 1 1 200px; background: #FFFFFF">
+<nav class="nav" aria-label="Main" style="flex: 1 1 200px; background: var(--color-surface)">
 <dc-import name="Brand" hint-size="140px,28px"></dc-import>
 <dc-import name="NavLinks" current="learn" hint-size="100%,184px"></dc-import>
 </nav>
@@ -51,10 +52,10 @@ main{padding-bottom:104px !important}
 <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
 <div>
 <h1 style="margin: 0; font-size: clamp(24px, 3vw, 30px); font-weight: 700; letter-spacing: -0.02em">Phrases</h1>
-<p style="margin: 2px 0 0; font-size: 14px; color: #5B6380">186 phrases and words · 41 from your fixes</p>
+<p style="margin: 2px 0 0; font-size: 14px; color: var(--color-text-muted)">186 phrases and words · 41 from your fixes</p>
 </div>
-<label style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #5B6380">Topic <select style="min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid #C9D1E3; background: #FFFFFF; font: 400 14px Inter, sans-serif; color: #15173D"><option>All topics</option><option>Code review</option><option>Incidents</option><option>Deployment &amp; cloud</option><option>Testing</option><option>Meetings</option><option>Daily life</option></select></label>
-<div role="tablist" aria-label="Mode" style="display: inline-flex; padding: 4px; border-radius: 999px; background: #EEF1F8; gap: 4px">
+<label style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--color-text-muted)">Topic <select style="min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--color-border-strong); background: var(--color-surface); font: 400 14px Inter, sans-serif; color: var(--color-text)"><option>All topics</option><option>Code review</option><option>Incidents</option><option>Deployment &amp; cloud</option><option>Testing</option><option>Meetings</option><option>Daily life</option></select></label>
+<div role="tablist" aria-label="Mode" style="display: inline-flex; padding: 4px; border-radius: 999px; background: var(--color-surface-muted); gap: 4px">
 <sc-for list="{{modes}}" as="m" hint-placeholder-count="2">
 <button type="button" role="tab" aria-selected="{{m.selected}}" onClick="{{m.pick}}" style="{{m.style}}">{{m.label}}</button>
 </sc-for>
@@ -68,26 +69,26 @@ main{padding-bottom:104px !important}
 </div>
 
 <sc-if value="{{isReview}}" hint-placeholder-val="{{ true }}">
-<section aria-label="Review card" style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: clamp(22px, 5vw, 40px); display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #5B6380">2 / 6 · Delay &amp; apology</p>
-<p style="margin: 0; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #9A3412">Say it to a client</p>
+<section aria-label="Review card" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: clamp(22px, 5vw, 40px); display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
+<p style="margin: 0; font-family: var(--font-mono); font-size: 13px; color: var(--color-text-muted)">2 / 6 · Delay &amp; apology</p>
+<p style="margin: 0; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-attention-text)">Say it to a client</p>
 <h2 style="margin: 0; font-size: clamp(20px, 3vw, 26px); font-weight: 600; max-width: 560px">“Bên mình bị trễ một chút, cuối ngày sẽ xong.”</h2>
 <sc-if value="{{hidden}}" hint-placeholder-val="{{ true }}">
 <label style="width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 13px; font-weight: 600">Type it first (optional)
-<input type="text" style="min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #C9D1E3; font: inherit; font-weight: 400">
+<input type="text" style="min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--color-border-strong); font: inherit; font-weight: 400">
 </label>
-<button type="button" onClick="{{reveal}}" style="min-height: 48px; padding: 0 28px; border-radius: 999px; border: 1px solid {{accent}}; background: {{accent}}; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Reveal</button>
+<button type="button" onClick="{{reveal}}" style="min-height: 48px; padding: 0 28px; border-radius: 999px; border: 1px solid {{accent}}; background: {{accent}}; color: var(--color-text-inverse); font: inherit; font-weight: 600; cursor: pointer">Reveal</button>
 </sc-if>
 <sc-if value="{{revealed}}" hint-placeholder-val="{{ false }}">
 <div style="width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 8px; text-align: left">
-<div style="padding: 12px 14px; border-radius: 8px; background: #E8EEFF"><span style="display: block; font-size: 12px; font-weight: 600; color: #1A47B8">Client</span>We're slightly behind schedule and expect to complete this by end of day.</div>
-<div style="padding: 12px 14px; border-radius: 8px; background: #F5F7FC"><span style="display: block; font-size: 12px; font-weight: 600; color: #5B6380">Teammate</span>Running a bit behind, should be done by EOD.</div>
+<div style="padding: 12px 14px; border-radius: 8px; background: var(--color-accent-subtle)"><span style="display: block; font-size: 12px; font-weight: 600; color: var(--color-accent-strong)">Client</span>We're slightly behind schedule and expect to complete this by end of day.</div>
+<div style="padding: 12px 14px; border-radius: 8px; background: var(--color-bg)"><span style="display: block; font-size: 12px; font-weight: 600; color: var(--color-text-muted)">Teammate</span>Running a bit behind, should be done by EOD.</div>
 </div>
 <div role="group" aria-label="How well did you know it?" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 520px">
-<button type="button" onClick="{{next}}" style="min-height: 48px; border-radius: 999px; border: 1px solid #FED7AA; background: #FFF7ED; color: #9A3412; font: inherit; font-weight: 600; cursor: pointer">Again</button>
-<button type="button" onClick="{{next}}" style="min-height: 48px; border-radius: 999px; border: 1px solid #DDE3F0; background: #FFFFFF; color: #15173D; font: inherit; font-weight: 600; cursor: pointer">Hard</button>
-<button type="button" onClick="{{next}}" style="min-height: 48px; border-radius: 999px; border: 1px solid #DDE3F0; background: #FFFFFF; color: #15173D; font: inherit; font-weight: 600; cursor: pointer">Good</button>
-<button type="button" onClick="{{next}}" style="min-height: 48px; border-radius: 999px; border: 1px solid #A7E3BE; background: #E9F8EF; color: #0B7A3B; font: inherit; font-weight: 600; cursor: pointer">Easy</button>
+<button type="button" onClick="{{next}}" style="min-height: 48px; border-radius: 999px; border: 1px solid var(--color-attention-border); background: var(--color-attention-subtle); color: var(--color-attention-text); font: inherit; font-weight: 600; cursor: pointer">Again</button>
+<button type="button" onClick="{{next}}" style="min-height: 48px; border-radius: 999px; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font: inherit; font-weight: 600; cursor: pointer">Hard</button>
+<button type="button" onClick="{{next}}" style="min-height: 48px; border-radius: 999px; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font: inherit; font-weight: 600; cursor: pointer">Good</button>
+<button type="button" onClick="{{next}}" style="min-height: 48px; border-radius: 999px; border: 1px solid var(--color-success-border); background: var(--color-success-subtle); color: var(--color-success); font: inherit; font-weight: 600; cursor: pointer">Easy</button>
 </div>
 </sc-if>
 </section>
@@ -96,10 +97,10 @@ main{padding-bottom:104px !important}
 <sc-if value="{{isLibrary}}" hint-placeholder-val="{{ false }}">
 <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px">
 <sc-for list="{{phrases}}" as="p" hint-placeholder-count="6">
-<li style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
-<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: #5B6380"><span>{{p.sit}}</span><span>{{p.src}}</span></div>
-<p style="margin: 0; padding: 8px 10px; border-radius: 6px; background: #F5F7FC; font-size: 14px"><strong style="font-size: 12px; color: #5B6380">{{p.la}} · </strong>{{p.mate}}</p>
-<p style="margin: 0; padding: 8px 10px; border-radius: 6px; background: #E8EEFF; font-size: 14px"><strong style="font-size: 12px; color: #1A47B8">{{p.lb}} · </strong>{{p.client}}</p>
+<li style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--color-text-muted)"><span>{{p.sit}}</span><span>{{p.src}}</span></div>
+<p style="margin: 0; padding: 8px 10px; border-radius: 6px; background: var(--color-bg); font-size: 14px"><strong style="font-size: 12px; color: var(--color-text-muted)">{{p.la}} · </strong>{{p.mate}}</p>
+<p style="margin: 0; padding: 8px 10px; border-radius: 6px; background: var(--color-accent-subtle); font-size: 14px"><strong style="font-size: 12px; color: var(--color-accent-strong)">{{p.lb}} · </strong>{{p.client}}</p>
 </li>
 </sc-for>
 </ul>
@@ -113,7 +114,7 @@ main{padding-bottom:104px !important}
 class Component extends DCLogic {
 constructor(props) { super(props); this.state = { mode: 'review', sit: 'All due', revealed: false }; }
 renderVals() {
-const accent = this.props.accent ?? '#1F5AE6';
+const accent = this.props.accent ?? 'var(--color-accent)';
 const s = this.state;
 const pill = 'flex: 0 0 auto; padding: 0 14px; min-height: 40px; border-radius: 999px; font: inherit; font-size: 14px; cursor: pointer; white-space: nowrap; ';
 const seg = 'min-height: 36px; padding: 0 14px; border-radius: 999px; border: 0; font: inherit; font-size: 14px; cursor: pointer; ';
@@ -125,11 +126,11 @@ reveal: () => this.setState({ revealed: true }),
 next: () => this.setState({ revealed: false }),
 modes: [['review', 'Review 6'], ['library', 'Library']].map(([id, label]) => ({
 label, selected: s.mode === id ? 'true' : 'false', pick: () => this.setState({ mode: id }),
-style: seg + (s.mode === id ? 'background: #FFFFFF; color: #15173D; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08)' : 'background: transparent; color: #5B6380')
+style: seg + (s.mode === id ? 'background: var(--color-surface); color: var(--color-text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08)' : 'background: transparent; color: var(--color-text-muted)')
 })),
 situations: ['All due', 'Status update', 'Delay & apology', 'Saying no', 'Asking to clarify', 'Small talk', 'Thanks & wrap-up'].map((name) => ({
 name, selected: s.sit === name ? 'true' : 'false', pick: () => this.setState({ sit: name }),
-style: pill + (s.sit === name ? 'background: ' + accent + '; color: #FFFFFF; border: 1px solid ' + accent + '; font-weight: 600' : 'background: #FFFFFF; color: #15173D; border: 1px solid #DDE3F0')
+style: pill + (s.sit === name ? 'background: ' + accent + '; color: var(--color-text-inverse); border: 1px solid ' + accent + '; font-weight: 600' : 'background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border)')
 })),
 phrases: [
 { sit: 'Delay & apology', src: 'Your correction · Oct 31', mate: 'Sorry for the late reply!', client: 'Apologies for the delayed response.' },

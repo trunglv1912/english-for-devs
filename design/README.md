@@ -4,7 +4,7 @@ type: note        # workspace enum; repo role: folder index (README.md = index)
 status: active
 tags: [design, canvas, index]
 owner: Product Designer
-updated: 2026-11-01
+updated: 2026-11-28
 mirror: false     # repo-only page; the boards and canvas.json are exported unchanged
 source: https://claude.ai/artifact/Hzep24FNEpCFx1h4jPxiEj
 related: [S01-S18, F-01-F-17, NFR-05, ../docs/product/feature-registry.md, ../docs/_meta/import-notes.md]
@@ -12,7 +12,7 @@ related: [S01-S18, F-01-F-17, NFR-05, ../docs/product/feature-registry.md, ../do
 
 # Design canvas index
 
-The visual spec for {product.name}. Every `*.dc.html` file and `canvas.json` is a 1:1 export of the claude.ai Design canvas. This page adds no design facts; it only says which board is which.
+The visual spec for {product.name}. Every `*.dc.html` file, `canvas.json` and `tokens.css` is a 1:1 export of the claude.ai Design canvas. This page adds no design facts; it only says which board is which.
 
 ## How to view
 
@@ -23,9 +23,10 @@ The visual spec for {product.name}. Every `*.dc.html` file and `canvas.json` is 
 
 | Rule | Why |
 | --- | --- |
-| `README.md` is the only repo-authored file here; everything else is a 1:1 export | Workspace convention: `README.md` = folder index. Re-exports overwrite boards, never this page |
+| `README.md` is the only repo-authored file here; everything else (boards, `canvas.json`, `tokens.css`) is a 1:1 export | Workspace convention: `README.md` = folder index. Re-exports overwrite boards, never this page |
 | File names stay as exported (PascalCase `*.dc.html`), not kebab-case | Exception to the workspace naming rule: `canvas.json` keys, `dc-import name="…"` and `href` links all use these exact names in one flat folder. Renames happen in the canvas source, then re-export |
 | No subfolders | Same reason: a board in a subfolder drops off the canvas and breaks imports and links |
+| Colours, type, space and radius come only from `tokens.css` (`var(--…)`) | One source for every board and for `apps/web/src/styles/tokens.css`; light and dark share names. Only `Emails`, `DS-ThemeB` and `DS-Dark` keep literal values (mail clients; palette studies) |
 | The Feature registry owns the S-xx ↔ F-xx mapping | "One fact, one place": this index is navigation only. When the registry or IA board changes, update the tables below in the same change |
 
 ## Rules
@@ -42,6 +43,7 @@ Grouped by IA section. "Canvas title" is the board title in `canvas.json`.
 | --- | --- | --- | --- | --- | --- |
 | **Today** | | | | | |
 | S01 | Today — evening session | `Main.dc.html` | 01 · Today — evening session | F-01, F-06 | `Phone-Today` |
+| S01 | Session done + leave session (end states) | `SessionDone.dc.html` | S01 · Session done + leave session (phone) | F-01, F-06 | (phone board) |
 | **Write** | | | | | |
 | S02 | Today's messages | `Messages.dc.html` | 02 · Write › Today's messages | F-02 | `Phone-Messages` |
 | S04 | Journal | `Journal.dc.html` | 04 · Write › Journal | F-07 | |
@@ -52,6 +54,7 @@ Grouped by IA section. "Canvas title" is the board title in `canvas.json`.
 | S05 | Tenses | `Tenses.dc.html` | 05 · Learn › Tenses | F-05 | |
 | S06 | Phrases | `Phrases.dc.html` | 06 · Learn › Phrases | F-04 | |
 | S15 | Practice | `Practice.dc.html` | S15 · Learn › Practice | F-13 | |
+| S15 | Practice: 5 exercise types and answer states | `Exercises.dc.html` | S15 · Practice › Exercise types (5) and answer states | F-13 | (360 px cards) |
 | S17 | Notebook | `Notebook.dc.html` | S17 · Learn › Notebook | F-16 | |
 | **Progress** | | | | | |
 | S08 | Progress overview | `Progress.dc.html` | 08 · Progress | F-06 | |
@@ -78,10 +81,11 @@ Each phone board embeds the desktop board with `dc-import`, so it changes when t
 | `Phone-Review.dc.html` | `Review` | S03 |
 | `Phone-Settings.dc.html` | `Settings` | S14 |
 
-## Design system v0.1
+## Design system v0.2
 
 | File | Canvas title |
 | --- | --- |
+| `tokens.css` + `Tokens.dc.html` | DS 0 · Tokens (tokens.css) |
 | `DS-Foundations.dc.html` | DS 1 · Foundations |
 | `DS-Components.dc.html` | DS 2 · Components & states |
 | `DS-Content.dc.html` | DS 3 · Content, copy & sample data |
@@ -97,7 +101,8 @@ Edit these once; every board that imports them updates.
 | `Brand.dc.html` | Product name (Tweaks › productName) | Almost every screen, Emails |
 | `NavLinks.dc.html` | Main menu | S01–S08, S11, S14–S17 |
 | `SubNav.dc.html` | Section tabs (Write, Learn, Progress) | S02, S04–S08, S11, S15–S17 |
-| `SessionBar.dc.html` | Evening session steps | S02, S03, S05, S06 |
+| `SessionBar.dc.html` | Evening session steps; Finish opens SessionDone | S02, S03, S05, S06 |
+| `Lesson.dc.html` | Lesson sheet: key rule, watch-out, pattern, Vietnamese gloss, teammate vs client | Not imported yet; for Tenses, Levels units, Practice intros, Phrases |
 
 ## Specs and coverage boards
 
@@ -111,5 +116,7 @@ Edit these once; every board that imports them updates.
 | `Edge-Review.dc.html` | Edge cases · review, teacher & progress (M, K, G, P, S) | Scenarios doc |
 
 ## Change log
+
+- Nov 28, 2026: P0 from the design review. Added `tokens.css` and DS 0 · Tokens; replaced 1,640 hex values on 35 boards with tokens; added `Exercises` (S15, five types × four answer states), `SessionDone` (S01 end states) and the `Lesson` component; SessionBar Finish now opens SessionDone.
 
 - Nov 1, 2026: page created from the design-folder review. Boards and `canvas.json` unchanged.

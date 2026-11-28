@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Component — section tabs</title>
 <script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
 </head>
 <body>
 <x-dc>
@@ -11,13 +12,13 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
 <style>
 body{margin:0}
-.subnav{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid #DDE3F0}
-.subnav a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;text-decoration:none;color:#5B6380;border-bottom:2px solid transparent;white-space:nowrap;margin-bottom:-1px}
-.subnav a[aria-current="page"]{color:#15173D;font-weight:600;border-bottom-color:#1F5AE6}
-.badge{min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:#C2410C;color:#FFFFFF;font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.subnav{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--color-border)}
+.subnav a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;text-decoration:none;color:var(--color-text-muted);border-bottom:2px solid transparent;white-space:nowrap;margin-bottom:-1px}
+.subnav a[aria-current="page"]{color:var(--color-text);font-weight:600;border-bottom-color:var(--color-accent)}
+.badge{min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:var(--color-attention);color:var(--color-text-inverse);font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
 </style>
 </helmet>
-<nav class="subnav" aria-label="{{label}}" style="font-family: 'Inter', system-ui, sans-serif; font-size: 15px">
+<nav class="subnav" aria-label="{{label}}" style="font-family: var(--font-sans); font-size: 15px">
 <sc-for list="{{items}}" as="i" hint-placeholder-count="3">
 <a href="{{i.href}}" aria-current="{{i.cur}}">{{i.label}}<sc-if value="{{i.hasBadge}}" hint-placeholder-val="{{ false }}"><span class="badge" aria-label="{{i.badgeLabel}}">{{i.badge}}</span></sc-if></a>
 </sc-for>

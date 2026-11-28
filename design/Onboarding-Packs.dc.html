@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Onboarding with industry packs</title>
 <script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
 </head>
 <body>
 <x-dc>
@@ -11,70 +12,70 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#F5F7FC}
-:focus-visible{outline:2px solid #1F5AE6;outline-offset:2px}
-.opt{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 14px;border:1px solid #DDE3F0;border-radius:14px;background:#FFFFFF;cursor:pointer}
-.opt input{width:18px;height:18px;accent-color:#1F5AE6;flex:0 0 auto}
-.opt:has(input:checked){border:2px solid #1F5AE6;background:#E8EEFF}
-.opt.soon{background:#F5F7FC;color:#5B6380;cursor:default}
+body{margin:0;background:var(--color-bg)}
+:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+.opt{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 14px;border:1px solid var(--color-border);border-radius:14px;background:var(--color-surface);cursor:pointer}
+.opt input{width:18px;height:18px;accent-color:var(--color-accent);flex:0 0 auto}
+.opt:has(input:checked){border:2px solid var(--color-accent);background:var(--color-accent-subtle)}
+.opt.soon{background:var(--color-bg);color:var(--color-text-muted);cursor:default}
 </style>
 </helmet>
-<div style="width: 1280px; min-height: 900px; padding: 48px 64px; background: #F5F7FC; color: #15173D; font-family: 'Inter', -apple-system, system-ui, sans-serif; font-size: 15px; line-height: 1.5; display: flex; gap: 48px; align-items: flex-start">
+<div style="width: 1280px; min-height: 900px; padding: 48px 64px; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: 15px; line-height: 1.5; display: flex; gap: 48px; align-items: flex-start">
 
 <main style="flex: 0 0 600px; display: flex; flex-direction: column; gap: 24px">
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
 <dc-import name="Brand" hint-size="140px,28px"></dc-import>
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #5B6380">Step 2 of 4</span>
+<span style="font-family: var(--font-mono); font-size: 13px; color: var(--color-text-muted)">Step 2 of 4</span>
 </div>
 <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
-<span style="height: 6px; border-radius: 999px; background: #1F5AE6"></span><span style="height: 6px; border-radius: 999px; background: #1F5AE6"></span><span style="height: 6px; border-radius: 999px; background: #DDE3F0"></span><span style="height: 6px; border-radius: 999px; background: #DDE3F0"></span>
+<span style="height: 6px; border-radius: 999px; background: var(--color-accent)"></span><span style="height: 6px; border-radius: 999px; background: var(--color-accent)"></span><span style="height: 6px; border-radius: 999px; background: var(--color-border)"></span><span style="height: 6px; border-radius: 999px; background: var(--color-border)"></span>
 </div>
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 20px">
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 20px">
 <div style="display: flex; flex-direction: column; gap: 6px">
 <h1 style="margin: 0; font-size: 26px; font-weight: 700">Where do you work?</h1>
-<p style="margin: 0; color: #3A4060">We match phrases, scenarios and the people you write to.</p>
+<p style="margin: 0; color: var(--color-text-secondary)">We match phrases, scenarios and the people you write to.</p>
 </div>
 <fieldset style="border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
 <legend style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Industry</legend>
-<label class="opt"><input type="radio" name="ind" defaultChecked="{{ true }}"><span><span style="display: block; font-weight: 600">Software</span><span style="display: block; font-size: 13px; color: #5B6380">Teammates, leads, clients</span></span></label>
-<label class="opt"><input type="radio" name="ind"><span><span style="display: block; font-weight: 600">Banking &amp; finance</span><span style="display: block; font-size: 13px; color: #5B6380">Colleagues, customers, regulators</span></span></label>
+<label class="opt"><input type="radio" name="ind" defaultChecked="{{ true }}"><span><span style="display: block; font-weight: 600">Software</span><span style="display: block; font-size: 13px; color: var(--color-text-muted)">Teammates, leads, clients</span></span></label>
+<label class="opt"><input type="radio" name="ind"><span><span style="display: block; font-weight: 600">Banking &amp; finance</span><span style="display: block; font-size: 13px; color: var(--color-text-muted)">Colleagues, customers, regulators</span></span></label>
 <div class="opt soon" aria-disabled="true"><span><span style="display: block; font-weight: 600">Insurance</span><span style="display: block; font-size: 13px">Coming soon</span></span></div>
 <div class="opt soon" aria-disabled="true"><span><span style="display: block; font-weight: 600">Construction</span><span style="display: block; font-size: 13px">Coming soon</span></span></div>
 </fieldset>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Not listed? Tell us
-<input type="text" placeholder="e.g. Healthcare, Logistics" style="min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid #C9D1E3; font: 400 15px Inter, sans-serif; color: #15173D">
-<span style="font-size: 13px; font-weight: 400; color: #5B6380">You start with general work English. We'll let you know when your pack is ready.</span>
+<input type="text" placeholder="e.g. Healthcare, Logistics" style="min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--color-border-strong); font: 400 15px Inter, sans-serif; color: var(--color-text)">
+<span style="font-size: 13px; font-weight: 400; color: var(--color-text-muted)">You start with general work English. We'll let you know when your pack is ready.</span>
 </label>
 </section>
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
-<button type="button" style="min-height: 48px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: #3A4060; font: 600 15px Inter, sans-serif">Back</button>
-<span style="display: inline-flex; gap: 8px"><button type="button" style="min-height: 48px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: #3A4060; font: 600 15px Inter, sans-serif">Skip</button><button type="button" style="min-height: 52px; padding: 0 28px; border-radius: 999px; border: 0; background: #1F5AE6; color: #FFFFFF; font: 600 16px Inter, sans-serif">Continue</button></span>
+<button type="button" style="min-height: 48px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: var(--color-text-secondary); font: 600 15px Inter, sans-serif">Back</button>
+<span style="display: inline-flex; gap: 8px"><button type="button" style="min-height: 48px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: var(--color-text-secondary); font: 600 15px Inter, sans-serif">Skip</button><button type="button" style="min-height: 52px; padding: 0 28px; border-radius: 999px; border: 0; background: var(--color-accent); color: var(--color-text-inverse); font: 600 16px Inter, sans-serif">Continue</button></span>
 </div>
 </main>
 
 <aside style="flex: 1 1 0; display: flex; flex-direction: column; gap: 16px">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9A3412">Future · P4 · not in MVP · F-14</p>
+<p style="margin: 0; font-family: var(--font-mono); font-size: 13px; color: var(--color-attention-text)">Future · P4 · not in MVP · F-14</p>
 <h2 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.01em">When a second pack ships</h2>
-<ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; color: #3A4060">
-<li><strong style="color: #15173D">1 About you</strong> · Explain mistakes in</li>
-<li><strong style="color: #15173D">2 Where do you work?</strong> · this screen</li>
-<li><strong style="color: #15173D">3 Your role</strong> · 4–8 cards from the chosen pack</li>
-<li><strong style="color: #15173D">4 What matters most?</strong> · goal copy uses pack tokens</li>
-<li>Then <strong style="color: #15173D">Your first session is ready</strong></li>
+<ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; color: var(--color-text-secondary)">
+<li><strong style="color: var(--color-text)">1 About you</strong> · Explain mistakes in</li>
+<li><strong style="color: var(--color-text)">2 Where do you work?</strong> · this screen</li>
+<li><strong style="color: var(--color-text)">3 Your role</strong> · 4–8 cards from the chosen pack</li>
+<li><strong style="color: var(--color-text)">4 What matters most?</strong> · goal copy uses pack tokens</li>
+<li>Then <strong style="color: var(--color-text)">Your first session is ready</strong></li>
 </ol>
-<div style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: #3A4060">
-<strong style="color: #15173D">Rules</strong>
+<div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--color-text-secondary)">
+<strong style="color: var(--color-text)">Rules</strong>
 <span>Cards come from live packs in config. A pack below the quality bar shows as “Coming soon”.</span>
 <span>Max 4 steps. Session length and level move to “asked later”. Masking is an NFR, never a step: it comes from the pack’s rule set.</span>
-<span>Free text is stored as <code style="font-family: 'JetBrains Mono', monospace">industry.other_text</code>: demand for the next pack.</span>
+<span>Free text is stored as <code style="font-family: var(--font-mono)">industry.other_text</code>: demand for the next pack.</span>
 <span>B2B: a company code sets the pack and skips this step.</span>
 </div>
-<div style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: #3A4060">
-<strong style="color: #15173D">Audiences per pack</strong>
+<div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--color-text-secondary)">
+<strong style="color: var(--color-text)">Audiences per pack</strong>
 <span>Software · Teammate, Manager, Client</span>
 <span>Banking · Colleague, Manager, Customer, Regulator</span>
 <span>Construction · Crew, Subcontractor, Client, Inspector</span>
-<strong style="color: #15173D; padding-top: 8px">Masking rules per pack</strong>
+<strong style="color: var(--color-text); padding-top: 8px">Masking rules per pack</strong>
 <span>Banking adds [ACCOUNT], [IBAN], [CUSTOMER-ID]</span>
 <span>Insurance adds [POLICY], [CLAIM], [HEALTH]</span>
 <span>Construction adds [SITE], [CONTRACT-VALUE]</span>

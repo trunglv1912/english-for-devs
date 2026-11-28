@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Component — session bar</title>
 <script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
 </head>
 <body>
 <x-dc>
@@ -13,7 +14,7 @@
 body{margin:0}
 </style>
 </helmet>
-<div role="region" aria-label="Tonight's session" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 12px 10px 16px; border-radius: 999px; background: #15173D; color: #FFFFFF; font-family: 'Inter', system-ui, sans-serif; font-size: 14px">
+<div role="region" aria-label="Tonight's session" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 12px 10px 16px; border-radius: 999px; background: var(--color-surface-inverse); color: var(--color-text-inverse); font-family: var(--font-sans); font-size: 14px">
 <div style="display: flex; align-items: center; gap: 12px">
 <span style="font-weight: 600">Session · {{step}} of 3</span>
 <span aria-hidden="true" style="display: inline-flex; gap: 4px">
@@ -21,8 +22,8 @@ body{margin:0}
 </span>
 </div>
 <div style="display: flex; align-items: center; gap: 4px">
-<a href="Main.dc.html" style="display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 999px; color: #C9CFF0; text-decoration: none">Exit</a>
-<a href="{{nextHref}}" style="display: inline-flex; align-items: center; min-height: 36px; padding: 0 16px; border-radius: 999px; background: #FFFFFF; color: #15173D; text-decoration: none; font-weight: 600">{{nextLabel}}</a>
+<a href="Main.dc.html" style="display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 999px; color: var(--color-text-inverse-muted); text-decoration: none">Exit</a>
+<a href="{{nextHref}}" style="display: inline-flex; align-items: center; min-height: 36px; padding: 0 16px; border-radius: 999px; background: var(--color-surface); color: var(--color-text); text-decoration: none; font-weight: 600">{{nextLabel}}</a>
 </div>
 </div>
 </x-dc>
@@ -31,11 +32,11 @@ class Component extends DCLogic {
 renderVals() {
 // The evening session's order lives here: change the steps once, every screen follows.
 const step = Math.min(3, Math.max(1, Number(this.props.step ?? 1)));
-const next = { 1: ['Next: Tense path', 'Tenses.dc.html'], 2: ['Next: Messages', 'Messages.dc.html'], 3: ['Finish', 'Main.dc.html'] }[step];
+const next = { 1: ['Next: Tense path', 'Tenses.dc.html'], 2: ['Next: Messages', 'Messages.dc.html'], 3: ['Finish', 'SessionDone.dc.html'] }[step];
 return {
 step,
 nextLabel: next[0], nextHref: next[1],
-dots: [1, 2, 3].map((n) => 'width: 8px; height: 8px; border-radius: 999px; background: ' + (n <= step ? '#7DD3FC' : 'rgba(255,255,255,.25)'))
+dots: [1, 2, 3].map((n) => 'width: 8px; height: 8px; border-radius: 999px; background: ' + (n <= step ? 'var(--color-sky-inverse)' : 'rgba(255,255,255,.25)'))
 };
 }
 }

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Edge cases · account and session</title>
 <script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
 </head>
 <body>
 <x-dc>
@@ -11,70 +12,70 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
 <style>
 body{margin:0}
-a{color:#1F5AE6}
+a{color:var(--color-accent)}
 </style>
 </helmet>
-<div style="width: 1280px; height: 1400px; box-sizing: border-box; padding: 56px 64px; background: #F5F7FC; color: #15173D; font-family: 'Inter', -apple-system, system-ui, sans-serif; font-size: 15px; line-height: 1.5; display: flex; flex-direction: column; gap: 24px">
-<header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; border-bottom: 1px solid #DDE3F0; padding-bottom: 20px">
+<div style="width: 1280px; height: 1400px; box-sizing: border-box; padding: 56px 64px; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: 15px; line-height: 1.5; display: flex; flex-direction: column; gap: 24px">
+<header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; border-bottom: 1px solid var(--color-border); padding-bottom: 20px">
 <div>
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #5B6380">Edge cases · F-12, F-01 · from the Scenarios doc</p>
+<p style="margin: 0; font-family: var(--font-mono); font-size: 13px; color: var(--color-text-muted)">Edge cases · F-12, F-01 · from the Scenarios doc</p>
 <h1 style="margin: 6px 0 0; font-size: 32px; font-weight: 700; letter-spacing: -0.02em">When sign-in or the habit gets messy</h1>
 </div>
-<p style="margin: 0; max-width: 500px; color: #3A4060">Every state keeps the learner’s work, says what happened in one line, and offers one next step. IDs match the Scenarios doc.</p>
+<p style="margin: 0; max-width: 500px; color: var(--color-text-secondary)">Every state keeps the learner’s work, says what happened in one line, and offers one next step. IDs match the Scenarios doc.</p>
 </header>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start">
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">A1 · S12 · email scanner protection</p>
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">A1 · S12 · email scanner protection</p>
 <h2 style="margin: 0; font-size: 19px; font-weight: 700">Continue to {product.name}</h2>
-<p style="margin: 0; font-size: 14px; color: #3A4060">You opened your sign-in link. One more tap to finish.</p><button type="button" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: #1F5AE6; color: #FFFFFF; font: 600 15px Inter, sans-serif; align-self: flex-start">Continue</button><p style="margin: 0; font-size: 13px; color: #5B6380">Signing in as minh.tran@example.com</p>
+<p style="margin: 0; font-size: 14px; color: var(--color-text-secondary)">You opened your sign-in link. One more tap to finish.</p><button type="button" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: var(--color-accent); color: var(--color-text-inverse); font: 600 15px Inter, sans-serif; align-self: flex-start">Continue</button><p style="margin: 0; font-size: 13px; color: var(--color-text-muted)">Signing in as minh.tran@example.com</p>
 </section>
 
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">A3 · S12 · link expired or used</p>
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">A3 · S12 · link expired or used</p>
 <h2 style="margin: 0; font-size: 19px; font-weight: 700">This link has expired</h2>
-<p style="margin: 0; font-size: 14px; color: #3A4060">Sign-in links work once, for 15 minutes.</p><button type="button" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: #1F5AE6; color: #FFFFFF; font: 600 15px Inter, sans-serif; align-self: flex-start">Send a new link</button><p style="margin: 0; font-size: 13px; color: #5B6380">To minh.tran@example.com</p>
+<p style="margin: 0; font-size: 14px; color: var(--color-text-secondary)">Sign-in links work once, for 15 minutes.</p><button type="button" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: var(--color-accent); color: var(--color-text-inverse); font: 600 15px Inter, sans-serif; align-self: flex-start">Send a new link</button><p style="margin: 0; font-size: 13px; color: var(--color-text-muted)">To minh.tran@example.com</p>
 </section>
 
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">A5 · S12 · email typo</p>
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">A5 · S12 · email typo</p>
 <h2 style="margin: 0; font-size: 19px; font-weight: 700">Did you mean gmail.com?</h2>
-<div style="padding: 10px 12px; border-radius: 12px; border: 1px solid #C9D1E3; font-size: 15px">minh.tran@gmial.com</div><div style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: #1F5AE6; color: #FFFFFF; font: 600 15px Inter, sans-serif">Use minh.tran@gmail.com</button><button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #C9D1E3; background: #FFFFFF; color: #15173D; font: 600 14px Inter, sans-serif">Keep it</button></div>
+<div style="padding: 10px 12px; border-radius: 12px; border: 1px solid var(--color-border-strong); font-size: 15px">minh.tran@gmial.com</div><div style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: var(--color-accent); color: var(--color-text-inverse); font: 600 15px Inter, sans-serif">Use minh.tran@gmail.com</button><button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text); font: 600 14px Inter, sans-serif">Keep it</button></div>
 </section>
 
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">A8 · S13 · onboarding resumed</p>
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">A8 · S13 · onboarding resumed</p>
 <h2 style="margin: 0; font-size: 19px; font-weight: 700">Pick up where you left off</h2>
-<p style="margin: 0; font-size: 14px; color: #3A4060">Step 2 of 3 · What matters most?</p><div aria-hidden="true" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px"><span style="height: 6px; border-radius: 999px; background: #1F5AE6"></span><span style="height: 6px; border-radius: 999px; background: #1F5AE6"></span><span style="height: 6px; border-radius: 999px; background: #DDE3F0"></span></div><button type="button" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: #1F5AE6; color: #FFFFFF; font: 600 15px Inter, sans-serif; align-self: flex-start">Continue</button>
+<p style="margin: 0; font-size: 14px; color: var(--color-text-secondary)">Step 2 of 3 · What matters most?</p><div aria-hidden="true" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px"><span style="height: 6px; border-radius: 999px; background: var(--color-accent)"></span><span style="height: 6px; border-radius: 999px; background: var(--color-accent)"></span><span style="height: 6px; border-radius: 999px; background: var(--color-border)"></span></div><button type="button" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: var(--color-accent); color: var(--color-text-inverse); font: 600 15px Inter, sans-serif; align-self: flex-start">Continue</button>
 </section>
 
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">T1 · S01 · session left mid-way</p>
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">T1 · S01 · session left mid-way</p>
 <h2 style="margin: 0; font-size: 19px; font-weight: 700">Continue tonight’s session</h2>
-<p style="margin: 0; font-size: 14px; color: #3A4060">Step 2 of 3 · Present Perfect Continuous · 4 min left</p><div style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: #1F5AE6; color: #FFFFFF; font: 600 15px Inter, sans-serif">Continue</button><button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #C9D1E3; background: #FFFFFF; color: #15173D; font: 600 14px Inter, sans-serif">Start over</button></div><p style="margin: 0; font-size: 13px; color: #5B6380">Saved until 04:00.</p>
+<p style="margin: 0; font-size: 14px; color: var(--color-text-secondary)">Step 2 of 3 · Present Perfect Continuous · 4 min left</p><div style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: var(--color-accent); color: var(--color-text-inverse); font: 600 15px Inter, sans-serif">Continue</button><button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text); font: 600 14px Inter, sans-serif">Start over</button></div><p style="margin: 0; font-size: 13px; color: var(--color-text-muted)">Saved until 04:00.</p>
 </section>
 
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">T2 + T3 · S01 · missed days and catch-up</p>
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">T2 + T3 · S01 · missed days and catch-up</p>
 <h2 style="margin: 0; font-size: 19px; font-weight: 700">Welcome back</h2>
-<p style="margin: 0; font-size: 14px; color: #3A4060">A freeze kept your 12-day streak. Tonight is a short catch-up.</p><ul style="margin: 0; padding-left: 18px; font-size: 14px; color: #3A4060"><li>40 phrases tonight</li><li>The other 160 spread over 5 days</li><li>After a long break: “Start a new streak tonight”</li></ul><button type="button" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: #1F5AE6; color: #FFFFFF; font: 600 15px Inter, sans-serif; align-self: flex-start">Start catch-up</button>
+<p style="margin: 0; font-size: 14px; color: var(--color-text-secondary)">A freeze kept your 12-day streak. Tonight is a short catch-up.</p><ul style="margin: 0; padding-left: 18px; font-size: 14px; color: var(--color-text-secondary)"><li>40 phrases tonight</li><li>The other 160 spread over 5 days</li><li>After a long break: “Start a new streak tonight”</li></ul><button type="button" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: var(--color-accent); color: var(--color-text-inverse); font: 600 15px Inter, sans-serif; align-self: flex-start">Start catch-up</button>
 </section>
 
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">T5 · S01 · short on time</p>
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">T5 · S01 · short on time</p>
 <h2 style="margin: 0; font-size: 19px; font-weight: 700">Only 5 minutes?</h2>
-<p style="margin: 0; font-size: 14px; color: #3A4060">Review 10 phrases. Counts as a light session.</p><button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #C9D1E3; background: #FFFFFF; color: #15173D; font: 600 14px Inter, sans-serif; align-self: flex-start">Quick 5</button>
+<p style="margin: 0; font-size: 14px; color: var(--color-text-secondary)">Review 10 phrases. Counts as a light session.</p><button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text); font: 600 14px Inter, sans-serif; align-self: flex-start">Quick 5</button>
 </section>
 
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">X1 · any editor · offline</p>
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">X1 · any editor · offline</p>
 <h2 style="margin: 0; font-size: 19px; font-weight: 700">Offline · saved on this device</h2>
-<div style="padding: 10px 12px; border-radius: 12px; background: #EEF1F8; font-size: 14px; color: #3A4060">Your text is safe. We’ll check it when you’re back online.</div>
+<div style="padding: 10px 12px; border-radius: 12px; background: var(--color-surface-muted); font-size: 14px; color: var(--color-text-secondary)">Your text is safe. We’ll check it when you’re back online.</div>
 </section>
 
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">X12 · any screen · session expired</p>
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">X12 · any screen · session expired</p>
 <h2 style="margin: 0; font-size: 19px; font-weight: 700">Sign in to keep going</h2>
-<p style="margin: 0; font-size: 14px; color: #3A4060">Your draft is saved and will be here after you sign in.</p><button type="button" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: #1F5AE6; color: #FFFFFF; font: 600 15px Inter, sans-serif; align-self: flex-start">Send sign-in link</button>
+<p style="margin: 0; font-size: 14px; color: var(--color-text-secondary)">Your draft is saved and will be here after you sign in.</p><button type="button" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: var(--color-accent); color: var(--color-text-inverse); font: 600 15px Inter, sans-serif; align-self: flex-start">Send sign-in link</button>
 </section>
 </div>
 </div>

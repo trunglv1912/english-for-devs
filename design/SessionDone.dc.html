@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Session done and leave session</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--color-accent)}a:hover{color:var(--color-accent-strong)}
+:focus-visible{outline:var(--focus-ring);outline-offset:var(--focus-offset)}
+</style>
+</helmet>
+<div style="width: 900px; height: 960px; box-sizing: border-box; padding: 40px; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: 16px; line-height: 1.5; display: flex; gap: 40px; align-items: flex-start">
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-family: var(--font-mono); font-size: 13px; color: var(--color-text-muted)">S01 · end of session</span>
+<main aria-labelledby="done-h" style="width: 390px; height: 844px; box-sizing: border-box; border: 1px solid var(--color-border); border-radius: 28px; overflow: hidden; background: var(--color-bg); display: flex; flex-direction: column">
+<div style="flex: 1; overflow: auto; padding: 24px 16px 0; display: flex; flex-direction: column; gap: 18px">
+<p style="margin: 0; font-size: var(--font-size-label); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-muted)">Session done · 11 min</p>
+<div>
+<h1 id="done-h" style="margin: 0; font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1">{{score}}</h1>
+<p style="margin: 8px 0 0; font-size: 17px">{{cheer}}</p>
+</div>
+<div style="display: flex; gap: 10px">
+<div style="flex: 1; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 12px 14px">
+<span style="display: block; font-size: 13px; color: var(--color-text-muted)">Streak</span>
+<span style="display: block; font-size: 22px; font-weight: 700">13 days</span>
+</div>
+<div style="flex: 1; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 12px 14px">
+<span style="display: block; font-size: 13px; color: var(--color-text-muted)">Messages fixed</span>
+<span style="display: block; font-size: 22px; font-weight: 700">2 of 2</span>
+</div>
+</div>
+<section aria-labelledby="per-h" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 id="per-h" style="margin: 0; font-size: 17px; font-weight: 600">By topic</h2>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{topics}}" as="t" hint-placeholder-count="3">
+<li style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center">
+<span style="font-weight: 600">{{t.name}}</span>
+<span role="img" aria-label="{{t.strengthLabel}}" style="display: inline-flex; gap: 3px"><sc-for list="{{t.pips}}" as="p" hint-placeholder-count="5"><i style="{{p}}"></i></sc-for></span>
+<span style="grid-column: 1 / -1; font-size: 14px; color: var(--color-text-secondary)">{{t.line}}</span>
+</li>
+</sc-for>
+</ul>
+</section>
+<section aria-labelledby="miss-h" style="display: flex; flex-direction: column; gap: 8px">
+<h2 id="miss-h" style="margin: 0; font-size: 17px; font-weight: 600">Look at these again</h2>
+<sc-for list="{{misses}}" as="m" hint-placeholder-count="2">
+<div style="padding: 10px 0; border-top: 1px solid var(--color-border); display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 16px">{{m.right}}</span>
+<span lang="vi" style="font-size: 14px; color: var(--color-text-muted)">{{m.why}}</span>
+</div>
+</sc-for>
+</section>
+<p style="margin: 0; font-size: 15px; color: var(--color-text-secondary)">Tomorrow: Present Perfect Continuous (new) and 4 phrases due. Your progress is saved.</p>
+</div>
+<div style="padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 8px; background: var(--color-bg); border-top: 1px solid var(--color-border)">
+<a href="Main.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-text-inverse); text-decoration: none; font-weight: 600; font-size: 17px">Back to Today</a>
+<a href="Exercises.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 44px; color: var(--color-text-secondary); font-weight: 600; font-size: 15px">Practise the 2 misses now</a>
+</div>
+</main>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-family: var(--font-mono); font-size: 13px; color: var(--color-text-muted)">Leave session · tap ✕ mid-session</span>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; border: 1px solid var(--color-border); border-radius: 28px; overflow: hidden; background: var(--color-bg)">
+<div aria-hidden="true" style="padding: 24px 16px; display: flex; flex-direction: column; gap: 16px; opacity: .45">
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--color-border-strong); background: var(--color-surface)"></span>
+<span style="flex: 1; height: 8px; border-radius: var(--radius-pill); background: var(--color-surface-muted); overflow: hidden"><span style="display: block; width: 43%; height: 100%; background: var(--color-accent)"></span></span>
+<span style="font-family: var(--font-mono); font-size: 13px; color: var(--color-text-muted)">3 / 7</span>
+</div>
+<span style="font-size: 18px; font-weight: 600">Choose the client-safe reply.</span>
+<span style="height: 56px; border-radius: var(--radius-lg); border: 1px solid var(--color-border-strong); background: var(--color-surface)"></span>
+<span style="height: 56px; border-radius: var(--radius-lg); border: 1px solid var(--color-border-strong); background: var(--color-surface)"></span>
+<span style="height: 56px; border-radius: var(--radius-lg); border: 1px solid var(--color-border-strong); background: var(--color-surface)"></span>
+</div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: var(--color-scrim)"></div>
+<section role="dialog" aria-modal="true" aria-labelledby="leave-h" aria-describedby="leave-d" style="position: absolute; left: 0; right: 0; bottom: 0; background: var(--color-surface); border-radius: var(--radius-xl) var(--radius-xl) 0 0; box-shadow: var(--shadow-dialog); padding: 24px 16px 28px; display: flex; flex-direction: column; gap: 12px">
+<h2 id="leave-h" style="margin: 0; font-size: 20px; font-weight: 700">Leave this session?</h2>
+<p id="leave-d" style="margin: 0; color: var(--color-text-secondary)">Answers from this session are not saved yet. Messages you already checked stay in Today’s messages.</p>
+<a href="Exercises.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-text-inverse); text-decoration: none; font-weight: 600; font-size: 17px">Keep going</a>
+<a href="Main.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: var(--radius-pill); border: 1px solid var(--color-border-strong); color: var(--color-text); text-decoration: none; font-weight: 600">Leave</a>
+</section>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":900,"height":960}}'>
+class Component extends DCLogic {
+renderVals() {
+const pip = (on) => 'display: block; width: 14px; height: 6px; border-radius: 3px; background: var(' + (on ? '--color-accent' : '--color-surface-muted') + ')';
+const t = (name, r, n, strength, days) => ({ name, strengthLabel: 'Strength ' + strength + ' of 5', pips: [0, 1, 2, 3, 4].map((i) => pip(i < strength)), line: r + ' of ' + n + ' right · next review in ' + days + (days === 1 ? ' day' : ' days') });
+return {
+score: '9 of 11 correct',
+cheer: 'Strong set. One more look at the two items below will fix the rest.',
+topics: [t('Present Perfect', 5, 6, 3, 7), t('Delay & apology phrases', 3, 3, 4, 14), t('Past Simple with a finished time', 1, 2, 1, 1)],
+misses: [
+{ right: 'We deployed the fix yesterday.', why: 'Có “yesterday” nên dùng Past Simple.' },
+{ right: 'Could you please verify it at [URL]?', why: 'Với client, nhờ bằng câu hỏi lịch sự.' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

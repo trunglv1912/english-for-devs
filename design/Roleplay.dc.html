@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Write — Role-play</title>
 <script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
 </head>
 <body>
 <x-dc>
@@ -11,32 +12,32 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#F5F7FC}
-a{color:#1F5AE6}a:hover{color:#1A47B8}
-:focus-visible{outline:2px solid #1F5AE6;outline-offset:2px}
-.nav{padding:28px 16px;border-right:1px solid #DDE3F0;display:flex;flex-direction:column;gap:20px}
-.brand{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:15px;padding:0 12px}
+body{margin:0;background:var(--color-bg)}
+a{color:var(--color-accent)}a:hover{color:var(--color-accent-strong)}
+:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+.nav{padding:28px 16px;border-right:1px solid var(--color-border);display:flex;flex-direction:column;gap:20px}
+.brand{font-family: var(--font-mono);font-weight:600;font-size:15px;padding:0 12px}
 .nav-links{display:flex;flex-direction:column;gap:2px}
-.nav-link{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 12px;border-radius:8px;text-decoration:none;color:#5B6380}
-.nav-link:hover{background:#EEF1F8;color:#15173D}
-.nav-link[aria-current="page"]{background:#E8EEFF;color:#1A47B8;font-weight:600}
-.badge{min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:#C2410C;color:#FFFFFF;font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
-.subnav{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid #DDE3F0}
-.subnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;text-decoration:none;color:#5B6380;border-bottom:2px solid transparent;white-space:nowrap;margin-bottom:-1px}
-.subnav a[aria-current="page"]{color:#15173D;font-weight:600;border-bottom-color:#1F5AE6}
+.nav-link{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 12px;border-radius:8px;text-decoration:none;color:var(--color-text-muted)}
+.nav-link:hover{background:var(--color-surface-muted);color:var(--color-text)}
+.nav-link[aria-current="page"]{background:var(--color-accent-subtle);color:var(--color-accent-strong);font-weight:600}
+.badge{min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:var(--color-attention);color:var(--color-text-inverse);font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.subnav{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--color-border)}
+.subnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;text-decoration:none;color:var(--color-text-muted);border-bottom:2px solid transparent;white-space:nowrap;margin-bottom:-1px}
+.subnav a[aria-current="page"]{color:var(--color-text);font-weight:600;border-bottom-color:var(--color-accent)}
 @media (max-width:760px){
-.nav{flex:1 1 100% !important;flex-direction:row;align-items:center;justify-content:space-between;min-height:56px;padding:8px 16px;border-right:0;border-bottom:1px solid #DDE3F0}
+.nav{flex:1 1 100% !important;flex-direction:row;align-items:center;justify-content:space-between;min-height:56px;padding:8px 16px;border-right:0;border-bottom:1px solid var(--color-border)}
 .brand{padding:0}
-.nav-links{position:fixed;left:0;right:0;bottom:0;z-index:30;flex-direction:row;justify-content:space-around;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:#FFFFFF;border-top:1px solid #DDE3F0}
+.nav-links{position:fixed;left:0;right:0;bottom:0;z-index:30;flex-direction:row;justify-content:space-around;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:var(--color-surface);border-top:1px solid var(--color-border)}
 .nav-link{position:relative;flex:1 1 0;justify-content:center;min-height:56px;padding:4px 2px;border-radius:12px;font-size:11px}
-.nav-link[aria-current="page"]{background:transparent;color:#1F5AE6}
+.nav-link[aria-current="page"]{background:transparent;color:var(--color-accent)}
 main{padding-bottom:104px !important}
 }
 </style>
 </helmet>
-<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F5F7FC; color: #15173D; font-family: 'Inter', system-ui, sans-serif; font-size: 15px; line-height: 1.5">
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: 15px; line-height: 1.5">
 
-<nav class="nav" aria-label="Main" style="flex: 1 1 200px; background: #FFFFFF">
+<nav class="nav" aria-label="Main" style="flex: 1 1 200px; background: var(--color-surface)">
 <dc-import name="Brand" hint-size="140px,28px"></dc-import>
 <dc-import name="NavLinks" current="write" hint-size="100%,184px"></dc-import>
 </nav>
@@ -50,56 +51,56 @@ main{padding-bottom:104px !important}
 <sc-for list="{{personas}}" as="p" hint-placeholder-count="3">
 <button type="button" role="radio" aria-checked="{{p.checked}}" onClick="{{p.pick}}" style="{{p.style}}">
 <span style="display: block; font-weight: 600">{{p.name}}</span>
-<span style="display: block; font-size: 12px; color: #5B6380">{{p.role}}</span>
+<span style="display: block; font-size: 12px; color: var(--color-text-muted)">{{p.role}}</span>
 </button>
 </sc-for>
 </div>
 
-<section aria-labelledby="sc-h" style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; display: flex; flex-direction: column; overflow: hidden">
-<header style="padding: 14px 18px; border-bottom: 1px solid #DDE3F0; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap">
+<section aria-labelledby="sc-h" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; display: flex; flex-direction: column; overflow: hidden">
+<header style="padding: 14px 18px; border-bottom: 1px solid var(--color-border); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap">
 <div>
 <h1 id="sc-h" style="margin: 0; font-size: 16px; font-weight: 700">Client asks for an ETA on a bug</h1>
-<p style="margin: 0; font-size: 13px; color: #5B6380">Goal: give a clear ETA, apologise once, offer a workaround</p>
+<p style="margin: 0; font-size: 13px; color: var(--color-text-muted)">Goal: give a clear ETA, apologise once, offer a workaround</p>
 </div>
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #5B6380">Turn 2 / 6</span>
+<span style="font-family: var(--font-mono); font-size: 13px; color: var(--color-text-muted)">Turn 2 / 6</span>
 </header>
 
-<ol aria-label="Conversation" style="list-style: none; margin: 0; padding: 18px; display: flex; flex-direction: column; gap: 12px; background: #F5F7FC">
+<ol aria-label="Conversation" style="list-style: none; margin: 0; padding: 18px; display: flex; flex-direction: column; gap: 12px; background: var(--color-bg)">
 <li style="align-self: flex-start; max-width: 85%; display: flex; flex-direction: column; gap: 4px">
-<span style="font-size: 12px; color: #5B6380; font-weight: 600">Sarah · Client PM</span>
-<span style="padding: 10px 14px; border-radius: 4px 14px 14px 14px; background: #FFFFFF; border: 1px solid #DDE3F0">Hi! Any update on the login issue? Some of our users still can't sign in.</span>
+<span style="font-size: 12px; color: var(--color-text-muted); font-weight: 600">Sarah · Client PM</span>
+<span style="padding: 10px 14px; border-radius: 4px 14px 14px 14px; background: var(--color-surface); border: 1px solid var(--color-border)">Hi! Any update on the login issue? Some of our users still can't sign in.</span>
 </li>
 <li style="align-self: flex-end; max-width: 85%; display: flex; flex-direction: column; gap: 4px; align-items: flex-end">
-<span style="font-size: 12px; color: #5B6380; font-weight: 600">You</span>
-<span style="padding: 10px 14px; border-radius: 14px 4px 14px 14px; background: #E8EEFF; color: #173A8F">Hi Sarah, sorry about that. We found the root cause and we are working on the fix now.</span>
+<span style="font-size: 12px; color: var(--color-text-muted); font-weight: 600">You</span>
+<span style="padding: 10px 14px; border-radius: 14px 4px 14px 14px; background: var(--color-accent-subtle); color: var(--color-accent-deep)">Hi Sarah, sorry about that. We found the root cause and we are working on the fix now.</span>
 </li>
 <li style="align-self: flex-start; max-width: 85%; display: flex; flex-direction: column; gap: 4px">
-<span style="font-size: 12px; color: #5B6380; font-weight: 600">Sarah · Client PM</span>
-<span style="padding: 10px 14px; border-radius: 4px 14px 14px 14px; background: #FFFFFF; border: 1px solid #DDE3F0">Thanks. When can we expect it to be resolved? Is there anything users can do in the meantime?</span>
+<span style="font-size: 12px; color: var(--color-text-muted); font-weight: 600">Sarah · Client PM</span>
+<span style="padding: 10px 14px; border-radius: 4px 14px 14px 14px; background: var(--color-surface); border: 1px solid var(--color-border)">Thanks. When can we expect it to be resolved? Is there anything users can do in the meantime?</span>
 </li>
 </ol>
 
-<div style="padding: 14px 18px; border-top: 1px solid #DDE3F0; display: flex; flex-direction: column; gap: 10px">
+<div style="padding: 14px 18px; border-top: 1px solid var(--color-border); display: flex; flex-direction: column; gap: 10px">
 <sc-if value="{{showHints}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
-<span style="padding: 6px 12px; border-radius: 999px; background: #E8EEFF; color: #1A47B8; font-size: 13px">We expect to have it resolved by…</span>
-<span style="padding: 6px 12px; border-radius: 999px; background: #E8EEFF; color: #1A47B8; font-size: 13px">In the meantime, users can…</span>
+<span style="padding: 6px 12px; border-radius: 999px; background: var(--color-accent-subtle); color: var(--color-accent-strong); font-size: 13px">We expect to have it resolved by…</span>
+<span style="padding: 6px 12px; border-radius: 999px; background: var(--color-accent-subtle); color: var(--color-accent-strong); font-size: 13px">In the meantime, users can…</span>
 </div>
 </sc-if>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Your reply
-<textarea rows="3" placeholder="Reply to Sarah…" style="width: 100%; font: inherit; font-weight: 400; padding: 10px 12px; border-radius: 8px; border: 1px solid #C9D1E3; resize: vertical"></textarea>
+<textarea rows="3" placeholder="Reply to Sarah…" style="width: 100%; font: inherit; font-weight: 400; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--color-border-strong); resize: vertical"></textarea>
 </label>
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap">
-<button type="button" onClick="{{toggleHints}}" aria-expanded="{{hintsExpanded}}" style="min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid #C9D1E3; background: #FFFFFF; font: inherit; font-size: 14px; cursor: pointer">Hint</button>
+<button type="button" onClick="{{toggleHints}}" aria-expanded="{{hintsExpanded}}" style="min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--color-border-strong); background: var(--color-surface); font: inherit; font-size: 14px; cursor: pointer">Hint</button>
 <div style="display: flex; gap: 8px">
-<a href="Review.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; color: #3A4060; text-decoration: none; font-weight: 600; font-size: 14px">Finish</a>
-<button type="button" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid {{accent}}; background: {{accent}}; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Send</button>
+<a href="Review.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; color: var(--color-text-secondary); text-decoration: none; font-weight: 600; font-size: 14px">Finish</a>
+<button type="button" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid {{accent}}; background: {{accent}}; color: var(--color-text-inverse); font: inherit; font-weight: 600; cursor: pointer">Send</button>
 </div>
 </div>
 </div>
 </section>
 
-<p style="margin: 0; font-size: 13px; color: #5B6380">Feedback comes after the chat. Three points, max.</p>
+<p style="margin: 0; font-size: 13px; color: var(--color-text-muted)">Feedback comes after the chat. Three points, max.</p>
 
 </div>
 </main>
@@ -109,8 +110,8 @@ main{padding-bottom:104px !important}
 class Component extends DCLogic {
 constructor(props) { super(props); this.state = { persona: 'Sarah', hints: true }; }
 renderVals() {
-const accent = this.props.accent ?? '#1F5AE6';
-const base = 'text-align: left; padding: 10px 12px; min-height: 56px; border-radius: 10px; font: inherit; cursor: pointer; color: #15173D; ';
+const accent = this.props.accent ?? 'var(--color-accent)';
+const base = 'text-align: left; padding: 10px 12px; min-height: 56px; border-radius: 10px; font: inherit; cursor: pointer; color: var(--color-text); ';
 return {
 accent,
 showHints: this.state.hints,
@@ -119,7 +120,7 @@ toggleHints: () => this.setState({ hints: !this.state.hints }),
 personas: [['Linh', 'Teammate · casual'], ['David', 'Lead / PM · direct'], ['Sarah', 'Client PM · polite']].map(([name, role]) => {
 const on = this.state.persona === name;
 return { name, role, checked: on ? 'true' : 'false', pick: () => this.setState({ persona: name }),
-style: base + (on ? 'background: #FFFFFF; border: 2px solid ' + accent : 'background: #FFFFFF; border: 1px solid #DDE3F0') };
+style: base + (on ? 'background: var(--color-surface); border: 2px solid ' + accent : 'background: var(--color-surface); border: 1px solid var(--color-border)') };
 })
 };
 }

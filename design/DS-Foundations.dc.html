@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Foundations</title>
 <script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
 </head>
 <body>
 <x-dc>
@@ -11,54 +12,54 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
 <style>
 body{margin:0}
-a{color:#1F5AE6}a:hover{color:#1A47B8}
+a{color:var(--color-accent)}a:hover{color:var(--color-accent-strong)}
 </style>
 </helmet>
-<div style="width: 1280px; height: 1560px; box-sizing: border-box; padding: 56px 64px; background: #F5F7FC; color: #15173D; font-family: 'Inter', system-ui, sans-serif; font-size: 15px; line-height: 1.5; display: flex; flex-direction: column; gap: 36px">
+<div style="width: 1280px; height: 1560px; box-sizing: border-box; padding: 56px 64px; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: 15px; line-height: 1.5; display: flex; flex-direction: column; gap: 36px">
 
-<header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; border-bottom: 1px solid #DDE3F0; padding-bottom: 20px">
+<header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; border-bottom: 1px solid var(--color-border); padding-bottom: 20px">
 <div>
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #5B6380">Design system v0.1 · Foundations</p>
+<p style="margin: 0; font-family: var(--font-mono); font-size: 13px; color: var(--color-text-muted)">Design system v0.1 · Foundations</p>
 <h1 style="margin: 6px 0 0; font-size: 36px; font-weight: 700; letter-spacing: -0.02em">Navy &amp; Sky — calm, bright, focused</h1>
 </div>
-<p style="margin: 0; max-width: 460px; color: #3A4060">Deep navy ink on a cool light ground. Blue for actions and selection, green for fixed, orange for attention, sky and violet as accents. Inter for UI (SF Pro on Apple devices), JetBrains Mono for counts.</p>
+<p style="margin: 0; max-width: 460px; color: var(--color-text-secondary)">Deep navy ink on a cool light ground. Blue for actions and selection, green for fixed, orange for attention, sky and violet as accents. Inter for UI (SF Pro on Apple devices), JetBrains Mono for counts.</p>
 </header>
 
 <section style="display: flex; flex-direction: column; gap: 14px">
 <h2 style="margin: 0; font-size: 20px; font-weight: 600">Color tokens</h2>
 <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px">
 <sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
-<div style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
 <h3 style="margin: 0; font-size: 14px; font-weight: 600">{{g.name}}</h3>
 <sc-for list="{{g.items}}" as="c" hint-placeholder-count="4">
 <div style="display: flex; align-items: center; gap: 10px">
 <span style="{{c.swatch}}"></span>
 <span style="flex: 1; min-width: 0">
-<span style="display: block; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600">{{c.token}}</span>
-<span style="display: block; font-size: 12px; color: #5B6380">{{c.hex}} · {{c.use}}</span>
+<span style="display: block; font-family: var(--font-mono); font-size: 12px; font-weight: 600">{{c.token}}</span>
+<span style="display: block; font-size: 12px; color: var(--color-text-muted)">{{c.hex}} · {{c.use}}</span>
 </span>
 </div>
 </sc-for>
 </div>
 </sc-for>
 </div>
-<p style="margin: 0; font-size: 13px; color: #5B6380">Contrast on white: ink 17:1 · ink.muted 5.8:1 · primary 5.7:1 · violet 6.9:1 · success 5.4:1 · attention.text 7.3:1. Sky blue and <code style="font-family: \'JetBrains Mono\', monospace">#9AA3BD</code> are decoration only, never text. Meaning is never colour alone: badges always carry words.</p>
+<p style="margin: 0; font-size: 13px; color: var(--color-text-muted)">Contrast on white: ink 17:1 · ink.muted 5.8:1 · primary 5.7:1 · violet 6.9:1 · success 5.4:1 · attention.text 7.3:1. Sky blue and <code style="font-family: \'JetBrains Mono\', monospace">var(--color-decor)</code> are decoration only, never text. Meaning is never colour alone: badges always carry words.</p>
 </section>
 
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px">
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px">
 <h2 style="margin: 0; font-size: 20px; font-weight: 600">Type scale · Inter / JetBrains Mono</h2>
-<div style="display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid #EEF1F8; padding-bottom: 10px"><span style="flex: 0 0 120px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">display · 30/36 · 700</span><span style="font-size: 30px; font-weight: 700; letter-spacing: -0.02em">Good evening, Minh</span></div>
-<div style="display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid #EEF1F8; padding-bottom: 10px"><span style="flex: 0 0 120px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">h1 · 24/32 · 700</span><span style="font-size: 24px; font-weight: 700">Review today's messages</span></div>
-<div style="display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid #EEF1F8; padding-bottom: 10px"><span style="flex: 0 0 120px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">h2 · 17/24 · 600</span><span style="font-size: 17px; font-weight: 600">Tonight's session</span></div>
-<div style="display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid #EEF1F8; padding-bottom: 10px"><span style="flex: 0 0 120px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">body · 15/24 · 400</span><span style="font-size: 15px">Paste a message you sent today.</span></div>
-<div style="display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid #EEF1F8; padding-bottom: 10px"><span style="flex: 0 0 120px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">small · 13/20 · 400</span><span style="font-size: 13px; color: #5B6380">The original isn't stored.</span></div>
-<div style="display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid #EEF1F8; padding-bottom: 10px"><span style="flex: 0 0 120px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">label · 12/16 · 600</span><span style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #5B6380">Choose the tense</span></div>
-<div style="display: flex; align-items: baseline; gap: 16px"><span style="flex: 0 0 120px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">mono · 13/20 · 500</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px">3 / 10 · ~10 min</span></div>
-<p style="margin: 4px 0 0; font-size: 13px; color: #5B6380">Headings scale fluidly with clamp() (h1: 24→30 px). Body never below 15 px; metadata never below 12 px.</p>
+<div style="display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--color-surface-muted); padding-bottom: 10px"><span style="flex: 0 0 120px; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">display · 30/36 · 700</span><span style="font-size: 30px; font-weight: 700; letter-spacing: -0.02em">Good evening, Minh</span></div>
+<div style="display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--color-surface-muted); padding-bottom: 10px"><span style="flex: 0 0 120px; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">h1 · 24/32 · 700</span><span style="font-size: 24px; font-weight: 700">Review today's messages</span></div>
+<div style="display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--color-surface-muted); padding-bottom: 10px"><span style="flex: 0 0 120px; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">h2 · 17/24 · 600</span><span style="font-size: 17px; font-weight: 600">Tonight's session</span></div>
+<div style="display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--color-surface-muted); padding-bottom: 10px"><span style="flex: 0 0 120px; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">body · 15/24 · 400</span><span style="font-size: 15px">Paste a message you sent today.</span></div>
+<div style="display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--color-surface-muted); padding-bottom: 10px"><span style="flex: 0 0 120px; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">small · 13/20 · 400</span><span style="font-size: 13px; color: var(--color-text-muted)">The original isn't stored.</span></div>
+<div style="display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--color-surface-muted); padding-bottom: 10px"><span style="flex: 0 0 120px; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">label · 12/16 · 600</span><span style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-muted)">Choose the tense</span></div>
+<div style="display: flex; align-items: baseline; gap: 16px"><span style="flex: 0 0 120px; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">mono · 13/20 · 500</span><span style="font-family: var(--font-mono); font-size: 13px">3 / 10 · ~10 min</span></div>
+<p style="margin: 4px 0 0; font-size: 13px; color: var(--color-text-muted)">Headings scale fluidly with clamp() (h1: 24→30 px). Body never below 15 px; metadata never below 12 px.</p>
 </section>
 
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px">
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px">
 <h2 style="margin: 0; font-size: 20px; font-weight: 600">Space, radius, elevation, motion</h2>
 <div>
 <h3 style="margin: 0 0 8px; font-size: 14px; font-weight: 600">Spacing · 4 px base</h3>
@@ -66,7 +67,7 @@ a{color:#1F5AE6}a:hover{color:#1A47B8}
 <sc-for list="{{spaces}}" as="s" hint-placeholder-count="8">
 <div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
 <span style="{{s.box}}"></span>
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">{{s.v}}</span>
+<span style="font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">{{s.v}}</span>
 </div>
 </sc-for>
 </div>
@@ -74,14 +75,14 @@ a{color:#1F5AE6}a:hover{color:#1A47B8}
 <div>
 <h3 style="margin: 0 0 8px; font-size: 14px; font-weight: 600">Radius</h3>
 <div style="display: flex; gap: 14px; flex-wrap: wrap">
-<div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><span style="width: 56px; height: 40px; border: 1.5px solid #1F5AE6; border-radius: 6px"></span><span style="font-size: 12px; color: #5B6380">6 · tags</span></div>
-<div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><span style="width: 56px; height: 40px; border: 1.5px solid #1F5AE6; border-radius: 8px"></span><span style="font-size: 12px; color: #5B6380">8 · inputs</span></div>
-<div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><span style="width: 56px; height: 40px; border: 1.5px solid #1F5AE6; border-radius: 16px"></span><span style="font-size: 12px; color: #5B6380">16 · cards</span></div>
-<div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><span style="width: 56px; height: 40px; border: 1.5px solid #1F5AE6; border-radius: 20px"></span><span style="font-size: 12px; color: #5B6380">20 · dialogs</span></div>
-<div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><span style="width: 56px; height: 40px; border: 1.5px solid #1F5AE6; border-radius: 999px"></span><span style="font-size: 12px; color: #5B6380">pill · buttons, chips</span></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><span style="width: 56px; height: 40px; border: 1.5px solid var(--color-accent); border-radius: 6px"></span><span style="font-size: 12px; color: var(--color-text-muted)">6 · tags</span></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><span style="width: 56px; height: 40px; border: 1.5px solid var(--color-accent); border-radius: 8px"></span><span style="font-size: 12px; color: var(--color-text-muted)">8 · inputs</span></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><span style="width: 56px; height: 40px; border: 1.5px solid var(--color-accent); border-radius: 16px"></span><span style="font-size: 12px; color: var(--color-text-muted)">16 · cards</span></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><span style="width: 56px; height: 40px; border: 1.5px solid var(--color-accent); border-radius: 20px"></span><span style="font-size: 12px; color: var(--color-text-muted)">20 · dialogs</span></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><span style="width: 56px; height: 40px; border: 1.5px solid var(--color-accent); border-radius: 999px"></span><span style="font-size: 12px; color: var(--color-text-muted)">pill · buttons, chips</span></div>
 </div>
 </div>
-<ul style="margin: 0; padding-left: 18px; font-size: 14px; color: #3A4060; display: flex; flex-direction: column; gap: 4px">
+<ul style="margin: 0; padding-left: 18px; font-size: 14px; color: var(--color-text-secondary); display: flex; flex-direction: column; gap: 4px">
 <li><strong>Elevation:</strong> flat by default; borders separate surfaces. Shadow only for the selected segment (0 1px 2px) and dialogs (0 20px 50px, 18%).</li>
 <li><strong>Motion:</strong> 150 ms ease-out for state changes, 200 ms for reveals; none when prefers-reduced-motion.</li>
 <li><strong>Focus:</strong> 2 px accent outline, 2 px offset, on every interactive element.</li>
@@ -93,20 +94,20 @@ a{color:#1F5AE6}a:hover{color:#1A47B8}
 <section style="display: flex; flex-direction: column; gap: 14px">
 <h2 style="margin: 0; font-size: 20px; font-weight: 600">Layout & responsive rules</h2>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
-<div style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
-<div aria-hidden="true" style="height: 120px; border: 1px solid #DDE3F0; border-radius: 8px; display: flex; overflow: hidden"><span style="width: 22%; background: #EEF1F8; border-right: 1px solid #DDE3F0"></span><span style="flex: 1; display: flex; justify-content: center; padding: 12px"><span style="width: 78%; background: #E8EEFF; border-radius: 6px"></span></span></span></div>
+<div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div aria-hidden="true" style="height: 120px; border: 1px solid var(--color-border); border-radius: 8px; display: flex; overflow: hidden"><span style="width: 22%; background: var(--color-surface-muted); border-right: 1px solid var(--color-border)"></span><span style="flex: 1; display: flex; justify-content: center; padding: 12px"><span style="width: 78%; background: var(--color-accent-subtle); border-radius: 6px"></span></span></span></div>
 <h3 style="margin: 0; font-size: 15px; font-weight: 600">Desktop ≥ 1024 px</h3>
-<p style="margin: 0; font-size: 13px; color: #3A4060">Side nav 200–240 px. Content centred: 760 px for focused tasks (session, review, journal), 1040 px for overviews (progress, phrases library).</p>
+<p style="margin: 0; font-size: 13px; color: var(--color-text-secondary)">Side nav 200–240 px. Content centred: 760 px for focused tasks (session, review, journal), 1040 px for overviews (progress, phrases library).</p>
 </div>
-<div style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
-<div aria-hidden="true" style="height: 120px; border: 1px solid #DDE3F0; border-radius: 8px; display: flex; overflow: hidden"><span style="width: 26%; background: #EEF1F8; border-right: 1px solid #DDE3F0"></span><span style="flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 6px"><span style="height: 40%; background: #E8EEFF; border-radius: 6px"></span><span style="height: 40%; background: #E8EEFF; border-radius: 6px"></span></span></div>
+<div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div aria-hidden="true" style="height: 120px; border: 1px solid var(--color-border); border-radius: 8px; display: flex; overflow: hidden"><span style="width: 26%; background: var(--color-surface-muted); border-right: 1px solid var(--color-border)"></span><span style="flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 6px"><span style="height: 40%; background: var(--color-accent-subtle); border-radius: 6px"></span><span style="height: 40%; background: var(--color-accent-subtle); border-radius: 6px"></span></span></div>
 <h3 style="margin: 0; font-size: 15px; font-weight: 600">Tablet 761–1023 px</h3>
-<p style="margin: 0; font-size: 13px; color: #3A4060">Side nav stays; two-column areas (form + side panel) stack once the content column is under 560 px.</p>
+<p style="margin: 0; font-size: 13px; color: var(--color-text-secondary)">Side nav stays; two-column areas (form + side panel) stack once the content column is under 560 px.</p>
 </div>
-<div style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
-<div aria-hidden="true" style="height: 120px; display: flex; justify-content: center"><span style="width: 72px; border: 1px solid #DDE3F0; border-radius: 10px; display: flex; flex-direction: column; overflow: hidden"><span style="height: 16px; background: #EEF1F8; border-bottom: 1px solid #DDE3F0"></span><span style="height: 12px; border-bottom: 1px solid #DDE3F0"></span><span style="flex: 1; padding: 6px; display: flex; flex-direction: column; gap: 4px"><span style="height: 30%; background: #E8EEFF; border-radius: 4px"></span><span style="height: 30%; background: #E8EEFF; border-radius: 4px"></span></span></span></div>
+<div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div aria-hidden="true" style="height: 120px; display: flex; justify-content: center"><span style="width: 72px; border: 1px solid var(--color-border); border-radius: 10px; display: flex; flex-direction: column; overflow: hidden"><span style="height: 16px; background: var(--color-surface-muted); border-bottom: 1px solid var(--color-border)"></span><span style="height: 12px; border-bottom: 1px solid var(--color-border)"></span><span style="flex: 1; padding: 6px; display: flex; flex-direction: column; gap: 4px"><span style="height: 30%; background: var(--color-accent-subtle); border-radius: 4px"></span><span style="height: 30%; background: var(--color-accent-subtle); border-radius: 4px"></span></span></span></div>
 <h3 style="margin: 0; font-size: 15px; font-weight: 600">Phone ≤ 760 px</h3>
-<p style="margin: 0; font-size: 13px; color: #3A4060">Top bar with the product name; main sections move to a bottom tab bar (icon + label, max 5); section tabs sit under the title; dialogs open as full-screen sheets; side panels stack below the main content; 16 px gutters.</p>
+<p style="margin: 0; font-size: 13px; color: var(--color-text-secondary)">Top bar with the product name; main sections move to a bottom tab bar (icon + label, max 5); section tabs sit under the title; dialogs open as full-screen sheets; side panels stack below the main content; 16 px gutters.</p>
 </div>
 </div>
 </section>
@@ -125,7 +126,7 @@ g('Text', [['text.primary', '#15173D', 'body, headings'], ['text.secondary', '#3
 g('Primary · blue', [['primary', '#1F5AE6', 'actions, focus, selection'], ['primary.strong', '#1A47B8', 'hover, text on subtle'], ['primary.subtle', '#E8EEFF', 'selected bg'], ['sky', '#3BA9F5', 'progress, decoration only'], ['violet', '#5A36E0', 'tense tags, highlights']]),
 g('Status', [['success', '#0B7A3B', 'fixed, correct'], ['success.subtle', '#E9F8EF', 'fixed bg'], ['attention', '#C2410C', 'badges, wrong answer'], ['attention.text', '#9A3412', 'warnings, labels'], ['attention.subtle', '#FFF7ED', 'issue bg']])
 ],
-spaces: [4, 8, 12, 16, 20, 24, 32, 48].map((v) => ({ v, box: 'width: ' + v + 'px; height: ' + v + 'px; background: #1F5AE6; border-radius: 2px' }))
+spaces: [4, 8, 12, 16, 20, 24, 32, 48].map((v) => ({ v, box: 'width: ' + v + 'px; height: ' + v + 'px; background: var(--color-accent); border-radius: 2px' }))
 };
 }
 }

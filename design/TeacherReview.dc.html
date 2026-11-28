@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Teacher review</title>
 <script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
 </head>
 <body>
 <x-dc>
@@ -11,61 +12,61 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#F5F7FC}
-a{color:#1F5AE6}a:hover{color:#1A47B8}
-:focus-visible{outline:2px solid #1F5AE6;outline-offset:2px}
+body{margin:0;background:var(--color-bg)}
+a{color:var(--color-accent)}a:hover{color:var(--color-accent-strong)}
+:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
 .strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
 .score{display:flex;gap:6px}
-.score label{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:40px;padding:0 10px;border:1px solid #C9D1E3;border-radius:8px;cursor:pointer;font-size:14px}
+.score label{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:40px;padding:0 10px;border:1px solid var(--color-border-strong);border-radius:8px;cursor:pointer;font-size:14px}
 .score input{position:absolute;opacity:0;width:1px;height:1px}
-.score label:has(input:checked){background:#E8EEFF;border-color:#1F5AE6;color:#1A47B8;font-weight:600}
-.score label:has(input:focus-visible){outline:2px solid #1F5AE6;outline-offset:2px}
+.score label:has(input:checked){background:var(--color-accent-subtle);border-color:var(--color-accent);color:var(--color-accent-strong);font-weight:600}
+.score label:has(input:focus-visible){outline:2px solid var(--color-accent);outline-offset:2px}
 </style>
 </helmet>
-<div style="min-height: 100vh; background: #F5F7FC; color: #15173D; font-family: 'Inter', system-ui, sans-serif; font-size: 15px; line-height: 1.5">
+<div style="min-height: 100vh; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: 15px; line-height: 1.5">
 
-<header style="background: #FFFFFF; border-bottom: 1px solid #DDE3F0; padding: 12px clamp(16px, 4vw, 40px); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px">
+<header style="background: var(--color-surface); border-bottom: 1px solid var(--color-border); padding: 12px clamp(16px, 4vw, 40px); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px">
 <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
 <dc-import name="Brand" hint-size="140px,28px"></dc-import>
-<span style="font-size: 14px; color: #5B6380">Review request from <strong style="color: #15173D">Minh</strong></span>
+<span style="font-size: 14px; color: var(--color-text-muted)">Review request from <strong style="color: var(--color-text)">Minh</strong></span>
 </div>
-<span style="font-size: 13px; color: #5B6380">No account needed · link expires Nov 7</span>
+<span style="font-size: 13px; color: var(--color-text-muted)">No account needed · link expires Nov 7</span>
 </header>
 
 <main style="padding: clamp(16px, 4vw, 40px)">
 <div style="max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
 
 <div class="strip" role="tablist" aria-label="Submissions">
-<button type="button" role="tab" aria-selected="true" style="flex: 0 0 auto; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid {{accent}}; background: {{accent}}; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer">1 · Journal, Oct 31</button>
-<button type="button" role="tab" aria-selected="false" style="flex: 0 0 auto; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #DDE3F0; background: #FFFFFF; color: #15173D; font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer">2 · Slack rewrite</button>
+<button type="button" role="tab" aria-selected="true" style="flex: 0 0 auto; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid {{accent}}; background: {{accent}}; color: var(--color-text-inverse); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer">1 · Journal, Oct 31</button>
+<button type="button" role="tab" aria-selected="false" style="flex: 0 0 auto; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer">2 · Slack rewrite</button>
 </div>
 
 <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
 
-<article aria-labelledby="art-h" style="flex: 3 1 460px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: clamp(18px, 4vw, 32px); display: flex; flex-direction: column; gap: 16px">
+<article aria-labelledby="art-h" style="flex: 3 1 460px; min-width: 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: clamp(18px, 4vw, 32px); display: flex; flex-direction: column; gap: 16px">
 <div>
 <h1 id="art-h" style="margin: 0; font-size: clamp(20px, 2.6vw, 24px); font-weight: 700">Daily journal · Sat, Oct 31</h1>
-<p style="margin: 4px 0 0; font-size: 13px; color: #5B6380">148 words · target tenses: Past Simple, Present Perfect, Past Continuous, will / going to</p>
+<p style="margin: 4px 0 0; font-size: 13px; color: var(--color-text-muted)">148 words · target tenses: Past Simple, Present Perfect, Past Continuous, will / going to</p>
 </div>
-<blockquote style="margin: 0; padding: 10px 14px; border-radius: 8px; background: #EEF1F8; font-size: 14px; color: #3A4060">Note from Minh: “Em muốn cô xem kỹ phần dùng Present Perfect ạ.”</blockquote>
-<div style="display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: #5B6380">
-<span><span aria-hidden="true" style="display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: #CCFBF1; vertical-align: -1px"></span> AI suggestion</span>
-<span><span aria-hidden="true" style="display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: #FFEDD5; vertical-align: -1px"></span> Your comment</span>
+<blockquote style="margin: 0; padding: 10px 14px; border-radius: 8px; background: var(--color-surface-muted); font-size: 14px; color: var(--color-text-secondary)">Note from Minh: “Em muốn cô xem kỹ phần dùng Present Perfect ạ.”</blockquote>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--color-text-muted)">
+<span><span aria-hidden="true" style="display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--color-highlight-teacher); vertical-align: -1px"></span> AI suggestion</span>
+<span><span aria-hidden="true" style="display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--color-highlight-issue); vertical-align: -1px"></span> Your comment</span>
 <span>Select text to add a comment</span>
 </div>
 <h2 style="margin: 8px 0 0; font-size: 15px; font-weight: 600">What I did today</h2>
-<p style="margin: 0; font-size: 16px; line-height: 1.75">This morning I joined the sprint planning and we agreed on the scope for the payment feature. After that I fixed a bug in the checkout flow. I've already opened a PR, but it hasn't been reviewed yet, so <mark style="background: #CCFBF1; color: inherit; padding: 1px 2px; border-radius: 3px">it is a small blocker for QA</mark><sup style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #1A47B8">A1</sup>.</p>
+<p style="margin: 0; font-size: 16px; line-height: 1.75">This morning I joined the sprint planning and we agreed on the scope for the payment feature. After that I fixed a bug in the checkout flow. I've already opened a PR, but it hasn't been reviewed yet, so <mark style="background: var(--color-highlight-teacher); color: inherit; padding: 1px 2px; border-radius: 3px">it is a small blocker for QA</mark><sup style="font-family: var(--font-mono); font-size: 11px; color: var(--color-accent-strong)">A1</sup>.</p>
 <h2 style="margin: 8px 0 0; font-size: 15px; font-weight: 600">What happened</h2>
-<p style="margin: 0; font-size: 16px; line-height: 1.75">While I was testing on staging, <mark style="background: #FFEDD5; color: inherit; padding: 1px 2px; border-radius: 3px">the deploy failed and we had to roll back</mark><sup style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #9A3412">T1</sup>.</p>
+<p style="margin: 0; font-size: 16px; line-height: 1.75">While I was testing on staging, <mark style="background: var(--color-highlight-issue); color: inherit; padding: 1px 2px; border-radius: 3px">the deploy failed and we had to roll back</mark><sup style="font-family: var(--font-mono); font-size: 11px; color: var(--color-attention-text)">T1</sup>.</p>
 <h2 style="margin: 8px 0 0; font-size: 15px; font-weight: 600">Plan for tomorrow</h2>
-<p style="margin: 0; font-size: 16px; line-height: 1.75">Tomorrow I'm going to follow up with Linh about the PR. I will also write unit tests <mark style="background: #CCFBF1; color: inherit; padding: 1px 2px; border-radius: 3px">for the refund API</mark><sup style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #1A47B8">A2</sup>.</p>
+<p style="margin: 0; font-size: 16px; line-height: 1.75">Tomorrow I'm going to follow up with Linh about the PR. I will also write unit tests <mark style="background: var(--color-highlight-teacher); color: inherit; padding: 1px 2px; border-radius: 3px">for the refund API</mark><sup style="font-family: var(--font-mono); font-size: 11px; color: var(--color-accent-strong)">A2</sup>.</p>
 </article>
 
 <aside aria-labelledby="cm-h" style="flex: 2 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
 <h2 id="cm-h" style="margin: 0; font-size: 16px; font-weight: 600">Comments</h2>
 <sc-for list="{{ai}}" as="c" hint-placeholder-count="2">
-<div style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
-<div style="display: flex; align-items: center; gap: 8px"><span style="padding: 2px 8px; border-radius: 6px; background: #E8EEFF; color: #1A47B8; font-size: 12px; font-weight: 600">AI · {{c.id}}</span><span style="font-size: 12px; color: #5B6380">{{c.tag}}</span></div>
+<div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="padding: 2px 8px; border-radius: 6px; background: var(--color-accent-subtle); color: var(--color-accent-strong); font-size: 12px; font-weight: 600">AI · {{c.id}}</span><span style="font-size: 12px; color: var(--color-text-muted)">{{c.tag}}</span></div>
 <p style="margin: 0; font-size: 14px">{{c.text}}</p>
 <div role="group" aria-label="Your verdict" style="display: flex; gap: 8px">
 <button type="button" aria-pressed="{{c.agreed}}" onClick="{{c.agree}}" style="{{c.agreeStyle}}">Agree</button>
@@ -73,20 +74,20 @@ a{color:#1F5AE6}a:hover{color:#1A47B8}
 </div>
 </div>
 </sc-for>
-<div style="background: #FFFFFF; border: 1px solid #FED7AA; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
-<div style="display: flex; align-items: center; gap: 8px"><span style="padding: 2px 8px; border-radius: 6px; background: #FFF7ED; color: #9A3412; font-size: 12px; font-weight: 600">You · T1</span><span style="font-size: 12px; color: #5B6380">Vocabulary</span></div>
+<div style="background: var(--color-surface); border: 1px solid var(--color-attention-border); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="padding: 2px 8px; border-radius: 6px; background: var(--color-attention-subtle); color: var(--color-attention-text); font-size: 12px; font-weight: 600">You · T1</span><span style="font-size: 12px; color: var(--color-text-muted)">Vocabulary</span></div>
 <p style="margin: 0; font-size: 14px">Good use of <em>roll back</em>. More natural: “the deployment failed, so we rolled it back.”</p>
 </div>
-<form style="background: #FFFFFF; border: 1px dashed #C9D1E3; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+<form style="background: var(--color-surface); border: 1px dashed var(--color-border-strong); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">New comment on “I've already opened a PR”
-<textarea rows="3" placeholder="Write a correction or explanation…" style="width: 100%; font: inherit; font-weight: 400; font-size: 14px; padding: 10px 12px; border-radius: 8px; border: 1px solid #C9D1E3; resize: vertical"></textarea>
+<textarea rows="3" placeholder="Write a correction or explanation…" style="width: 100%; font: inherit; font-weight: 400; font-size: 14px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--color-border-strong); resize: vertical"></textarea>
 </label>
-<button type="button" style="align-self: flex-end; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #C9D1E3; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Add comment</button>
+<button type="button" style="align-self: flex-end; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--color-border-strong); background: var(--color-surface); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Add comment</button>
 </form>
 </aside>
 </div>
 
-<section aria-labelledby="sum-h" style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: clamp(18px, 4vw, 28px); display: flex; flex-direction: column; gap: 18px">
+<section aria-labelledby="sum-h" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: clamp(18px, 4vw, 28px); display: flex; flex-direction: column; gap: 18px">
 <h2 id="sum-h" style="margin: 0; font-size: 17px; font-weight: 600">Overall review</h2>
 <div style="display: flex; flex-wrap: wrap; gap: 16px 32px">
 <sc-for list="{{rubric}}" as="r" hint-placeholder-count="3">
@@ -101,11 +102,11 @@ a{color:#1F5AE6}a:hover{color:#1A47B8}
 </sc-for>
 </div>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Note for Minh
-<textarea rows="3" placeholder="What went well, what to focus on next week…" style="width: 100%; font: inherit; font-weight: 400; padding: 10px 12px; border-radius: 8px; border: 1px solid #C9D1E3; resize: vertical"></textarea>
+<textarea rows="3" placeholder="What went well, what to focus on next week…" style="width: 100%; font: inherit; font-weight: 400; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--color-border-strong); resize: vertical"></textarea>
 </label>
 <div style="display: flex; justify-content: flex-end; align-items: center; gap: 12px; flex-wrap: wrap">
-<span style="font-size: 13px; color: #5B6380">2 of 2 AI suggestions answered · 1 comment</span>
-<a href="Feedback.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 999px; background: {{accent}}; color: #FFFFFF; text-decoration: none; font-weight: 600">Submit review</a>
+<span style="font-size: 13px; color: var(--color-text-muted)">2 of 2 AI suggestions answered · 1 comment</span>
+<a href="Feedback.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 999px; background: {{accent}}; color: var(--color-text-inverse); text-decoration: none; font-weight: 600">Submit review</a>
 </div>
 </section>
 
@@ -117,7 +118,7 @@ a{color:#1F5AE6}a:hover{color:#1A47B8}
 class Component extends DCLogic {
 constructor(props) { super(props); this.state = { verdict: { A1: 'agree', A2: 'disagree' } }; }
 renderVals() {
-const accent = this.props.accent ?? '#1F5AE6';
+const accent = this.props.accent ?? 'var(--color-accent)';
 const v = this.state.verdict;
 const btn = 'min-height: 40px; padding: 0 14px; border-radius: 8px; font: inherit; font-size: 14px; cursor: pointer; ';
 const set = (id, val) => this.setState({ verdict: { ...v, [id]: val } });
@@ -133,8 +134,8 @@ agreed: v[c.id] === 'agree' ? 'true' : 'false',
 disagreed: v[c.id] === 'disagree' ? 'true' : 'false',
 agree: () => set(c.id, 'agree'),
 disagree: () => set(c.id, 'disagree'),
-agreeStyle: btn + (v[c.id] === 'agree' ? 'background: #E8EEFF; border: 1px solid #1F5AE6; color: #1A47B8; font-weight: 600' : 'background: #FFFFFF; border: 1px solid #C9D1E3; color: #15173D'),
-disagreeStyle: btn + (v[c.id] === 'disagree' ? 'background: #FFF7ED; border: 1px solid #C2410C; color: #9A3412; font-weight: 600' : 'background: #FFFFFF; border: 1px solid #C9D1E3; color: #15173D')
+agreeStyle: btn + (v[c.id] === 'agree' ? 'background: var(--color-accent-subtle); border: 1px solid var(--color-accent); color: var(--color-accent-strong); font-weight: 600' : 'background: var(--color-surface); border: 1px solid var(--color-border-strong); color: var(--color-text)'),
+disagreeStyle: btn + (v[c.id] === 'disagree' ? 'background: var(--color-attention-subtle); border: 1px solid var(--color-attention); color: var(--color-attention-text); font-weight: 600' : 'background: var(--color-surface); border: 1px solid var(--color-border-strong); color: var(--color-text)')
 })),
 rubric: [
 { key: 'tense', name: 'Tense accuracy', two: false, three: true },

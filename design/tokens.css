@@ -1,0 +1,173 @@
+/* {product.name} design tokens v0.2 (DS 0 · Tokens). Single source for the canvas and apps/web/src/styles/tokens.css. */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  --color-bg: #F5F7FC;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #EEF1F8;
+  --color-surface-inverse: #15173D;
+  --color-border: #DDE3F0;
+  --color-border-strong: #C9D1E3;
+  --color-decor: #9AA3BD;
+
+  --color-text: #15173D;
+  --color-text-secondary: #3A4060;
+  --color-text-muted: #5B6380;
+  --color-text-inverse: #FFFFFF;
+  --color-text-inverse-muted: #C9CFF0;
+
+  --color-accent: #1F5AE6;
+  --color-accent-strong: #1A47B8;
+  --color-accent-deep: #173A8F;
+  --color-accent-subtle: #E8EEFF;
+  --color-accent-border: #BFD0FF;
+
+  --color-sky: #3BA9F5;
+  --color-sky-inverse: #7DD3FC;
+  --color-violet: #5A36E0;
+  --color-violet-subtle: #F1ECFF;
+  --color-violet-border: #DDD5FF;
+
+  --color-success: #0B7A3B;
+  --color-success-strong: #0B5A2C;
+  --color-success-subtle: #E9F8EF;
+  --color-success-border: #A7E3BE;
+
+  --color-attention: #C2410C;
+  --color-attention-text: #9A3412;
+  --color-attention-strong: #7C2D12;
+  --color-attention-subtle: #FFF7ED;
+  --color-attention-border: #FED7AA;
+
+  --color-highlight-issue: #FFEDD5;
+  --color-highlight-teacher: #CCFBF1;
+  --color-scrim: rgba(14, 16, 36, 0.35);
+
+  --font-sans: 'Inter', -apple-system, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-size-display: 30px;
+  --font-size-h1: 24px;
+  --font-size-h2: 17px;
+  --font-size-body: 15px;
+  --font-size-small: 13px;
+  --font-size-label: 12px;
+  --font-size-mono: 13px;
+  --line-height-display: 1.2;
+  --line-height-h1: 1.33;
+  --line-height-h2: 1.41;
+  --line-height-body: 1.6;
+  --line-height-small: 1.54;
+  --line-height-label: 1.33;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 48px;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  --shadow-segment: 0 1px 2px rgba(0, 0, 0, 0.08);
+  --shadow-dialog: 0 20px 50px rgba(0, 0, 0, 0.18);
+
+  --motion-fast: 150ms;
+  --motion-reveal: 200ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --focus-ring: 2px solid var(--color-accent);
+  --focus-offset: 2px;
+  --target-min: 44px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-bg: #0E1024;
+    --color-surface: #171A33;
+    --color-surface-muted: #20243F;
+    --color-surface-inverse: #EEF0FA;
+    --color-border: #2C3152;
+    --color-border-strong: #3A4066;
+    --color-decor: #4A5075;
+    --color-text: #EEF0FA;
+    --color-text-secondary: #C3C8E0;
+    --color-text-muted: #9AA1C2;
+    --color-text-inverse: #0E1024;
+    --color-text-inverse-muted: #3A4060;
+    --color-accent: #6E9BFF;
+    --color-accent-strong: #A9C1FF;
+    --color-accent-deep: #A9C1FF;
+    --color-accent-subtle: #1E2A55;
+    --color-accent-border: #2F4590;
+    --color-sky: #7DD3FC;
+    --color-sky-inverse: #1F5AE6;
+    --color-violet: #C4B5FD;
+    --color-violet-subtle: #2A2150;
+    --color-violet-border: #3D3170;
+    --color-success: #4ADE80;
+    --color-success-strong: #A7F3C5;
+    --color-success-subtle: #12301F;
+    --color-success-border: #1F5A37;
+    --color-attention: #FB923C;
+    --color-attention-text: #FDBA74;
+    --color-attention-strong: #FED7AA;
+    --color-attention-subtle: #2E1C10;
+    --color-attention-border: #5A3418;
+    --color-highlight-issue: #3A2414;
+    --color-highlight-teacher: #12343A;
+    --color-scrim: rgba(0, 0, 0, 0.55);
+  }
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #0E1024;
+  --color-surface: #171A33;
+  --color-surface-muted: #20243F;
+  --color-surface-inverse: #EEF0FA;
+  --color-border: #2C3152;
+  --color-border-strong: #3A4066;
+  --color-decor: #4A5075;
+  --color-text: #EEF0FA;
+  --color-text-secondary: #C3C8E0;
+  --color-text-muted: #9AA1C2;
+  --color-text-inverse: #0E1024;
+  --color-text-inverse-muted: #3A4060;
+  --color-accent: #6E9BFF;
+  --color-accent-strong: #A9C1FF;
+  --color-accent-deep: #A9C1FF;
+  --color-accent-subtle: #1E2A55;
+  --color-accent-border: #2F4590;
+  --color-sky: #7DD3FC;
+  --color-sky-inverse: #1F5AE6;
+  --color-violet: #C4B5FD;
+  --color-violet-subtle: #2A2150;
+  --color-violet-border: #3D3170;
+  --color-success: #4ADE80;
+  --color-success-strong: #A7F3C5;
+  --color-success-subtle: #12301F;
+  --color-success-border: #1F5A37;
+  --color-attention: #FB923C;
+  --color-attention-text: #FDBA74;
+  --color-attention-strong: #FED7AA;
+  --color-attention-subtle: #2E1C10;
+  --color-attention-border: #5A3418;
+  --color-highlight-issue: #3A2414;
+  --color-highlight-teacher: #12343A;
+  --color-scrim: rgba(0, 0, 0, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-reveal: 0ms;
+  }
+}

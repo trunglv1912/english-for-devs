@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Learner report</title>
 <script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
 </head>
 <body>
 <x-dc>
@@ -11,21 +12,21 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#F5F7FC}
-a{color:#1F5AE6}a:hover{color:#1A47B8}
-:focus-visible{outline:2px solid #1F5AE6;outline-offset:2px}
-.mask{padding:1px 6px;border-radius:4px;background:#15173D;color:#FFFFFF;font-family:'JetBrains Mono',monospace;font-size:12px}
-.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:10px 0;border-bottom:1px solid #EEF1F8}
+body{margin:0;background:var(--color-bg)}
+a{color:var(--color-accent)}a:hover{color:var(--color-accent-strong)}
+:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+.mask{padding:1px 6px;border-radius:4px;background:var(--color-surface-inverse);color:var(--color-text-inverse);font-family: var(--font-mono);font-size:12px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:10px 0;border-bottom:1px solid var(--color-surface-muted)}
 </style>
 </helmet>
-<div style="min-height: 100vh; background: #F5F7FC; color: #15173D; font-family: 'Inter', -apple-system, system-ui, sans-serif; font-size: 15px; line-height: 1.5">
+<div style="min-height: 100vh; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: 15px; line-height: 1.5">
 
-<header style="background: #FFFFFF; border-bottom: 1px solid #DDE3F0; padding: 12px clamp(16px, 4vw, 40px); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px">
+<header style="background: var(--color-surface); border-bottom: 1px solid var(--color-border); padding: 12px clamp(16px, 4vw, 40px); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px">
 <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
 <dc-import name="Brand" hint-size="140px,28px"></dc-import>
-<span style="font-size: 14px; color: #5B6380">Progress report for <strong style="color: #15173D">Minh</strong></span>
+<span style="font-size: 14px; color: var(--color-text-muted)">Progress report for <strong style="color: var(--color-text)">Minh</strong></span>
 </div>
-<span style="font-size: 13px; color: #5B6380">Shared by Minh · read-only · updated Sundays · no account needed</span>
+<span style="font-size: 13px; color: var(--color-text-muted)">Shared by Minh · read-only · updated Sundays · no account needed</span>
 </header>
 
 <main style="padding: clamp(16px, 4vw, 40px)">
@@ -34,16 +35,16 @@ a{color:#1F5AE6}a:hover{color:#1A47B8}
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
 <div>
 <h1 style="margin: 0; font-size: clamp(24px, 3vw, 30px); font-weight: 700; letter-spacing: -0.02em">Minh · week of Oct 26 – Nov 1</h1>
-<p style="margin: 4px 0 0; color: #3A4060">What Minh practised and where they still struggle. You plan the lessons; this is the evidence.</p>
+<p style="margin: 4px 0 0; color: var(--color-text-secondary)">What Minh practised and where they still struggle. You plan the lessons; this is the evidence.</p>
 </div>
-<select aria-label="Period" style="min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #C9D1E3; background: #FFFFFF; font: 400 15px Inter, sans-serif"><option>Last 4 weeks</option><option>This week</option><option>Since sharing started</option></select>
+<select aria-label="Period" style="min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--color-border-strong); background: var(--color-surface); font: 400 15px Inter, sans-serif"><option>Last 4 weeks</option><option>This week</option><option>Since sharing started</option></select>
 </div>
 
 <div style="display: flex; flex-wrap: wrap; gap: 12px">
 <sc-for list="{{stats}}" as="s" hint-placeholder-count="4">
-<div style="flex: 1 1 200px; background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 16px 18px">
-<p style="margin: 0; font-size: 13px; color: #5B6380">{{s.label}}</p>
-<p style="margin: 4px 0 0; font-size: 26px; font-weight: 700">{{s.value}} <span style="font-size: 14px; font-weight: 600; color: #5B6380">{{s.note}}</span></p>
+<div style="flex: 1 1 200px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 16px 18px">
+<p style="margin: 0; font-size: 13px; color: var(--color-text-muted)">{{s.label}}</p>
+<p style="margin: 4px 0 0; font-size: 26px; font-weight: 700">{{s.value}} <span style="font-size: 14px; font-weight: 600; color: var(--color-text-muted)">{{s.note}}</span></p>
 </div>
 </sc-for>
 </div>
@@ -51,44 +52,44 @@ a{color:#1F5AE6}a:hover{color:#1A47B8}
 <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
 
 <div style="flex: 3 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
-<section aria-labelledby="err-h" style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: clamp(16px, 3vw, 22px)">
+<section aria-labelledby="err-h" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: clamp(16px, 3vw, 22px)">
 <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
 <h2 id="err-h" style="margin: 0; font-size: 17px; font-weight: 600">Recurring mistakes</h2>
-<span style="font-size: 12px; color: #5B6380">times per week · last 4 weeks</span>
+<span style="font-size: 12px; color: var(--color-text-muted)">times per week · last 4 weeks</span>
 </div>
 <sc-for list="{{errors}}" as="e" hint-placeholder-count="5">
 <div class="row">
-<span style="flex: 1 1 240px; min-width: 0"><span style="display: block; font-weight: 600">{{e.name}}</span><span style="display: block; font-size: 13px; color: #5B6380">{{e.example}}</span></span>
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #3A4060">{{e.weeks}}</span>
+<span style="flex: 1 1 240px; min-width: 0"><span style="display: block; font-weight: 600">{{e.name}}</span><span style="display: block; font-size: 13px; color: var(--color-text-muted)">{{e.example}}</span></span>
+<span style="font-family: var(--font-mono); font-size: 13px; color: var(--color-text-secondary)">{{e.weeks}}</span>
 <span style="{{e.trendStyle}}">{{e.trend}}</span>
 </div>
 </sc-for>
 </section>
 
-<section aria-labelledby="gr-h" style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: clamp(16px, 3vw, 22px)">
+<section aria-labelledby="gr-h" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: clamp(16px, 3vw, 22px)">
 <h2 id="gr-h" style="margin: 0 0 4px; font-size: 17px; font-weight: 600">Tenses and patterns · B1</h2>
 <sc-for list="{{units}}" as="u" hint-placeholder-count="5">
 <div class="row">
 <span style="flex: 1 1 240px; font-weight: 500">{{u.name}}</span>
-<span style="font-size: 13px; color: #5B6380">{{u.acc}}</span>
+<span style="font-size: 13px; color: var(--color-text-muted)">{{u.acc}}</span>
 <span style="{{u.style}}">{{u.state}}</span>
 </div>
 </sc-for>
 </section>
 
-<section aria-labelledby="ba-h" style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: clamp(16px, 3vw, 22px); display: flex; flex-direction: column; gap: 10px">
+<section aria-labelledby="ba-h" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: clamp(16px, 3vw, 22px); display: flex; flex-direction: column; gap: 10px">
 <h2 id="ba-h" style="margin: 0; font-size: 17px; font-weight: 600">Writing, then and now</h2>
-<div style="padding: 10px 12px; border-radius: 8px; background: #FFF7ED; font-size: 14px"><span style="display: block; font-size: 12px; color: #9A3412; font-weight: 600">Oct 3 · Slack · to a client</span>Hi <span class="mask">[CLIENT]</span> team, I already fix the bug, you can check.</div>
-<div style="padding: 10px 12px; border-radius: 8px; background: #E8EEFF; font-size: 14px"><span style="display: block; font-size: 12px; color: #1A47B8; font-weight: 600">Oct 30 · Slack · to a client</span>Hi <span class="mask">[CLIENT]</span> team, I've fixed the bug and deployed it to <span class="mask">[URL]</span>. Could you take a look?</div>
-<p style="margin: 0; font-size: 13px; color: #5B6380">Names, links and keys are masked. Journal entries appear only when Minh sends them for review.</p>
+<div style="padding: 10px 12px; border-radius: 8px; background: var(--color-attention-subtle); font-size: 14px"><span style="display: block; font-size: 12px; color: var(--color-attention-text); font-weight: 600">Oct 3 · Slack · to a client</span>Hi <span class="mask">[CLIENT]</span> team, I already fix the bug, you can check.</div>
+<div style="padding: 10px 12px; border-radius: 8px; background: var(--color-accent-subtle); font-size: 14px"><span style="display: block; font-size: 12px; color: var(--color-accent-strong); font-weight: 600">Oct 30 · Slack · to a client</span>Hi <span class="mask">[CLIENT]</span> team, I've fixed the bug and deployed it to <span class="mask">[URL]</span>. Could you take a look?</div>
+<p style="margin: 0; font-size: 13px; color: var(--color-text-muted)">Names, links and keys are masked. Journal entries appear only when Minh sends them for review.</p>
 </section>
 </div>
 
 <div style="flex: 2 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
-<section aria-labelledby="sig-h" style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: clamp(16px, 3vw, 22px); display: flex; flex-direction: column; gap: 10px">
+<section aria-labelledby="sig-h" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: clamp(16px, 3vw, 22px); display: flex; flex-direction: column; gap: 10px">
 <div>
 <h2 id="sig-h" style="margin: 0; font-size: 17px; font-weight: 600">Signals worth a look</h2>
-<p style="margin: 2px 0 0; font-size: 13px; color: #5B6380">Observations from the data, not a lesson plan.</p>
+<p style="margin: 2px 0 0; font-size: 13px; color: var(--color-text-muted)">Observations from the data, not a lesson plan.</p>
 </div>
 <sc-for list="{{signals}}" as="g" hint-placeholder-count="3">
 <div style="{{g.style}}">
@@ -98,28 +99,28 @@ a{color:#1F5AE6}a:hover{color:#1A47B8}
 </sc-for>
 </section>
 
-<section aria-labelledby="pr-h" style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: clamp(16px, 3vw, 22px)">
+<section aria-labelledby="pr-h" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: clamp(16px, 3vw, 22px)">
 <h2 id="pr-h" style="margin: 0 0 4px; font-size: 17px; font-weight: 600">Practice by topic</h2>
 <sc-for list="{{topics}}" as="t" hint-placeholder-count="4">
 <div class="row" style="border-bottom: 0; padding: 6px 0">
 <span style="flex: 1 1 140px; font-size: 14px">{{t.name}}</span>
-<span aria-hidden="true" style="flex: 1 1 120px; height: 8px; border-radius: 999px; background: #EEF1F8; overflow: hidden"><span style="{{t.bar}}"></span></span>
-<span style="flex: 0 0 44px; text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 13px">{{t.pct}}</span>
+<span aria-hidden="true" style="flex: 1 1 120px; height: 8px; border-radius: 999px; background: var(--color-surface-muted); overflow: hidden"><span style="{{t.bar}}"></span></span>
+<span style="flex: 0 0 44px; text-align: right; font-family: var(--font-mono); font-size: 13px">{{t.pct}}</span>
 </div>
 </sc-for>
 </section>
 
-<form aria-labelledby="note-h" style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: clamp(16px, 3vw, 22px); display: flex; flex-direction: column; gap: 10px">
+<form aria-labelledby="note-h" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: clamp(16px, 3vw, 22px); display: flex; flex-direction: column; gap: 10px">
 <h2 id="note-h" style="margin: 0; font-size: 17px; font-weight: 600">Note for Minh</h2>
-<textarea rows="4" aria-labelledby="note-h" placeholder="e.g. Next class we'll focus on client tone. Try 2 client messages before Friday." style="width: 100%; font: inherit; padding: 12px 14px; border-radius: 12px; border: 1px solid #C9D1E3; resize: vertical"></textarea>
-<button type="button" style="align-self: flex-start; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: #1F5AE6; color: #FFFFFF; font: 600 15px Inter, sans-serif; cursor: pointer">Send note</button>
-<p style="margin: 0; font-size: 13px; color: #5B6380">Arrives in Minh's Feedback inbox.</p>
+<textarea rows="4" aria-labelledby="note-h" placeholder="e.g. Next class we'll focus on client tone. Try 2 client messages before Friday." style="width: 100%; font: inherit; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--color-border-strong); resize: vertical"></textarea>
+<button type="button" style="align-self: flex-start; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: var(--color-accent); color: var(--color-text-inverse); font: 600 15px Inter, sans-serif; cursor: pointer">Send note</button>
+<p style="margin: 0; font-size: 13px; color: var(--color-text-muted)">Arrives in Minh's Feedback inbox.</p>
 </form>
 </div>
 
 </div>
 
-<p style="margin: 0; font-size: 13px; color: #5B6380; text-align: center">Minh can stop sharing at any time. Their notebook stays private.</p>
+<p style="margin: 0; font-size: 13px; color: var(--color-text-muted); text-align: center">Minh can stop sharing at any time. Their notebook stays private.</p>
 </div>
 </main>
 </div>
@@ -130,11 +131,11 @@ renderVals() {
 const pill = 'padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; ';
 const err = (name, example, w) => { const d = w[3] - w[0]; return { name, example, weeks: w.join(' · '),
 trend: d < 0 ? '↓ ' + Math.abs(d) : d > 0 ? '↑ ' + d : 'flat',
-trendStyle: 'flex: 0 0 48px; font-family: JetBrains Mono, monospace; font-size: 13px; font-weight: 600; color: ' + (d < 0 ? '#0B7A3B' : '#9A3412') }; };
-const unit = (name, acc, state) => ({ name, acc, state, style: pill + (state === 'Solid' ? 'background: #E9F8EF; color: #0B7A3B' : state === 'Practising' ? 'background: #E8EEFF; color: #1A47B8' : state === 'Struggling' ? 'background: #FFF7ED; color: #9A3412' : 'background: #EEF1F8; color: #5B6380') });
-const sig = (kind, text, tone) => ({ kind, text, color: tone === 'good' ? '#0B7A3B' : tone === 'warn' ? '#9A3412' : '#1A47B8',
-style: 'padding: 10px 12px; border-radius: 12px; background: ' + (tone === 'good' ? '#E9F8EF' : tone === 'warn' ? '#FFF7ED' : '#E8EEFF') });
-const topic = (name, p) => ({ name, pct: p + '%', bar: 'display: block; height: 100%; width: ' + p + '%; background: ' + (p >= 80 ? '#0B7A3B' : p >= 60 ? '#1F5AE6' : '#C2410C') });
+trendStyle: 'flex: 0 0 48px; font-family: JetBrains Mono, monospace; font-size: 13px; font-weight: 600; color: ' + (d < 0 ? 'var(--color-success)' : 'var(--color-attention-text)') }; };
+const unit = (name, acc, state) => ({ name, acc, state, style: pill + (state === 'Solid' ? 'background: var(--color-success-subtle); color: var(--color-success)' : state === 'Practising' ? 'background: var(--color-accent-subtle); color: var(--color-accent-strong)' : state === 'Struggling' ? 'background: var(--color-attention-subtle); color: var(--color-attention-text)' : 'background: var(--color-surface-muted); color: var(--color-text-muted)') });
+const sig = (kind, text, tone) => ({ kind, text, color: tone === 'good' ? 'var(--color-success)' : tone === 'warn' ? 'var(--color-attention-text)' : 'var(--color-accent-strong)',
+style: 'padding: 10px 12px; border-radius: 12px; background: ' + (tone === 'good' ? 'var(--color-success-subtle)' : tone === 'warn' ? 'var(--color-attention-subtle)' : 'var(--color-accent-subtle)') });
+const topic = (name, p) => ({ name, pct: p + '%', bar: 'display: block; height: 100%; width: ' + p + '%; background: ' + (p >= 80 ? 'var(--color-success)' : p >= 60 ? 'var(--color-accent)' : 'var(--color-attention)') });
 return {
 stats: [{ label: 'Level', value: 'B1', note: '9 of 20 units' }, { label: 'Sessions', value: '5', note: 'of 7 this week' }, { label: 'Sent without major fixes', value: '58%', note: '↑ 14 pts' }, { label: 'Self-rated confidence', value: '4', note: 'of 5 · was 2' }],
 errors: [err('Missing article (the / a)', '“Sorry for late reply”', [6, 5, 4, 2]), err('Present Perfect with past time', '“I have fixed it yesterday”', [5, 4, 2, 1]), err('Too casual for clients', '“you can check at…”', [4, 4, 3, 3]), err('Verb after need / want', '“I need merge”', [3, 2, 2, 0]), err('Literal translation from Vietnamese', '“I will try my best to finish soon”', [2, 3, 2, 1])],

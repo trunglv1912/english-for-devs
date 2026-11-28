@@ -29,6 +29,7 @@ Also: `docs/product/feature-deep-dive.md` (options and recommendations for 26 de
 | `docs/_meta/import-notes.md` | Import log: export losses, the reorg path map, doc/canvas conflicts still to decide (not a source doc) |
 | `design/README.md` | Repo-only index of the canvas: screens by IA section, phone views, DS, shared components, spec boards; folder conventions |
 | `design/canvas.json` | Board layout, titles and order of the design canvas |
+| `design/tokens.css` | Design tokens v0.2, the single source; `apps/web/src/styles/tokens.css` holds the same declarations |
 | `design/*.dc.html` | One file per board: screens S01…S18 (S01–S11 boards are titled `01 · …` to `11 · …`), phone views, DS 1–5, IA, shared components (Brand, NavLinks, SubNav, SessionBar), States, Emails, Masking NFR, Edge cases |
 | `content/` | Seed content pack (JSON + `src/` + README) from `content-pack-software-v0.1.0.zip` |
 

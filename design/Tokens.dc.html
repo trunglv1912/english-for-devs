@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Design tokens</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--color-accent)}a:hover{color:var(--color-accent-strong)}
+</style>
+</helmet>
+<div style="width: 1280px; min-height: 1560px; box-sizing: border-box; padding: 56px 64px; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: 15px; line-height: 1.5; display: flex; flex-direction: column; gap: 28px">
+
+<header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; border-bottom: 1px solid var(--color-border); padding-bottom: 20px">
+<div>
+<p style="margin: 0; font-family: var(--font-mono); font-size: 13px; color: var(--color-text-muted)">Design system v0.2 · Tokens</p>
+<h1 style="margin: 6px 0 0; font-size: 36px; font-weight: 700; letter-spacing: -0.02em">One file, every board, the web app</h1>
+</div>
+<p style="margin: 0; max-width: 520px; color: var(--color-text-secondary)">Every board loads <code style="font-family: var(--font-mono)">tokens.css</code> and uses <code style="font-family: var(--font-mono)">var(--…)</code> only. The web app copies the same file to <code style="font-family: var(--font-mono)">apps/web/src/styles/tokens.css</code>. Light and dark share names; only values swap.</p>
+</header>
+
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Colour · light and dark</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px">
+<sc-for list="{{cols}}" as="col" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{col.groups}}" as="g" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; padding-top: 12px">
+<span style="font-size: 12px; font-weight: 600; color: var(--color-text-muted); padding-bottom: 4px">{{g.name}}</span>
+<sc-for list="{{g.items}}" as="t" hint-placeholder-count="5">
+<div style="display: grid; grid-template-columns: 220px 28px 28px minmax(0, 1fr); gap: 10px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--color-surface-muted)">
+<span style="font-family: var(--font-mono); font-size: 13px">{{t.name}}</span>
+<span data-theme="light" title="light" style="{{t.sw}}"></span>
+<span data-theme="dark" title="dark" style="{{t.sw}}"></span>
+<span style="font-size: 13px; color: var(--color-text-secondary)">{{t.use}}</span>
+</div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 13px; color: var(--color-text-muted)">Left swatch light, right swatch dark. Contrast targets from DS 1 and DS 5 still hold: text 4.5:1 or more on its surface. --color-sky, --color-decor and --color-sky-inverse are decoration only, never text.</p>
+</section>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Type</h2>
+<sc-for list="{{type}}" as="t" hint-placeholder-count="7">
+<div style="display: flex; flex-direction: column; gap: 2px; padding-bottom: 6px; border-bottom: 1px solid var(--color-surface-muted)">
+<span style="font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">{{t.name}} · {{t.spec}}</span>
+<span style="{{t.style}}">{{t.sample}}</span>
+</div>
+</sc-for>
+</section>
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Space · 4 px base</h2>
+<sc-for list="{{space}}" as="s" hint-placeholder-count="8">
+<div style="display: grid; grid-template-columns: 100px 48px minmax(0, 1fr); gap: 10px; align-items: center">
+<span style="font-family: var(--font-mono); font-size: 13px">{{s.name}}</span>
+<span style="font-family: var(--font-mono); font-size: 13px; color: var(--color-text-muted)">{{s.px}}</span>
+<span aria-hidden="true" style="{{s.bar}}"></span>
+</div>
+</sc-for>
+</section>
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Radius, elevation, motion</h2>
+<sc-for list="{{misc}}" as="m" hint-placeholder-count="10">
+<div style="display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; align-items: baseline">
+<span style="font-family: var(--font-mono); font-size: 13px">{{m.name}}</span>
+<span style="font-size: 13px; color: var(--color-text-secondary)">{{m.value}}</span>
+</div>
+</sc-for>
+</section>
+</div>
+
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Rules</h2>
+<ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; color: var(--color-text-secondary)">
+<li>No colour value outside <code style="font-family: var(--font-mono)">tokens.css</code>. A new colour is a new token with a light and a dark value, added here first.</li>
+<li>Name by role, never by value: --color-attention, not --color-orange.</li>
+<li>Theme: system by default; <code style="font-family: var(--font-mono)">data-theme="light"</code> or <code style="font-family: var(--font-mono)">"dark"</code> on any element forces it for that subtree (Settings › Appearance).</li>
+<li>Emails are the exception: mail clients ignore CSS variables, so the Emails board keeps the light values inline.</li>
+<li>Reduced motion sets --motion-fast and --motion-reveal to 0 ms.</li>
+</ul>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1560}}'>
+class Component extends DCLogic {
+renderVals() {
+const sw = (name) => 'width: 28px; height: 28px; border-radius: 8px; background: var(' + name + '); border: 1px solid var(--color-border)';
+const g = (name, rows) => ({ name, items: rows.map(([n, use]) => ({ name: n, use, sw: sw(n) })) });
+const left = [
+g('Surface', [['--color-bg', 'page'], ['--color-surface', 'cards, inputs'], ['--color-surface-muted', 'tracks, quotes, hover'], ['--color-surface-inverse', 'mask chips, session bar'], ['--color-border', 'dividers'], ['--color-border-strong', 'inputs, secondary buttons'], ['--color-decor', 'decoration only'], ['--color-scrim', 'behind sheets and dialogs']]),
+g('Text', [['--color-text', 'body, headings'], ['--color-text-secondary', 'supporting'], ['--color-text-muted', 'metadata'], ['--color-text-inverse', 'on accent and inverse'], ['--color-text-inverse-muted', 'secondary on inverse']]),
+g('Accent', [['--color-accent', 'actions, focus, selection'], ['--color-accent-strong', 'hover, text on subtle'], ['--color-accent-deep', 'text in info panels'], ['--color-accent-subtle', 'selected background'], ['--color-accent-border', 'info panel border']])
+];
+const right = [
+g('Highlight', [['--color-sky', 'progress, decoration'], ['--color-sky-inverse', 'progress on inverse'], ['--color-violet', 'tense tags'], ['--color-violet-subtle', 'your-mistakes set'], ['--color-violet-border', 'its border']]),
+g('Success', [['--color-success', 'fixed, correct'], ['--color-success-strong', 'text on success-subtle'], ['--color-success-subtle', 'fixed background'], ['--color-success-border', 'fixed card border']]),
+g('Attention', [['--color-attention', 'badges, wrong answer'], ['--color-attention-text', 'warnings, labels'], ['--color-attention-strong', 'text in error panels'], ['--color-attention-subtle', 'issue background'], ['--color-attention-border', 'error panel border']]),
+g('Marks in text', [['--color-highlight-issue', 'AI issue in a message'], ['--color-highlight-teacher', 'teacher comment in a message']])
+];
+const ts = (size, lh, w, mono) => 'margin: 0; font-family: var(' + (mono ? '--font-mono' : '--font-sans') + '); font-size: var(' + size + '); line-height: var(' + lh + '); font-weight: ' + w;
+return {
+cols: [{ groups: left }, { groups: right }],
+type: [
+{ name: '--font-size-display', spec: '30 / 1.2 / 700', sample: 'Good evening, Minh', style: ts('--font-size-display', '--line-height-display', 700) },
+{ name: '--font-size-h1', spec: '24 / 1.33 / 700', sample: 'Review today’s messages', style: ts('--font-size-h1', '--line-height-h1', 700) },
+{ name: '--font-size-h2', spec: '17 / 1.41 / 600', sample: 'Tonight’s session', style: ts('--font-size-h2', '--line-height-h2', 600) },
+{ name: '--font-size-body', spec: '15 / 1.6 / 400', sample: 'Paste a message you sent today.', style: ts('--font-size-body', '--line-height-body', 400) },
+{ name: '--font-size-small', spec: '13 / 1.54 / 400', sample: 'The original isn’t stored.', style: ts('--font-size-small', '--line-height-small', 400) },
+{ name: '--font-size-label', spec: '12 / 1.33 / 600', sample: 'Choose the tense', style: ts('--font-size-label', '--line-height-label', 600) },
+{ name: '--font-size-mono', spec: '13 / 1.54 / 500', sample: '3 / 10 · ~10 min', style: ts('--font-size-mono', '--line-height-small', 500, true) }
+],
+space: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => {
+const px = [4, 8, 12, 16, 20, 24, 32, 48][n - 1];
+return { name: '--space-' + n, px: px + ' px', bar: 'height: 12px; width: var(--space-' + n + '); border-radius: 2px; background: var(--color-accent)' };
+}),
+misc: [
+{ name: '--radius-sm', value: '6 px · tags' }, { name: '--radius-md', value: '8 px · inputs, nav items' },
+{ name: '--radius-lg', value: '16 px · cards' }, { name: '--radius-xl', value: '20 px · dialogs, sheets' },
+{ name: '--radius-pill', value: 'buttons, chips' }, { name: '--shadow-segment', value: 'selected segment only' },
+{ name: '--shadow-dialog', value: 'dialogs only; borders separate surfaces' }, { name: '--motion-fast', value: '150 ms state changes' },
+{ name: '--motion-reveal', value: '200 ms reveals' }, { name: '--focus-ring', value: '2 px accent, 2 px offset' },
+{ name: '--target-min', value: '44 px touch target' }
+]
+};
+}
+}
+</script>
+</body>
+</html>
