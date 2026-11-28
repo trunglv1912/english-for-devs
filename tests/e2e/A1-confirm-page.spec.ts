@@ -1,8 +1,9 @@
-import { allowlist, checkScreen, expect, linkFrom, newPage, requestLink, test, uniqueEmail } from "./support";
+import { checkScreen, expect, fixtureEmail, freshAccount, linkFrom, newPage, requestLink, test } from "./support";
 
 test("A1 previewing the link does not sign in; Continue on another device does (A2, AC-10.12)", async ({ page, browser }) => {
-  const email = uniqueEmail("a1");
-  allowlist(email);
+  await page.clock.setFixedTime(new Date("2026-11-28T20:30:00+07:00"));
+  const email = fixtureEmail(test.info(), "a1");
+  await freshAccount(email);
   await requestLink(page, email);
   await checkScreen(page, "s12-check-inbox");
 

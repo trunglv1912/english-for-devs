@@ -10,12 +10,20 @@ test("AC-10.11 deleting is confirmed by email, starts the grace period, and can 
   await dialog.getByRole("button", { name: "Email me the link" }).click();
   await expect(page.getByText("Check your inbox to confirm the deletion.")).toBeVisible();
 
-  await page.goto(await linkFrom(email, "/account/delete/"));
+  const link = await linkFrom(email, "/account/delete/");
+  await page.goto(link);
   await expect(page.getByRole("heading", { name: "Delete your account?" })).toBeVisible();
+  await expect(page.getByText(`Account: ${email}`)).toBeVisible();
   await checkScreen(page, "s14-delete-confirm");
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Delete account" })).toBeEnabled();
   await page.getByRole("button", { name: "Delete account" }).click();
   await expect(page.getByRole("heading", { name: /^Deletion scheduled for / })).toBeVisible();
   await checkScreen(page, "s14-delete-scheduled");
+
+  await page.goto(link);
+  await expect(page.getByRole("heading", { name: "This link has expired" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Go to Settings" })).toBeVisible();
 
   await page.goto("/today/");
   await expect(page).toHaveURL(/\/signin\//);
@@ -30,7 +38,6 @@ test("AC-10.11 deleting is confirmed by email, starts the grace period, and can 
 
 test("AC-10.11 a dead delete link sends the user to Settings", async ({ page }) => {
   await page.goto("/account/delete/?t=not-a-token");
-  await page.getByRole("button", { name: "Delete account" }).click();
   await expect(page.getByRole("heading", { name: "This link has expired" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Go to Settings" })).toHaveAttribute("href", "/settings/");
 });

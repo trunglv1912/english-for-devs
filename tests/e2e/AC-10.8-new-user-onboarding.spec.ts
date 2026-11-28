@@ -1,6 +1,7 @@
 import { checkScreen, expect, newUser, test } from "./support";
 
 test("AC-10.8 a new email goes through onboarding to Today, and answers reach Settings (AC-10.2, AC-10.6)", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-11-28T20:30:00+07:00"));
   await newUser(page, "ac108");
 
   await expect(page.getByText("Step 1 of 3")).toBeVisible();

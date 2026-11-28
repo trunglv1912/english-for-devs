@@ -13,5 +13,6 @@ test("A7 an email that is not invited sees the same Check your inbox and gets th
   await expect(page.getByRole("button", { name: /resend in \d+ s/ })).toBeDisabled();
 
   const mail = await latestMail(email);
+  expect(mail.Text).toContain("is by invitation for now.");
   expect(mail.Text).not.toContain("/auth/confirm/");
 });

@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { test as base, expect, type Browser, type Page } from "@playwright/test";
+import { test as base, expect, type Browser, type Page, type TestInfo } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { mkdirSync } from "node:fs";
@@ -12,7 +12,7 @@ const ARTIFACTS = join(ROOT, "tests", "e2e", "artifacts");
 
 export function clientHeaders(): Record<string, string> {
   const octets = [...randomBytes(3)].map(String).join(".");
-  return { "X-Forwarded-For": `10.${octets}`, "X-Origin-Auth": E2E_PROXY_SECRET };
+  return { "X-Client-IP": `10.${octets}`, "X-Origin-Auth": E2E_PROXY_SECRET };
 }
 
 export const test = base.extend({
@@ -27,8 +27,19 @@ export function uniqueEmail(tag: string): string {
   return `e2e-${tag}-${Date.now().toString(36)}-${randomBytes(3).toString("hex")}@example.com`;
 }
 
-export function allowlist(email: string): void {
-  execFileSync("uv", ["run", "python", "-m", "app.cli", "allowlist", "add", email], { cwd: API_DIR, stdio: "pipe" });
+export function fixtureEmail(info: TestInfo, tag: string): string {
+  return `minh.tran+${tag}@example.${info.project.name === "desktop" ? "org" : "com"}`;
+}
+
+export async function freshAccount(email: string): Promise<void> {
+  execFileSync("uv", ["run", "python", join(__dirname, "reset_accounts.py"), email], {
+    cwd: API_DIR,
+    env: { ...process.env, PYTHONPATH: API_DIR },
+    stdio: "pipe",
+  });
+  const query = encodeURIComponent(`to:"${email}"`);
+  const cleared = await fetch(`${MAILPIT_API}/search?query=${query}`, { method: "DELETE" });
+  expect(cleared.ok).toBe(true);
 }
 
 type MailSummary = { ID: string; Created: string };
@@ -85,8 +96,8 @@ export async function signIn(page: Page, email: string, landing: RegExp): Promis
 }
 
 export async function newUser(page: Page, tag: string): Promise<string> {
-  const email = uniqueEmail(tag);
-  allowlist(email);
+  const email = fixtureEmail(test.info(), tag);
+  await freshAccount(email);
   await signIn(page, email, /\/onboarding\/$/);
   return email;
 }
@@ -109,6 +120,7 @@ export async function checkScreen(page: Page, screen: string): Promise<void> {
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   const blocking = results.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical");
   expect(blocking.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(" ")).join(", ")}`)).toEqual([]);
+  await page.mouse.move(0, 0);
   const viewport = page.viewportSize() ?? { width: 0, height: 0 };
   mkdirSync(ARTIFACTS, { recursive: true });
   const path = join(ARTIFACTS, `${screen}-${viewport.width}.png`);

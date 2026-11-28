@@ -1,8 +1,8 @@
-import { allowlist, checkScreen, expect, linkFrom, signIn, test, uniqueEmail } from "./support";
+import { checkScreen, expect, fixtureEmail, freshAccount, linkFrom, signIn, test } from "./support";
 
 test("A3 a used link offers to send a new one to the same email", async ({ page }) => {
-  const email = uniqueEmail("a3");
-  allowlist(email);
+  const email = fixtureEmail(test.info(), "a3");
+  await freshAccount(email);
   await signIn(page, email, /\/onboarding\/$/);
   const used = await linkFrom(email, "/auth/confirm/");
   await page.context().clearCookies();
