@@ -1,0 +1,142 @@
+from datetime import UTC, datetime, timedelta
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import func, select, text
+from sqlalchemy import table as sa_table
+from sqlalchemy.orm import Session
+
+from app.adapters.memory.fakes import FixedClock, MemorySender
+from app.core.config import Settings
+from app.modules.account import service as account
+from tests.support import EMAIL, last_token, sign_in
+
+
+@pytest.fixture
+def learner(client: TestClient, db: Session, sender: MemorySender) -> TestClient:
+    sign_in(client, db, sender)
+    return client
+
+
+def request_deletion(client: TestClient, sender: MemorySender) -> str:
+    assert client.post("/api/me/deletion").status_code == 202
+    assert sender.sent[-1].subject == "Confirm account deletion"
+    assert "/account/delete/?t=" in sender.sent[-1].text
+    return last_token(sender)
+
+
+def confirm_deletion(client: TestClient, token: str) -> dict[str, str]:
+    response = client.post("/api/me/deletion/confirm", json={"token": token})
+    assert response.status_code == 200, response.text
+    return dict(response.json())
+
+
+def purge(db: Session, settings: Settings, clock: FixedClock) -> dict[str, int]:
+    return account.purge(db, settings.origin, clock.now())
+
+
+def user_id(db: Session) -> object:
+    return db.scalar(text("SELECT id FROM users WHERE email = :email"), {"email": EMAIL})
+
+
+def test_ac10_11_request_alone_changes_nothing(learner: TestClient, sender: MemorySender) -> None:
+    request_deletion(learner, sender)
+
+    assert learner.get("/api/me").json()["deletion"] is None
+
+
+def test_ac10_11_confirm_starts_30_day_grace_and_ends_sessions(
+    learner: TestClient, other_client: TestClient, db: Session, sender: MemorySender, clock: FixedClock
+) -> None:
+    token = request_deletion(learner, sender)
+
+    state = confirm_deletion(other_client, token)
+
+    assert datetime.fromisoformat(state["due_at"]) == clock.now() + timedelta(days=30)
+    assert learner.get("/api/me").status_code == 401
+    assert db.scalar(text("SELECT count(*) FROM sessions")) == 0
+    assert other_client.post("/api/me/deletion/confirm", json={"token": token}).status_code == 410
+
+
+def test_ac10_13_s5_signed_in_during_grace_sees_deletion_and_can_cancel(
+    learner: TestClient, db: Session, sender: MemorySender
+) -> None:
+    confirm_deletion(learner, request_deletion(learner, sender))
+    sign_in(learner, db, sender)
+
+    assert learner.get("/api/me").json()["deletion"] is not None
+    assert learner.delete("/api/me/deletion").status_code == 204
+    assert learner.get("/api/me").json()["deletion"] is None
+
+
+def test_ac10_13_reminder_is_queued_once_7_days_before(
+    learner: TestClient, db: Session, sender: MemorySender, settings: Settings, clock: FixedClock
+) -> None:
+    clock.current = datetime(2026, 11, 1, 3, 0, tzinfo=UTC)
+    confirm_deletion(learner, request_deletion(learner, sender))
+
+    clock.advance(timedelta(days=22))
+    assert purge(db, settings, clock) == {"reminded": 0, "purged": 0}
+    clock.advance(timedelta(days=1))
+    assert purge(db, settings, clock) == {"reminded": 1, "purged": 0}
+    assert purge(db, settings, clock) == {"reminded": 0, "purged": 0}
+
+    query = text("SELECT payload FROM email_outbox WHERE template = 'email.deletionReminder'")
+    assert db.scalars(query).all() == [{"due_date": "Dec 1", "link": f"{settings.origin}/settings/"}]
+
+
+def test_a12_purge_deletes_everything_and_same_email_is_a_new_user(
+    learner: TestClient,
+    other_client: TestClient,
+    db: Session,
+    sender: MemorySender,
+    settings: Settings,
+    clock: FixedClock,
+) -> None:
+    learner.post("/api/me/teachers", json={"name": "Lan Pham", "email": "lan.pham@example.com"})
+    old_id = user_id(db)
+    confirm_deletion(learner, request_deletion(learner, sender))
+    clock.advance(timedelta(days=30))
+
+    assert purge(db, settings, clock)["purged"] == 1
+    for name in ("users", "user_settings", "teachers", "sessions"):
+        assert db.scalar(select(func.count()).select_from(sa_table(name))) == 0
+
+    assert sign_in(other_client, db, sender) == "onboarding"
+    assert user_id(db) not in (None, old_id)
+    assert other_client.get("/api/me/teachers").json() == []
+
+
+def test_ac10_13_cancelled_deletion_is_never_purged(
+    learner: TestClient, db: Session, sender: MemorySender, settings: Settings, clock: FixedClock
+) -> None:
+    confirm_deletion(learner, request_deletion(learner, sender))
+    sign_in(learner, db, sender)
+    learner.delete("/api/me/deletion")
+    clock.advance(timedelta(days=31))
+
+    assert purge(db, settings, clock) == {"reminded": 0, "purged": 0}
+
+
+def test_deletion_token_cannot_sign_in(learner: TestClient, sender: MemorySender) -> None:
+    token = request_deletion(learner, sender)
+
+    assert learner.post("/api/auth/confirm", json={"token": token}).status_code == 410
+    assert learner.post("/api/auth/confirm/preview", json={"token": token}).status_code == 410
+
+
+def test_deletion_request_needs_a_session(client: TestClient) -> None:
+    assert client.post("/api/me/deletion").status_code == 401
+
+
+@pytest.mark.parametrize(
+    ("moment", "expected"),
+    [
+        (datetime(2026, 12, 1, 1, 0, tzinfo=UTC), "Dec 1"),
+        (datetime(2026, 12, 31, 18, 0, tzinfo=UTC), "Jan 1, 2027"),
+    ],
+)
+def test_ux_reminder_dates_follow_the_writing_rules(moment: datetime, expected: str) -> None:
+    now = datetime(2026, 11, 24, tzinfo=UTC)
+
+    assert account.short_date(moment, "Asia/Ho_Chi_Minh", now) == expected
