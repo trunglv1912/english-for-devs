@@ -67,6 +67,11 @@ Written during the import from claude.ai artifacts. Not a source doc: it records
 | D15 | Time zone | The API stores `timezone` (default `Asia/Ho_Chi_Minh`); no AC or board shows it. P0 web sets it from the device without a visible setting |
 | D16 | S12 copy "Open it on this device" | A2 allows another device and the API supports it. P0 web does not say "this device" |
 | D17 | Onboarding "Work in another industry? Tell us" | The API stores only `role_other`. Industry free text is treated as P4 (Onboarding-Packs) |
+| D18 | Industry in Settings | AC-10.3 "lets me change industry"; the Settings board shows a read-only pill and only one industry exists. P0 follows the board |
+| D19 | X12 draft restore, X6 notice | X12 "draft restored after" and X6 "Updated on another device" are not in SPEC-002. P0 returns to the same screen after sign-in; drafts and the notice are not built |
+| D20 | Board vs DS values | Input radius 12 px on screen boards vs `--radius-md` 8 px; phone gutter 16 px (DS, Phone-Today) vs 20 px (Settings board); card radius 20 px on SignIn/Onboarding vs 16 px in DS; body line-height 1.5 on boards vs token 1.6; 14 px text has no token. The web follows the tokens, and the screen board for gutter and card radius |
+| D21 | Copy without a board | "Keep original" on-state hint, session-expired body (board X12 mentions a draft), waitlist and delete-confirm emails, not-found and error pages. Plain wording by the UX writing rules, for the designer to confirm |
+| D22 | Ready screen and Today list | Always "6 phrases for clients" whatever the goal (A9 expects a real first session). P0 placeholder until sessions exist (P1) |
 
 ## Repo reorganisation (Nov 1, 2026)
 

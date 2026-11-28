@@ -1,0 +1,123 @@
+.title {
+  font-size: clamp(24px, 3vw, var(--font-size-display));
+  line-height: var(--line-height-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.sectionTitle {
+  margin-bottom: var(--space-1);
+  font-size: var(--font-size-h2);
+  line-height: var(--line-height-h2);
+  font-weight: 600;
+}
+
+.sectionHint {
+  margin-bottom: var(--space-1);
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+.status {
+  padding-top: var(--space-2);
+}
+
+.status:empty {
+  display: none;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-surface-muted);
+}
+
+.last {
+  border-bottom: 0;
+}
+
+.rows > :last-child {
+  border-bottom: 0;
+}
+
+.rowText {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.rowLabel {
+  display: block;
+  font-weight: 500;
+}
+
+.rowStrong {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.rowHint {
+  display: block;
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.danger {
+  color: var(--color-attention-text);
+}
+
+.pill {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-subtle);
+  color: var(--color-accent-strong);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.after {
+  padding-top: var(--space-3);
+}
+
+.teacherForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+}
+
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+@media (width >= 761px) {
+  .section {
+    padding: var(--space-6);
+  }
+}

@@ -47,12 +47,13 @@ apps/
     openapi.json       generated, committed; the web client builds from it
     pyproject.toml, uv.lock, .env.example
   web/                 Next.js static export (frontend-dev)
-    src/app/           routes
-    src/components/    shared components (Brand, NavLinks, …)
+    src/app/           routes, manifest.ts, not-found and error pages
+    src/features/      one folder per feature (auth, onboarding, settings, deletion, session, today)
+    src/components/    shared components (Brand, AppShell, Button, Field, …)
     src/styles/tokens.css
     src/copy/en.json
     src/platform/      api (generated schema.d.ts + client), product name, effects
-    public/            manifest.webmanifest, icons
+    public/            icons
 tests/e2e/             Playwright specs by scenario ID (frontend-dev)
 content/               seed pack (data; orchestrator + validator)
 design/                canvas export (never edited)
@@ -108,7 +109,7 @@ Startup fails when `APP_ENV` is missing, and outside `local`/`test` if `SESSION_
 | `make dev` | API and web dev servers |
 | `make preview` | Build the export and serve it from the API |
 | `make lint`, `make typecheck`, `make test` | Per-app linters, type checks, unit tests |
-| `make openapi` | Regenerate `apps/api/openapi.json` and `apps/web/src/api/schema.d.ts` |
+| `make openapi` | Regenerate `apps/api/openapi.json` and `apps/web/src/platform/api/schema.d.ts` |
 | `make check` | `lint` + `typecheck` + `test` + web build + OpenAPI drift (`git diff --exit-code`) |
 | `make e2e` | Playwright against `make preview` at 390 px and 1280 px |
 

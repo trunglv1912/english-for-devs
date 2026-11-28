@@ -1,0 +1,75 @@
+.live {
+  min-height: 1lh;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.live:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.neutral {
+  color: var(--color-text-secondary);
+}
+
+.success {
+  color: var(--color-success);
+}
+
+.error {
+  color: var(--color-attention-text);
+}
+
+.notice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: flex-start;
+  padding: var(--space-4);
+  border: 1px solid var(--color-attention-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-attention-subtle);
+}
+
+.noticeTitle {
+  font-weight: 700;
+  color: var(--color-attention-text);
+}
+
+.noticeBody {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-secondary);
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--color-border);
+  border-top-color: var(--color-accent);
+  border-radius: var(--radius-pill);
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}

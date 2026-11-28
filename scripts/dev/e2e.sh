@@ -3,6 +3,8 @@ set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
 HEALTH_URL="http://127.0.0.1:8000/api/health"
+export APP_ENV="${APP_ENV:-local}"
+export TRUST_PROXY_SECRET="${TRUST_PROXY_SECRET:-e2e-only-proxy-secret}"
 
 "$ROOT/scripts/dev/preview.sh" &
 server=$!
