@@ -74,5 +74,7 @@ Modules live in `apps/api/app/modules/<name>/` and call each other only through 
 | Authorization | In the app: every query on user data filters by `user_id` (ADR-009) |
 | CSRF | SameSite=Lax + Fetch Metadata / Origin check (ADR-015 D3) |
 | Privacy | Masking before any AI call, fail closed (NFR-05); no learner text, emails or tokens in logs |
+| Third-party services | Behind ports (`typing.Protocol`) with one adapter per provider, wired by dependency injection; swapping SES, SQS or the AI model is a new adapter, not a rewrite |
+| Migrations | Alembic, rules in [the migration standard](../runbooks/database-migrations.md) |
 | Contract | `openapi.json` committed; TypeScript types generated; CI fails on drift |
 | Cost | Free tiers only; ≤ USD 5 a month including AI (NFR-06) |
