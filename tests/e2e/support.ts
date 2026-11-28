@@ -1,0 +1,124 @@
+import AxeBuilder from "@axe-core/playwright";
+import { test as base, expect, type Browser, type Page } from "@playwright/test";
+import { execFileSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { BASE_URL, E2E_PROXY_SECRET, MAILPIT_API } from "./env";
+
+const ROOT = join(__dirname, "..", "..");
+const API_DIR = join(ROOT, "apps", "api");
+const ARTIFACTS = join(ROOT, "tests", "e2e", "artifacts");
+
+export function clientHeaders(): Record<string, string> {
+  const octets = [...randomBytes(3)].map(String).join(".");
+  return { "X-Forwarded-For": `10.${octets}`, "X-Origin-Auth": E2E_PROXY_SECRET };
+}
+
+export const test = base.extend({
+  extraHTTPHeaders: async ({}, use) => {
+    await use(clientHeaders());
+  },
+});
+
+export { expect };
+
+export function uniqueEmail(tag: string): string {
+  return `e2e-${tag}-${Date.now().toString(36)}-${randomBytes(3).toString("hex")}@example.com`;
+}
+
+export function allowlist(email: string): void {
+  execFileSync("uv", ["run", "python", "-m", "app.cli", "allowlist", "add", email], { cwd: API_DIR, stdio: "pipe" });
+}
+
+type MailSummary = { ID: string; Created: string };
+type MailMessage = { Text: string; Subject: string };
+type LinkPath = "/auth/confirm/" | "/account/delete/";
+
+async function mailsTo(email: string, matching: RegExp): Promise<MailMessage[]> {
+  const query = encodeURIComponent(`to:"${email}"`);
+  const found = (await (await fetch(`${MAILPIT_API}/search?query=${query}`)).json()) as { messages: MailSummary[] };
+  const newestFirst = [...found.messages].sort((a, b) => b.Created.localeCompare(a.Created));
+  const messages = await Promise.all(
+    newestFirst.map(async (summary) => (await (await fetch(`${MAILPIT_API}/message/${summary.ID}`)).json()) as MailMessage),
+  );
+  return messages.filter((message) => matching.test(message.Text));
+}
+
+export async function latestMail(email: string, matching: RegExp = /./, atLeast = 1): Promise<MailMessage> {
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const messages = await mailsTo(email, matching);
+    if (messages.length >= atLeast && messages[0]) return messages[0];
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  throw new Error(`no mail ${atLeast} for ${email} matching ${matching}`);
+}
+
+function linkPattern(path: LinkPath): RegExp {
+  return new RegExp(`${BASE_URL.replace(/[.]/g, "\\.")}${path.replace(/[/]/g, "\\/")}\\?t=[\\w-]+`);
+}
+
+export async function linkCount(email: string, path: LinkPath): Promise<number> {
+  return (await mailsTo(email, linkPattern(path))).length;
+}
+
+export async function linkFrom(email: string, path: LinkPath, atLeast = 1): Promise<string> {
+  const pattern = linkPattern(path);
+  const match = pattern.exec((await latestMail(email, pattern, atLeast)).Text);
+  if (!match) throw new Error(`no ${path} link for ${email}`);
+  return match[0];
+}
+
+export async function requestLink(page: Page, email: string): Promise<void> {
+  await page.goto("/signin/");
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { name: "Check your inbox" })).toBeVisible();
+}
+
+export async function signIn(page: Page, email: string, landing: RegExp): Promise<void> {
+  const before = await linkCount(email, "/auth/confirm/");
+  await requestLink(page, email);
+  await page.goto(await linkFrom(email, "/auth/confirm/", before + 1));
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page).toHaveURL(landing);
+}
+
+export async function newUser(page: Page, tag: string): Promise<string> {
+  const email = uniqueEmail(tag);
+  allowlist(email);
+  await signIn(page, email, /\/onboarding\/$/);
+  return email;
+}
+
+export async function onboardedUser(page: Page, tag: string): Promise<string> {
+  const email = await newUser(page, tag);
+  for (let step = 1; step <= 3; step++) await page.getByRole("button", { name: "Skip" }).click();
+  await page.getByRole("button", { name: "Start" }).click();
+  await expect(page).toHaveURL(/\/today\/$/);
+  return email;
+}
+
+export async function newPage(browser: Browser): Promise<Page> {
+  const context = await browser.newContext({ extraHTTPHeaders: clientHeaders() });
+  return context.newPage();
+}
+
+export async function checkScreen(page: Page, screen: string): Promise<void> {
+  await page.evaluate(() => document.fonts.ready);
+  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+  const blocking = results.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical");
+  expect(blocking.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(" ")).join(", ")}`)).toEqual([]);
+  const viewport = page.viewportSize() ?? { width: 0, height: 0 };
+  mkdirSync(ARTIFACTS, { recursive: true });
+  const path = join(ARTIFACTS, `${screen}-${viewport.width}.png`);
+  if (await page.locator("dialog[open]").count()) {
+    await page.screenshot({ path, animations: "disabled", caret: "hide" });
+    return;
+  }
+  // WHY: fullPage stitching paints fixed elements (the phone tab bar) mid-page; a viewport as tall as the page keeps them at the bottom.
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  await page.setViewportSize({ width: viewport.width, height: Math.max(height, viewport.height) });
+  await page.screenshot({ path, animations: "disabled", caret: "hide" });
+  await page.setViewportSize(viewport);
+}
