@@ -46,12 +46,12 @@ erDiagram
 | `user_settings` | Onboarding answers and settings (1:1) | `explanation_lang`, `industry`, `role`, `role_other`, `goal`, `session_minutes`, `reminder_time`, `new_phrases_per_day`, `appearance`, `keep_original`, `timezone` | PK `user_id`; `CHECK` on enumerated values |
 | `teachers` | Teacher contacts (AC-10.5) | `user_id`, `name`, `email` | `UNIQUE(user_id, email)` |
 | `allowlist` | Invited emails (AC-10.9) | `email`, `note` | PK `email` |
-| `login_tokens` | One-time links (sign in, delete account) | `token_hash`, `email`, `purpose`, `expires_at`, `used_at` | `UNIQUE(token_hash)`; index on `expires_at` |
+| `login_tokens` | One-time links (sign in, delete account) | `token_hash`, `email`, `purpose`, `request_ip_hash`, `expires_at`, `used_at` | `UNIQUE(token_hash)`; index on `expires_at` |
 | `auth_attempts` | Rate-limit window (A4) | `email_hash`, `ip_hash`, `created_at` | `(email_hash, created_at)`, `(ip_hash, created_at)` |
 | `sessions` | Signed-in devices (AC-10.10) | `token_hash`, `user_id`, `last_seen_at`, `expires_at`, `user_agent` | `UNIQUE(token_hash)`; index on `user_id` |
 | `email_outbox` | Mail to send (ADR-015 D4) | `template`, `to_email`, `payload`, `status`, `attempts`, `send_after`, `sent_at` | Partial index on `send_after WHERE status = 'pending'` |
 | `content_packs` | Loaded pack and version | `pack`, `version`, `status`, `manifest` | PK `pack` |
-| `content_levels`, `content_units`, `content_practice_items`, `content_words`, `content_placement_items` | Seed curriculum (ADR-015 D7) | `id`, `pack`, `level`, kind column, `order`, `status`, `version`, `body JSONB` | PK `id`; index on `(pack, level)`; units and practice also on parent ID |
+| `content_levels`, `content_units`, `content_practice_items`, `content_words`, `content_placement_items` | Seed curriculum (ADR-015 D7) | `id`, `pack`, `level` (not on levels), kind, type or topic column, `order`, `status`, `version`, `body JSONB` | PK `id`; practice items indexed on `unit_id`; see the models for the rest |
 
 ## Retention
 
@@ -59,8 +59,10 @@ erDiagram
 | --- | --- | --- |
 | Used or expired `login_tokens`, `auth_attempts` | 24 hours | `cli cleanup` |
 | `sessions` | 30 days idle | `cli cleanup` |
-| `email_outbox.payload` | Until sent, at most 15 minutes | Drain |
-| Sent `email_outbox` rows | 7 days | `cli cleanup` |
+| `email_outbox.payload` | Until sent; token mail (sign in, delete confirm) at most 15 minutes, checked at each drain | Drain |
+| Sent and failed `email_outbox` rows | 7 days from `created_at` | `cli cleanup` |
+| `email_outbox` rows and `login_tokens` of a purged user | At purge | `cli purge` |
+| `allowlist` row | Kept after purge: the invitation lets the same email start again (A12) | Owner |
 | Everything owned by a user | 30 days after a confirmed deletion | `cli purge` |
 
 ## Trade-offs

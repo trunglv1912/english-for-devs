@@ -9,6 +9,7 @@ PYTHON ?= python3
 COMMITS ?= main..HEAD
 PRE_COMMIT := uvx pre-commit@4.7.0
 GENERATED := $(API)/openapi.json $(WEB)/src/platform/api/schema.d.ts
+export APP_ENV ?= local
 export TEST_DATABASE_URL ?= postgresql+psycopg://efd:efd@127.0.0.1:5432/efd_test
 
 in_api = $(if $(wildcard $(API)),cd $(API) && $(1),@echo "skip: $(API) not found")

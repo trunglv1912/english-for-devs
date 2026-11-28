@@ -104,7 +104,8 @@ Times are UTC. RLS is enabled with no policies on every table (ADR-009 backstop;
 | `content_levels`, `content_units`, `content_practice_items`, `content_words`, `content_placement_items` | `id text PK`, `pack`, `level`, `kind`/`type`/`topic`, `order`, `status`, `version`, `body jsonb` | ADR-015 D7; loader upserts by `id` |
 
 Clean-up (`python -m app.cli cleanup`): delete used or expired `login_tokens` older than 24 h,
-`auth_attempts` older than 24 h, expired `sessions`, sent `email_outbox` rows older than 7 days.
+`auth_attempts` older than 24 h, expired `sessions`, sent and failed `email_outbox` rows older than 7 days
+(from `created_at`).
 
 ### API
 
@@ -118,6 +119,7 @@ expired session is `401 not_authenticated`. Full contract: `apps/api/openapi.jso
 | GET | `/api/meta/options` | — | Languages, roles, goals, session lengths, reminder times, phrase caps, defaults |
 | POST | `/api/auth/link` | — | `{email}` → always `202 {"ok": true}` |
 | POST | `/api/auth/confirm/preview` | — | `{token}` → `200 {email, state: "valid"}`; `410 link_invalid` with `{email}` when known and younger than 24 h |
+| POST | `/api/me/deletion/confirm/preview` | — | `{token}` → `200 {email, state: "valid"}`; `410 link_invalid`; never consumes |
 | POST | `/api/auth/confirm` | — | `{token}` → sets the cookie, `200 {next: "onboarding" \| "today"}`; `410 link_invalid` |
 | POST | `/api/auth/sign-out` | ✓ | Ends this session, clears the cookie, `204` |
 | POST | `/api/auth/sign-out-everywhere` | ✓ | Ends all sessions of the user, `204` |
@@ -139,15 +141,20 @@ Rules:
 - **Session cookie:** name `__Host-efd_session` when `Secure` (plain `efd_session` in `local`/`test`),
   `HttpOnly; SameSite=Lax; Path=/; Max-Age=30 days`. Value is a 32-byte URL-safe token; only its SHA-256 is
   stored. A new session row is always created at confirm (no fixation).
-- **Rate limit and enumeration:** the link endpoint normalises the email (trim, lower), inserts the attempt,
-  then takes one of four branches (limited, not allowlisted, known user, new user) that all end in the same
-  response. Every branch except "limited" inserts one token-less or token-bearing outbox row, so the work
-  done is comparable.
-- **Client IP:** `request.client.host`, or the first `X-Forwarded-For` hop only when `TRUST_PROXY_SECRET`
-  is set and `X-Origin-Auth` matches it in constant time.
+- **Rate limit and enumeration:** the link endpoint normalises the email (trim, lower), takes a
+  transaction advisory lock on the email hash and then the IP hash, counts the attempts of the last hour and
+  takes one of four branches (limited, not allowlisted, known user, new user) that all end in the same
+  response. A limited request is not recorded, so retries cannot extend a lock-out. Every other branch
+  records the attempt and inserts one outbox row, so the work done is comparable.
+- **Client IP:** `request.client.host`, or the single `X-Client-IP` header set by the edge, only when
+  `TRUST_PROXY_SECRET` is set and `X-Origin-Auth` matches it in constant time. `X-Forwarded-For` is never
+  read (clients can forge it). A missing, repeated or malformed value falls back to the socket address.
 - **Deletion:** while `deletion_due_at` is set the user can still sign in and sees a banner with "Keep my
-  account". `python -m app.cli purge` deletes users whose `deletion_due_at` has passed (cascade) and queues
-  `email.deletionReminder` once for users 7 days from deletion.
+  account". `python -m app.cli purge` deletes users whose `deletion_due_at` has passed (cascade, plus their
+  outbox rows and login tokens; the allowlist row stays so the same email can start again, A12), queues
+  `email.deletionReminder` once for users within 7 days of deletion (the mail states the real days left)
+  and drains the outbox. A second confirmation keeps the first due date. The delete page calls
+  `POST /api/me/deletion/confirm/preview` first (never consumes; `410 link_invalid` for a dead link).
 - **Security headers** on every response: `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`
   (the confirm URL carries a token), `X-Frame-Options: DENY`, `Cache-Control: no-store` on `/api/*`, and a
   CSP on HTML when the API serves the export. The Cloudflare Worker sets the same headers later.
@@ -182,8 +189,8 @@ Static export routes (all client components; `trailingSlash: true`):
 ### Emails
 
 Text and HTML per template, wording from the `Emails` board: `email.signIn` ("Your sign-in link"),
-waitlist ("{product.name} is not open yet": no board, plain wording by the UX writing rules, flagged for
-the designer), delete confirm (same), `email.deletionReminder`. Links are `APP_ORIGIN` + path + `?t=`.
+waitlist ("{product.name} is not open yet", body "Sign-up is by invitation for now": no board, no promise of
+a follow-up because no waitlist is stored, flagged for the designer), delete confirm (same), `email.deletionReminder`. Links are `APP_ORIGIN` + path + `?t=`.
 
 ## Non-functional
 
