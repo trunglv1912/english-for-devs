@@ -13,19 +13,19 @@ export function DeletionBanner({ me }: { me: Me }) {
     mutationFn: () => call(api.DELETE("/api/me/deletion")),
     onSuccess: () => queryClient.setQueryData<Me>(queryKeys.me, (current) => (current ? { ...current, deletion: null } : current)),
   });
-  const status = keep.isSuccess ? t("today.deletion.kept") : keep.isError ? t("common.saveError") : "";
+  const status = keep.isSuccess ? t("settings.deletionBanner.kept") : keep.isError ? t("common.saveError") : "";
 
   return (
     <>
       {me.deletion && (
         <section className={styles.banner} aria-labelledby="deletion-title">
           <h2 id="deletion-title" className={styles.title}>
-            {t("today.deletion.title", { date: shortDate(me.deletion.due_at) })}
+            {t("settings.deletionBanner.title", { date: shortDate(me.deletion.due_at) })}
           </h2>
-          <p className={styles.body}>{t("today.deletion.body")}</p>
+          <p className={styles.body}>{t("settings.deletionBanner.body")}</p>
           <span>
             <Button variant="secondary" size="medium" disabled={keep.isPending} onClick={() => keep.mutate()}>
-              {t("today.deletion.keep")}
+              {t("settings.deletionBanner.keep")}
             </Button>
           </span>
         </section>
