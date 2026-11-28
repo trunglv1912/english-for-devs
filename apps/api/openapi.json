@@ -622,6 +622,7 @@
         "properties": {
           "email": {
             "format": "email",
+            "maxLength": 254,
             "title": "Email",
             "type": "string"
           }
@@ -1098,6 +1099,7 @@
         "properties": {
           "email": {
             "format": "email",
+            "maxLength": 254,
             "title": "Email",
             "type": "string"
           },
@@ -1152,6 +1154,7 @@
             "anyOf": [
               {
                 "format": "email",
+                "maxLength": 254,
                 "type": "string"
               },
               {

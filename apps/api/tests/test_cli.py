@@ -65,6 +65,20 @@ def test_adr008_committed_openapi_matches_the_app(capsys: pytest.CaptureFixture[
     assert out.read_text() == (API_DIR / "openapi.json").read_text()
 
 
+def test_openapi_caps_every_request_email_at_254_characters() -> None:
+    schemas = json.loads((API_DIR / "openapi.json").read_text())["components"]["schemas"]
+
+    def max_length(model: str) -> object:
+        field = schemas[model]["properties"]["email"]
+        return next(
+            (part.get("maxLength") for part in [field, *field.get("anyOf", [])] if "maxLength" in part), None
+        )
+
+    assert {
+        model: max_length(model) for model in ("LinkRequest", "TeacherIn", "TeacherUpdate")
+    } == dict.fromkeys(("LinkRequest", "TeacherIn", "TeacherUpdate"), 254)
+
+
 def test_openapi_gives_every_operation_an_id_and_the_error_model() -> None:
     schema = json.loads((API_DIR / "openapi.json").read_text())
     operations = [op for path in schema["paths"].values() for op in path.values()]
