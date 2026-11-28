@@ -44,10 +44,12 @@ Versioning is one version for the whole repo (API and web ship together). No dep
 
 1. Settings › Actions › General › Workflow permissions: allow GitHub Actions to create pull requests
    (needed by `release.yml`).
-2. Settings › General › Pull requests: allow squash merging only; default message "Pull request title".
+2. Settings › General › Pull requests: allow squash merging only; default commit message "Pull request
+   title" (`PR_TITLE`), so a one-commit PR still lands under its linted PR title.
 3. Settings › Code security: turn on Dependabot alerts and security updates.
-4. Branch protection or ruleset on `main`: require the `repo` and `commits` checks, no direct pushes
-   (SPEC-001 Q2).
+4. Ruleset `main`: require a PR, the `repo` and `commits` checks, linear history, squash only; block
+   deletion and force pushes (SPEC-001 Q2). Bypass list: Repository admin, mode "pull requests only", so the
+   owner can merge the release PR, which gets no checks (see Troubleshooting).
 
 ## Troubleshooting
 
@@ -55,7 +57,7 @@ Versioning is one version for the whole repo (API and web ship together). No dep
 | --- | --- |
 | `commits` fails | Rename the PR title or reword commits to `type(scope): subject`, max 72 chars |
 | `make lint-github` fails | Run it locally; zizmor prints the rule and a docs link per finding |
-| Release PR has no CI checks | Expected: PRs opened with `GITHUB_TOKEN` do not trigger workflows. Its diff is only version and changelog files. Switch to a GitHub App token if checks become required on it |
+| Release PR waits for `repo` and `commits` | Expected: PRs opened with `GITHUB_TOKEN` trigger no workflows. Its diff is only version and changelog files; the owner merges it with the admin bypass. Switch to a GitHub App token to run checks on it |
 | Release PR not created | Check setting 1 above, then the `release` run log |
 | Bad release | Revert the release commit on `main`, delete the tag and the GitHub release; the next release PR recalculates |
 
@@ -64,3 +66,4 @@ Versioning is one version for the whole repo (API and web ship together). No dep
 | Date | Change |
 | --- | --- |
 | 2026-11-28 | First version: CI hardening, release-please, grouped Dependabot |
+| 2026-11-28 | Repo settings checked against the API; ruleset bypass for release PRs, `PR_TITLE` squash title |
