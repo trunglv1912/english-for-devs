@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Core flow states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1F5AE6}
+</style>
+</helmet>
+<div style="width: 1280px; height: 1100px; box-sizing: border-box; padding: 56px 64px; background: #F5F7FC; color: #15173D; font-family: 'Inter', system-ui, sans-serif; font-size: 15px; line-height: 1.5; display: flex; flex-direction: column; gap: 24px">
+
+<header style="border-bottom: 1px solid #DDE3F0; padding-bottom: 20px">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #5B6380">States · core flow (S01, S02, S03, S06)</p>
+<h1 style="margin: 6px 0 0; font-size: 34px; font-weight: 700; letter-spacing: -0.02em">What the learner sees when things are empty, slow, or broken</h1>
+</header>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+
+<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">S02 · empty · first visit of the day</p>
+<h2 style="margin: 0; font-size: 22px; font-weight: 700">Today's messages</h2>
+<div style="border: 1px dashed #C9D1E3; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#1F5AE6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"></path><path d="M8 9h8M8 12h5"></path></svg>
+<p style="margin: 0; font-weight: 600">No messages checked today</p>
+<p style="margin: 0; font-size: 14px; color: #5B6380; max-width: 320px">Paste one you sent to a teammate, lead or client. Names, links and keys are masked first.</p>
+<button type="button" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: #1F5AE6; color: #FFFFFF; font: 600 15px Inter, sans-serif">Paste</button>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">S03 · loading · AI job running (p95 &lt; 20 s)</p>
+<h2 style="margin: 0; font-size: 22px; font-weight: 700">Checking your message…</h2>
+<div role="status" aria-live="polite" style="display: flex; flex-direction: column; gap: 10px">
+<div aria-hidden="true" style="height: 8px; border-radius: 999px; background: #EEF1F8; overflow: hidden"><div style="width: 45%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #3BA9F5, #1F5AE6)"></div></div>
+<p style="margin: 0; font-size: 14px; color: #3A4060">Usually about 10 seconds. You can leave this page; we'll keep the result in Today's messages.</p>
+</div>
+<div aria-hidden="true" style="display: flex; flex-direction: column; gap: 8px">
+<span style="height: 64px; border-radius: 16px; background: #EEF1F8"></span>
+<span style="height: 64px; border-radius: 16px; background: #EEF1F8"></span>
+<span style="height: 64px; border-radius: 16px; background: #EEF1F8; opacity: .6"></span>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">S03 · error · AI failed after 3 retries, or monthly budget reached</p>
+<div role="alert" style="background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; color: #7C2D12">
+<p style="margin: 0; font-weight: 700; color: #9A3412">We couldn't check this message</p>
+<p style="margin: 0; font-size: 14px">Your text is saved. Try again in a minute.</p>
+<button type="button" style="align-self: flex-start; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid #C2410C; background: #FFFFFF; color: #9A3412; font: 600 14px Inter, sans-serif">Try again</button>
+</div>
+<div role="status" style="background: #EEF1F8; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-weight: 700">AI checks are paused until Nov 1</p>
+<p style="margin: 0; font-size: 14px; color: #3A4060">You've used this month's budget. Phrases, tense path and journal still work; you can also send work to your teacher.</p>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">S03 · success with 0 priority issues · S06 · all caught up</p>
+<div style="background: #E9F8EF; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; color: #0B5A2C">
+<p style="margin: 0; font-weight: 700; color: #0B7A3B">✓ Ready to send as is</p>
+<p style="margin: 0; font-size: 14px">Tone fit for a client: good. One idea to sound even more natural: “Could you please verify it at [URL]?”</p>
+</div>
+<div style="border: 1px solid #DDE3F0; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-weight: 700">All caught up</p>
+<p style="margin: 0; font-size: 14px; color: #3A4060">No phrases due tonight. New phrases come from your corrections.</p>
+<a href="Messages.dc.html" style="align-self: flex-start; font-weight: 600; font-size: 14px; min-height: 32px; display: inline-flex; align-items: center">Review a message instead</a>
+</div>
+</section>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1100}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

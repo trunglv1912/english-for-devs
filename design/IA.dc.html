@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Information architecture</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1F5AE6}a:hover{color:#1A47B8}
+</style>
+</helmet>
+<div style="width: 1280px; height: 1100px; box-sizing: border-box; padding: 56px 64px; background: #F5F7FC; color: #15173D; font-family: 'Inter', system-ui, sans-serif; font-size: 15px; line-height: 1.5; display: flex; flex-direction: column; gap: 28px">
+
+<header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; border-bottom: 1px solid #DDE3F0; padding-bottom: 20px">
+<div>
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #5B6380">Information architecture · v0.1</p>
+<h1 style="margin: 6px 0 0; font-size: 36px; font-weight: 700; letter-spacing: -0.02em">5 sections, 18 screens, 15 features</h1>
+</div>
+<p style="margin: 0; max-width: 520px; color: #3A4060">Screen IDs (S-xx) match artboard titles; feature IDs (F-xx) match the Feature registry doc. To add, change or remove a feature, update the registry first, then this map, then the screens.</p>
+</header>
+
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; align-items: start">
+<sc-for list="{{columns}}" as="c" hint-placeholder-count="5">
+<section style="{{c.style}}">
+<div>
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">{{c.kind}}</p>
+<h2 style="margin: 2px 0 0; font-size: 18px; font-weight: 700">{{c.name}}</h2>
+</div>
+<sc-for list="{{c.screens}}" as="s" hint-placeholder-count="2">
+<a href="{{s.href}}" style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE3F0; text-decoration: none; color: #15173D">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; color: #1A47B8">{{s.id}}</span>
+<span style="font-weight: 600">{{s.name}}</span>
+<span style="font-size: 12px; color: #5B6380">{{s.note}}</span>
+<span style="display: flex; flex-wrap: wrap; gap: 4px">
+<sc-for list="{{s.features}}" as="f" hint-placeholder-count="1">
+<span style="padding: 1px 8px; border-radius: 999px; background: #F1ECFF; color: #5A36E0; font-size: 12px; font-weight: 600">{{f}}</span>
+</sc-for>
+</span>
+</a>
+</sc-for>
+</section>
+</sc-for>
+</div>
+
+<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Key flows</h2>
+<ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; color: #3A4060">
+<li><strong style="color: #15173D">Sign up and sign in (one flow):</strong> S12 email → link by email → new account: S13 Onboarding (language + role, goal, session) → ready → S01 · returning: S01</li>
+<li><strong style="color: #15173D">Sign out:</strong> S14 Settings › Account › Sign out (this device) or Sign out everywhere → S12</li>
+<li><strong style="color: #15173D">Evening session:</strong> S01 Today → S06 Phrases → S05 Tense path → S02 Today's messages (or S04 Journal) → S03 Feedback &amp; rewrite → S01; a session bar guides each step</li>
+<li><strong style="color: #15173D">Review a real message:</strong> S02 paste + audience + masking preview → S03 rewrite each priority issue → phrases saved to S06, errors to S08</li>
+<li><strong style="color: #15173D">Teacher insight:</strong> S14 Settings › Teachers › Share progress report → email → S18 Learner report (weekly, read-only) → teacher plans their own lessons; Note for learner → S11</li>
+<li><strong style="color: #15173D">Teacher loop:</strong> S04 / S02 → S09 Send to teacher → email → S10 Teacher review (no account) → S11 Feedback inbox → acknowledged items feed S05 and S06</li>
+</ol>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1100}}'>
+class Component extends DCLogic {
+renderVals() {
+const sc = (id, name, href, note, features) => ({ id, name, href, note, features });
+const col = (kind, name, screens, external) => ({ kind, name, screens,
+style: 'display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; ' + (external ? 'border: 1px dashed #9AA3BD; background: transparent' : 'background: #EEF1F8') });
+return {
+columns: [
+col('Section', 'Today', [sc('S01', 'Today — evening session', 'Main.dc.html', 'Entry point after sign-in', ['F-01', 'F-06'])]),
+col('Section', 'Write', [
+sc('S02', 'Today’s messages', 'Messages.dc.html', 'Tab 1 · default', ['F-02']),
+sc('S04', 'Journal', 'Journal.dc.html', 'Tab 2', ['F-07']),
+sc('S07', 'Role-play', 'Roleplay.dc.html', 'Tab 3', ['F-08']),
+sc('S03', 'Feedback & rewrite', 'Review.dc.html', 'Opened from S02, S04, S07', ['F-03'])]),
+col('Section', 'Learn', [
+sc('S16', 'Levels', 'Levels.dc.html', 'Tab 1 · default · CEFR A1–C1', ['F-15']),
+sc('S05', 'Tenses', 'Tenses.dc.html', 'Tab 2', ['F-05']),
+sc('S06', 'Phrases', 'Phrases.dc.html', 'Tab 3 · words, patterns', ['F-04']),
+sc('S15', 'Practice', 'Practice.dc.html', 'Tab 4 · sets by topic', ['F-13']),
+sc('S17', 'Notebook', 'Notebook.dc.html', 'Tab 5 · private notes', ['F-16'])]),
+col('Section', 'Progress', [
+sc('S08', 'Overview', 'Progress.dc.html', 'Tab 1 · default', ['F-06']),
+sc('S11', 'Feedback inbox', 'Feedback.dc.html', 'Tab 2', ['F-09'])]),
+col('Section', 'Settings', [
+sc('S14', 'Settings', 'Settings.dc.html', 'Nav item 5 · Your work', ['F-12', 'F-14']),
+sc('S12', 'Sign in', 'SignIn.dc.html', 'Magic link · before nav', ['F-12']),
+sc('S13', 'Onboarding', 'Onboarding.dc.html', 'First run · 3 steps + ready', ['F-12', 'F-14'])]),
+col('Outside the nav', 'Dialogs & external', [
+sc('S09', 'Send to teacher', 'SendTeacher.dc.html', 'Dialog from S04 or S03', ['F-09']),
+sc('S10', 'Teacher review', 'TeacherReview.dc.html', 'Teacher’s browser, no account', ['F-09']),
+sc('S18', 'Learner report', 'LearnerReport.dc.html', 'Teacher’s browser · shared, read-only', ['F-17'])], true)
+]
+};
+}
+}
+</script>
+</body>
+</html>

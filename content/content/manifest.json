@@ -1,0 +1,37 @@
+{
+  "pack": "software",
+  "version": "0.1.0",
+  "status": "draft",
+  "language": "en",
+  "explain_language": "vi",
+  "counts": {
+    "levels": 5,
+    "units": 52,
+    "tense_units": 26,
+    "pattern_units": 26,
+    "words": 96,
+    "practice_items": 79,
+    "placement_items": 15
+  },
+  "files": [
+    "levels.json",
+    "units.json",
+    "words.json",
+    "practice.json",
+    "placement.json"
+  ],
+  "review": {
+    "required_before": "production",
+    "roles": [
+      "ESL teacher (CEFR)",
+      "software-team English reviewer"
+    ],
+    "statuses": [
+      "draft",
+      "in_review",
+      "approved",
+      "needs_changes",
+      "retired"
+    ]
+  }
+}

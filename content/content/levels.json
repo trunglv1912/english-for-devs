@@ -1,0 +1,161 @@
+[
+  {
+    "id": "A1",
+    "order": 1,
+    "name": "Starter",
+    "cando": "Introduce yourself, your role and simple daily tasks.",
+    "unit_ids": {
+      "tense": [
+        "A1-T-01",
+        "A1-T-02",
+        "A1-T-03",
+        "A1-T-04",
+        "A1-T-05"
+      ],
+      "pattern": [
+        "A1-PT-01",
+        "A1-PT-02",
+        "A1-PT-03",
+        "A1-PT-04"
+      ]
+    },
+    "word_topics": [
+      "Daily work",
+      "Team and roles"
+    ],
+    "level_up": {
+      "core_units_done": true,
+      "practice_accuracy_min": 0.8,
+      "real_uses_min": 5
+    }
+  },
+  {
+    "id": "A2",
+    "order": 2,
+    "name": "Elementary",
+    "cando": "Give short updates, report a bug, ask simple questions.",
+    "unit_ids": {
+      "tense": [
+        "A2-T-01",
+        "A2-T-02",
+        "A2-T-03",
+        "A2-T-04",
+        "A2-T-05"
+      ],
+      "pattern": [
+        "A2-PT-01",
+        "A2-PT-02",
+        "A2-PT-03",
+        "A2-PT-04",
+        "A2-PT-05"
+      ]
+    },
+    "word_topics": [
+      "Bugs and testing",
+      "Meetings"
+    ],
+    "level_up": {
+      "core_units_done": true,
+      "practice_accuracy_min": 0.8,
+      "real_uses_min": 5
+    }
+  },
+  {
+    "id": "B1",
+    "order": 3,
+    "name": "Intermediate",
+    "cando": "Write clear status updates, bug reports and polite requests.",
+    "unit_ids": {
+      "tense": [
+        "B1-T-01",
+        "B1-T-02",
+        "B1-T-03",
+        "B1-T-04",
+        "B1-T-05",
+        "B1-T-06"
+      ],
+      "pattern": [
+        "B1-PT-01",
+        "B1-PT-02",
+        "B1-PT-03",
+        "B1-PT-04",
+        "B1-PT-05",
+        "B1-PT-06"
+      ]
+    },
+    "word_topics": [
+      "Deploys and releases",
+      "Meetings and planning",
+      "Priorities and follow-up",
+      "Testing and bugs"
+    ],
+    "level_up": {
+      "core_units_done": true,
+      "practice_accuracy_min": 0.8,
+      "real_uses_min": 5
+    }
+  },
+  {
+    "id": "B2",
+    "order": 4,
+    "name": "Upper intermediate",
+    "cando": "Explain trade-offs, push back, write neutral incident notes.",
+    "unit_ids": {
+      "tense": [
+        "B2-T-01",
+        "B2-T-02",
+        "B2-T-03",
+        "B2-T-04",
+        "B2-T-05",
+        "B2-T-06",
+        "B2-T-07"
+      ],
+      "pattern": [
+        "B2-PT-01",
+        "B2-PT-02",
+        "B2-PT-03",
+        "B2-PT-04",
+        "B2-PT-05",
+        "B2-PT-06",
+        "B2-PT-07"
+      ]
+    },
+    "word_topics": [
+      "Architecture talk",
+      "Estimates and risk"
+    ],
+    "level_up": {
+      "core_units_done": true,
+      "practice_accuracy_min": 0.8,
+      "real_uses_min": 5
+    }
+  },
+  {
+    "id": "C1",
+    "order": 5,
+    "name": "Advanced",
+    "cando": "Lead meetings, write postmortems and diplomatic emails.",
+    "unit_ids": {
+      "tense": [
+        "C1-T-01",
+        "C1-T-02",
+        "C1-T-03"
+      ],
+      "pattern": [
+        "C1-PT-01",
+        "C1-PT-02",
+        "C1-PT-03",
+        "C1-PT-04"
+      ]
+    },
+    "word_topics": [
+      "Incidents and postmortems",
+      "Strategy and stakeholders"
+    ],
+    "level_up": {
+      "core_units_done": true,
+      "practice_accuracy_min": 0.8,
+      "real_uses_min": 5
+    }
+  }
+]

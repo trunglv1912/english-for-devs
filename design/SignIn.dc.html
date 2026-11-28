@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sign in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F5F7FC}
+a{color:#1F5AE6}a:hover{color:#1A47B8}
+:focus-visible{outline:2px solid #1F5AE6;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F5F7FC; color: #15173D; font-family: 'Inter', -apple-system, system-ui, sans-serif; font-size: 15px; line-height: 1.5; display: flex; align-items: flex-start; justify-content: center; padding: clamp(32px, 10vw, 120px) 16px">
+<main style="width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 24px">
+<dc-import name="Brand" hint-size="140px,28px"></dc-import>
+<section aria-labelledby="si-h" style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 20px; padding: clamp(24px, 6vw, 36px); display: flex; flex-direction: column; gap: 18px">
+<sc-if value="{{editing}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 id="si-h" style="margin: 0; font-size: clamp(24px, 4vw, 28px); font-weight: 700; letter-spacing: -0.02em">Sound natural at work.</h1>
+<p style="margin: 0; color: #3A4060">Ten minutes a night. Built on your real messages.</p>
+</div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Email
+<input type="email" autocomplete="email" placeholder="minh.tran@example.com" style="min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid #C9D1E3; font: 400 16px Inter, sans-serif; color: #15173D">
+</label>
+<button type="button" onClick="{{send}}" style="min-height: 52px; border-radius: 999px; border: 0; background: #1F5AE6; color: #FFFFFF; font: 600 16px Inter, sans-serif; cursor: pointer">Continue</button>
+<p style="margin: 0; font-size: 13px; color: #5B6380">New or returning, it's the same step. No password.</p>
+<p style="margin: 0; font-size: 12px; color: #5B6380">By continuing, you agree to the <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</p>
+</sc-if>
+<sc-if value="{{sent}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display: flex; flex-direction: column; gap: 10px">
+<h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em">Check your inbox</h1>
+<p style="margin: 0; color: #3A4060">Link sent to <strong style="color: #15173D">minh.tran@example.com</strong>. Open it on this device. The link expires in 15 minutes.</p>
+<p style="margin: 0; color: #3A4060">First time here? You'll set up in about a minute.</p>
+<button type="button" onClick="{{back}}" style="align-self: flex-start; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #C9D1E3; background: #FFFFFF; color: #15173D; font: 600 14px Inter, sans-serif; cursor: pointer">Change email</button>
+<p style="margin: 0; font-size: 13px; color: #5B6380">Nothing yet? Check spam, or <a href="#">resend</a>.</p>
+</div>
+</sc-if>
+</section>
+<p style="margin: 0; font-size: 13px; color: #5B6380; text-align: center">Private by default. Names are masked before AI sees a word.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { sent: false }; }
+renderVals() {
+return {
+sent: this.state.sent, editing: !this.state.sent,
+send: () => this.setState({ sent: true }),
+back: () => this.setState({ sent: false })
+};
+}
+}
+</script>
+</body>
+</html>

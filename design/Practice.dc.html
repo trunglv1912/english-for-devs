@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn — Practice</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F5F7FC}
+a{color:#1F5AE6}a:hover{color:#1A47B8}
+:focus-visible{outline:2px solid #1F5AE6;outline-offset:2px}
+.nav{padding:28px 16px;border-right:1px solid #DDE3F0;display:flex;flex-direction:column;gap:20px}
+.brand{padding:0 12px}
+.nav-links{display:flex;flex-direction:column;gap:2px}
+.nav-link{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 12px;border-radius:8px;text-decoration:none;color:#5B6380}
+.nav-link:hover{background:#EEF1F8;color:#15173D}
+.nav-link[aria-current="page"]{background:#E8EEFF;color:#1A47B8;font-weight:600}
+.badge{min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:#C2410C;color:#FFFFFF;font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+@media (max-width:760px){
+.nav{flex:1 1 100% !important;flex-direction:row;align-items:center;justify-content:space-between;min-height:56px;padding:8px 16px;border-right:0;border-bottom:1px solid #DDE3F0}
+.brand{padding:0}
+.nav-links{position:fixed;left:0;right:0;bottom:0;z-index:30;flex-direction:row;justify-content:space-around;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:#FFFFFF;border-top:1px solid #DDE3F0}
+.nav-link{position:relative;flex:1 1 0;justify-content:center;min-height:56px;padding:4px 2px;border-radius:12px;font-size:11px}
+.nav-link[aria-current="page"]{background:transparent;color:#1F5AE6}
+main{padding-bottom:104px !important}
+}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F5F7FC; color: #15173D; font-family: 'Inter', -apple-system, system-ui, sans-serif; font-size: 15px; line-height: 1.5">
+
+<nav class="nav" aria-label="Main" style="flex: 1 1 200px; background: #FFFFFF">
+<dc-import name="Brand" hint-size="140px,28px"></dc-import>
+<dc-import name="NavLinks" current="learn" hint-size="100%,230px"></dc-import>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: clamp(20px, 4vw, 48px)">
+<div style="max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+
+<dc-import name="SubNav" section="learn" current="practice" hint-size="100%,45px"></dc-import>
+
+<header>
+<h1 style="margin: 0; font-size: clamp(24px, 3vw, 30px); font-weight: 700; letter-spacing: -0.02em">Practice</h1>
+<p style="margin: 2px 0 0; color: #5B6380">Short sets by topic. Your own mistakes come first.</p>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+<section aria-labelledby="sets-h" style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+<h2 id="sets-h" style="margin: 0 0 4px; font-size: 13px; font-weight: 600; color: #5B6380; text-transform: uppercase; letter-spacing: 0.06em">Sets</h2>
+<sc-for list="{{sets}}" as="s" hint-placeholder-count="7">
+<button type="button" aria-pressed="{{s.selected}}" onClick="{{s.pick}}" style="{{s.style}}">
+<span style="display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%">
+<span style="font-weight: 600; text-align: left">{{s.name}}</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">{{s.count}}</span>
+</span>
+<span style="font-size: 12px; color: #5B6380; text-align: left">{{s.skills}}</span>
+</button>
+</sc-for>
+</section>
+
+<section aria-labelledby="q-h" style="flex: 2 1 420px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: clamp(20px, 4vw, 28px); display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #5B6380">{{setName}} · 2 / 7</span>
+<div aria-hidden="true" style="flex: 0 1 160px; height: 6px; border-radius: 999px; background: #EEF1F8; overflow: hidden"><div style="width: 28%; height: 100%; background: #1F5AE6"></div></div>
+</div>
+<p style="margin: 0; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #5A36E0">Choose the client-safe reply</p>
+<h2 id="q-h" style="margin: 0; font-size: clamp(18px, 2.4vw, 21px); font-weight: 600; line-height: 1.45">Client: “Is the login bug fixed yet?”</h2>
+<div role="radiogroup" aria-labelledby="q-h" style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{options}}" as="o" hint-placeholder-count="3">
+<button type="button" role="radio" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}"><span style="font-family: 'JetBrains Mono', monospace; color: #5B6380; margin-right: 12px">{{o.key}}</span>{{o.text}}</button>
+</sc-for>
+</div>
+<sc-if value="{{right}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="padding: 14px 16px; border-radius: 12px; background: #E9F8EF; color: #0B5A2C">
+<p style="margin: 0; font-weight: 700; color: #0B7A3B">✓ Right</p>
+<p style="margin: 4px 0 0; font-size: 14px">Present Perfect cho kết quả vừa xong, “Apologies for” lịch sự với client.</p>
+</div>
+</sc-if>
+<sc-if value="{{wrong}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="padding: 14px 16px; border-radius: 12px; background: #FFF7ED; color: #7C2D12">
+<p style="margin: 0; font-weight: 700; color: #9A3412">Not quite: B</p>
+<p style="margin: 4px 0 0; font-size: 14px">“fix it already” sai thì; “Sorry for late reply” thiếu “the” và hơi suồng sã với client.</p>
+</div>
+</sc-if>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+<span style="font-size: 13px; color: #5B6380">From your message on Oct 31</span>
+<button type="button" onClick="{{check}}" style="{{checkStyle}}">{{checkLabel}}</button>
+</div>
+</section>
+</div>
+
+<p style="margin: 0; font-size: 13px; color: #5B6380">Question types rotate: pick the natural reply · fix the sentence · fill the tense · say it to a client · Vietnamese → English.</p>
+
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { set: 'From your mistakes', picked: null, checked: false }; }
+renderVals() {
+const s = this.state;
+const sets = [
+['From your mistakes', '7 due', 'Tense · Tone · Phrases', true],
+['Standup update', '10', 'Past Simple · Present Perfect'],
+['Code review comments', '10', 'Phrases · Tone'],
+['Incident update', '8', 'Past Continuous · Tone'],
+['Email to a client', '8', 'Tone · Structure'],
+['Estimates and deadlines', '8', 'Future · Phrases'],
+['Small talk at work', '8', 'Phrases']
+];
+const opts = [['A', 'Sorry for late reply, we fix it already.'], ['B', 'Apologies for the delay. We’ve fixed the issue.'], ['C', 'Yes fixed, check pls.']];
+const correct = 'B';
+const base = 'display: flex; align-items: center; width: 100%; text-align: left; padding: 12px 16px; min-height: 52px; border-radius: 14px; font: inherit; font-size: 16px; cursor: pointer; color: #15173D; ';
+return {
+setName: s.set,
+sets: sets.map(([name, count, skills, mine]) => {
+const on = s.set === name;
+return { name, count, skills, selected: on ? 'true' : 'false', pick: () => this.setState({ set: name, picked: null, checked: false }),
+style: 'display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 12px 14px; border-radius: 14px; font: inherit; color: #15173D; cursor: pointer; ' + (on ? 'background: #FFFFFF; border: 2px solid #1F5AE6' : mine ? 'background: #F1ECFF; border: 1px solid #DDD5FF' : 'background: #FFFFFF; border: 1px solid #DDE3F0') };
+}),
+options: opts.map(([key, text]) => {
+const on = s.picked === key;
+let look = 'background: #FFFFFF; border: 1px solid #C9D1E3';
+if (on) look = 'background: #E8EEFF; border: 2px solid #1F5AE6';
+if (s.checked && key === correct) look = 'background: #E9F8EF; border: 2px solid #0B7A3B';
+if (s.checked && on && key !== correct) look = 'background: #FFF7ED; border: 2px solid #C2410C';
+return { key, text, checked: on ? 'true' : 'false', style: base + look, pick: () => !s.checked && this.setState({ picked: key }) };
+}),
+right: s.checked && s.picked === correct,
+wrong: s.checked && s.picked !== correct,
+checkLabel: s.checked ? 'Next' : 'Check',
+checkStyle: 'min-height: 48px; padding: 0 28px; border-radius: 999px; border: 0; font: 600 15px Inter, sans-serif; cursor: pointer; ' + (s.picked ? 'background: #1F5AE6; color: #FFFFFF' : 'background: #EEF1F8; color: #5B6380'),
+check: () => s.checked ? this.setState({ picked: null, checked: false }) : (s.picked && this.setState({ checked: true }))
+};
+}
+}
+</script>
+</body>
+</html>

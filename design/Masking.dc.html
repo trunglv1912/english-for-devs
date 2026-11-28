@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Masking rule sets</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+.lbl{padding:1px 6px;border-radius:4px;background:#15173D;color:#FFFFFF;font-family:'JetBrains Mono',monospace;font-size:12px;white-space:nowrap}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid #EEF1F8;font-size:14px}
+th{font-size:12px;font-weight:600;color:#5B6380;font-family:'JetBrains Mono',monospace}
+</style>
+</helmet>
+<div style="width: 1280px; height: 1000px; box-sizing: border-box; padding: 56px 64px; background: #F5F7FC; color: #15173D; font-family: 'Inter', -apple-system, system-ui, sans-serif; font-size: 15px; line-height: 1.5; display: flex; flex-direction: column; gap: 24px">
+
+<header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; border-bottom: 1px solid #DDE3F0; padding-bottom: 20px">
+<div>
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #5B6380">NFR · Privacy · not a feature, not a setting</p>
+<h1 style="margin: 6px 0 0; font-size: 34px; font-weight: 700; letter-spacing: -0.02em">Masking is built in, never configured</h1>
+</div>
+<p style="margin: 0; max-width: 540px; color: #3A4060">Business-defined rule sets decide what is masked. Nothing in onboarding or Settings. In the S02 preview the learner can only fix a miss or unmask one item for one check.</p>
+</header>
+
+<div style="display: flex; align-items: stretch; gap: 10px">
+<sc-for list="{{steps}}" as="st" hint-placeholder-count="5">
+<div style="{{st.style}}">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; color: #1A47B8">{{st.n}}</span>
+<strong>{{st.name}}</strong>
+<span style="font-size: 13px; color: #3A4060">{{st.note}}</span>
+</div>
+</sc-for>
+</div>
+
+<div style="display: flex; gap: 20px; align-items: flex-start">
+<section style="flex: 3 1 0; background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 8px 8px 4px">
+<table style="width: 100%; border-collapse: collapse">
+<thead><tr><th>Layer · owner</th><th>Detects with</th><th>Labels</th></tr></thead>
+<tbody>
+<tr><td><strong>1 Core</strong><br><span style="color: #5B6380; font-size: 13px">Product · always on</span></td><td>Patterns + local name detection</td><td style="display: flex; flex-wrap: wrap; gap: 4px"><span class="lbl">[PERSON]</span><span class="lbl">[CLIENT]</span><span class="lbl">[EMAIL]</span><span class="lbl">[PHONE]</span><span class="lbl">[URL]</span><span class="lbl">[IP]</span><span class="lbl">[SECRET]</span><span class="lbl">[CARD]</span></td></tr>
+<tr><td><strong>2 Industry pack</strong><br><span style="color: #5B6380; font-size: 13px">Pack owner · from Your work</span></td><td>Pack patterns + term list</td><td style="display: flex; flex-wrap: wrap; gap: 4px"><span class="lbl">[PROJECT]</span><span class="lbl">[TICKET]</span><span class="lbl">[REPO]</span><span class="lbl">[HOST]</span><span class="lbl">[BRANCH]</span></td></tr>
+<tr><td><strong>3 Organisation</strong><br><span style="color: #5B6380; font-size: 13px">Company admin · B2B, later</span></td><td>Client and project dictionary</td><td style="display: flex; flex-wrap: wrap; gap: 4px"><span class="lbl">[CLIENT]</span><span class="lbl">[PROJECT]</span></td></tr>
+<tr><td><strong>4 Learned misses</strong><br><span style="color: #5B6380; font-size: 13px">From “Mask” in S02 · no UI to manage</span></td><td>Exact match, case-insensitive</td><td style="font-size: 13px; color: #3A4060">Label picked when masked; removed with account data</td></tr>
+</tbody>
+</table>
+</section>
+
+<section style="flex: 2 1 0; background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: #3A4060">
+<strong style="color: #15173D; font-size: 16px">Rules</strong>
+<span><strong style="color: #15173D">Fail closed.</strong> Masking error or timeout: nothing is sent to AI.</span>
+<span><strong style="color: #15173D">Deterministic.</strong> Same text + same rule set = same result. Rule sets are versioned; each check stores the version.</span>
+<span><strong style="color: #15173D">Numbered.</strong> Two people become [PERSON-1], [PERSON-2], so feedback still makes sense.</span>
+<span><strong style="color: #15173D">Over-mask, never under-mask.</strong> When unsure, mask.</span>
+<span><strong style="color: #15173D">Unmask is per check.</strong> It never edits a rule set.</span>
+<span><strong style="color: #15173D">Teachers see masked text only.</strong></span>
+<span><strong style="color: #15173D">Rules are data.</strong> A new pack or label is a config change plus test cases, never a screen change.</span>
+</section>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+const box = 'flex: 1 1 0; display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 14px; ';
+const s = (n, name, note, accent) => ({ n, name, note, style: box + (accent ? 'background: #E8EEFF; border: 2px solid #1F5AE6' : 'background: #FFFFFF; border: 1px solid #DDE3F0') });
+return {
+steps: [
+s('1', 'Paste', 'Learner pastes a message on S02', false),
+s('2', 'Detect', 'Layers 1–4 run in code, in order', true),
+s('3', 'Preview', '“What AI sees” with each masked item', false),
+s('4', 'Send', 'Only masked text goes to AI', false),
+s('5', 'Store', 'Masked text + rule set version. Original only if opted in', false)
+]
+};
+}
+}
+</script>
+</body>
+</html>

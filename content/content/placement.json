@@ -1,0 +1,227 @@
+[
+  {
+    "id": "PL-01",
+    "level": "A1",
+    "type": "choose",
+    "prompt": "My manager ___ in Singapore this week.",
+    "options": [
+      "is",
+      "are",
+      "be"
+    ],
+    "answer": "is",
+    "explain_vi": "My manager = he/she → is.",
+    "status": "draft",
+    "version": 1
+  },
+  {
+    "id": "PL-02",
+    "level": "A1",
+    "type": "choose",
+    "prompt": "___ you share your screen?",
+    "options": [
+      "Can",
+      "Do",
+      "Are"
+    ],
+    "answer": "Can",
+    "explain_vi": "Nhờ/xin phép: Can you…?",
+    "status": "draft",
+    "version": 1
+  },
+  {
+    "id": "PL-03",
+    "level": "A1",
+    "type": "choose",
+    "prompt": "Our designer ___ from home on Tuesdays.",
+    "options": [
+      "works",
+      "work",
+      "working"
+    ],
+    "answer": "works",
+    "explain_vi": "Thói quen, ngôi she → works.",
+    "status": "draft",
+    "version": 1
+  },
+  {
+    "id": "PL-04",
+    "level": "A2",
+    "type": "choose",
+    "prompt": "The client ___ the contract two weeks ago.",
+    "options": [
+      "signed",
+      "has signed",
+      "signs"
+    ],
+    "answer": "signed",
+    "explain_vi": "two weeks ago là mốc đã qua → Past Simple.",
+    "status": "draft",
+    "version": 1
+  },
+  {
+    "id": "PL-05",
+    "level": "A2",
+    "type": "choose",
+    "prompt": "We ___ lunch when the alert went off.",
+    "options": [
+      "were having",
+      "had had",
+      "are having"
+    ],
+    "answer": "were having",
+    "explain_vi": "Đang diễn ra thì bị chen ngang → Past Continuous.",
+    "status": "draft",
+    "version": 1
+  },
+  {
+    "id": "PL-06",
+    "level": "A2",
+    "type": "choose",
+    "prompt": "Have you sent the invoice ___?",
+    "options": [
+      "yet",
+      "since",
+      "ago"
+    ],
+    "answer": "yet",
+    "explain_vi": "Câu hỏi Present Perfect với yet.",
+    "status": "draft",
+    "version": 1
+  },
+  {
+    "id": "PL-07",
+    "level": "B1",
+    "type": "choose",
+    "prompt": "She's been leading the team ___ 2023.",
+    "options": [
+      "since",
+      "for",
+      "from"
+    ],
+    "answer": "since",
+    "explain_vi": "Mốc bắt đầu → since.",
+    "status": "draft",
+    "version": 1
+  },
+  {
+    "id": "PL-08",
+    "level": "B1",
+    "type": "choose",
+    "prompt": "If the vendor ___ late again, we'll switch providers.",
+    "options": [
+      "is",
+      "will be",
+      "was"
+    ],
+    "answer": "is",
+    "explain_vi": "Mệnh đề If loại 1 dùng Present.",
+    "status": "draft",
+    "version": 1
+  },
+  {
+    "id": "PL-09",
+    "level": "B1",
+    "type": "choose",
+    "prompt": "All passwords ___ before they are stored.",
+    "options": [
+      "are hashed",
+      "hash",
+      "have hash"
+    ],
+    "answer": "are hashed",
+    "explain_vi": "Bị động hiện tại: are + V3.",
+    "status": "draft",
+    "version": 1
+  },
+  {
+    "id": "PL-10",
+    "level": "B2",
+    "type": "choose",
+    "prompt": "When I joined the call, they ___ the main decision.",
+    "options": [
+      "had already made",
+      "already made",
+      "have already made"
+    ],
+    "answer": "had already made",
+    "explain_vi": "Việc xảy ra trước một việc khác trong quá khứ → Past Perfect.",
+    "status": "draft",
+    "version": 1
+  },
+  {
+    "id": "PL-11",
+    "level": "B2",
+    "type": "choose",
+    "prompt": "Sarah asked ___ we could add SSO.",
+    "options": [
+      "if",
+      "that",
+      "do"
+    ],
+    "answer": "if",
+    "explain_vi": "Câu hỏi tường thuật dùng if + trật tự câu kể.",
+    "status": "draft",
+    "version": 1
+  },
+  {
+    "id": "PL-12",
+    "level": "B2",
+    "type": "choose",
+    "prompt": "The package ___ lost — the tracking stopped in Hanoi.",
+    "options": [
+      "must have been",
+      "must be",
+      "should have"
+    ],
+    "answer": "must have been",
+    "explain_vi": "Suy đoán chắc chắn về quá khứ, bị động.",
+    "status": "draft",
+    "version": 1
+  },
+  {
+    "id": "PL-13",
+    "level": "C1",
+    "type": "choose",
+    "prompt": "If I ___ that job offer, I would be living in Berlin now.",
+    "options": [
+      "had accepted",
+      "accepted",
+      "have accepted"
+    ],
+    "answer": "had accepted",
+    "explain_vi": "Điều kiện trộn: quá khứ → hiện tại.",
+    "status": "draft",
+    "version": 1
+  },
+  {
+    "id": "PL-14",
+    "level": "C1",
+    "type": "choose",
+    "prompt": "Not only ___ the release on time, but it also came in under budget.",
+    "options": [
+      "did it ship",
+      "it shipped",
+      "shipped it"
+    ],
+    "answer": "did it ship",
+    "explain_vi": "Đảo ngữ sau Not only.",
+    "status": "draft",
+    "version": 1
+  },
+  {
+    "id": "PL-15",
+    "level": "C1",
+    "type": "choose",
+    "prompt": "___ the team been told earlier, they could have prepared.",
+    "options": [
+      "Had",
+      "If",
+      "Have"
+    ],
+    "answer": "Had",
+    "explain_vi": "Đảo ngữ điều kiện loại 3.",
+    "status": "draft",
+    "version": 1
+  }
+]

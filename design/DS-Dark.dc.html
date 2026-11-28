@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dark theme</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#A9C1FF}
+</style>
+</helmet>
+<div style="width: 1280px; height: 1560px; box-sizing: border-box; padding: 56px 64px; background: #0E1024; color: #EEF0FA; font-family: 'Inter', -apple-system, system-ui, sans-serif; font-size: 15px; line-height: 1.5; display: flex; flex-direction: column; gap: 28px">
+
+<header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; border-bottom: 1px solid #2C3152; padding-bottom: 20px">
+<div>
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9AA1C2">Design system v0.1 · Dark theme</p>
+<h1 style="margin: 6px 0 0; font-size: 36px; font-weight: 700; letter-spacing: -0.02em">Made for the evening</h1>
+</div>
+<p style="margin: 0; max-width: 520px; color: #C3C8E0">Same layouts and components; only tokens swap. Settings › Appearance: System (default), Light, Dark. Deep navy, never pure black; surfaces get lighter as they rise.</p>
+</header>
+
+<div style="display: grid; grid-template-columns: 440px minmax(0, 1fr); gap: 28px; align-items: start">
+
+<section style="background: #171A33; border: 1px solid #2C3152; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0 0 8px; font-size: 17px; font-weight: 600">Token mapping · light → dark</h2>
+<sc-for list="{{tokens}}" as="t" hint-placeholder-count="14">
+<div style="display: grid; grid-template-columns: 1fr 28px 28px 92px; gap: 10px; align-items: center; padding: 5px 0; border-bottom: 1px solid #20243F">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">{{t.token}}</span>
+<span style="{{t.light}}"></span>
+<span style="{{t.dark}}"></span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9AA1C2">{{t.hex}}</span>
+</div>
+</sc-for>
+<p style="margin: 10px 0 0; font-size: 13px; color: #9AA1C2">Contrast on #0E1024: ink 17:1 · ink.muted 7.4:1 · primary 7.0:1 (dark text on primary buttons) · success 10.8:1 · attention 8.3:1.</p>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; border: 1px solid #2C3152; border-radius: 20px; overflow: hidden; background: #0E1024">
+<nav aria-label="Main (dark preview)" style="flex: 0 0 180px; background: #171A33; border-right: 1px solid #2C3152; padding: 22px 12px; display: flex; flex-direction: column; gap: 4px">
+<span style="display: inline-flex; align-items: center; gap: 8px; padding: 0 8px 16px; font-weight: 700; font-size: 16px"><span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 6px; background: #6E9BFF"></span>Clearline</span>
+<span style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; background: #1E2A55; color: #A9C1FF; font-weight: 600">Today</span>
+<span style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; color: #9AA1C2">Write</span>
+<span style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; color: #9AA1C2">Learn</span>
+<span style="display: flex; align-items: center; justify-content: space-between; min-height: 40px; padding: 0 10px; color: #9AA1C2">Progress <span style="min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: #FB923C; color: #0E1024; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">1</span></span>
+<span style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; color: #9AA1C2">Settings</span>
+</nav>
+<div style="flex: 1; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; font-size: 13px; color: #9AA1C2">Sat, Oct 31 · 5 sessions this week</p>
+<h2 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.01em">Good evening, Minh</h2>
+<div style="background: #171A33; border: 1px solid #2C3152; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+<div style="height: 6px; border-radius: 999px; background: #20243F; overflow: hidden" aria-hidden="true"><div style="width: 33%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #7DD3FC, #6E9BFF)"></div></div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: #20243F"><span aria-hidden="true" style="flex: 0 0 28px; height: 28px; border-radius: 999px; background: #4ADE80; color: #0E1024; display: flex; align-items: center; justify-content: center; font-weight: 700">✓</span><span><span style="display: block; font-weight: 600">Warm-up · 6 phrases</span><span style="display: block; font-size: 13px; color: #9AA1C2">Done</span></span></div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; border: 2px solid #6E9BFF"><span aria-hidden="true" style="flex: 0 0 28px; height: 28px; border-radius: 999px; background: #1E2A55; color: #A9C1FF; display: flex; align-items: center; justify-content: center; font-weight: 700">2</span><span><span style="display: block; font-weight: 600">Tense path · Present Perfect</span><span style="display: block; font-size: 13px; color: #9AA1C2">Step 2 of 4 · 4 min</span></span></div>
+<span style="display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 999px; background: #6E9BFF; color: #0E1024; font-weight: 700">Start</span>
+</div>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+<div style="background: #171A33; border: 1px solid #2C3152; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<span style="padding: 4px 10px; border-radius: 999px; background: #2E1C10; color: #FDBA74; font-size: 12px; font-weight: 600">Tone fit · too casual for a client</span>
+<span style="padding: 4px 10px; border-radius: 999px; background: #2A2150; color: #C4B5FD; font-size: 12px; font-weight: 600">Tense</span>
+</div>
+<p style="margin: 0; font-size: 14px; color: #C3C8E0">“we already deploy the fix … yesterday”</p>
+<p style="margin: 0; font-size: 14px">Có “yesterday” → Past Simple.</p>
+<span style="min-height: 44px; padding: 0 14px; border-radius: 12px; border: 2px solid #6E9BFF; background: #0E1024; display: flex; align-items: center">we deployed the fix yesterday</span>
+<span style="align-self: flex-start; min-height: 40px; padding: 0 18px; border-radius: 999px; background: #6E9BFF; color: #0E1024; font-weight: 700; display: inline-flex; align-items: center">Check</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="background: #12301F; border-radius: 16px; padding: 16px 18px">
+<p style="margin: 0; font-weight: 700; color: #4ADE80">✓ Fixed</p>
+<p style="margin: 4px 0 0; font-size: 14px; color: #A7F3C5">We deployed the fix for [PROJECT] yesterday.</p>
+</div>
+<div style="background: #2E1C10; border: 1px solid #5A3418; border-radius: 16px; padding: 16px 18px">
+<p style="margin: 0; font-weight: 700; color: #FDBA74">We couldn't check this message</p>
+<p style="margin: 4px 0 0; font-size: 14px; color: #FED7AA">Your text is saved. Try again in a minute.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<span style="padding: 8px 14px; border-radius: 999px; background: #6E9BFF; color: #0E1024; font-size: 13px; font-weight: 700">All due · 6</span>
+<span style="padding: 8px 14px; border-radius: 999px; background: #20243F; color: #EEF0FA; font-size: 13px">Small talk</span>
+<span style="padding: 1px 6px; border-radius: 4px; background: #EEF0FA; color: #0E1024; font-family: 'JetBrains Mono', monospace; font-size: 13px">[CLIENT]</span>
+</div>
+</div>
+</div>
+
+<ul style="margin: 0; padding-left: 18px; color: #C3C8E0; font-size: 14px; display: flex; flex-direction: column; gap: 4px">
+<li>Primary buttons use dark text on light blue: white on mid-blue fails contrast in the dark.</li>
+<li>Elevation = lighter surface (#0E1024 → #171A33 → #20243F); shadows are not used.</li>
+<li>Status colours are lighter and softer; backgrounds are deep tints, never bright fills.</li>
+<li>Mask chips invert (light chip, dark text) so hidden names stay obvious.</li>
+</ul>
+</section>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1560}}'>
+class Component extends DCLogic {
+renderVals() {
+const sw = (hex, ring) => 'width: 28px; height: 28px; border-radius: 8px; background: ' + hex + '; border: 1px solid ' + ring;
+const t = (token, light, dark) => ({ token, hex: dark, light: sw(light, 'rgba(0,0,0,.12)'), dark: sw(dark, 'rgba(255,255,255,.18)') });
+return {
+tokens: [
+t('bg.canvas', '#F5F7FC', '#0E1024'),
+t('bg.surface', '#FFFFFF', '#171A33'),
+t('bg.muted', '#EEF1F8', '#20243F'),
+t('border', '#DDE3F0', '#2C3152'),
+t('ink', '#15173D', '#EEF0FA'),
+t('ink.secondary', '#3A4060', '#C3C8E0'),
+t('ink.muted', '#5B6380', '#9AA1C2'),
+t('primary', '#1F5AE6', '#6E9BFF'),
+t('primary.subtle', '#E8EEFF', '#1E2A55'),
+t('primary.text', '#1A47B8', '#A9C1FF'),
+t('success', '#0B7A3B', '#4ADE80'),
+t('success.subtle', '#E9F8EF', '#12301F'),
+t('attention', '#C2410C', '#FB923C'),
+t('attention.text', '#9A3412', '#FDBA74'),
+t('attention.subtle', '#FFF7ED', '#2E1C10'),
+t('violet', '#5A36E0', '#C4B5FD'),
+t('sky', '#3BA9F5', '#7DD3FC')
+]
+};
+}
+}
+</script>
+</body>
+</html>

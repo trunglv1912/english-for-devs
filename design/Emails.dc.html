@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Email templates</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1F5AE6}
+</style>
+</helmet>
+<div style="width: 1280px; height: 2240px; box-sizing: border-box; padding: 56px 64px; background: #F5F7FC; color: #15173D; font-family: 'Inter', -apple-system, system-ui, sans-serif; font-size: 15px; line-height: 1.5; display: flex; flex-direction: column; gap: 28px">
+
+<header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; border-bottom: 1px solid #DDE3F0; padding-bottom: 20px">
+<div>
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #5B6380">Emails · 6 templates · key prefix email.*</p>
+<h1 style="margin: 6px 0 0; font-size: 34px; font-weight: 700; letter-spacing: -0.02em">One message, one button</h1>
+</div>
+<p style="margin: 0; max-width: 520px; color: #3A4060">600 px wide, system fonts, light background, logo as the only image, a plain-text version for every email. Subject under 45 characters; the preview line finishes the thought.</p>
+</header>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px">
+
+<section aria-label="Sign-in link email" style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 13px; color: #5B6380"><strong style="color: #15173D">email.signIn</strong> · to learner · F-12</div>
+<div style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 12px; padding: 12px 16px; font-size: 14px"><span style="color: #5B6380">Subject</span> <strong>Your sign-in link</strong><br><span style="color: #5B6380">Preview</span> Expires in 15 minutes.</div>
+<article style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 18px">
+<dc-import name="Brand" hint-size="140px,28px"></dc-import>
+<h2 style="margin: 0; font-size: 24px; font-weight: 700">Your sign-in link</h2>
+<a href="#" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 48px; padding: 0 28px; border-radius: 999px; background: #1F5AE6; color: #FFFFFF; text-decoration: none; font-weight: 600">Sign in</a>
+<p style="margin: 0; font-size: 14px; color: #5B6380">The link works once and expires in 15 minutes. Didn't ask for it? Ignore this email.</p>
+</article>
+</section>
+
+<section aria-label="Review request email" style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 13px; color: #5B6380"><strong style="color: #15173D">email.reviewRequest</strong> · to teacher · F-09</div>
+<div style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 12px; padding: 12px 16px; font-size: 14px"><span style="color: #5B6380">Subject</span> <strong>Minh asked for your review</strong><br><span style="color: #5B6380">Preview</span> 2 pieces · link expires Nov 7.</div>
+<article style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 16px">
+<dc-import name="Brand" hint-size="140px,28px"></dc-import>
+<p style="margin: 0">Hi Lan,</p>
+<p style="margin: 0">Minh would like your feedback on 2 pieces of English writing.</p>
+<blockquote style="margin: 0; padding: 12px 14px; border-radius: 12px; background: #EEF1F8; font-size: 14px; color: #3A4060">“Em muốn cô xem kỹ phần dùng Present Perfect ạ.”</blockquote>
+<ul style="margin: 0; padding-left: 18px; font-size: 14px; color: #3A4060"><li>Journal · Sat, Oct 31 · 148 words</li><li>Slack message · to a client</li></ul>
+<a href="#" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 48px; padding: 0 28px; border-radius: 999px; background: #1F5AE6; color: #FFFFFF; text-decoration: none; font-weight: 600">Open review</a>
+<p style="margin: 0; font-size: 14px; color: #5B6380">No account needed. About 15 minutes. Link expires Nov 7.</p>
+<p style="margin: 0; padding-top: 12px; border-top: 1px solid #EEF1F8; font-size: 12px; color: #5B6380">You're getting this because Minh added you as their teacher. Not expecting it? Ignore this email; nothing else will be sent.</p>
+</article>
+</section>
+
+<section aria-label="Review ready email" style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 13px; color: #5B6380"><strong style="color: #15173D">email.reviewReady</strong> · to learner · F-09</div>
+<div style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 12px; padding: 12px 16px; font-size: 14px"><span style="color: #5B6380">Subject</span> <strong>Lan reviewed your journal</strong><br><span style="color: #5B6380">Preview</span> 3 comments and a note for you.</div>
+<article style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 16px">
+<dc-import name="Brand" hint-size="140px,28px"></dc-import>
+<h2 style="margin: 0; font-size: 24px; font-weight: 700">Your review is ready</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<span style="padding: 4px 10px; border-radius: 999px; background: #E9F8EF; color: #0B7A3B; font-size: 13px; font-weight: 600">Tense · Great</span>
+<span style="padding: 4px 10px; border-radius: 999px; background: #EEF1F8; color: #3A4060; font-size: 13px; font-weight: 600">Vocabulary · Good</span>
+<span style="padding: 4px 10px; border-radius: 999px; background: #EEF1F8; color: #3A4060; font-size: 13px; font-weight: 600">Clarity · Good</span>
+</div>
+<blockquote style="margin: 0; padding: 12px 14px; border-radius: 12px; background: #FFF7ED; font-size: 14px; color: #431407">“Present Perfect dùng rất tốt rồi em…”</blockquote>
+<a href="#" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 48px; padding: 0 28px; border-radius: 999px; background: #1F5AE6; color: #FFFFFF; text-decoration: none; font-weight: 600">Read feedback</a>
+</article>
+</section>
+
+<section aria-label="Evening reminder email" style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 13px; color: #5B6380"><strong style="color: #15173D">email.reminder</strong> · to learner · F-01 · only if no session today</div>
+<div style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 12px; padding: 12px 16px; font-size: 14px"><span style="color: #5B6380">Subject</span> <strong>Ten minutes tonight?</strong><br><span style="color: #5B6380">Preview</span> 6 phrases due and 1 new review.</div>
+<article style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 16px">
+<dc-import name="Brand" hint-size="140px,28px"></dc-import>
+<h2 style="margin: 0; font-size: 24px; font-weight: 700">Tonight's session is ready</h2>
+<ol style="margin: 0; padding-left: 20px; font-size: 14px; color: #3A4060; display: flex; flex-direction: column; gap: 4px"><li>6 phrases to review</li><li>Present Perfect · step 2</li><li>Your messages from today</li></ol>
+<a href="#" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 48px; padding: 0 28px; border-radius: 999px; background: #1F5AE6; color: #FFFFFF; text-decoration: none; font-weight: 600">Start</a>
+<p style="margin: 0; padding-top: 12px; border-top: 1px solid #EEF1F8; font-size: 12px; color: #5B6380">Sent at 21:00. Change or turn off reminders in Settings.</p>
+</article>
+</section>
+
+<section aria-label="Report shared email" style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 13px; color: #5B6380"><strong style="color: #15173D">email.reportShared</strong> · to teacher · F-17 · once, when sharing starts</div>
+<div style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 12px; padding: 12px 16px; font-size: 14px"><span style="color: #5B6380">Subject</span> <strong>Minh shared their progress with you</strong><br><span style="color: #5B6380">Preview</span> Updated every Sunday. No account needed.</div>
+<article style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 16px">
+<dc-import name="Brand" hint-size="140px,28px"></dc-import>
+<p style="margin: 0">Hi Lan,</p>
+<p style="margin: 0">Minh shared a progress report with you: level, recurring mistakes and practice results. Use it to plan your lessons.</p>
+<a href="#" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 48px; padding: 0 28px; border-radius: 999px; background: #1F5AE6; color: #FFFFFF; text-decoration: none; font-weight: 600">Open report</a>
+<p style="margin: 0; padding-top: 12px; border-top: 1px solid #EEF1F8; font-size: 12px; color: #5B6380">Minh can stop sharing at any time. Text is masked; their notebook stays private.</p>
+</article>
+</section>
+
+<section aria-label="Deletion reminder email" style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 13px; color: #5B6380"><strong style="color: #15173D">email.deletionReminder</strong> · to learner · F-12 · 7 days before deletion</div>
+<div style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 12px; padding: 12px 16px; font-size: 14px"><span style="color: #5B6380">Subject</span> <strong>Your account will be deleted Dec 1</strong><br><span style="color: #5B6380">Preview</span> 7 days left to change your mind.</div>
+<article style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 16px">
+<dc-import name="Brand" hint-size="140px,28px"></dc-import>
+<h2 style="margin: 0; font-size: 24px; font-weight: 700">7 days left</h2>
+<p style="margin: 0">On Dec 1 we delete your messages, journal, notebook and progress. This can't be undone.</p>
+<a href="#" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 48px; padding: 0 28px; border-radius: 999px; background: #1F5AE6; color: #FFFFFF; text-decoration: none; font-weight: 600">Keep my account</a>
+<p style="margin: 0; padding-top: 12px; border-top: 1px solid #EEF1F8; font-size: 12px; color: #5B6380">Want a copy first? Download your data in Settings before Dec 1.</p>
+</article>
+</section>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2240}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

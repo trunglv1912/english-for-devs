@@ -1,0 +1,2438 @@
+[
+  {
+    "id": "A1-T-01",
+    "level": "A1",
+    "kind": "tense",
+    "order": 1,
+    "title": "Present Simple: be",
+    "goal": "Say who you are, your role and your team.",
+    "rule_en": "Use am / is / are to say who or what something is; put be first in questions.",
+    "rule_vi": "Dùng am / is / are để giới thiệu bản thân, vai trò, trạng thái. I am, you/we/they are, he/she/it is. Phủ định thêm not; câu hỏi đảo be lên trước.",
+    "form": [
+      "I am (I'm) + noun / adjective",
+      "He / She / It is (He's) …",
+      "We / You / They are (We're) …",
+      "Question: Are you …? Is it …?"
+    ],
+    "examples": [
+      "I'm a backend developer.",
+      "Linh is our tester.",
+      "Are you on the mobile team?",
+      "The build isn't ready yet."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "I developer.",
+        "right": "I'm a developer.",
+        "why_vi": "Thiếu động từ be và mạo từ a."
+      },
+      {
+        "wrong": "She are busy.",
+        "right": "She is busy.",
+        "why_vi": "She đi với is."
+      },
+      {
+        "wrong": "You are tester?",
+        "right": "Are you a tester?",
+        "why_vi": "Câu hỏi phải đảo be lên đầu."
+      }
+    ],
+    "use_in_real_writing": "Introduce yourself to a new teammate in two sentences.",
+    "practice_ids": [
+      "A1-T-01-P01",
+      "A1-T-01-P02",
+      "A1-T-01-P03"
+    ],
+    "pack": "software",
+    "industry": "general",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A1-T-02",
+    "level": "A1",
+    "kind": "tense",
+    "order": 2,
+    "title": "Present Simple: routines",
+    "goal": "Describe what you usually do at work.",
+    "rule_en": "Use the present simple for routines and facts; add -s for he / she / it; use don't / doesn't + base verb.",
+    "rule_vi": "Dùng cho thói quen, việc lặp lại, sự thật. Ngôi he/she/it thêm -s/-es. Phủ định: don't / doesn't + động từ nguyên mẫu.",
+    "form": [
+      "I / You / We / They + verb",
+      "He / She / It + verb-s",
+      "don't / doesn't + verb",
+      "Do / Does … + verb?"
+    ],
+    "examples": [
+      "We have a stand-up at 9:30 every day.",
+      "Minh reviews PRs in the afternoon.",
+      "The pipeline doesn't run on weekends.",
+      "Do you work from home on Fridays?"
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "She review PRs every day.",
+        "right": "She reviews PRs every day.",
+        "why_vi": "Ngôi she cần thêm -s."
+      },
+      {
+        "wrong": "He doesn't works on Mondays.",
+        "right": "He doesn't work on Mondays.",
+        "why_vi": "Sau doesn't dùng động từ nguyên mẫu."
+      },
+      {
+        "wrong": "We are have stand-up at 9.",
+        "right": "We have a stand-up at 9.",
+        "why_vi": "Không dùng are với động từ thường."
+      }
+    ],
+    "use_in_real_writing": "Write two sentences about your normal workday.",
+    "practice_ids": [
+      "A1-T-02-P01",
+      "A1-T-02-P02",
+      "A1-T-02-P03"
+    ],
+    "pack": "software",
+    "industry": "general",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A1-T-03",
+    "level": "A1",
+    "kind": "tense",
+    "order": 3,
+    "title": "Present Continuous: now",
+    "goal": "Say what you are doing right now.",
+    "rule_en": "Use am / is / are + -ing for what is happening now.",
+    "rule_vi": "Dùng cho việc đang diễn ra lúc nói hoặc giai đoạn hiện tại. Cấu trúc: am/is/are + V-ing.",
+    "form": [
+      "am / is / are + verb-ing",
+      "am not / isn't / aren't + verb-ing",
+      "Are you + verb-ing?"
+    ],
+    "examples": [
+      "I'm fixing the login bug now.",
+      "Linh is testing the new build.",
+      "We aren't using that library anymore.",
+      "Are you working on the API today?"
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "I fixing it now.",
+        "right": "I'm fixing it now.",
+        "why_vi": "Thiếu am."
+      },
+      {
+        "wrong": "I am fix the bug.",
+        "right": "I am fixing the bug.",
+        "why_vi": "Sau am cần V-ing."
+      },
+      {
+        "wrong": "She is work from home today.",
+        "right": "She is working from home today.",
+        "why_vi": "is + V-ing."
+      }
+    ],
+    "use_in_real_writing": "Tell your team what you are working on right now.",
+    "practice_ids": [
+      "A1-T-03-P01",
+      "A1-T-03-P02"
+    ],
+    "pack": "software",
+    "industry": "general",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A1-T-04",
+    "level": "A1",
+    "kind": "tense",
+    "order": 4,
+    "title": "Past Simple: was / were",
+    "goal": "Say where you were and how things were.",
+    "rule_en": "Use was (I / he / she / it) and were (you / we / they) for past states.",
+    "rule_vi": "was dùng với I/he/she/it, were dùng với you/we/they. Dùng cho trạng thái trong quá khứ đã kết thúc.",
+    "form": [
+      "I / He / She / It + was",
+      "You / We / They + were",
+      "wasn't / weren't",
+      "Was it …? Were you …?"
+    ],
+    "examples": [
+      "I was in a meeting at 10.",
+      "The server was down for ten minutes.",
+      "We weren't in the office yesterday.",
+      "Were you at the demo?"
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "The server were slow yesterday.",
+        "right": "The server was slow yesterday.",
+        "why_vi": "The server = it → was."
+      },
+      {
+        "wrong": "I am in a meeting yesterday.",
+        "right": "I was in a meeting yesterday.",
+        "why_vi": "Có yesterday → quá khứ was."
+      }
+    ],
+    "use_in_real_writing": "Explain why you missed a message yesterday.",
+    "practice_ids": [
+      "A1-T-04-P01",
+      "A1-T-04-P02"
+    ],
+    "pack": "software",
+    "industry": "general",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A1-T-05",
+    "level": "A1",
+    "kind": "tense",
+    "order": 5,
+    "title": "can / can't",
+    "goal": "Say what you can and can't do, and ask simply.",
+    "rule_en": "Use can / can't + base verb for ability, permission and simple requests; no to, no -s.",
+    "rule_vi": "can + động từ nguyên mẫu để nói khả năng hoặc xin phép/nhờ. Không thêm -s, không dùng to.",
+    "form": [
+      "can / can't + verb",
+      "Can you + verb?",
+      "Can I + verb?"
+    ],
+    "examples": [
+      "I can help after lunch.",
+      "I can't access the staging server.",
+      "Can you check my PR?",
+      "Can I share my screen?"
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "I can to help.",
+        "right": "I can help.",
+        "why_vi": "Sau can không dùng to."
+      },
+      {
+        "wrong": "She cans join.",
+        "right": "She can join.",
+        "why_vi": "can không thêm -s."
+      }
+    ],
+    "use_in_real_writing": "Ask a teammate for help with one small thing.",
+    "practice_ids": [
+      "A1-T-05-P01",
+      "A1-T-05-P02"
+    ],
+    "pack": "software",
+    "industry": "general",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A1-PT-01",
+    "level": "A1",
+    "kind": "pattern",
+    "order": 1,
+    "title": "I'm a/an + role on the + team",
+    "goal": "Introduce yourself in one line.",
+    "rule_en": "I'm a / an + role + on the … team; choose a / an by sound, not spelling.",
+    "rule_vi": "Mẫu giới thiệu ngắn: vai trò + nhóm. Dùng a trước âm phụ âm, an trước âm nguyên âm (tính theo cách đọc, không theo chữ cái): an engineer, an API, nhưng a user, a UI.",
+    "form": [
+      "I'm a/an + role (+ on the + team name)"
+    ],
+    "examples": [
+      "I'm a frontend developer on the checkout team.",
+      "I'm an engineer on the data team."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "I'm engineer.",
+        "right": "I'm an engineer.",
+        "why_vi": "Cần mạo từ an trước engineer."
+      }
+    ],
+    "use_in_real_writing": "Introduce yourself in the team channel.",
+    "practice_ids": [
+      "A1-PT-01-P01",
+      "A1-PT-01-P02"
+    ],
+    "pack": "software",
+    "industry": "software",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "teammate"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A1-PT-02",
+    "level": "A1",
+    "kind": "pattern",
+    "order": 2,
+    "title": "I work on + area",
+    "goal": "Say what you work on.",
+    "rule_en": "Use work on + product, feature or area.",
+    "rule_vi": "work on + phần việc/dự án. Không dùng work about hay work for khi nói về phần việc.",
+    "form": [
+      "I work on + product / feature / area"
+    ],
+    "examples": [
+      "I work on the payment API.",
+      "She works on the mobile app."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "I work about the API.",
+        "right": "I work on the API.",
+        "why_vi": "Giới từ đúng là on."
+      }
+    ],
+    "use_in_real_writing": "Write one line about what you work on.",
+    "practice_ids": [
+      "A1-PT-02-P01"
+    ],
+    "pack": "software",
+    "industry": "software",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A1-PT-03",
+    "level": "A1",
+    "kind": "pattern",
+    "order": 3,
+    "title": "Can you + verb, please?",
+    "goal": "Ask for simple help politely.",
+    "rule_en": "Turn orders into requests: Can you + verb …, please?",
+    "rule_vi": "Thêm please ở cuối cho lịch sự. Với teammate đủ dùng; với client nên dùng Could you please (B1).",
+    "form": [
+      "Can you + verb + …, please?"
+    ],
+    "examples": [
+      "Can you check this, please?",
+      "Can you send me the file, please?"
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "You check this.",
+        "right": "Can you check this, please?",
+        "why_vi": "Câu mệnh lệnh nghe cộc; dùng câu hỏi nhờ."
+      }
+    ],
+    "use_in_real_writing": "Ask a teammate to look at your PR.",
+    "practice_ids": [
+      "A1-PT-03-P01"
+    ],
+    "pack": "software",
+    "industry": "software",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "teammate"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A1-PT-04",
+    "level": "A1",
+    "kind": "pattern",
+    "order": 4,
+    "title": "Thanks for + noun / V-ing",
+    "goal": "Say thanks in a natural way.",
+    "rule_en": "Thanks for + noun or verb-ing.",
+    "rule_vi": "Thanks for + danh từ hoặc V-ing. Không dùng Thanks for + động từ nguyên mẫu.",
+    "form": [
+      "Thanks for + noun",
+      "Thanks for + verb-ing"
+    ],
+    "examples": [
+      "Thanks for the review!",
+      "Thanks for helping me with the bug."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "Thanks for help me.",
+        "right": "Thanks for helping me.",
+        "why_vi": "Sau for cần V-ing."
+      }
+    ],
+    "use_in_real_writing": "Thank someone who helped you today.",
+    "practice_ids": [
+      "A1-PT-04-P01"
+    ],
+    "pack": "software",
+    "industry": "software",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A2-T-01",
+    "level": "A2",
+    "kind": "tense",
+    "order": 1,
+    "title": "Past Simple: regular and irregular",
+    "goal": "Say what you did yesterday or last week.",
+    "rule_en": "Use the past simple for finished actions at a stated past time; did / didn't + base verb.",
+    "rule_vi": "Dùng cho việc đã xong tại thời điểm xác định (yesterday, last week, at 3pm). Động từ có quy tắc thêm -ed; bất quy tắc phải học (went, wrote, found). Phủ định/câu hỏi dùng didn't / did + nguyên mẫu.",
+    "form": [
+      "verb-ed / irregular past",
+      "didn't + verb",
+      "Did you + verb?"
+    ],
+    "examples": [
+      "I fixed the bug yesterday.",
+      "We found the issue last night.",
+      "I didn't merge it on Monday.",
+      "Did you deploy it this morning?"
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "I fix the bug yesterday.",
+        "right": "I fixed the bug yesterday.",
+        "why_vi": "Có yesterday → dùng quá khứ."
+      },
+      {
+        "wrong": "Did you deployed it?",
+        "right": "Did you deploy it?",
+        "why_vi": "Sau did dùng nguyên mẫu."
+      },
+      {
+        "wrong": "We finded the cause.",
+        "right": "We found the cause.",
+        "why_vi": "find → found (bất quy tắc)."
+      }
+    ],
+    "use_in_real_writing": "Write two sentences about what you did yesterday.",
+    "practice_ids": [
+      "A2-T-01-P01",
+      "A2-T-01-P02",
+      "A2-T-01-P03"
+    ],
+    "pack": "software",
+    "industry": "general",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A2-T-02",
+    "level": "A2",
+    "kind": "tense",
+    "order": 2,
+    "title": "Past Continuous",
+    "goal": "Say what was happening when something else happened.",
+    "rule_en": "Use was / were + -ing for an action in progress, often interrupted by a past simple action (when …).",
+    "rule_vi": "was/were + V-ing cho việc đang diễn ra tại một thời điểm trong quá khứ; thường đi với when + Past Simple để kể việc chen ngang.",
+    "form": [
+      "was / were + verb-ing",
+      "… when + past simple"
+    ],
+    "examples": [
+      "I was testing on staging when the build failed.",
+      "We were having lunch when the alert came."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "I tested when the build failed.",
+        "right": "I was testing when the build failed.",
+        "why_vi": "Việc đang diễn ra bị chen ngang → was testing."
+      }
+    ],
+    "use_in_real_writing": "Describe what you were doing when a problem started.",
+    "practice_ids": [
+      "A2-T-02-P01",
+      "A2-T-02-P02"
+    ],
+    "pack": "software",
+    "industry": "general",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A2-T-03",
+    "level": "A2",
+    "kind": "tense",
+    "order": 3,
+    "title": "Future: going to and will",
+    "goal": "Talk about plans and quick decisions.",
+    "rule_en": "Use going to for plans already made and will for decisions made now and promises.",
+    "rule_vi": "going to + V cho kế hoạch đã định; will + V cho quyết định ngay lúc nói, lời hứa, dự đoán.",
+    "form": [
+      "am/is/are going to + verb (plan)",
+      "will + verb (decision now, promise)"
+    ],
+    "examples": [
+      "I'm going to refactor this module next week.",
+      "OK, I'll check it now.",
+      "I'll send it by 5."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "I will to send it.",
+        "right": "I will send it.",
+        "why_vi": "Sau will không dùng to."
+      },
+      {
+        "wrong": "Tomorrow I going to test.",
+        "right": "Tomorrow I'm going to test.",
+        "why_vi": "Thiếu am."
+      }
+    ],
+    "use_in_real_writing": "Tell your lead your plan for tomorrow.",
+    "practice_ids": [
+      "A2-T-03-P01",
+      "A2-T-03-P02"
+    ],
+    "pack": "software",
+    "industry": "general",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A2-T-04",
+    "level": "A2",
+    "kind": "tense",
+    "order": 4,
+    "title": "Present Perfect: just, already, yet, ever",
+    "goal": "Say what you have done, without a finished time.",
+    "rule_en": "Use have / has + past participle when the time is not stated or the result matters now (just, already, yet, ever).",
+    "rule_vi": "have/has + V3 cho việc đã xảy ra nhưng không nói rõ khi nào, hoặc vừa xong (just), đã xong sớm (already), chưa (yet). Không dùng với mốc đã qua như yesterday.",
+    "form": [
+      "have / has + past participle",
+      "just / already (before V3)",
+      "… yet (end of question/negative)"
+    ],
+    "examples": [
+      "I've just pushed the fix.",
+      "Have you reviewed my PR yet?",
+      "She hasn't replied yet.",
+      "Have you ever used Terraform?"
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "I have fixed it yesterday.",
+        "right": "I fixed it yesterday.",
+        "why_vi": "Có yesterday → Past Simple."
+      },
+      {
+        "wrong": "Did you review it yet?",
+        "right": "Have you reviewed it yet?",
+        "why_vi": "yet thường đi với Present Perfect."
+      },
+      {
+        "wrong": "I've already send it.",
+        "right": "I've already sent it.",
+        "why_vi": "Cần V3: sent."
+      }
+    ],
+    "use_in_real_writing": "Tell your team what you have finished today.",
+    "practice_ids": [
+      "A2-T-04-P01",
+      "A2-T-04-P02",
+      "A2-T-04-P03"
+    ],
+    "pack": "software",
+    "industry": "general",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A2-T-05",
+    "level": "A2",
+    "kind": "tense",
+    "order": 5,
+    "title": "have to / should",
+    "goal": "Say what is necessary and give simple advice.",
+    "rule_en": "Use have to for obligation, don't have to for no obligation, should for advice.",
+    "rule_vi": "have to + V: bắt buộc (do quy định). should + V: nên (lời khuyên). Phủ định don't have to = không cần; shouldn't = không nên.",
+    "form": [
+      "have / has to + verb",
+      "don't have to + verb",
+      "should / shouldn't + verb"
+    ],
+    "examples": [
+      "We have to update the dependency this week.",
+      "You don't have to join the call.",
+      "You should add a test for this case."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "You should to add a test.",
+        "right": "You should add a test.",
+        "why_vi": "Sau should không dùng to."
+      },
+      {
+        "wrong": "She have to finish it.",
+        "right": "She has to finish it.",
+        "why_vi": "She → has to."
+      }
+    ],
+    "use_in_real_writing": "Give a teammate one piece of advice about their PR.",
+    "practice_ids": [
+      "A2-T-05-P01"
+    ],
+    "pack": "software",
+    "industry": "general",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A2-PT-01",
+    "level": "A2",
+    "kind": "pattern",
+    "order": 1,
+    "title": "I'm going to + verb + time",
+    "goal": "Share a plan with a clear time.",
+    "rule_en": "I'm going to + verb + by / on / at + time to share a plan.",
+    "rule_vi": "Thông báo kế hoạch rõ ràng, có mốc thời gian để người khác yên tâm.",
+    "form": [
+      "I'm going to + verb + by / on / at + time"
+    ],
+    "examples": [
+      "I'm going to finish the UI by Thursday.",
+      "I'm going to start the migration on Monday."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "I will going to finish.",
+        "right": "I'm going to finish.",
+        "why_vi": "Không dùng will với going to."
+      }
+    ],
+    "use_in_real_writing": "Tell your lead what you plan to finish and when.",
+    "practice_ids": [
+      "A2-PT-01-P01"
+    ],
+    "pack": "software",
+    "industry": "software",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "manager",
+      "teammate"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A2-PT-02",
+    "level": "A2",
+    "kind": "pattern",
+    "order": 2,
+    "title": "I've just + past participle",
+    "goal": "Give a quick status: something just finished.",
+    "rule_en": "I've just + past participle for something finished a moment ago.",
+    "rule_vi": "Báo trạng thái nhanh: vừa xong việc gì. Hợp với Slack.",
+    "form": [
+      "I've just + past participle (+ object)"
+    ],
+    "examples": [
+      "I've just merged the PR.",
+      "I've just sent you the logs."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "I just have sent it.",
+        "right": "I've just sent it.",
+        "why_vi": "just đứng giữa have và V3."
+      }
+    ],
+    "use_in_real_writing": "Post a one-line status in your team channel.",
+    "practice_ids": [
+      "A2-PT-02-P01"
+    ],
+    "pack": "software",
+    "industry": "software",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "teammate"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A2-PT-03",
+    "level": "A2",
+    "kind": "pattern",
+    "order": 3,
+    "title": "Could you + verb, please?",
+    "goal": "Ask more politely than Can you.",
+    "rule_en": "Could you + verb …, please? is more polite than Can you.",
+    "rule_vi": "Could you lịch sự hơn Can you; hợp với manager và người ngoài nhóm.",
+    "form": [
+      "Could you + verb + …, please?"
+    ],
+    "examples": [
+      "Could you share the design file, please?",
+      "Could you take a look when you have time?"
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "Could you to check?",
+        "right": "Could you check?",
+        "why_vi": "Sau could không dùng to."
+      }
+    ],
+    "use_in_real_writing": "Ask someone outside your team for a file.",
+    "practice_ids": [
+      "A2-PT-03-P01"
+    ],
+    "pack": "software",
+    "industry": "software",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "manager",
+      "client"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A2-PT-04",
+    "level": "A2",
+    "kind": "pattern",
+    "order": 4,
+    "title": "Sorry, do you mean …?",
+    "goal": "Check that you understood.",
+    "rule_en": "Check meaning with Sorry, do you mean …? or Just to check: …?",
+    "rule_vi": "Hỏi lại để chắc chắn, thay vì im lặng hoặc đoán. Rất hữu ích trong họp và chat.",
+    "form": [
+      "Sorry, do you mean + noun / clause?",
+      "Just to check: …?"
+    ],
+    "examples": [
+      "Sorry, do you mean the staging server?",
+      "Just to check: you need it by Friday?"
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "What you mean?",
+        "right": "Sorry, what do you mean?",
+        "why_vi": "Thiếu do và nghe cộc."
+      }
+    ],
+    "use_in_real_writing": "Ask your lead to clarify one unclear request.",
+    "practice_ids": [
+      "A2-PT-04-P01"
+    ],
+    "pack": "software",
+    "industry": "software",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A2-PT-05",
+    "level": "A2",
+    "kind": "pattern",
+    "order": 5,
+    "title": "Let me + verb",
+    "goal": "Offer to do something.",
+    "rule_en": "Let me + base verb to offer to do something.",
+    "rule_vi": "Let me + V: tôi sẽ làm (đề nghị, nhận việc). Ngắn, tự nhiên.",
+    "form": [
+      "Let me + verb"
+    ],
+    "examples": [
+      "Let me check and get back to you.",
+      "Let me try it on my machine."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "Let me to check.",
+        "right": "Let me check.",
+        "why_vi": "Sau let me không dùng to."
+      }
+    ],
+    "use_in_real_writing": "Reply to a question you can't answer yet.",
+    "practice_ids": [
+      "A2-PT-05-P01"
+    ],
+    "pack": "software",
+    "industry": "software",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-T-01",
+    "level": "B1",
+    "kind": "tense",
+    "order": 1,
+    "title": "Past Simple vs Present Perfect",
+    "goal": "Choose the right tense for status updates.",
+    "rule_en": "Stated past time → past simple; no time and a present result → present perfect.",
+    "rule_vi": "Có mốc đã qua (yesterday, last week, at 3pm, on Monday) → Past Simple. Không có mốc, quan trọng là kết quả bây giờ → Present Perfect. Khi có mốc đã qua, dùng Past Simple; already thường đi với Present Perfect (tiếng Anh-Mỹ vẫn hay dùng Past Simple + already).",
+    "form": [
+      "Finished time → I fixed it yesterday.",
+      "No time, result now → I've fixed it.",
+      "Question about now → Have you merged it?"
+    ],
+    "examples": [
+      "I've fixed the bug, so you can test it now.",
+      "I fixed it yesterday and deployed it this morning.",
+      "Have you seen the new design?",
+      "We released 2.0 last month."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "I have fixed it yesterday.",
+        "right": "I fixed it yesterday.",
+        "why_vi": "Có yesterday → Past Simple."
+      },
+      {
+        "wrong": "We already deploy the fix yesterday.",
+        "right": "We deployed the fix yesterday.",
+        "why_vi": "Có mốc đã qua; bỏ already, dùng Past Simple."
+      },
+      {
+        "wrong": "Did you finish the doc? It's needed now.",
+        "right": "Have you finished the doc? We need it now.",
+        "why_vi": "Tiếng Anh-Anh chuẩn dùng Present Perfect khi hỏi kết quả hiện tại; tiếng Anh-Mỹ chấp nhận Did you finish…?"
+      }
+    ],
+    "use_in_real_writing": "Write a status update: one thing done today (no time) and one thing done yesterday.",
+    "practice_ids": [
+      "B1-T-01-P01",
+      "B1-T-01-P02",
+      "B1-T-01-P03"
+    ],
+    "pack": "software",
+    "industry": "general",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-T-02",
+    "level": "B1",
+    "kind": "tense",
+    "order": 2,
+    "title": "Present Perfect Continuous",
+    "goal": "Say how long you have been working on something.",
+    "rule_en": "Use have / has been + -ing + for / since for an activity that started in the past and continues now.",
+    "rule_vi": "have/has been + V-ing cho việc bắt đầu trong quá khứ và vẫn đang tiếp diễn; nhấn mạnh thời lượng với for / since.",
+    "form": [
+      "have / has been + verb-ing + for (duration)",
+      "… since + start point"
+    ],
+    "examples": [
+      "I've been working on this bug since Monday.",
+      "We've been waiting for the client's reply for three days.",
+      "She's been testing the payment flow all morning."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "I'm working on it since Monday.",
+        "right": "I've been working on it since Monday.",
+        "why_vi": "Bắt đầu từ Monday và vẫn đang làm → have been + V-ing."
+      },
+      {
+        "wrong": "I've been work on it for 2 days.",
+        "right": "I've been working on it for 2 days.",
+        "why_vi": "been + V-ing."
+      },
+      {
+        "wrong": "since 3 days",
+        "right": "for 3 days",
+        "why_vi": "Khoảng thời gian dùng for; mốc bắt đầu dùng since."
+      }
+    ],
+    "use_in_real_writing": "Tell your lead how long you've been on a blocker.",
+    "practice_ids": [
+      "B1-T-02-P01",
+      "B1-T-02-P02",
+      "B1-T-02-P03"
+    ],
+    "pack": "software",
+    "industry": "general",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-T-03",
+    "level": "B1",
+    "kind": "tense",
+    "order": 3,
+    "title": "Future: will vs going to vs present continuous",
+    "goal": "Talk about plans, arrangements and promises at work.",
+    "rule_en": "going to = intention; present continuous = fixed arrangement; will = promise or decision now.",
+    "rule_vi": "going to: kế hoạch, ý định. Present Continuous: sắp xếp đã chốt (có lịch, có người). will: quyết định tức thì, lời hứa, dự đoán. Với client, will thường dùng cho cam kết: We'll send it by Friday.",
+    "form": [
+      "going to + verb (intention)",
+      "am/is/are + verb-ing (fixed arrangement)",
+      "will + verb (promise, decision now)"
+    ],
+    "examples": [
+      "We're going to split the service next quarter.",
+      "I'm meeting the client at 3 tomorrow.",
+      "Don't worry, I'll send the report by Friday."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "I will meet the client tomorrow at 3, it's booked.",
+        "right": "I'm meeting the client tomorrow at 3.",
+        "why_vi": "Lịch đã chốt → Present Continuous."
+      },
+      {
+        "wrong": "We going to release on Monday.",
+        "right": "We're going to release on Monday.",
+        "why_vi": "Thiếu are."
+      }
+    ],
+    "use_in_real_writing": "Promise a client a delivery date in one sentence.",
+    "practice_ids": [
+      "B1-T-03-P01",
+      "B1-T-03-P02"
+    ],
+    "pack": "software",
+    "industry": "general",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-T-04",
+    "level": "B1",
+    "kind": "tense",
+    "order": 4,
+    "title": "Passive: present and past",
+    "goal": "Describe what happened to systems without blaming people.",
+    "rule_en": "Use be + past participle when the action matters more than who did it, or to stay neutral.",
+    "rule_vi": "be + V3 khi hành động quan trọng hơn người làm, hoặc khi không muốn đổ lỗi. Present: is/are + V3. Past: was/were + V3.",
+    "form": [
+      "is / are + past participle",
+      "was / were + past participle",
+      "… by + agent (optional)"
+    ],
+    "examples": [
+      "The bug was introduced in version 2.3.",
+      "All requests are logged.",
+      "The database was restored at 02:10."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "The bug was introduce in 2.3.",
+        "right": "The bug was introduced in 2.3.",
+        "why_vi": "Cần V3: introduced."
+      },
+      {
+        "wrong": "Linh broke the build.",
+        "right": "The build was broken by a recent commit.",
+        "why_vi": "Câu đúng ngữ pháp nhưng đổ lỗi cá nhân; bị động giúp trung lập."
+      }
+    ],
+    "use_in_real_writing": "Describe an incident in two sentences without naming who caused it.",
+    "practice_ids": [
+      "B1-T-04-P01",
+      "B1-T-04-P02"
+    ],
+    "pack": "software",
+    "industry": "general",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-T-05",
+    "level": "B1",
+    "kind": "tense",
+    "order": 5,
+    "title": "First and second conditional",
+    "goal": "Talk about likely and unlikely outcomes.",
+    "rule_en": "First conditional: if + present, will + verb. Second: if + past, would + verb. No will after if.",
+    "rule_vi": "Loại 1 (có thể xảy ra): If + Present, will + V. Loại 2 (giả định, ít khả năng): If + Past, would + V. Không dùng will trong mệnh đề If.",
+    "form": [
+      "If + present, … will + verb",
+      "If + past, … would + verb"
+    ],
+    "examples": [
+      "If the tests pass, we'll deploy tonight.",
+      "If we had more time, we would rewrite this module."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "If the tests will pass, we deploy.",
+        "right": "If the tests pass, we'll deploy.",
+        "why_vi": "Không dùng will sau If."
+      },
+      {
+        "wrong": "If I have time, I would help.",
+        "right": "If I have time, I'll help.",
+        "why_vi": "Có thể xảy ra → loại 1."
+      }
+    ],
+    "use_in_real_writing": "Explain to your lead what happens if a dependency is late.",
+    "practice_ids": [
+      "B1-T-05-P01",
+      "B1-T-05-P02"
+    ],
+    "pack": "software",
+    "industry": "general",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-T-06",
+    "level": "B1",
+    "kind": "tense",
+    "order": 6,
+    "title": "used to",
+    "goal": "Talk about how things were before.",
+    "rule_en": "Use used to + verb for past habits or states that are no longer true.",
+    "rule_vi": "used to + V: thói quen/trạng thái trước đây, nay không còn. Phủ định didn't use to.",
+    "form": [
+      "used to + verb",
+      "didn't use to + verb"
+    ],
+    "examples": [
+      "We used to deploy manually.",
+      "I didn't use to write tests, but now I do."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "We use to deploy manually.",
+        "right": "We used to deploy manually.",
+        "why_vi": "Khẳng định dùng used to."
+      },
+      {
+        "wrong": "I'm used to deploy manually before.",
+        "right": "I used to deploy manually.",
+        "why_vi": "be used to + V-ing nghĩa khác: quen với."
+      }
+    ],
+    "use_in_real_writing": "Describe one thing your team used to do differently.",
+    "practice_ids": [
+      "B1-T-06-P01"
+    ],
+    "pack": "software",
+    "industry": "general",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-PT-01",
+    "level": "B1",
+    "kind": "pattern",
+    "order": 1,
+    "title": "Could you please + verb…?",
+    "goal": "Make a polite request to a client or manager.",
+    "rule_en": "Could you please + verb … (+ by + time)? for polite requests to clients and managers.",
+    "rule_vi": "Lịch sự, chuẩn mực khi nhờ client. Thêm thời hạn mềm: by Friday / when you have a moment.",
+    "form": [
+      "Could you please + verb + object (+ by + time)?"
+    ],
+    "examples": [
+      "Could you please confirm the scope by Friday?",
+      "Could you please verify the fix on staging?"
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "You can check at the link.",
+        "right": "Could you please check it using the link below?",
+        "why_vi": "Với client, câu nhờ nên ở dạng câu hỏi lịch sự."
+      }
+    ],
+    "use_in_real_writing": "Ask a client to confirm something.",
+    "practice_ids": [
+      "B1-PT-01-P01",
+      "B1-PT-01-P02"
+    ],
+    "pack": "software",
+    "industry": "software",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "client",
+      "manager"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-PT-02",
+    "level": "B1",
+    "kind": "pattern",
+    "order": 2,
+    "title": "I've been + V-ing + for / since",
+    "goal": "Explain time spent on a task.",
+    "rule_en": "I've been + -ing + for / since to report time spent on ongoing work.",
+    "rule_vi": "Báo cáo thời gian đã dành cho một việc vẫn đang làm. Kết hợp với kết quả: … and I've found …",
+    "form": [
+      "I've been + verb-ing + (object) + for / since …"
+    ],
+    "examples": [
+      "I've been working on the payment bug since Monday.",
+      "We've been testing the new flow for two days."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "I work on it since Monday.",
+        "right": "I've been working on it since Monday.",
+        "why_vi": "Việc kéo dài đến nay."
+      }
+    ],
+    "use_in_real_writing": "Tell your lead how long you've been working on a task, and what you found.",
+    "practice_ids": [
+      "B1-PT-02-P01"
+    ],
+    "pack": "software",
+    "industry": "software",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "manager",
+      "teammate"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-PT-03",
+    "level": "B1",
+    "kind": "pattern",
+    "order": 3,
+    "title": "Sorry for + V-ing / Apologies for + noun",
+    "goal": "Apologise naturally, with the right level of formality.",
+    "rule_en": "Sorry for the + noun (teammates); Apologies for the / any + noun (clients).",
+    "rule_vi": "Teammate: Sorry for the late reply. Client: Apologies for the delayed response / Apologies for any inconvenience. Nhớ mạo từ the.",
+    "form": [
+      "Sorry for + the + noun / verb-ing",
+      "Apologies for + the / any + noun"
+    ],
+    "examples": [
+      "Sorry for the late reply!",
+      "Apologies for the delayed response.",
+      "Apologies for any inconvenience this may have caused."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "Sorry for late reply.",
+        "right": "Sorry for the late reply.",
+        "why_vi": "Thiếu mạo từ the."
+      },
+      {
+        "wrong": "Sorry for reply late.",
+        "right": "Sorry for replying late.",
+        "why_vi": "Sau for dùng V-ing."
+      }
+    ],
+    "use_in_real_writing": "Apologise to a client for a slow answer.",
+    "practice_ids": [
+      "B1-PT-03-P01",
+      "B1-PT-03-P02"
+    ],
+    "pack": "software",
+    "industry": "software",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "client",
+      "teammate"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-PT-04",
+    "level": "B1",
+    "kind": "pattern",
+    "order": 4,
+    "title": "Quick update: …",
+    "goal": "Open a status message clearly.",
+    "rule_en": "Open status messages with Quick update on …: done, next, need.",
+    "rule_vi": "Mở đầu tin nhắn trạng thái: Quick update / Just a quick update on … Sau đó: đã làm gì, tiếp theo, cần gì.",
+    "form": [
+      "Quick update on + topic: done … / next … / need …"
+    ],
+    "examples": [
+      "Quick update on the login issue: the fix is on staging, and I'll deploy it after QA.",
+      "Just a quick update: we're on track for Friday."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "Update: I'm doing.",
+        "right": "Quick update: I'm still working on the export bug.",
+        "why_vi": "Nói rõ việc gì, trạng thái gì."
+      }
+    ],
+    "use_in_real_writing": "Post an end-of-day update with done / next / need.",
+    "practice_ids": [
+      "B1-PT-04-P01"
+    ],
+    "pack": "software",
+    "industry": "software",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "manager",
+      "teammate",
+      "client"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-PT-05",
+    "level": "B1",
+    "kind": "pattern",
+    "order": 5,
+    "title": "I'm not sure if / whether …",
+    "goal": "Say you are unsure, without sounding weak.",
+    "rule_en": "I'm not sure if / whether + clause, so I'll … shows doubt plus an action.",
+    "rule_vi": "Thể hiện chưa chắc chắn một cách chuyên nghiệp, kèm hành động: I'm not sure if …, so I'll check and get back to you.",
+    "form": [
+      "I'm not sure if / whether + clause, so I'll …"
+    ],
+    "examples": [
+      "I'm not sure if this affects iOS, so I'll test it today.",
+      "I'm not sure whether the client has approved it."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "I don't sure.",
+        "right": "I'm not sure.",
+        "why_vi": "Dùng be not sure, không dùng don't sure."
+      }
+    ],
+    "use_in_real_writing": "Answer a question you can't fully answer yet.",
+    "practice_ids": [
+      "B1-PT-05-P01"
+    ],
+    "pack": "software",
+    "industry": "software",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-PT-06",
+    "level": "B1",
+    "kind": "pattern",
+    "order": 6,
+    "title": "It looks like + clause",
+    "goal": "Share a first finding carefully.",
+    "rule_en": "It looks like + clause to share a first finding without overclaiming.",
+    "rule_vi": "Diễn đạt nhận định ban đầu, chưa khẳng định chắc: It looks like the cache is the problem.",
+    "form": [
+      "It looks like + clause"
+    ],
+    "examples": [
+      "It looks like the cache isn't cleared after login.",
+      "It looks like the client is using an old version."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "It looks like the cache is problem.",
+        "right": "It looks like the cache is the problem.",
+        "why_vi": "Thiếu mạo từ the."
+      }
+    ],
+    "use_in_real_writing": "Share a first guess about a bug's cause.",
+    "practice_ids": [
+      "B1-PT-06-P01"
+    ],
+    "pack": "software",
+    "industry": "software",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B2-T-01",
+    "level": "B2",
+    "kind": "tense",
+    "order": 1,
+    "title": "Past Perfect in incident reports",
+    "goal": "Make the order of past events clear.",
+    "rule_en": "Use had + past participle for an event that happened before another past event.",
+    "rule_vi": "had + V3 cho việc xảy ra trước một việc khác trong quá khứ. Rất hữu ích khi viết báo cáo sự cố: By the time we noticed, the job had failed three times.",
+    "form": [
+      "had + past participle (earlier past)",
+      "by the time / before / when + past simple"
+    ],
+    "examples": [
+      "By the time we were paged, the queue had grown to 50,000 messages.",
+      "The deploy failed because someone had changed the config."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "When we checked, the job already failed.",
+        "right": "When we checked, the job had already failed.",
+        "why_vi": "Việc xảy ra trước → had + V3."
+      },
+      {
+        "wrong": "We had deploy it before.",
+        "right": "We had deployed it before.",
+        "why_vi": "Cần V3."
+      }
+    ],
+    "use_in_real_writing": "Write two sentences of an incident timeline using had + V3.",
+    "practice_ids": [
+      "B2-T-01-P01",
+      "B2-T-01-P02"
+    ],
+    "pack": "software",
+    "industry": "general",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B2-T-02",
+    "level": "B2",
+    "kind": "tense",
+    "order": 2,
+    "title": "Future Continuous and Future Perfect",
+    "goal": "Talk about work in progress and done-by points in the future.",
+    "rule_en": "will be + -ing = in progress at a future time; will have + past participle = finished by a future time.",
+    "rule_vi": "will be + V-ing: việc đang diễn ra tại một thời điểm tương lai. will have + V3: việc sẽ xong trước một mốc tương lai.",
+    "form": [
+      "will be + verb-ing (in progress then)",
+      "will have + past participle (done by then)"
+    ],
+    "examples": [
+      "I'll be running the migration tonight, so expect some slowness.",
+      "By Friday we'll have finished the API changes."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "By Friday we will finish.",
+        "right": "By Friday we'll have finished.",
+        "why_vi": "Xong trước mốc tương lai → will have + V3."
+      },
+      {
+        "wrong": "Tomorrow at 10 I will test.",
+        "right": "Tomorrow at 10 I'll be testing.",
+        "why_vi": "Đang diễn ra tại thời điểm đó → will be + V-ing."
+      }
+    ],
+    "use_in_real_writing": "Tell a client what will be done by a date.",
+    "practice_ids": [
+      "B2-T-02-P01",
+      "B2-T-02-P02"
+    ],
+    "pack": "software",
+    "industry": "general",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B2-T-03",
+    "level": "B2",
+    "kind": "tense",
+    "order": 3,
+    "title": "Passive in all tenses, and reporting",
+    "goal": "Write neutral, professional updates.",
+    "rule_en": "Use passive forms in all tenses (is being, has been, will be + past participle) for neutral updates.",
+    "rule_vi": "Bị động ở các thì: is being + V3, has been + V3, will be + V3. Dùng để viết trung lập, không đổ lỗi: The issue has been resolved.",
+    "form": [
+      "is being / has been / will be + past participle",
+      "It has been decided that …"
+    ],
+    "examples": [
+      "The issue has been resolved.",
+      "Your request is being reviewed.",
+      "The old endpoint will be removed in March."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "The issue has resolved.",
+        "right": "The issue has been resolved.",
+        "why_vi": "Bị động cần been."
+      },
+      {
+        "wrong": "The data is backup every night.",
+        "right": "The data is backed up every night.",
+        "why_vi": "Cần V3."
+      }
+    ],
+    "use_in_real_writing": "Rewrite a status update in a neutral, passive style.",
+    "practice_ids": [
+      "B2-T-03-P01",
+      "B2-T-03-P02"
+    ],
+    "pack": "software",
+    "industry": "general",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B2-T-04",
+    "level": "B2",
+    "kind": "tense",
+    "order": 4,
+    "title": "Reported speech",
+    "goal": "Report what someone said in a meeting.",
+    "rule_en": "In reported speech, usually shift tenses back (will → would, can → could); keep them if still true.",
+    "rule_vi": "Lùi thì khi tường thuật: is → was, will → would, can → could. Có thể không lùi thì nếu điều được nói vẫn còn đúng. Với said/told, chú ý told + người.",
+    "form": [
+      "said (that) + clause (backshift)",
+      "told + person + (that) …",
+      "asked + if / wh- + clause"
+    ],
+    "examples": [
+      "The client said they would need it by June.",
+      "Sarah asked if we could add SSO.",
+      "David told me the budget was approved."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "She said me that…",
+        "right": "She told me that…",
+        "why_vi": "said không đi trực tiếp với người."
+      },
+      {
+        "wrong": "He asked can we finish?",
+        "right": "He asked if we could finish.",
+        "why_vi": "Câu hỏi tường thuật dùng if + trật tự câu kể."
+      }
+    ],
+    "use_in_real_writing": "Summarise what the client asked for in the last call.",
+    "practice_ids": [
+      "B2-T-04-P01",
+      "B2-T-04-P02"
+    ],
+    "pack": "software",
+    "industry": "general",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B2-T-05",
+    "level": "B2",
+    "kind": "tense",
+    "order": 5,
+    "title": "Third conditional",
+    "goal": "Talk about what could have happened differently.",
+    "rule_en": "Third conditional: if + had + past participle, would have + past participle, for an unreal past.",
+    "rule_vi": "Loại 3: If + had + V3, would have + V3 (giả định về quá khứ, không thể thay đổi). Hữu ích trong retro, nhìn lại mà không đổ lỗi.",
+    "form": [
+      "If + had + past participle, … would have + past participle"
+    ],
+    "examples": [
+      "If we had added an alert, we would have caught it earlier.",
+      "If we had tested on Safari, we wouldn't have missed the bug."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "If we added an alert, we would catch it earlier.",
+        "right": "If we had added an alert, we would have caught it earlier.",
+        "why_vi": "Giả định quá khứ → loại 3."
+      }
+    ],
+    "use_in_real_writing": "Write one lesson learned for a retro using a third conditional.",
+    "practice_ids": [
+      "B2-T-05-P01"
+    ],
+    "pack": "software",
+    "industry": "general",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B2-T-06",
+    "level": "B2",
+    "kind": "tense",
+    "order": 6,
+    "title": "Past modals: must have, might have, should have",
+    "goal": "Guess about the past and talk about mistakes calmly.",
+    "rule_en": "must / might / could have + past participle for guesses about the past; should have for hindsight.",
+    "rule_vi": "must have + V3: chắc hẳn đã. might/could have + V3: có thể đã. should have + V3: lẽ ra nên (nhận lỗi/nhìn lại).",
+    "form": [
+      "must / might / could have + past participle",
+      "should / shouldn't have + past participle"
+    ],
+    "examples": [
+      "The cache must have expired.",
+      "We should have tested it on Safari.",
+      "The email might have gone to spam."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "The cache must expired.",
+        "right": "The cache must have expired.",
+        "why_vi": "Suy đoán quá khứ: must have + V3."
+      },
+      {
+        "wrong": "We should tested it.",
+        "right": "We should have tested it.",
+        "why_vi": "should have + V3."
+      }
+    ],
+    "use_in_real_writing": "Explain a likely cause of yesterday's issue.",
+    "practice_ids": [
+      "B2-T-06-P01"
+    ],
+    "pack": "software",
+    "industry": "general",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B2-T-07",
+    "level": "B2",
+    "kind": "tense",
+    "order": 7,
+    "title": "Tense distancing for politeness",
+    "goal": "Use past forms to sound softer and more diplomatic.",
+    "rule_en": "Past and continuous forms (I was wondering if …, We were hoping to …) make requests softer.",
+    "rule_vi": "Dùng thì quá khứ/tiếp diễn để làm mềm yêu cầu: I was wondering if…, We were hoping to…, I wanted to check… Không mang nghĩa quá khứ.",
+    "form": [
+      "I was wondering if + past / could …",
+      "We were hoping to + verb",
+      "I wanted to check + if / whether …"
+    ],
+    "examples": [
+      "I was wondering if we could revisit the timeline.",
+      "We were hoping to get your feedback by Friday."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "I wonder you can revisit.",
+        "right": "I was wondering if you could revisit it.",
+        "why_vi": "Dạng lịch sự: I was wondering if + could."
+      }
+    ],
+    "use_in_real_writing": "Ask a senior stakeholder for something sensitive.",
+    "practice_ids": [
+      "B2-T-07-P01"
+    ],
+    "pack": "software",
+    "industry": "general",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B2-PT-01",
+    "level": "B2",
+    "kind": "pattern",
+    "order": 1,
+    "title": "If we …, we'll … (trade-offs)",
+    "goal": "Explain a trade-off to a manager or client.",
+    "rule_en": "If we + present, we'll + verb to lay out a trade-off.",
+    "rule_vi": "Trình bày lựa chọn và hệ quả: If we add this now, we'll need one more week. Rõ ràng, trung lập.",
+    "form": [
+      "If we + present, we'll + verb; if not, …"
+    ],
+    "examples": [
+      "If we add SSO now, we'll need one more sprint.",
+      "If we skip the refactor, we'll move faster now but slower later."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "If we will add it, it delays.",
+        "right": "If we add it, it'll delay the release.",
+        "why_vi": "Không dùng will trong mệnh đề If."
+      }
+    ],
+    "use_in_real_writing": "Explain one trade-off in a scope discussion.",
+    "practice_ids": [
+      "B2-PT-01-P01"
+    ],
+    "pack": "software",
+    "industry": "software",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "manager",
+      "client"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B2-PT-02",
+    "level": "B2",
+    "kind": "pattern",
+    "order": 2,
+    "title": "It might be worth + V-ing",
+    "goal": "Suggest something softly.",
+    "rule_en": "It might be worth + -ing to suggest something softly.",
+    "rule_vi": "Gợi ý nhẹ nhàng, không áp đặt: It might be worth checking the logs first.",
+    "form": [
+      "It might be worth + verb-ing"
+    ],
+    "examples": [
+      "It might be worth adding a retry here.",
+      "It might be worth asking the client first."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "It might be worth to check.",
+        "right": "It might be worth checking.",
+        "why_vi": "worth + V-ing."
+      }
+    ],
+    "use_in_real_writing": "Suggest an improvement in a code review.",
+    "practice_ids": [
+      "B2-PT-02-P01"
+    ],
+    "pack": "software",
+    "industry": "software",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B2-PT-03",
+    "level": "B2",
+    "kind": "pattern",
+    "order": 3,
+    "title": "Would it be possible to + verb…?",
+    "goal": "Make a careful request to a client.",
+    "rule_en": "Would it be possible to + verb …? for a careful request.",
+    "rule_vi": "Nhờ một cách rất lịch sự, đặc biệt khi yêu cầu có thể gây phiền: Would it be possible to move the call to Thursday?",
+    "form": [
+      "Would it be possible to + verb …?"
+    ],
+    "examples": [
+      "Would it be possible to extend the deadline by two days?",
+      "Would it be possible to get test accounts?"
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "Is it possible you extend?",
+        "right": "Would it be possible to extend the deadline?",
+        "why_vi": "Cấu trúc chuẩn: Would it be possible to + V."
+      }
+    ],
+    "use_in_real_writing": "Ask a client to change a date.",
+    "practice_ids": [
+      "B2-PT-03-P01"
+    ],
+    "pack": "software",
+    "industry": "software",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "client"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B2-PT-04",
+    "level": "B2",
+    "kind": "pattern",
+    "order": 4,
+    "title": "I'd suggest + V-ing / that we …",
+    "goal": "Recommend a direction in a discussion.",
+    "rule_en": "I'd suggest + -ing, or I'd suggest (that) we + verb, to recommend a direction.",
+    "rule_vi": "Đưa đề xuất rõ ràng nhưng vẫn mở: I'd suggest splitting the ticket. / I'd suggest that we wait for QA.",
+    "form": [
+      "I'd suggest + verb-ing",
+      "I'd suggest (that) we + verb"
+    ],
+    "examples": [
+      "I'd suggest splitting this ticket into two.",
+      "I'd suggest that we wait for QA before releasing."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "I suggest to split.",
+        "right": "I'd suggest splitting.",
+        "why_vi": "suggest + V-ing, không dùng to."
+      }
+    ],
+    "use_in_real_writing": "Recommend one change to a plan.",
+    "practice_ids": [
+      "B2-PT-04-P01"
+    ],
+    "pack": "software",
+    "industry": "software",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B2-PT-05",
+    "level": "B2",
+    "kind": "pattern",
+    "order": 5,
+    "title": "Unfortunately, we won't be able to … because …",
+    "goal": "Say no to a request professionally.",
+    "rule_en": "Unfortunately, we won't be able to … because …, but we can … to decline with an alternative.",
+    "rule_vi": "Từ chối kèm lý do và phương án thay thế: Unfortunately, we won't be able to include this in the current sprint, but we can …",
+    "form": [
+      "Unfortunately, we won't be able to + verb + because …, but we can …"
+    ],
+    "examples": [
+      "Unfortunately, we won't be able to include this in the current sprint, but we can plan it for the next one."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "We can't do it.",
+        "right": "Unfortunately, we won't be able to do this now, but we can plan it for next sprint.",
+        "why_vi": "Từ chối cộc; cần lịch sự + phương án."
+      }
+    ],
+    "use_in_real_writing": "Decline a scope change and offer an alternative.",
+    "practice_ids": [
+      "B2-PT-05-P01"
+    ],
+    "pack": "software",
+    "industry": "software",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "client",
+      "manager"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B2-PT-06",
+    "level": "B2",
+    "kind": "pattern",
+    "order": 6,
+    "title": "The main reason is that …",
+    "goal": "Explain the cause clearly.",
+    "rule_en": "The main reason is that + clause; avoid reason … because.",
+    "rule_vi": "Nêu lý do chính trước, chi tiết sau. Giúp người đọc nắm ý ngay.",
+    "form": [
+      "The main reason is that + clause",
+      "This is mainly because + clause"
+    ],
+    "examples": [
+      "The main reason is that the third-party API is slow.",
+      "This is mainly because the data set doubled."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "The main reason is because…",
+        "right": "The main reason is that…",
+        "why_vi": "Tránh lặp reason… because."
+      }
+    ],
+    "use_in_real_writing": "Explain why a task took longer than estimated.",
+    "practice_ids": [
+      "B2-PT-06-P01"
+    ],
+    "pack": "software",
+    "industry": "software",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B2-PT-07",
+    "level": "B2",
+    "kind": "pattern",
+    "order": 7,
+    "title": "Just to clarify / To recap …",
+    "goal": "Lead a meeting to a clear outcome.",
+    "rule_en": "To recap, we've agreed to … and Just to clarify, … close a discussion clearly.",
+    "rule_vi": "Chốt lại và làm rõ trong họp: To recap, we've agreed to … / Just to clarify, the owner is …",
+    "form": [
+      "To recap, we've agreed to + verb …",
+      "Just to clarify, + clause"
+    ],
+    "examples": [
+      "To recap, we've agreed to ship the MVP on the 15th and review scope next week.",
+      "Just to clarify, Linh owns the migration."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "Recap: ship 15th.",
+        "right": "To recap, we've agreed to ship on the 15th.",
+        "why_vi": "Câu đầy đủ, rõ người và việc."
+      }
+    ],
+    "use_in_real_writing": "Close a meeting with a two-line recap.",
+    "practice_ids": [
+      "B2-PT-07-P01"
+    ],
+    "pack": "software",
+    "industry": "software",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "C1-T-01",
+    "level": "C1",
+    "kind": "tense",
+    "order": 1,
+    "title": "Narrative tenses for postmortems",
+    "goal": "Write a clear, blameless incident story.",
+    "rule_en": "Combine past simple, past continuous, past perfect and passive to tell an incident clearly and without blame.",
+    "rule_vi": "Kết hợp Past Simple (sự kiện chính), Past Continuous (bối cảnh), Past Perfect (việc xảy ra trước) và bị động (không đổ lỗi) để kể sự cố mạch lạc.",
+    "form": [
+      "Past simple (main events)",
+      "Past continuous (background)",
+      "Past perfect (earlier)",
+      "Passive (neutral)"
+    ],
+    "examples": [
+      "At 02:10, while the nightly job was running, the database reached its connection limit. A config change that had been deployed earlier that day had lowered the limit."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "At 2am the database reach limit because config was change.",
+        "right": "At 02:10 the database reached its limit because the config had been changed earlier.",
+        "why_vi": "Cần Past Simple cho sự kiện chính và had been + V3 cho nguyên nhân trước đó."
+      }
+    ],
+    "use_in_real_writing": "Write the first three lines of a postmortem timeline.",
+    "practice_ids": [
+      "C1-T-01-P01"
+    ],
+    "pack": "software",
+    "industry": "general",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "C1-T-02",
+    "level": "C1",
+    "kind": "tense",
+    "order": 2,
+    "title": "Mixed conditionals",
+    "goal": "Link past decisions and present results precisely.",
+    "rule_en": "Mixed conditionals link a past cause to a present result (had + past participle, would + verb) or the reverse.",
+    "rule_vi": "If + had + V3, would + V (quá khứ → hiện tại). If + Past, would have + V3 (hiện tại → quá khứ). Dùng khi phân tích quyết định.",
+    "form": [
+      "If + had + past participle, would + verb (now)",
+      "If + past simple, would have + past participle"
+    ],
+    "examples": [
+      "If we had chosen a managed queue, we wouldn't be on call for this now.",
+      "If our tests were faster, we would have caught it before release."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "If we chose a managed queue, we wouldn't be on call now.",
+        "right": "If we had chosen a managed queue, we wouldn't be on call now.",
+        "why_vi": "Quyết định trong quá khứ → had + V3."
+      }
+    ],
+    "use_in_real_writing": "Explain how one past decision affects today.",
+    "practice_ids": [
+      "C1-T-02-P01"
+    ],
+    "pack": "software",
+    "industry": "general",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "C1-T-03",
+    "level": "C1",
+    "kind": "tense",
+    "order": 3,
+    "title": "Inversion for formal writing",
+    "goal": "Add emphasis in formal emails and reports.",
+    "rule_en": "After negative or limiting openers (Not only, At no point, Only after), invert the auxiliary and subject.",
+    "rule_vi": "Đảo ngữ sau trạng từ phủ định/giới hạn: Not only…, Only after…, At no point… Dùng ít, cho văn bản trang trọng.",
+    "form": [
+      "Not only + auxiliary + subject …, but …",
+      "Only after + clause + auxiliary + subject …",
+      "At no point + auxiliary + subject …"
+    ],
+    "examples": [
+      "Not only did the fix reduce latency, but it also cut costs by 20%.",
+      "At no point was customer data exposed."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "Not only the fix reduced latency…",
+        "right": "Not only did the fix reduce latency…",
+        "why_vi": "Đảo trợ động từ did lên trước chủ ngữ."
+      }
+    ],
+    "use_in_real_writing": "Write one strong sentence for a quarterly report.",
+    "practice_ids": [
+      "C1-T-03-P01"
+    ],
+    "pack": "software",
+    "industry": "general",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "C1-PT-01",
+    "level": "C1",
+    "kind": "pattern",
+    "order": 1,
+    "title": "It seems / appears that …",
+    "goal": "Hedge a conclusion in writing.",
+    "rule_en": "It seems / appears that …, This suggests that … to hedge a conclusion.",
+    "rule_vi": "Rào đón khi kết luận chưa chắc 100%: It appears that the spike was caused by a retry loop.",
+    "form": [
+      "It seems / appears that + clause",
+      "This suggests that + clause"
+    ],
+    "examples": [
+      "It appears that the spike was caused by a retry loop.",
+      "This suggests that the cache is too small."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "It seems the spike is because retry.",
+        "right": "It seems that the spike was caused by retries.",
+        "why_vi": "Cấu trúc đầy đủ, dùng bị động cho nguyên nhân."
+      }
+    ],
+    "use_in_real_writing": "Write a careful conclusion for an investigation.",
+    "practice_ids": [
+      "C1-PT-01-P01"
+    ],
+    "pack": "software",
+    "industry": "software",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "C1-PT-02",
+    "level": "C1",
+    "kind": "pattern",
+    "order": 2,
+    "title": "What we need is … (cleft)",
+    "goal": "Focus attention on the key point.",
+    "rule_en": "What we need is … (cleft) to put the key point first.",
+    "rule_vi": "Câu chẻ để nhấn mạnh: What we need is a clear owner. / The thing that worries me is …",
+    "form": [
+      "What + subject + verb + is + noun / clause",
+      "The thing that … is …"
+    ],
+    "examples": [
+      "What we need is a clear owner for this service.",
+      "The thing that worries me is the lack of tests."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "What we need it is…",
+        "right": "What we need is…",
+        "why_vi": "Không lặp it."
+      }
+    ],
+    "use_in_real_writing": "Make your main point stand out in a meeting summary.",
+    "practice_ids": [
+      "C1-PT-02-P01"
+    ],
+    "pack": "software",
+    "industry": "software",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "C1-PT-03",
+    "level": "C1",
+    "kind": "pattern",
+    "order": 3,
+    "title": "I take your point, but …",
+    "goal": "Disagree respectfully.",
+    "rule_en": "I take your point, but … to acknowledge before disagreeing.",
+    "rule_vi": "Ghi nhận ý người khác rồi đưa quan điểm: I take your point, but I'm concerned about … / I see where you're coming from; however, …",
+    "form": [
+      "I take your point, but + concern",
+      "I see where you're coming from; however, …"
+    ],
+    "examples": [
+      "I take your point, but I'm concerned about the migration risk.",
+      "I see where you're coming from; however, the data suggests otherwise."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "You are wrong.",
+        "right": "I take your point, but I see it a bit differently.",
+        "why_vi": "Phản biện tôn trọng, không đối đầu."
+      }
+    ],
+    "use_in_real_writing": "Disagree with a lead's proposal in one sentence.",
+    "practice_ids": [
+      "C1-PT-03-P01"
+    ],
+    "pack": "software",
+    "industry": "software",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "manager",
+      "client"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "C1-PT-04",
+    "level": "C1",
+    "kind": "pattern",
+    "order": 4,
+    "title": "Had we known …, we would have …",
+    "goal": "Write formal lessons learned.",
+    "rule_en": "Had + subject + past participle, … would have … is a formal third conditional.",
+    "rule_vi": "Đảo ngữ điều kiện loại 3, trang trọng: Had we known about the limit, we would have planned differently.",
+    "form": [
+      "Had + subject + past participle, … would have + past participle"
+    ],
+    "examples": [
+      "Had we known about the rate limit, we would have batched the requests."
+    ],
+    "common_mistakes": [
+      {
+        "wrong": "If we had know…",
+        "right": "Had we known…",
+        "why_vi": "Đảo had lên đầu, bỏ if; cần V3 known."
+      }
+    ],
+    "use_in_real_writing": "Write one formal lesson-learned sentence.",
+    "practice_ids": [
+      "C1-PT-04-P01"
+    ],
+    "pack": "software",
+    "industry": "software",
+    "roles": [
+      "any"
+    ],
+    "audience": [
+      "any"
+    ],
+    "core": true,
+    "source": "original",
+    "license": "proprietary-draft",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  }
+]

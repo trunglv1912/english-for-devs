@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Component — main navigation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.nav-links{display:flex;flex-direction:column;gap:2px}
+.nav-link{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 12px;border-radius:8px;text-decoration:none;color:#5B6380}
+.nav-link:hover{background:#EEF1F8;color:#15173D}
+.nav-link[aria-current="page"]{background:#E8EEFF;color:#1A47B8;font-weight:600}
+.nl-main{display:inline-flex;align-items:center;gap:10px}
+.nl-icon{width:20px;height:20px;flex:0 0 auto}
+.badge{min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:#C2410C;color:#FFFFFF;font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+@media (max-width:760px){
+.nav-links{position:fixed;left:0;right:0;bottom:0;z-index:30;flex-direction:row;justify-content:space-around;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:#FFFFFF;border-top:1px solid #DDE3F0}
+.nav-link{position:relative;flex:1 1 0;justify-content:center;min-height:56px;padding:4px 2px;border-radius:12px;font-size:11px}
+.nav-link[aria-current="page"]{background:transparent;color:#1F5AE6}
+.nl-main{flex-direction:column;gap:3px}
+.nl-icon{width:24px;height:24px}
+.nav-link .badge{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;font-size:11px}
+}
+</style>
+</helmet>
+<div class="nav-links" style="font-family: 'Inter', system-ui, sans-serif; font-size: 15px">
+<sc-for list="{{items}}" as="i" hint-placeholder-count="5">
+<a class="nav-link" href="{{i.href}}" aria-current="{{i.cur}}"><span class="nl-main"><svg class="nl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{i.icon}}"></path></svg><span>{{i.label}}</span></span><sc-if value="{{i.hasBadge}}" hint-placeholder-val="{{ false }}"><span class="badge" aria-label="{{i.badgeLabel}}">{{i.badge}}</span></sc-if></a>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"current":{"editor":"enum","options":["today","write","learn","progress","settings","none"],"default":"today"},"badge":{"editor":"int","min":0,"max":99,"default":1},"$preview":{"width":240,"height":280}}'>
+class Component extends DCLogic {
+renderVals() {
+// Single source of truth for top-level navigation (sidebar on desktop, bottom tab bar on phones).
+// Add, rename or remove a section here only. Keep it to 5 items or fewer so the phone tab bar fits.
+const current = this.props.current ?? 'today';
+const badge = this.props.badge ?? 1;
+const items = [
+{ key: 'today', label: 'Today', href: 'Main.dc.html', icon: 'M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5 M9 15l2 2 4-4' },
+{ key: 'write', label: 'Write', href: 'Messages.dc.html', icon: 'M4 20h4L19 9l-4-4L4 16z M14 6l4 4' },
+{ key: 'learn', label: 'Learn', href: 'Tenses.dc.html', icon: 'M4 5a2 2 0 012-2h13v15H6a2 2 0 00-2 2z M4 5v15 M19 18v3H6' },
+{ key: 'progress', label: 'Progress', href: 'Progress.dc.html', badge, icon: 'M4 20V11 M10 20V5 M16 20v-6 M3 20h18' },
+{ key: 'settings', label: 'Settings', href: 'Settings.dc.html', icon: 'M4 7h9 M17 7h3 M4 17h3 M11 17h9 M15 5v4 M9 15v4' }
+];
+return {
+items: items.map((i) => ({
+...i,
+cur: i.key === current ? 'page' : 'false',
+hasBadge: !!i.badge,
+badgeLabel: (i.badge || 0) + ' new'
+}))
+};
+}
+}
+</script>
+</body>
+</html>

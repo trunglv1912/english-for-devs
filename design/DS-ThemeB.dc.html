@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Theme option B — Navy and Sky</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1F5AE6}a:hover{color:#15173D}
+</style>
+</helmet>
+<div style="width: 1280px; height: 1560px; box-sizing: border-box; padding: 56px 64px; background: #F5F7FC; color: #15173D; font-family: 'Inter', -apple-system, 'SF Pro Display', system-ui, sans-serif; font-size: 15px; line-height: 1.5; display: flex; flex-direction: column; gap: 28px">
+
+<header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; border-bottom: 1px solid #DDE3F0; padding-bottom: 20px">
+<div>
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #5B6380">Design system v0.1 · Theme option B</p>
+<h1 style="margin: 6px 0 0; font-size: 36px; font-weight: 700; letter-spacing: -0.02em">Navy &amp; Sky — brighter, friendlier</h1>
+</div>
+<p style="margin: 0; max-width: 500px; color: #3A4060">Same layouts and components as option A; only tokens change. Deep navy ink, a confident blue for actions, violet for highlights, sky blue for progress, pill buttons, softer 16 px cards.</p>
+</header>
+
+<div style="display: grid; grid-template-columns: 420px minmax(0, 1fr); gap: 28px; align-items: start">
+
+<section style="display: flex; flex-direction: column; gap: 16px">
+<div style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 17px; font-weight: 600">Tokens</h2>
+<sc-for list="{{tokens}}" as="t" hint-placeholder-count="12">
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="{{t.swatch}}"></span>
+<span style="flex: 1; min-width: 0">
+<span style="display: block; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600">{{t.token}} · {{t.hex}}</span>
+<span style="display: block; font-size: 12px; color: #5B6380">{{t.use}}</span>
+</span>
+</div>
+</sc-for>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: #3A4060">
+<h2 style="margin: 0; font-size: 17px; font-weight: 600; color: #15173D">What changes vs option A</h2>
+<span>Teal → blue for actions; orange stays for attention, green now means fixed/correct.</span>
+<span>Buttons and chips become pills; cards 12 → 16 px radius.</span>
+<span>Headings 600 weight (lighter, closer to SF Pro feel).</span>
+<span>Contrast: every text/background pair here is ≥ 4.5:1; sky blue is decoration only, never text or button fill.</span>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 20px">
+<div style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 8px 24px rgba(21, 23, 61, .06)">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 12px">
+<div>
+<p style="margin: 0; font-size: 13px; color: #5B6380">Sat, Oct 31 · 5 sessions this week</p>
+<h2 style="margin: 4px 0 0; font-size: 28px; font-weight: 600; letter-spacing: -0.01em">Good evening, Minh</h2>
+</div>
+<div role="radiogroup" aria-label="Session length" style="display: inline-flex; padding: 4px; border-radius: 999px; background: #EEF1F8; gap: 4px">
+<button type="button" role="radio" aria-checked="true" style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 0; background: #FFFFFF; color: #15173D; font: 600 14px Inter, sans-serif; box-shadow: 0 1px 3px rgba(21,23,61,.12)">10 min</button>
+<button type="button" role="radio" aria-checked="false" style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: #5B6380; font: 400 14px Inter, sans-serif">20 min</button>
+</div>
+</div>
+<div style="height: 8px; border-radius: 999px; background: #EEF1F8; overflow: hidden" aria-hidden="true"><div style="width: 33%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #3BA9F5, #1F5AE6)"></div></div>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+<li style="display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 14px; background: #F5F7FC"><span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 999px; background: #0B7A3B; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 14px">✓</span><span style="flex: 1"><span style="display: block; font-weight: 600">Warm-up · 6 phrases</span><span style="display: block; font-size: 13px; color: #5B6380">Done · 2 min</span></span></li>
+<li style="display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 14px; border: 2px solid #1F5AE6; background: #FFFFFF"><span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 999px; background: #E8EEFF; color: #1F5AE6; display: flex; align-items: center; justify-content: center; font-weight: 700">2</span><span style="flex: 1"><span style="display: block; font-weight: 600">Tense path · Present Perfect</span><span style="display: block; font-size: 13px; color: #5B6380">Unit 3 · step 2 of 4 · 4 min</span></span></li>
+<li style="display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 14px; background: #F5F7FC"><span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 999px; background: #E8EEFF; color: #1F5AE6; display: flex; align-items: center; justify-content: center; font-weight: 700">3</span><span style="flex: 1"><span style="display: block; font-weight: 600">Review today's messages</span><span style="display: block; font-size: 13px; color: #5B6380">Paste 2–3 messages · 4 min</span></span></li>
+</ol>
+<a href="#" style="display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 999px; background: #1F5AE6; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 16px">Continue session</a>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+<div style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<span style="padding: 4px 10px; border-radius: 999px; background: #FFF1E8; color: #B4410A; font-size: 12px; font-weight: 600">Tone fit · too casual for a client</span>
+<span style="padding: 4px 10px; border-radius: 999px; background: #F1ECFF; color: #5A36E0; font-size: 12px; font-weight: 600">Tense · 1</span>
+</div>
+<p style="margin: 0; font-size: 14px; color: #3A4060">“we already deploy the fix … yesterday”</p>
+<p style="margin: 0; font-size: 14px">Có “yesterday” → Past Simple.</p>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Your rewrite
+<input type="text" value="we deployed the fix yesterday" style="min-height: 44px; padding: 0 14px; border-radius: 12px; border: 2px solid #1F5AE6; font: 400 15px Inter, sans-serif; color: #15173D">
+</label>
+<div style="display: flex; gap: 8px">
+<button type="button" style="min-height: 40px; padding: 0 18px; border-radius: 999px; border: 0; background: #1F5AE6; color: #FFFFFF; font: 600 14px Inter, sans-serif">Check</button>
+<button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #DDE3F0; background: #FFFFFF; color: #15173D; font: 400 14px Inter, sans-serif">Disagree</button>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="background: #E9F8EF; border-radius: 16px; padding: 16px 18px; color: #0B5A2C">
+<p style="margin: 0; font-weight: 600; color: #0B7A3B">✓ Fixed</p>
+<p style="margin: 4px 0 0; font-size: 14px">Client-safe: “we deployed the fix for [PROJECT] yesterday”</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; font-size: 13px; color: #5B6380">Phrases</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<span style="padding: 8px 14px; border-radius: 999px; background: #1F5AE6; color: #FFFFFF; font-size: 13px; font-weight: 600">All due · 6</span>
+<span style="padding: 8px 14px; border-radius: 999px; background: #EEF1F8; color: #15173D; font-size: 13px">Small talk</span>
+<span style="padding: 8px 14px; border-radius: 999px; background: #EEF1F8; color: #15173D; font-size: 13px">Saying no</span>
+</div>
+</div>
+<div style="background: #15173D; border-radius: 16px; padding: 16px 18px; color: #FFFFFF; display: flex; flex-direction: column; gap: 4px">
+<p style="margin: 0; font-size: 13px; color: #C9CFF0">This week</p>
+<p style="margin: 0; font-size: 20px; font-weight: 600">Recurring errors 7 <span style="font-size: 14px; color: #7FD0FF">↓ 3</span></p>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1560}}'>
+class Component extends DCLogic {
+renderVals() {
+const sw = (hex) => 'flex: 0 0 40px; height: 40px; border-radius: 10px; border: 1px solid rgba(21,23,61,.08); background: ' + hex;
+const t = (token, hex, use) => ({ token, hex, use, swatch: sw(hex) });
+return {
+tokens: [
+t('ink', '#15173D', 'text, dark cards'),
+t('ink.secondary', '#3A4060', 'supporting text'),
+t('ink.muted', '#5B6380', 'metadata (5.8:1)'),
+t('bg.canvas', '#F5F7FC', 'page'),
+t('bg.muted', '#EEF1F8', 'chips, tracks'),
+t('border', '#DDE3F0', 'cards, inputs'),
+t('primary', '#1F5AE6', 'actions, focus (5.7:1)'),
+t('primary.subtle', '#E8EEFF', 'step numbers'),
+t('sky', '#3BA9F5', 'progress, decoration only'),
+t('violet', '#5A36E0', 'tense tags, highlights'),
+t('success', '#0B7A3B', 'fixed, correct (5.4:1)'),
+t('attention', '#B4410A', 'tone warnings (5.6:1)')
+]
+};
+}
+}
+</script>
+</body>
+</html>

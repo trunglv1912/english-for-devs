@@ -1,0 +1,1253 @@
+[
+  {
+    "id": "A1-T-01-P01",
+    "unit_id": "A1-T-01",
+    "level": "A1",
+    "status": "draft",
+    "version": 1,
+    "type": "choose",
+    "prompt": "Linh ___ our QA engineer.",
+    "options": [
+      "am",
+      "is",
+      "are"
+    ],
+    "answer": "is",
+    "explain_vi": "Linh = she → is.",
+    "accept": [],
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "A1-T-01-P02",
+    "unit_id": "A1-T-01",
+    "level": "A1",
+    "status": "draft",
+    "version": 1,
+    "type": "fill",
+    "prompt": "___ you free for a quick call?",
+    "answer": "Are",
+    "accept": [
+      "are"
+    ],
+    "explain_vi": "Câu hỏi với you → Are đứng đầu.",
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "A1-T-01-P03",
+    "unit_id": "A1-T-01",
+    "level": "A1",
+    "status": "draft",
+    "version": 1,
+    "type": "rewrite",
+    "prompt": "Make it a correct sentence.",
+    "source": "I backend developer on the payment team.",
+    "answer": "I'm a backend developer on the payment team.",
+    "accept": [
+      "I am a backend developer on the payment team."
+    ],
+    "explain_vi": "Cần I'm và mạo từ a.",
+    "grading": "ai_rubric"
+  },
+  {
+    "id": "A1-T-02-P01",
+    "unit_id": "A1-T-02",
+    "level": "A1",
+    "status": "draft",
+    "version": 1,
+    "type": "choose",
+    "prompt": "The tests ___ every night.",
+    "options": [
+      "run",
+      "runs",
+      "running"
+    ],
+    "answer": "run",
+    "explain_vi": "The tests là số nhiều → run.",
+    "accept": [],
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "A1-T-02-P02",
+    "unit_id": "A1-T-02",
+    "level": "A1",
+    "status": "draft",
+    "version": 1,
+    "type": "fill",
+    "prompt": "Linh ___ (check) the bug list every morning.",
+    "answer": "checks",
+    "accept": [],
+    "explain_vi": "Linh = she → checks.",
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "A1-T-02-P03",
+    "unit_id": "A1-T-02",
+    "level": "A1",
+    "status": "draft",
+    "version": 1,
+    "type": "rewrite",
+    "prompt": "Fix the sentence.",
+    "source": "He don't join the stand-up on Fridays.",
+    "answer": "He doesn't join the stand-up on Fridays.",
+    "accept": [
+      "He does not join the stand-up on Fridays.",
+      "He doesn't join the stand-up on Friday."
+    ],
+    "explain_vi": "He → doesn't, không dùng don't.",
+    "grading": "ai_rubric"
+  },
+  {
+    "id": "A1-T-03-P01",
+    "unit_id": "A1-T-03",
+    "level": "A1",
+    "status": "draft",
+    "version": 1,
+    "type": "choose",
+    "prompt": "Wait, I ___ the server now.",
+    "options": [
+      "restart",
+      "am restarting",
+      "restarts"
+    ],
+    "answer": "am restarting",
+    "explain_vi": "Việc đang làm lúc nói → am + V-ing.",
+    "accept": [],
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "A1-T-03-P02",
+    "unit_id": "A1-T-03",
+    "level": "A1",
+    "status": "draft",
+    "version": 1,
+    "type": "fill",
+    "prompt": "They ___ (deploy) the hotfix at the moment.",
+    "answer": "are deploying",
+    "accept": [],
+    "explain_vi": "They → are + deploying.",
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "A1-T-04-P01",
+    "unit_id": "A1-T-04",
+    "level": "A1",
+    "status": "draft",
+    "version": 1,
+    "type": "choose",
+    "prompt": "Sorry, I ___ in a meeting when you called.",
+    "options": [
+      "was",
+      "were",
+      "am"
+    ],
+    "answer": "was",
+    "explain_vi": "Việc đã qua (when you called), chủ ngữ I → was.",
+    "accept": [],
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "A1-T-04-P02",
+    "unit_id": "A1-T-04",
+    "level": "A1",
+    "status": "draft",
+    "version": 1,
+    "type": "fill",
+    "prompt": "The tests ___ (be) green yesterday.",
+    "answer": "were",
+    "accept": [],
+    "explain_vi": "Đã qua, The tests số nhiều → were.",
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "A1-T-05-P01",
+    "unit_id": "A1-T-05",
+    "level": "A1",
+    "status": "draft",
+    "version": 1,
+    "type": "choose",
+    "prompt": "___ you send me the link?",
+    "options": [
+      "Can",
+      "Do",
+      "Are"
+    ],
+    "answer": "Can",
+    "explain_vi": "Nhờ ai đó: Can you…?",
+    "accept": [],
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "A1-T-05-P02",
+    "unit_id": "A1-T-05",
+    "level": "A1",
+    "status": "draft",
+    "version": 1,
+    "type": "fill",
+    "prompt": "I ___ (can / not) open the file. Can you resend it?",
+    "answer": "can't",
+    "accept": [
+      "cannot",
+      "can not"
+    ],
+    "explain_vi": "Phủ định của can là can't.",
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "A1-PT-01-P01",
+    "unit_id": "A1-PT-01",
+    "level": "A1",
+    "status": "draft",
+    "version": 1,
+    "type": "fill",
+    "prompt": "I'm ___ engineer on the mobile team.",
+    "answer": "an",
+    "accept": [],
+    "explain_vi": "engineer bắt đầu bằng âm nguyên âm /e/ → an.",
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "A1-PT-01-P02",
+    "unit_id": "A1-PT-01",
+    "level": "A1",
+    "status": "draft",
+    "version": 1,
+    "type": "rewrite",
+    "prompt": "Make it natural.",
+    "source": "My position is tester in team payment.",
+    "answer": "I'm a tester on the payment team.",
+    "accept": [
+      "I am a tester on the payment team.",
+      "I'm a tester in the payment team."
+    ],
+    "explain_vi": "Dùng I'm a + role + on the … team.",
+    "grading": "ai_rubric"
+  },
+  {
+    "id": "A1-PT-02-P01",
+    "unit_id": "A1-PT-02",
+    "level": "A1",
+    "status": "draft",
+    "version": 1,
+    "type": "choose",
+    "prompt": "I work ___ the search feature.",
+    "options": [
+      "on",
+      "about",
+      "in"
+    ],
+    "answer": "on",
+    "explain_vi": "work on + phần việc.",
+    "accept": [],
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "A1-PT-03-P01",
+    "unit_id": "A1-PT-03",
+    "level": "A1",
+    "status": "draft",
+    "version": 1,
+    "type": "rewrite",
+    "prompt": "Make it polite.",
+    "source": "Check my PR.",
+    "answer": "Can you check my PR, please?",
+    "accept": [
+      "Can you please check my PR?"
+    ],
+    "explain_vi": "Biến mệnh lệnh thành câu nhờ.",
+    "audience": "teammate",
+    "grading": "ai_rubric"
+  },
+  {
+    "id": "A1-PT-04-P01",
+    "unit_id": "A1-PT-04",
+    "level": "A1",
+    "status": "draft",
+    "version": 1,
+    "type": "fill",
+    "prompt": "Thanks for ___ (fix) the test so fast!",
+    "answer": "fixing",
+    "accept": [],
+    "explain_vi": "Sau for dùng V-ing.",
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "A2-T-01-P01",
+    "unit_id": "A2-T-01",
+    "level": "A2",
+    "status": "draft",
+    "version": 1,
+    "type": "choose",
+    "prompt": "We ___ the release last Friday.",
+    "options": [
+      "ship",
+      "shipped",
+      "have shipped"
+    ],
+    "answer": "shipped",
+    "explain_vi": "last Friday là mốc đã qua → Past Simple.",
+    "accept": [],
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "A2-T-01-P02",
+    "unit_id": "A2-T-01",
+    "level": "A2",
+    "status": "draft",
+    "version": 1,
+    "type": "fill",
+    "prompt": "I ___ (write) the tests yesterday.",
+    "answer": "wrote",
+    "accept": [],
+    "explain_vi": "write → wrote.",
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "A2-T-01-P03",
+    "unit_id": "A2-T-01",
+    "level": "A2",
+    "status": "draft",
+    "version": 1,
+    "type": "rewrite",
+    "prompt": "Fix the tense.",
+    "source": "Yesterday I deploy the new version.",
+    "answer": "Yesterday I deployed the new version.",
+    "accept": [
+      "I deployed the new version yesterday."
+    ],
+    "explain_vi": "Mốc yesterday → deployed.",
+    "grading": "ai_rubric"
+  },
+  {
+    "id": "A2-T-02-P01",
+    "unit_id": "A2-T-02",
+    "level": "A2",
+    "status": "draft",
+    "version": 1,
+    "type": "choose",
+    "prompt": "I ___ the logs when you called.",
+    "options": [
+      "was checking",
+      "checked",
+      "am checking"
+    ],
+    "answer": "was checking",
+    "explain_vi": "Đang làm thì bị chen ngang → Past Continuous.",
+    "accept": [],
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "A2-T-02-P02",
+    "unit_id": "A2-T-02",
+    "level": "A2",
+    "status": "draft",
+    "version": 1,
+    "type": "fill",
+    "prompt": "They ___ (deploy) when the server went down.",
+    "answer": "were deploying",
+    "accept": [],
+    "explain_vi": "They → were + V-ing.",
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "A2-T-03-P01",
+    "unit_id": "A2-T-03",
+    "level": "A2",
+    "status": "draft",
+    "version": 1,
+    "type": "choose",
+    "prompt": "\"The test failed.\" — \"OK, I ___ look now.\"",
+    "options": [
+      "will",
+      "am going to",
+      "look"
+    ],
+    "answer": "will",
+    "explain_vi": "Quyết định ngay lúc nói → will.",
+    "accept": [],
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "A2-T-03-P02",
+    "unit_id": "A2-T-03",
+    "level": "A2",
+    "status": "draft",
+    "version": 1,
+    "type": "fill",
+    "prompt": "We ___ (release) version 2.1 next Monday. It's planned.",
+    "answer": "are going to release",
+    "accept": [
+      "'re going to release",
+      "are releasing",
+      "'re releasing"
+    ],
+    "explain_vi": "Kế hoạch đã định → going to (Present Continuous cũng được vì đã chốt lịch).",
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "A2-T-04-P01",
+    "unit_id": "A2-T-04",
+    "level": "A2",
+    "status": "draft",
+    "version": 1,
+    "type": "choose",
+    "prompt": "I ___ the doc. Take a look.",
+    "options": [
+      "have just updated",
+      "just update",
+      "updated yesterday"
+    ],
+    "answer": "have just updated",
+    "explain_vi": "Vừa xong, không có mốc → have just + V3.",
+    "accept": [],
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "A2-T-04-P02",
+    "unit_id": "A2-T-04",
+    "level": "A2",
+    "status": "draft",
+    "version": 1,
+    "type": "fill",
+    "prompt": "Has the client ___ (reply) yet?",
+    "answer": "replied",
+    "accept": [],
+    "explain_vi": "Has + V3.",
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "A2-T-04-P03",
+    "unit_id": "A2-T-04",
+    "level": "A2",
+    "status": "draft",
+    "version": 1,
+    "type": "rewrite",
+    "prompt": "Fix the tense.",
+    "source": "I have merged it last night.",
+    "answer": "I merged it last night.",
+    "accept": [],
+    "explain_vi": "last night là mốc đã qua → Past Simple.",
+    "grading": "ai_rubric"
+  },
+  {
+    "id": "A2-T-05-P01",
+    "unit_id": "A2-T-05",
+    "level": "A2",
+    "status": "draft",
+    "version": 1,
+    "type": "choose",
+    "prompt": "You ___ come to the retro. It's optional.",
+    "options": [
+      "don't have to",
+      "mustn't",
+      "have to"
+    ],
+    "answer": "don't have to",
+    "explain_vi": "Không bắt buộc → don't have to.",
+    "accept": [],
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "A2-PT-01-P01",
+    "unit_id": "A2-PT-01",
+    "level": "A2",
+    "status": "draft",
+    "version": 1,
+    "type": "fill",
+    "prompt": "I'm going ___ test it this afternoon.",
+    "answer": "to",
+    "accept": [],
+    "explain_vi": "going to + V.",
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "A2-PT-02-P01",
+    "unit_id": "A2-PT-02",
+    "level": "A2",
+    "status": "draft",
+    "version": 1,
+    "type": "rewrite",
+    "prompt": "Make it a quick status.",
+    "source": "I finish the PR now already.",
+    "answer": "I've just finished the PR.",
+    "accept": [
+      "I have just finished the PR."
+    ],
+    "explain_vi": "Dùng I've just + V3 cho việc vừa xong.",
+    "grading": "ai_rubric"
+  },
+  {
+    "id": "A2-PT-03-P01",
+    "unit_id": "A2-PT-03",
+    "level": "A2",
+    "status": "draft",
+    "version": 1,
+    "type": "rewrite",
+    "prompt": "Make it polite.",
+    "source": "Send me the API doc.",
+    "answer": "Could you send me the API doc, please?",
+    "accept": [
+      "Could you please send me the API doc?"
+    ],
+    "explain_vi": "Dùng Could you … please.",
+    "audience": "manager",
+    "grading": "ai_rubric"
+  },
+  {
+    "id": "A2-PT-04-P01",
+    "unit_id": "A2-PT-04",
+    "level": "A2",
+    "status": "draft",
+    "version": 1,
+    "type": "fill",
+    "prompt": "Sorry, ___ you mean the old login page?",
+    "answer": "do",
+    "accept": [],
+    "explain_vi": "Câu hỏi: do you mean…?",
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "A2-PT-05-P01",
+    "unit_id": "A2-PT-05",
+    "level": "A2",
+    "status": "draft",
+    "version": 1,
+    "type": "choose",
+    "prompt": "Let me ___ the logs.",
+    "options": [
+      "check",
+      "to check",
+      "checking"
+    ],
+    "answer": "check",
+    "explain_vi": "Let me + V nguyên mẫu.",
+    "accept": [],
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "B1-T-01-P01",
+    "unit_id": "B1-T-01",
+    "level": "B1",
+    "status": "draft",
+    "version": 1,
+    "type": "choose",
+    "prompt": "I ___ the hotfix at 8 this morning.",
+    "options": [
+      "deployed",
+      "have deployed",
+      "deploy"
+    ],
+    "answer": "deployed",
+    "explain_vi": "Có giờ cụ thể đã qua → Past Simple.",
+    "accept": [],
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "B1-T-01-P02",
+    "unit_id": "B1-T-01",
+    "level": "B1",
+    "status": "draft",
+    "version": 1,
+    "type": "choose",
+    "prompt": "Good news: I ___ the root cause.",
+    "options": [
+      "have found",
+      "find",
+      "was finding"
+    ],
+    "answer": "have found",
+    "explain_vi": "Kết quả quan trọng bây giờ, không mốc → Present Perfect.",
+    "accept": [],
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "B1-T-01-P03",
+    "unit_id": "B1-T-01",
+    "level": "B1",
+    "status": "draft",
+    "version": 1,
+    "type": "rewrite",
+    "prompt": "Fix the tense.",
+    "source": "I have finished the migration last Friday.",
+    "answer": "I finished the migration last Friday.",
+    "accept": [],
+    "explain_vi": "last Friday là mốc đã qua → Past Simple.",
+    "grading": "ai_rubric"
+  },
+  {
+    "id": "B1-T-02-P01",
+    "unit_id": "B1-T-02",
+    "level": "B1",
+    "status": "draft",
+    "version": 1,
+    "type": "choose",
+    "prompt": "We ___ for the API key since Tuesday.",
+    "options": [
+      "have been waiting",
+      "are waiting",
+      "waited"
+    ],
+    "answer": "have been waiting",
+    "explain_vi": "Bắt đầu từ Tuesday, vẫn đang chờ → Present Perfect Continuous.",
+    "accept": [],
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "B1-T-02-P02",
+    "unit_id": "B1-T-02",
+    "level": "B1",
+    "status": "draft",
+    "version": 1,
+    "type": "fill",
+    "prompt": "I've been debugging this ___ two hours.",
+    "answer": "for",
+    "accept": [],
+    "explain_vi": "Khoảng thời gian → for.",
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "B1-T-02-P03",
+    "unit_id": "B1-T-02",
+    "level": "B1",
+    "status": "draft",
+    "version": 1,
+    "type": "fill",
+    "prompt": "She's been on leave ___ last Friday.",
+    "answer": "since",
+    "accept": [],
+    "explain_vi": "Mốc bắt đầu → since.",
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "B1-T-03-P01",
+    "unit_id": "B1-T-03",
+    "level": "B1",
+    "status": "draft",
+    "version": 1,
+    "type": "choose",
+    "prompt": "The demo is in the calendar: we ___ it on Thursday.",
+    "options": [
+      "are presenting",
+      "presented",
+      "have presented"
+    ],
+    "answer": "are presenting",
+    "explain_vi": "Sắp xếp đã chốt → Present Continuous.",
+    "accept": [],
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "B1-T-03-P02",
+    "unit_id": "B1-T-03",
+    "level": "B1",
+    "status": "draft",
+    "version": 1,
+    "type": "rewrite",
+    "prompt": "Make it a clear promise to a client.",
+    "source": "Maybe we send the report Friday.",
+    "answer": "We'll send the report by Friday.",
+    "accept": [
+      "We will send the report by Friday.",
+      "We'll send you the report by Friday.",
+      "We will send you the report by Friday."
+    ],
+    "explain_vi": "Lời hứa → will; mốc → by Friday.",
+    "audience": "client",
+    "grading": "ai_rubric"
+  },
+  {
+    "id": "B1-T-04-P01",
+    "unit_id": "B1-T-04",
+    "level": "B1",
+    "status": "draft",
+    "version": 1,
+    "type": "choose",
+    "prompt": "The issue ___ in last night's release.",
+    "options": [
+      "was fixed",
+      "fixed",
+      "has fix"
+    ],
+    "answer": "was fixed",
+    "explain_vi": "Bị động quá khứ: was + V3.",
+    "accept": [],
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "B1-T-04-P02",
+    "unit_id": "B1-T-04",
+    "level": "B1",
+    "status": "draft",
+    "version": 1,
+    "type": "rewrite",
+    "prompt": "Rewrite in the passive, no blame.",
+    "source": "Minh deleted the config file by mistake.",
+    "answer": "The config file was deleted by mistake.",
+    "accept": [],
+    "explain_vi": "Bị động, bỏ tên người.",
+    "grading": "ai_rubric"
+  },
+  {
+    "id": "B1-T-05-P01",
+    "unit_id": "B1-T-05",
+    "level": "B1",
+    "status": "draft",
+    "version": 1,
+    "type": "choose",
+    "prompt": "If the client ___ today, we'll start tomorrow.",
+    "options": [
+      "approves",
+      "will approve",
+      "approved"
+    ],
+    "answer": "approves",
+    "explain_vi": "Mệnh đề If loại 1 dùng Present.",
+    "accept": [],
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "B1-T-05-P02",
+    "unit_id": "B1-T-05",
+    "level": "B1",
+    "status": "draft",
+    "version": 1,
+    "type": "fill",
+    "prompt": "If we ___ (have) a bigger team, we would ship faster.",
+    "answer": "had",
+    "accept": [],
+    "explain_vi": "Loại 2: If + Past.",
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "B1-T-06-P01",
+    "unit_id": "B1-T-06",
+    "level": "B1",
+    "status": "draft",
+    "version": 1,
+    "type": "fill",
+    "prompt": "We ___ (used to / use) Jenkins, but now we use GitHub Actions.",
+    "answer": "used to use",
+    "accept": [
+      "used"
+    ],
+    "explain_vi": "Trước đây, nay không còn → used to + V.",
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "B1-PT-01-P01",
+    "unit_id": "B1-PT-01",
+    "level": "B1",
+    "status": "draft",
+    "version": 1,
+    "type": "rewrite",
+    "prompt": "Make it client-safe.",
+    "source": "you can check the fix at the link",
+    "answer": "Could you please check the fix using the link below?",
+    "accept": [
+      "Could you please verify the fix using the link below?",
+      "Could you please check the fix here: [link]?"
+    ],
+    "explain_vi": "Dùng Could you please…?",
+    "audience": "client",
+    "grading": "ai_rubric"
+  },
+  {
+    "id": "B1-PT-01-P02",
+    "unit_id": "B1-PT-01",
+    "level": "B1",
+    "status": "draft",
+    "version": 1,
+    "type": "choose",
+    "prompt": "Could you please ___ the test credentials by Wednesday?",
+    "options": [
+      "share",
+      "to share",
+      "sharing"
+    ],
+    "answer": "share",
+    "explain_vi": "Sau Could you please dùng V nguyên mẫu.",
+    "accept": [],
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "B1-PT-02-P01",
+    "unit_id": "B1-PT-02",
+    "level": "B1",
+    "status": "draft",
+    "version": 1,
+    "type": "rewrite",
+    "prompt": "Make it natural.",
+    "source": "I am investigate this from yesterday.",
+    "answer": "I've been investigating this since yesterday.",
+    "accept": [
+      "I have been investigating this since yesterday."
+    ],
+    "explain_vi": "have been + V-ing + since.",
+    "grading": "ai_rubric"
+  },
+  {
+    "id": "B1-PT-03-P01",
+    "unit_id": "B1-PT-03",
+    "level": "B1",
+    "status": "draft",
+    "version": 1,
+    "type": "rewrite",
+    "prompt": "Make it client-safe.",
+    "source": "Sorry for late reply.",
+    "answer": "Apologies for the delayed response.",
+    "accept": [
+      "Apologies for the late reply."
+    ],
+    "explain_vi": "Với client: Apologies for + the + noun.",
+    "audience": "client",
+    "grading": "ai_rubric"
+  },
+  {
+    "id": "B1-PT-03-P02",
+    "unit_id": "B1-PT-03",
+    "level": "B1",
+    "status": "draft",
+    "version": 1,
+    "type": "fill",
+    "prompt": "Sorry for ___ (miss) the stand-up.",
+    "answer": "missing",
+    "accept": [],
+    "explain_vi": "Sau for dùng V-ing.",
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "B1-PT-04-P01",
+    "unit_id": "B1-PT-04",
+    "level": "B1",
+    "status": "draft",
+    "version": 1,
+    "type": "rewrite",
+    "prompt": "Make it a clear update.",
+    "source": "about login bug, fix done, deploy later after QA",
+    "answer": "Quick update on the login bug: the fix is done, and I'll deploy it after QA.",
+    "accept": [],
+    "explain_vi": "Mở đầu Quick update on…, nêu trạng thái và bước tiếp.",
+    "grading": "ai_rubric"
+  },
+  {
+    "id": "B1-PT-05-P01",
+    "unit_id": "B1-PT-05",
+    "level": "B1",
+    "status": "draft",
+    "version": 1,
+    "type": "fill",
+    "prompt": "I'm not ___ whether the API supports pagination.",
+    "answer": "sure",
+    "accept": [],
+    "explain_vi": "I'm not sure whether …",
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "B1-PT-06-P01",
+    "unit_id": "B1-PT-06",
+    "level": "B1",
+    "status": "draft",
+    "version": 1,
+    "type": "rewrite",
+    "prompt": "Make it a careful finding.",
+    "source": "Cache is wrong 100%.",
+    "answer": "It looks like the cache is the problem.",
+    "accept": [],
+    "explain_vi": "Dùng It looks like để thận trọng.",
+    "grading": "ai_rubric"
+  },
+  {
+    "id": "B2-T-01-P01",
+    "unit_id": "B2-T-01",
+    "level": "B2",
+    "status": "draft",
+    "version": 1,
+    "type": "choose",
+    "prompt": "By the time QA started, we ___ the fix.",
+    "options": [
+      "had deployed",
+      "have deployed",
+      "deploy"
+    ],
+    "answer": "had deployed",
+    "explain_vi": "Việc xong trước một mốc quá khứ → Past Perfect.",
+    "accept": [],
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "B2-T-01-P02",
+    "unit_id": "B2-T-01",
+    "level": "B2",
+    "status": "draft",
+    "version": 1,
+    "type": "rewrite",
+    "prompt": "Make the order clear.",
+    "source": "The alert fired. Before that the disk filled up.",
+    "answer": "The alert fired because the disk had filled up.",
+    "accept": [
+      "The disk had filled up before the alert fired."
+    ],
+    "explain_vi": "Dùng had + V3 cho việc xảy ra trước.",
+    "grading": "ai_rubric"
+  },
+  {
+    "id": "B2-T-02-P01",
+    "unit_id": "B2-T-02",
+    "level": "B2",
+    "status": "draft",
+    "version": 1,
+    "type": "choose",
+    "prompt": "By the end of the sprint, we ___ the new dashboard.",
+    "options": [
+      "will have shipped",
+      "will ship now",
+      "ship"
+    ],
+    "answer": "will have shipped",
+    "explain_vi": "Xong trước mốc → Future Perfect.",
+    "accept": [],
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "B2-T-02-P02",
+    "unit_id": "B2-T-02",
+    "level": "B2",
+    "status": "draft",
+    "version": 1,
+    "type": "fill",
+    "prompt": "Don't call at 3 — I ___ (present) the demo.",
+    "answer": "will be presenting",
+    "accept": [
+      "'ll be presenting",
+      "am presenting"
+    ],
+    "explain_vi": "Đang diễn ra lúc 3 giờ → will be + V-ing.",
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "B2-T-03-P01",
+    "unit_id": "B2-T-03",
+    "level": "B2",
+    "status": "draft",
+    "version": 1,
+    "type": "choose",
+    "prompt": "Your access ___ by the end of today.",
+    "options": [
+      "will be restored",
+      "will restore",
+      "is restore"
+    ],
+    "answer": "will be restored",
+    "explain_vi": "Bị động tương lai.",
+    "accept": [],
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "B2-T-03-P02",
+    "unit_id": "B2-T-03",
+    "level": "B2",
+    "status": "draft",
+    "version": 1,
+    "type": "rewrite",
+    "prompt": "Make it neutral for a client.",
+    "source": "We are fixing your issue now.",
+    "answer": "Your issue is currently being worked on.",
+    "accept": [
+      "Your issue is being fixed.",
+      "Your issue is currently being fixed."
+    ],
+    "explain_vi": "Bị động tiếp diễn: is being + V3.",
+    "audience": "client",
+    "grading": "ai_rubric"
+  },
+  {
+    "id": "B2-T-04-P01",
+    "unit_id": "B2-T-04",
+    "level": "B2",
+    "status": "draft",
+    "version": 1,
+    "type": "rewrite",
+    "prompt": "Report it.",
+    "source": "Sarah: \"Can you add SSO?\"",
+    "answer": "Sarah asked if we could add SSO.",
+    "accept": [
+      "Sarah asked whether we could add SSO.",
+      "Sarah asked if we can add SSO."
+    ],
+    "explain_vi": "asked if + lùi thì can → could.",
+    "grading": "ai_rubric"
+  },
+  {
+    "id": "B2-T-04-P02",
+    "unit_id": "B2-T-04",
+    "level": "B2",
+    "status": "draft",
+    "version": 1,
+    "type": "fill",
+    "prompt": "The PM said the release ___ (be) delayed.",
+    "answer": "would be",
+    "accept": [
+      "will be",
+      "was going to be"
+    ],
+    "explain_vi": "will → would khi tường thuật (không lùi nếu vẫn còn đúng).",
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "B2-T-05-P01",
+    "unit_id": "B2-T-05",
+    "level": "B2",
+    "status": "draft",
+    "version": 1,
+    "type": "choose",
+    "prompt": "If we ___ the load test, we would have seen the bottleneck.",
+    "options": [
+      "had run",
+      "ran",
+      "have run"
+    ],
+    "answer": "had run",
+    "explain_vi": "Loại 3: If + had + V3.",
+    "accept": [],
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "B2-T-06-P01",
+    "unit_id": "B2-T-06",
+    "level": "B2",
+    "status": "draft",
+    "version": 1,
+    "type": "fill",
+    "prompt": "The job ___ (must / fail) during the night — there's no output.",
+    "answer": "must have failed",
+    "accept": [],
+    "explain_vi": "Suy đoán chắc chắn về quá khứ.",
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "B2-PT-01-P01",
+    "unit_id": "B2-PT-01",
+    "level": "B2",
+    "status": "draft",
+    "version": 1,
+    "type": "rewrite",
+    "prompt": "Make it a clear trade-off.",
+    "source": "Add feature = late one week.",
+    "answer": "If we add this feature, we'll need one more week.",
+    "accept": [
+      "If we add this feature, we will need one more week.",
+      "If we add this feature, we'll need an extra week."
+    ],
+    "explain_vi": "If + present, will + verb.",
+    "audience": "client",
+    "grading": "ai_rubric"
+  },
+  {
+    "id": "B2-PT-02-P01",
+    "unit_id": "B2-PT-02",
+    "level": "B2",
+    "status": "draft",
+    "version": 1,
+    "type": "fill",
+    "prompt": "It might be worth ___ (add) a unit test for this.",
+    "answer": "adding",
+    "accept": [],
+    "explain_vi": "worth + V-ing.",
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "B2-PT-03-P01",
+    "unit_id": "B2-PT-03",
+    "level": "B2",
+    "status": "draft",
+    "version": 1,
+    "type": "rewrite",
+    "prompt": "Make it very polite.",
+    "source": "Change the meeting to Thursday.",
+    "answer": "Would it be possible to move the meeting to Thursday?",
+    "accept": [],
+    "explain_vi": "Would it be possible to + V.",
+    "audience": "client",
+    "grading": "ai_rubric"
+  },
+  {
+    "id": "B2-PT-04-P01",
+    "unit_id": "B2-PT-04",
+    "level": "B2",
+    "status": "draft",
+    "version": 1,
+    "type": "fill",
+    "prompt": "I'd suggest ___ (move) the demo to next week.",
+    "answer": "moving",
+    "accept": [],
+    "explain_vi": "suggest + V-ing.",
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "B2-PT-05-P01",
+    "unit_id": "B2-PT-05",
+    "level": "B2",
+    "status": "draft",
+    "version": 1,
+    "type": "rewrite",
+    "prompt": "Make it client-safe.",
+    "source": "Can't do it this sprint.",
+    "answer": "Unfortunately, we won't be able to fit this into the current sprint, but we can plan it for the next one.",
+    "accept": [
+      "Unfortunately, we won't be able to include this in the current sprint, but we can plan it for the next one."
+    ],
+    "explain_vi": "Từ chối lịch sự + phương án thay thế.",
+    "audience": "client",
+    "grading": "ai_rubric"
+  },
+  {
+    "id": "B2-PT-06-P01",
+    "unit_id": "B2-PT-06",
+    "level": "B2",
+    "status": "draft",
+    "version": 1,
+    "type": "fill",
+    "prompt": "The main reason is ___ the requirements changed.",
+    "answer": "that",
+    "accept": [],
+    "explain_vi": "The main reason is that…",
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "C1-T-01-P01",
+    "unit_id": "C1-T-01",
+    "level": "C1",
+    "status": "draft",
+    "version": 1,
+    "type": "rewrite",
+    "prompt": "Rewrite as a blameless postmortem line.",
+    "source": "Minh changed config, then database died at 2am.",
+    "answer": "At 02:10 the database ran out of connections; a config change earlier that day had lowered the limit.",
+    "accept": [],
+    "explain_vi": "Dùng Past Simple + Past Perfect, không nêu tên người.",
+    "grading": "ai_rubric"
+  },
+  {
+    "id": "C1-T-02-P01",
+    "unit_id": "C1-T-02",
+    "level": "C1",
+    "status": "draft",
+    "version": 1,
+    "type": "choose",
+    "prompt": "If we ___ the API earlier, we wouldn't be blocked now.",
+    "options": [
+      "had versioned",
+      "versioned",
+      "have versioned"
+    ],
+    "answer": "had versioned",
+    "explain_vi": "Quá khứ → hiện tại: If + had + V3, would + V.",
+    "accept": [],
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "B2-T-07-P01",
+    "unit_id": "B2-T-07",
+    "level": "B2",
+    "status": "draft",
+    "version": 1,
+    "type": "rewrite",
+    "prompt": "Make it diplomatic.",
+    "source": "We want feedback Friday.",
+    "answer": "We were hoping to get your feedback by Friday.",
+    "accept": [
+      "We were hoping to receive your feedback by Friday."
+    ],
+    "explain_vi": "Tense distancing làm câu mềm hơn.",
+    "audience": "client",
+    "grading": "ai_rubric"
+  },
+  {
+    "id": "C1-T-03-P01",
+    "unit_id": "C1-T-03",
+    "level": "C1",
+    "status": "draft",
+    "version": 1,
+    "type": "rewrite",
+    "prompt": "Use inversion.",
+    "source": "Customer data was never exposed at any point.",
+    "answer": "At no point was customer data exposed.",
+    "accept": [
+      "At no time was customer data exposed."
+    ],
+    "explain_vi": "At no point + was + subject.",
+    "grading": "ai_rubric"
+  },
+  {
+    "id": "C1-PT-01-P01",
+    "unit_id": "C1-PT-01",
+    "level": "C1",
+    "status": "draft",
+    "version": 1,
+    "type": "fill",
+    "prompt": "It ___ that the issue only affects Android 12.",
+    "answer": "appears",
+    "accept": [
+      "seems"
+    ],
+    "explain_vi": "It appears that … (rào đón trang trọng).",
+    "grading": "exact_normalised"
+  },
+  {
+    "id": "C1-PT-02-P01",
+    "unit_id": "C1-PT-02",
+    "level": "C1",
+    "status": "draft",
+    "version": 1,
+    "type": "rewrite",
+    "prompt": "Add emphasis.",
+    "source": "We need a clear owner.",
+    "answer": "What we need is a clear owner.",
+    "accept": [],
+    "explain_vi": "Câu chẻ What + S + V + is …",
+    "grading": "ai_rubric"
+  },
+  {
+    "id": "C1-PT-03-P01",
+    "unit_id": "C1-PT-03",
+    "level": "C1",
+    "status": "draft",
+    "version": 1,
+    "type": "rewrite",
+    "prompt": "Make it respectful.",
+    "source": "No, this plan is bad for performance.",
+    "answer": "I take your point, but I'm concerned about the performance impact.",
+    "accept": [],
+    "explain_vi": "Ghi nhận trước, nêu lo ngại sau.",
+    "audience": "manager",
+    "grading": "ai_rubric"
+  },
+  {
+    "id": "C1-PT-04-P01",
+    "unit_id": "C1-PT-04",
+    "level": "C1",
+    "status": "draft",
+    "version": 1,
+    "type": "rewrite",
+    "prompt": "Use the formal form.",
+    "source": "If we had known the limit, we would have batched requests.",
+    "answer": "Had we known about the limit, we would have batched the requests.",
+    "accept": [
+      "Had we known the limit, we would have batched the requests."
+    ],
+    "explain_vi": "Đảo ngữ: Had + S + V3.",
+    "grading": "ai_rubric"
+  },
+  {
+    "id": "B2-PT-07-P01",
+    "unit_id": "B2-PT-07",
+    "level": "B2",
+    "status": "draft",
+    "version": 1,
+    "type": "fill",
+    "prompt": "To ___, we've agreed to freeze the scope on Friday.",
+    "answer": "recap",
+    "accept": [],
+    "explain_vi": "To recap, …",
+    "grading": "exact_normalised"
+  }
+]

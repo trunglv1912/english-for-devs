@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Feedback</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F5F7FC}
+a{color:#1F5AE6}a:hover{color:#1A47B8}
+:focus-visible{outline:2px solid #1F5AE6;outline-offset:2px}
+.nav{padding:28px 16px;border-right:1px solid #DDE3F0;display:flex;flex-direction:column;gap:20px}
+.brand{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:15px;padding:0 12px}
+.nav-links{display:flex;flex-direction:column;gap:2px}
+.nav-link{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 12px;border-radius:8px;text-decoration:none;color:#5B6380}
+.nav-link:hover{background:#EEF1F8;color:#15173D}
+.nav-link[aria-current="page"]{background:#E8EEFF;color:#1A47B8;font-weight:600}
+.badge{min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:#C2410C;color:#FFFFFF;font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.subnav{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid #DDE3F0}
+.subnav a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;text-decoration:none;color:#5B6380;border-bottom:2px solid transparent;white-space:nowrap;margin-bottom:-1px}
+.subnav a[aria-current="page"]{color:#15173D;font-weight:600;border-bottom-color:#1F5AE6}
+@media (max-width:760px){
+.nav{flex:1 1 100% !important;flex-direction:row;align-items:center;justify-content:space-between;min-height:56px;padding:8px 16px;border-right:0;border-bottom:1px solid #DDE3F0}
+.brand{padding:0}
+.nav-links{position:fixed;left:0;right:0;bottom:0;z-index:30;flex-direction:row;justify-content:space-around;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:#FFFFFF;border-top:1px solid #DDE3F0}
+.nav-link{position:relative;flex:1 1 0;justify-content:center;min-height:56px;padding:4px 2px;border-radius:12px;font-size:11px}
+.nav-link[aria-current="page"]{background:transparent;color:#1F5AE6}
+main{padding-bottom:104px !important}
+}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F5F7FC; color: #15173D; font-family: 'Inter', system-ui, sans-serif; font-size: 15px; line-height: 1.5">
+
+<nav class="nav" aria-label="Main" style="flex: 1 1 200px; background: #FFFFFF">
+<dc-import name="Brand" hint-size="140px,28px"></dc-import>
+<dc-import name="NavLinks" current="progress" hint-size="100%,184px"></dc-import>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: clamp(20px, 4vw, 48px)">
+<div style="max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+
+<dc-import name="SubNav" section="progress" current="feedback" hint-size="100%,45px"></dc-import>
+
+<h1 style="margin: 0; font-size: clamp(24px, 3vw, 30px); font-weight: 700; letter-spacing: -0.02em">Feedback inbox</h1>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+<section aria-label="Submissions" style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{items}}" as="it" hint-placeholder-count="4">
+<button type="button" aria-current="{{it.current}}" onClick="{{it.pick}}" style="{{it.style}}">
+<span style="display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%">
+<span style="{{it.srcStyle}}">{{it.src}}</span>
+<span style="font-size: 12px; color: #5B6380">{{it.when}}</span>
+</span>
+<span style="display: block; font-weight: 600; text-align: left">{{it.title}}</span>
+<span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #5B6380"><span aria-hidden="true" style="{{it.dot}}"></span>{{it.status}}</span>
+</button>
+</sc-for>
+</section>
+
+<article aria-labelledby="d-h" style="flex: 3 1 460px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: clamp(18px, 4vw, 28px); display: flex; flex-direction: column; gap: 18px">
+<header style="display: flex; flex-direction: column; gap: 4px">
+<h2 id="d-h" style="margin: 0; font-size: 20px; font-weight: 700">{{selTitle}}</h2>
+<p style="margin: 0; font-size: 13px; color: #5B6380">Reviewed by Lan Pham · Oct 31, 21:40 · includes 2 AI suggestions she checked</p>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<span style="padding: 4px 10px; border-radius: 999px; background: #E8EEFF; color: #1A47B8; font-size: 13px; font-weight: 600">Tense accuracy · Great</span>
+<span style="padding: 4px 10px; border-radius: 999px; background: #EEF1F8; color: #3A4060; font-size: 13px; font-weight: 600">Vocabulary · Good</span>
+<span style="padding: 4px 10px; border-radius: 999px; background: #EEF1F8; color: #3A4060; font-size: 13px; font-weight: 600">Clarity · Good</span>
+</div>
+
+<blockquote style="margin: 0; padding: 14px 16px; border-radius: 8px; background: #FFF7ED; color: #431407">
+<p style="margin: 0 0 4px; font-size: 12px; font-weight: 600; color: #9A3412">Note from Lan Pham</p>
+Present Perfect dùng rất tốt rồi em. Tuần tới tập nối câu bằng <em>so / because</em> cho tự nhiên hơn nhé.
+</blockquote>
+
+<section aria-labelledby="c-h" style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap">
+<h3 id="c-h" style="margin: 0; font-size: 16px; font-weight: 600">Comments</h3>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #5B6380">{{doneCount}} / 3 acknowledged</span>
+</div>
+<sc-for list="{{comments}}" as="c" hint-placeholder-count="3">
+<div style="border: 1px solid #DDE3F0; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<span style="{{c.srcStyle}}">{{c.src}}</span>
+<span style="font-size: 12px; color: #5B6380">{{c.tag}}</span>
+</div>
+<p style="margin: 0; font-size: 15px"><span style="color: #9A3412; text-decoration: line-through">{{c.from}}</span> → <strong style="color: #1A47B8">{{c.to}}</strong></p>
+<p style="margin: 0; font-size: 14px; color: #3A4060">{{c.why}}</p>
+<sc-if value="{{c.open}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" onClick="{{c.ok}}" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid {{accent}}; background: #FFFFFF; color: #1A47B8; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Got it</button>
+<button type="button" onClick="{{c.ask}}" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #C9D1E3; background: #FFFFFF; color: #15173D; font: inherit; font-size: 14px; cursor: pointer">Ask</button>
+</div>
+</sc-if>
+<sc-if value="{{c.asking}}" hint-placeholder-val="{{ false }}">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Reply to Lan Pham
+<textarea rows="2" placeholder="Cô ơi, sao không dùng Present Perfect ở đây ạ?" style="width: 100%; font: inherit; font-weight: 400; font-size: 14px; padding: 8px 12px; border-radius: 8px; border: 1px solid #C9D1E3; resize: vertical"></textarea>
+</label>
+<button type="button" onClick="{{c.ok}}" style="align-self: flex-start; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid {{accent}}; background: {{accent}}; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Send reply</button>
+</sc-if>
+<sc-if value="{{c.done}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 13px; color: #0B7A3B; font-weight: 600">✓ Acknowledged · added to your Practice queue</p>
+</sc-if>
+</div>
+</sc-for>
+</section>
+
+<p style="margin: 0; padding-top: 12px; border-top: 1px solid #EEF1F8; font-size: 14px; color: #5B6380">Confirmed fixes become practice in <a href="Tenses.dc.html">Learn</a> và vào sổ lỗi ở <a href="Progress.dc.html">Progress</a>; cụm từ được gợi ý sẽ thêm vào <a href="Phrases.dc.html">Phrases</a>.</p>
+</article>
+</div>
+
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#1F5AE6","options":["#1F5AE6","#1D4ED8","#C2410C","#15173D"]},"$preview":{"width":1280,"height":1100}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { sel: 0, ack: { 0: 'done' } }; }
+renderVals() {
+const accent = this.props.accent ?? '#1F5AE6';
+const s = this.state;
+const tag = (src) => 'padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; ' + (src === 'AI' ? 'background: #E8EEFF; color: #1A47B8' : 'background: #FFF7ED; color: #9A3412');
+const dot = (c) => 'width: 8px; height: 8px; border-radius: 999px; background: ' + c;
+const list = [
+{ src: 'Teacher', title: 'Journal · Fri, Oct 30', when: 'Oct 31', status: 'Reviewed · new', color: '#C2410C' },
+{ src: 'AI', title: 'Slack rewrite · PR #482', when: 'Oct 31', status: 'Checked · new', color: '#C2410C' },
+{ src: 'Teacher', title: 'Journal · Sat, Oct 31', when: 'Oct 31', status: 'Sent · waiting for review', color: '#9AA3BD' },
+{ src: 'AI', title: 'Journal · Thu, Oct 29', when: 'Oct 29', status: 'Checked', color: '#1F5AE6' }
+];
+const raw = [
+{ src: 'Teacher', tag: 'Vocabulary', from: 'the deploy failed and we had to roll back', to: 'the deployment failed, so we rolled it back', why: '“deployment” là danh từ chuẩn; dùng “so” để nối nguyên nhân – kết quả.' },
+{ src: 'AI', tag: 'Natural phrasing · agreed by teacher', from: 'it is a small blocker for QA', to: 'it’s blocking QA', why: 'Nói trực tiếp tác động lên team nghe tự nhiên hơn.' },
+{ src: 'Teacher', tag: 'Preposition', from: 'unit tests for the refund API', to: 'unit tests for the refund API', why: 'AI đề xuất “on” nhưng “for” đúng ở đây — giữ nguyên.' }
+];
+const ack = s.ack;
+const setAck = (i, v) => this.setState({ ack: { ...ack, [i]: v } });
+return {
+accent,
+selTitle: list[s.sel].title,
+doneCount: Object.values(ack).filter((v) => v === 'done').length,
+items: list.map((it, i) => {
+const on = s.sel === i;
+return {
+...it, current: on ? 'true' : 'false',
+pick: () => this.setState({ sel: i }),
+srcStyle: tag(it.src), dot: dot(it.color),
+style: 'display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; padding: 12px 14px; border-radius: 10px; font: inherit; color: #15173D; cursor: pointer; ' + (on ? 'background: #FFFFFF; border: 2px solid ' + accent : 'background: #FFFFFF; border: 1px solid #DDE3F0')
+};
+}),
+comments: raw.map((c, i) => ({
+...c, srcStyle: tag(c.src),
+open: !ack[i],
+asking: ack[i] === 'ask',
+done: ack[i] === 'done',
+ok: () => setAck(i, 'done'),
+ask: () => setAck(i, 'ask')
+}))
+};
+}
+}
+</script>
+</body>
+</html>

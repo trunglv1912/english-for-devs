@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Daily journal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F5F7FC}
+a{color:#1F5AE6}a:hover{color:#1A47B8}
+:focus-visible{outline:2px solid #1F5AE6;outline-offset:2px}
+.nav{padding:28px 16px;border-right:1px solid #DDE3F0;display:flex;flex-direction:column;gap:20px}
+.brand{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:15px;padding:0 12px}
+.nav-links{display:flex;flex-direction:column;gap:2px}
+.nav-link{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 12px;border-radius:8px;text-decoration:none;color:#5B6380}
+.nav-link:hover{background:#EEF1F8;color:#15173D}
+.nav-link[aria-current="page"]{background:#E8EEFF;color:#1A47B8;font-weight:600}
+.badge{min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:#C2410C;color:#FFFFFF;font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.subnav{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid #DDE3F0}
+.subnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;text-decoration:none;color:#5B6380;border-bottom:2px solid transparent;white-space:nowrap;margin-bottom:-1px}
+.subnav a[aria-current="page"]{color:#15173D;font-weight:600;border-bottom-color:#1F5AE6}
+@media (max-width:760px){
+.nav{flex:1 1 100% !important;flex-direction:row;align-items:center;justify-content:space-between;min-height:56px;padding:8px 16px;border-right:0;border-bottom:1px solid #DDE3F0}
+.brand{padding:0}
+.nav-links{position:fixed;left:0;right:0;bottom:0;z-index:30;flex-direction:row;justify-content:space-around;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:#FFFFFF;border-top:1px solid #DDE3F0}
+.nav-link{position:relative;flex:1 1 0;justify-content:center;min-height:56px;padding:4px 2px;border-radius:12px;font-size:11px}
+.nav-link[aria-current="page"]{background:transparent;color:#1F5AE6}
+main{padding-bottom:104px !important}
+}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F5F7FC; color: #15173D; font-family: 'Inter', system-ui, sans-serif; font-size: 15px; line-height: 1.5">
+
+<nav class="nav" aria-label="Main" style="flex: 1 1 200px; background: #FFFFFF">
+<dc-import name="Brand" hint-size="140px,28px"></dc-import>
+<dc-import name="NavLinks" current="write" hint-size="100%,184px"></dc-import>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: clamp(20px, 4vw, 48px)">
+<div style="max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px">
+
+<dc-import name="SubNav" section="write" current="journal" hint-size="100%,45px"></dc-import>
+
+<header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+<div style="display: flex; align-items: center; gap: 4px">
+<a href="#" aria-label="Previous day" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 8px; text-decoration: none; color: #3A4060; font-size: 18px">‹</a>
+<h1 style="margin: 0; font-size: clamp(20px, 2.6vw, 24px); font-weight: 700; letter-spacing: -0.01em">Sat, Oct 31</h1>
+<a href="#" aria-label="Next day" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 8px; text-decoration: none; color: #9AA3BD; font-size: 18px">›</a>
+</div>
+<span style="font-size: 13px; color: #5B6380">Draft · saved 2 min ago</span>
+</header>
+
+<section aria-label="Today's goal" style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+<div style="flex: 1 1 180px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; color: #5B6380"><strong style="color: #15173D; font-family: 'JetBrains Mono', monospace">96</strong> / 150 words</span>
+<div aria-hidden="true" style="height: 6px; border-radius: 999px; background: #EEF1F8; overflow: hidden"><div style="width: 64%; height: 100%; background: {{accent}}"></div></div>
+</div>
+<ul aria-label="Target phrases, 2 of 4 used" style="flex: 3 1 320px; list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{targets}}" as="w" hint-placeholder-count="5">
+<li style="{{w.style}}">{{w.mark}} {{w.word}}</li>
+</sc-for>
+</ul>
+</section>
+
+<sc-for list="{{sections}}" as="s" hint-placeholder-count="3">
+<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: clamp(16px, 3vw, 20px) clamp(16px, 3vw, 24px); display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 4px 12px; flex-wrap: wrap">
+<label for="{{s.id}}" style="font-size: 16px; font-weight: 600">{{s.label}}</label>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">{{s.hint}}</span>
+</div>
+<textarea id="{{s.id}}" rows="{{s.rows}}" placeholder="{{s.placeholder}}" defaultValue="{{s.text}}" style="width: 100%; font: inherit; padding: 12px 14px; border-radius: 8px; border: 1px solid #C9D1E3; resize: vertical"></textarea>
+</section>
+</sc-for>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; align-items: center; padding-top: 4px">
+<a href="SendTeacher.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px; border-radius: 999px; border: 1px solid #C9D1E3; background: #FFFFFF; color: #15173D; text-decoration: none; font-weight: 600">Send to teacher</a>
+<a href="Review.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 999px; background: {{accent}}; color: #FFFFFF; text-decoration: none; font-weight: 600">Check</a>
+</div>
+
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#1F5AE6","options":["#1F5AE6","#1D4ED8","#C2410C","#15173D"]},"$preview":{"width":1280,"height":1060}}'>
+class Component extends DCLogic {
+renderVals() {
+const accent = this.props.accent ?? '#1F5AE6';
+const list = [['follow up on', true], ['roll back', true], ['I’m wrapping up', false], ['ahead of schedule', false]];
+return {
+accent,
+targets: list.map(([word, used]) => ({
+word,
+mark: used ? '✓' : '○',
+style: 'padding: 4px 10px; border-radius: 999px; font-size: 13px; ' + (used ? 'background: #E8EEFF; color: #1A47B8; font-weight: 600' : 'background: #EEF1F8; color: #5B6380')
+})),
+sections: [
+{ id: 'j-done', label: 'What I did today', hint: 'Past Simple · Present Perfect', rows: 5, placeholder: 'Today I worked on… I’ve finished…',
+text: 'This morning I joined the sprint planning and we agreed on the scope for the payment feature. After that I fixed a bug in the checkout flow. I’ve already opened a PR, but it hasn’t been reviewed yet, so it is a small blocker for QA.' },
+{ id: 'j-events', label: 'What happened', hint: 'Past Simple · Past Continuous', rows: 3, placeholder: 'While I was…, …',
+text: 'While I was testing on staging, the deploy failed and we had to roll back.' },
+{ id: 'j-plan', label: 'Plan for tomorrow', hint: 'will · be going to', rows: 3, placeholder: 'Tomorrow I’m going to…',
+text: 'Tomorrow I’m going to follow up with Linh about the PR. I will also write unit tests for the refund API.' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

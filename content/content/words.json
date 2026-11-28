@@ -1,0 +1,1777 @@
+[
+  {
+    "id": "A1-W-T1-01",
+    "level": "A1",
+    "topic": "Team and roles",
+    "term": "developer",
+    "pos": "noun",
+    "meaning_vi": "lập trình viên",
+    "example": "Two developers joined our team.",
+    "collocations": [
+      "frontend developer",
+      "backend developer"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A1-W-T1-02",
+    "level": "A1",
+    "topic": "Team and roles",
+    "term": "tester",
+    "pos": "noun",
+    "meaning_vi": "người kiểm thử",
+    "example": "The tester found three bugs.",
+    "collocations": [
+      "QA tester"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A1-W-T1-03",
+    "level": "A1",
+    "topic": "Team and roles",
+    "term": "manager",
+    "pos": "noun",
+    "meaning_vi": "quản lý",
+    "example": "My manager approved the plan.",
+    "collocations": [
+      "project manager",
+      "engineering manager"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A1-W-T1-04",
+    "level": "A1",
+    "topic": "Team and roles",
+    "term": "team",
+    "pos": "noun",
+    "meaning_vi": "nhóm",
+    "example": "Our team has six people.",
+    "collocations": [
+      "join the team",
+      "team lead"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A1-W-T1-05",
+    "level": "A1",
+    "topic": "Team and roles",
+    "term": "meeting",
+    "pos": "noun",
+    "meaning_vi": "cuộc họp",
+    "example": "I have a meeting at 2.",
+    "collocations": [
+      "have a meeting",
+      "in a meeting"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A1-W-T1-06",
+    "level": "A1",
+    "topic": "Team and roles",
+    "term": "task",
+    "pos": "noun",
+    "meaning_vi": "việc, đầu việc",
+    "example": "I have two tasks today.",
+    "collocations": [
+      "finish a task",
+      "assign a task"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A1-W-T1-07",
+    "level": "A1",
+    "topic": "Team and roles",
+    "term": "colleague",
+    "pos": "noun",
+    "meaning_vi": "đồng nghiệp",
+    "example": "A colleague helped me.",
+    "collocations": [
+      "a colleague of mine"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A1-W-T1-08",
+    "level": "A1",
+    "topic": "Team and roles",
+    "term": "client",
+    "pos": "noun",
+    "meaning_vi": "khách hàng",
+    "example": "The client wants a demo.",
+    "collocations": [
+      "client meeting",
+      "client feedback"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A1-W-T2-01",
+    "level": "A1",
+    "topic": "Daily work",
+    "term": "start",
+    "pos": "verb",
+    "meaning_vi": "bắt đầu",
+    "example": "I start work at 9.",
+    "collocations": [
+      "start work",
+      "start a task"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A1-W-T2-02",
+    "level": "A1",
+    "topic": "Daily work",
+    "term": "finish",
+    "pos": "verb",
+    "meaning_vi": "hoàn thành, xong",
+    "example": "I finish at 6.",
+    "collocations": [
+      "finish a task",
+      "finish work"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A1-W-T2-03",
+    "level": "A1",
+    "topic": "Daily work",
+    "term": "check",
+    "pos": "verb",
+    "meaning_vi": "kiểm tra",
+    "example": "Can you check this?",
+    "collocations": [
+      "check a PR",
+      "check email"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A1-W-T2-04",
+    "level": "A1",
+    "topic": "Daily work",
+    "term": "send",
+    "pos": "verb",
+    "meaning_vi": "gửi",
+    "example": "I'll send the link.",
+    "collocations": [
+      "send an email",
+      "send a file"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A1-W-T2-05",
+    "level": "A1",
+    "topic": "Daily work",
+    "term": "fix",
+    "pos": "verb",
+    "meaning_vi": "sửa (lỗi)",
+    "example": "I fixed the bug.",
+    "collocations": [
+      "fix a bug",
+      "fix an issue"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A1-W-T2-06",
+    "level": "A1",
+    "topic": "Daily work",
+    "term": "test",
+    "pos": "verb",
+    "meaning_vi": "kiểm thử",
+    "example": "Please test the new build.",
+    "collocations": [
+      "test a feature",
+      "test on staging"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A1-W-T2-07",
+    "level": "A1",
+    "topic": "Daily work",
+    "term": "break",
+    "pos": "noun",
+    "meaning_vi": "giờ nghỉ",
+    "example": "Let's take a short break.",
+    "collocations": [
+      "take a break",
+      "lunch break"
+    ],
+    "register": "casual",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A1-W-T2-08",
+    "level": "A1",
+    "topic": "Daily work",
+    "term": "call",
+    "pos": "noun",
+    "meaning_vi": "cuộc gọi",
+    "example": "Do you have time for a call?",
+    "collocations": [
+      "quick call",
+      "join a call"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A2-W-T1-01",
+    "level": "A2",
+    "topic": "Bugs and testing",
+    "term": "bug",
+    "pos": "noun",
+    "meaning_vi": "lỗi phần mềm",
+    "example": "I found a bug in the login form.",
+    "collocations": [
+      "find a bug",
+      "fix a bug",
+      "report a bug"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A2-W-T1-02",
+    "level": "A2",
+    "topic": "Bugs and testing",
+    "term": "error message",
+    "pos": "noun",
+    "meaning_vi": "thông báo lỗi",
+    "example": "The error message says 'timeout'.",
+    "collocations": [
+      "show an error message"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A2-W-T1-03",
+    "level": "A2",
+    "topic": "Bugs and testing",
+    "term": "crash",
+    "pos": "verb",
+    "meaning_vi": "bị sập, văng app",
+    "example": "The app crashes on startup.",
+    "collocations": [
+      "the app crashes"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A2-W-T1-04",
+    "level": "A2",
+    "topic": "Bugs and testing",
+    "term": "steps to reproduce",
+    "pos": "noun",
+    "meaning_vi": "các bước tái hiện lỗi",
+    "example": "Please add steps to reproduce.",
+    "collocations": [
+      "add steps to reproduce"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A2-W-T1-05",
+    "level": "A2",
+    "topic": "Bugs and testing",
+    "term": "screenshot",
+    "pos": "noun",
+    "meaning_vi": "ảnh chụp màn hình",
+    "example": "Can you attach a screenshot?",
+    "collocations": [
+      "take a screenshot",
+      "attach a screenshot"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A2-W-T1-06",
+    "level": "A2",
+    "topic": "Bugs and testing",
+    "term": "expected result",
+    "pos": "noun",
+    "meaning_vi": "kết quả mong đợi",
+    "example": "Expected result: the page loads.",
+    "collocations": [
+      "expected vs actual"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A2-W-T1-07",
+    "level": "A2",
+    "topic": "Bugs and testing",
+    "term": "actual result",
+    "pos": "noun",
+    "meaning_vi": "kết quả thực tế",
+    "example": "Actual result: a blank page.",
+    "collocations": [
+      "expected vs actual"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A2-W-T1-08",
+    "level": "A2",
+    "topic": "Bugs and testing",
+    "term": "test case",
+    "pos": "noun",
+    "meaning_vi": "trường hợp kiểm thử",
+    "example": "I added two test cases.",
+    "collocations": [
+      "write a test case"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A2-W-T2-01",
+    "level": "A2",
+    "topic": "Meetings",
+    "term": "agenda",
+    "pos": "noun",
+    "meaning_vi": "chương trình họp",
+    "example": "I'll share the agenda.",
+    "collocations": [
+      "share the agenda",
+      "on the agenda"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A2-W-T2-02",
+    "level": "A2",
+    "topic": "Meetings",
+    "term": "stand-up",
+    "pos": "noun",
+    "meaning_vi": "họp nhanh hằng ngày",
+    "example": "See you at stand-up.",
+    "collocations": [
+      "daily stand-up"
+    ],
+    "register": "casual",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A2-W-T2-03",
+    "level": "A2",
+    "topic": "Meetings",
+    "term": "schedule",
+    "pos": "verb",
+    "meaning_vi": "lên lịch",
+    "example": "Let's schedule a call.",
+    "collocations": [
+      "schedule a meeting"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A2-W-T2-04",
+    "level": "A2",
+    "topic": "Meetings",
+    "term": "invite",
+    "pos": "noun",
+    "meaning_vi": "lời mời (lịch)",
+    "example": "I sent you an invite.",
+    "collocations": [
+      "send an invite",
+      "calendar invite"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A2-W-T2-05",
+    "level": "A2",
+    "topic": "Meetings",
+    "term": "join",
+    "pos": "verb",
+    "meaning_vi": "tham gia",
+    "example": "I'll join in five minutes.",
+    "collocations": [
+      "join a call",
+      "join late"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A2-W-T2-06",
+    "level": "A2",
+    "topic": "Meetings",
+    "term": "notes",
+    "pos": "noun",
+    "meaning_vi": "ghi chú cuộc họp",
+    "example": "Who's taking notes?",
+    "collocations": [
+      "take notes",
+      "meeting notes"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A2-W-T2-07",
+    "level": "A2",
+    "topic": "Meetings",
+    "term": "decide",
+    "pos": "verb",
+    "meaning_vi": "quyết định",
+    "example": "We decided to wait.",
+    "collocations": [
+      "decide on",
+      "decide to"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "A2-W-T2-08",
+    "level": "A2",
+    "topic": "Meetings",
+    "term": "follow up",
+    "pos": "verb",
+    "meaning_vi": "liên hệ lại, trao đổi tiếp (sau họp/email) để cập nhật hoặc nhắc",
+    "example": "I'll follow up by email.",
+    "collocations": [
+      "follow up on",
+      "follow up with"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-W-T1-01",
+    "level": "B1",
+    "topic": "Testing and bugs",
+    "term": "flaky",
+    "pos": "adjective",
+    "meaning_vi": "lúc pass lúc fail, không ổn định",
+    "example": "The login test is flaky; we're looking into it.",
+    "collocations": [
+      "flaky test"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-W-T1-02",
+    "level": "B1",
+    "topic": "Testing and bugs",
+    "term": "reproduce",
+    "pos": "verb",
+    "meaning_vi": "tái hiện (lỗi)",
+    "example": "I can't reproduce it on my machine.",
+    "collocations": [
+      "reproduce a bug",
+      "can't reproduce"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-W-T1-03",
+    "level": "B1",
+    "topic": "Testing and bugs",
+    "term": "regression",
+    "pos": "noun",
+    "meaning_vi": "lỗi hồi quy: chức năng đang chạy tốt bị hỏng sau một thay đổi mới",
+    "example": "This looks like a regression from 2.3.",
+    "collocations": [
+      "regression test"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-W-T1-04",
+    "level": "B1",
+    "topic": "Testing and bugs",
+    "term": "workaround",
+    "pos": "noun",
+    "meaning_vi": "cách tạm thời",
+    "example": "There's a workaround: clear the cache.",
+    "collocations": [
+      "find a workaround",
+      "temporary workaround"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-W-T1-05",
+    "level": "B1",
+    "topic": "Testing and bugs",
+    "term": "root cause",
+    "pos": "noun",
+    "meaning_vi": "nguyên nhân gốc",
+    "example": "We found the root cause.",
+    "collocations": [
+      "find the root cause"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-W-T1-06",
+    "level": "B1",
+    "topic": "Testing and bugs",
+    "term": "edge case",
+    "pos": "noun",
+    "meaning_vi": "trường hợp biên",
+    "example": "Empty input is an edge case.",
+    "collocations": [
+      "handle an edge case"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-W-T1-07",
+    "level": "B1",
+    "topic": "Testing and bugs",
+    "term": "blocker",
+    "pos": "noun",
+    "meaning_vi": "vấn đề chặn tiến độ",
+    "example": "The missing API key is a blocker.",
+    "collocations": [
+      "a blocker for QA"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-W-T1-08",
+    "level": "B1",
+    "topic": "Testing and bugs",
+    "term": "priority",
+    "pos": "noun",
+    "meaning_vi": "mức ưu tiên",
+    "example": "This bug is high priority.",
+    "collocations": [
+      "high priority",
+      "set the priority"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-W-T2-01",
+    "level": "B1",
+    "topic": "Deploys and releases",
+    "term": "deploy",
+    "pos": "verb",
+    "meaning_vi": "triển khai",
+    "example": "We'll deploy after QA.",
+    "collocations": [
+      "deploy to staging",
+      "deploy to production"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-W-T2-02",
+    "level": "B1",
+    "topic": "Deploys and releases",
+    "term": "roll back",
+    "pos": "verb",
+    "meaning_vi": "quay lại bản trước",
+    "example": "The deploy failed, so we rolled it back.",
+    "collocations": [
+      "roll back a release"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-W-T2-03",
+    "level": "B1",
+    "topic": "Deploys and releases",
+    "term": "release",
+    "pos": "noun",
+    "meaning_vi": "bản phát hành",
+    "example": "The next release is on Monday.",
+    "collocations": [
+      "release notes",
+      "release date"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-W-T2-04",
+    "level": "B1",
+    "topic": "Deploys and releases",
+    "term": "staging",
+    "pos": "noun",
+    "meaning_vi": "môi trường thử nghiệm",
+    "example": "It works on staging.",
+    "collocations": [
+      "on staging",
+      "staging server"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-W-T2-05",
+    "level": "B1",
+    "topic": "Deploys and releases",
+    "term": "production",
+    "pos": "noun",
+    "meaning_vi": "môi trường thật",
+    "example": "Don't test on production.",
+    "collocations": [
+      "in production",
+      "production issue"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-W-T2-06",
+    "level": "B1",
+    "topic": "Deploys and releases",
+    "term": "hotfix",
+    "pos": "noun",
+    "meaning_vi": "bản sửa gấp",
+    "example": "We shipped a hotfix last night.",
+    "collocations": [
+      "ship a hotfix"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-W-T2-07",
+    "level": "B1",
+    "topic": "Deploys and releases",
+    "term": "downtime",
+    "pos": "noun",
+    "meaning_vi": "thời gian ngừng hoạt động",
+    "example": "There will be 10 minutes of downtime.",
+    "collocations": [
+      "planned downtime",
+      "no downtime"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-W-T2-08",
+    "level": "B1",
+    "topic": "Deploys and releases",
+    "term": "changelog",
+    "pos": "noun",
+    "meaning_vi": "nhật ký thay đổi",
+    "example": "See the changelog for details.",
+    "collocations": [
+      "update the changelog"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-W-T3-01",
+    "level": "B1",
+    "topic": "Meetings and planning",
+    "term": "sprint",
+    "pos": "noun",
+    "meaning_vi": "giai đoạn phát triển ngắn",
+    "example": "This sprint ends on Friday.",
+    "collocations": [
+      "sprint planning",
+      "this sprint"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-W-T3-02",
+    "level": "B1",
+    "topic": "Meetings and planning",
+    "term": "estimate",
+    "pos": "noun",
+    "meaning_vi": "ước lượng",
+    "example": "My estimate is two days.",
+    "collocations": [
+      "give an estimate",
+      "rough estimate"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-W-T3-03",
+    "level": "B1",
+    "topic": "Meetings and planning",
+    "term": "scope",
+    "pos": "noun",
+    "meaning_vi": "phạm vi công việc",
+    "example": "That's out of scope.",
+    "collocations": [
+      "in scope",
+      "out of scope",
+      "scope change"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-W-T3-04",
+    "level": "B1",
+    "topic": "Meetings and planning",
+    "term": "deadline",
+    "pos": "noun",
+    "meaning_vi": "hạn chót",
+    "example": "The deadline is next Friday.",
+    "collocations": [
+      "meet a deadline",
+      "tight deadline"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-W-T3-05",
+    "level": "B1",
+    "topic": "Meetings and planning",
+    "term": "backlog",
+    "pos": "noun",
+    "meaning_vi": "danh sách việc tồn",
+    "example": "I added it to the backlog.",
+    "collocations": [
+      "product backlog"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-W-T3-06",
+    "level": "B1",
+    "topic": "Meetings and planning",
+    "term": "on track",
+    "pos": "phrase",
+    "meaning_vi": "đúng tiến độ",
+    "example": "We're on track for Friday.",
+    "collocations": [
+      "on track for"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-W-T3-07",
+    "level": "B1",
+    "topic": "Meetings and planning",
+    "term": "capacity",
+    "pos": "noun",
+    "meaning_vi": "năng lực, thời gian có thể nhận",
+    "example": "We don't have capacity this sprint.",
+    "collocations": [
+      "team capacity"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-W-T3-08",
+    "level": "B1",
+    "topic": "Meetings and planning",
+    "term": "retro",
+    "pos": "noun",
+    "meaning_vi": "buổi họp nhìn lại",
+    "example": "Let's discuss it in the retro.",
+    "collocations": [
+      "sprint retro"
+    ],
+    "register": "casual",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-W-T4-01",
+    "level": "B1",
+    "topic": "Priorities and follow-up",
+    "term": "prioritise",
+    "pos": "verb",
+    "meaning_vi": "ưu tiên",
+    "example": "We should prioritise the login bug.",
+    "collocations": [
+      "prioritise work"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-W-T4-02",
+    "level": "B1",
+    "topic": "Priorities and follow-up",
+    "term": "roadmap",
+    "pos": "noun",
+    "meaning_vi": "lộ trình sản phẩm",
+    "example": "It's on the Q3 roadmap.",
+    "collocations": [
+      "product roadmap"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-W-T4-03",
+    "level": "B1",
+    "topic": "Priorities and follow-up",
+    "term": "impact",
+    "pos": "noun",
+    "meaning_vi": "ảnh hưởng",
+    "example": "The impact was limited to EU users.",
+    "collocations": [
+      "customer impact",
+      "minimise impact"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-W-T4-04",
+    "level": "B1",
+    "topic": "Priorities and follow-up",
+    "term": "timeline",
+    "pos": "noun",
+    "meaning_vi": "mốc thời gian, tiến độ",
+    "example": "Can you share the timeline?",
+    "collocations": [
+      "project timeline",
+      "incident timeline"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-W-T4-05",
+    "level": "B1",
+    "topic": "Priorities and follow-up",
+    "term": "action item",
+    "pos": "noun",
+    "meaning_vi": "việc cần làm sau họp",
+    "example": "Each action item has an owner.",
+    "collocations": [
+      "assign an action item"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-W-T4-06",
+    "level": "B1",
+    "topic": "Priorities and follow-up",
+    "term": "owner",
+    "pos": "noun",
+    "meaning_vi": "người phụ trách",
+    "example": "Who's the owner of this ticket?",
+    "collocations": [
+      "ticket owner"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-W-T4-07",
+    "level": "B1",
+    "topic": "Priorities and follow-up",
+    "term": "update",
+    "pos": "noun",
+    "meaning_vi": "cập nhật tình hình",
+    "example": "I'll send an update tomorrow.",
+    "collocations": [
+      "status update",
+      "quick update"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B1-W-T4-08",
+    "level": "B1",
+    "topic": "Priorities and follow-up",
+    "term": "reminder",
+    "pos": "noun",
+    "meaning_vi": "lời nhắc",
+    "example": "Just a friendly reminder about the demo.",
+    "collocations": [
+      "send a reminder"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B2-W-T1-01",
+    "level": "B2",
+    "topic": "Estimates and risk",
+    "term": "trade-off",
+    "pos": "noun",
+    "meaning_vi": "sự đánh đổi",
+    "example": "There's a trade-off between speed and quality.",
+    "collocations": [
+      "make a trade-off"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B2-W-T1-02",
+    "level": "B2",
+    "topic": "Estimates and risk",
+    "term": "dependency",
+    "pos": "noun",
+    "meaning_vi": "sự phụ thuộc",
+    "example": "We have a dependency on the payments team.",
+    "collocations": [
+      "external dependency"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B2-W-T1-03",
+    "level": "B2",
+    "topic": "Estimates and risk",
+    "term": "risk",
+    "pos": "noun",
+    "meaning_vi": "rủi ro",
+    "example": "The main risk is the data migration.",
+    "collocations": [
+      "high risk",
+      "flag a risk"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B2-W-T1-04",
+    "level": "B2",
+    "topic": "Estimates and risk",
+    "term": "buffer",
+    "pos": "noun",
+    "meaning_vi": "thời gian dự phòng",
+    "example": "I added a two-day buffer.",
+    "collocations": [
+      "add a buffer"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B2-W-T1-05",
+    "level": "B2",
+    "topic": "Estimates and risk",
+    "term": "assumption",
+    "pos": "noun",
+    "meaning_vi": "giả định",
+    "example": "This estimate is based on two assumptions.",
+    "collocations": [
+      "make an assumption"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B2-W-T1-06",
+    "level": "B2",
+    "topic": "Estimates and risk",
+    "term": "mitigate",
+    "pos": "verb",
+    "meaning_vi": "giảm thiểu",
+    "example": "We can mitigate this with a feature flag.",
+    "collocations": [
+      "mitigate a risk"
+    ],
+    "register": "formal",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B2-W-T1-07",
+    "level": "B2",
+    "topic": "Estimates and risk",
+    "term": "slip",
+    "pos": "verb",
+    "meaning_vi": "bị trễ (lịch)",
+    "example": "The release might slip by a week.",
+    "collocations": [
+      "the date slips"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B2-W-T1-08",
+    "level": "B2",
+    "topic": "Estimates and risk",
+    "term": "commit to",
+    "pos": "verb",
+    "meaning_vi": "cam kết",
+    "example": "We can't commit to that date yet.",
+    "collocations": [
+      "commit to a date"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B2-W-T2-01",
+    "level": "B2",
+    "topic": "Architecture talk",
+    "term": "scalable",
+    "pos": "adjective",
+    "meaning_vi": "mở rộng được",
+    "example": "The current design isn't scalable.",
+    "collocations": [
+      "highly scalable"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B2-W-T2-02",
+    "level": "B2",
+    "topic": "Architecture talk",
+    "term": "bottleneck",
+    "pos": "noun",
+    "meaning_vi": "nút thắt",
+    "example": "The database is the bottleneck.",
+    "collocations": [
+      "performance bottleneck"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B2-W-T2-03",
+    "level": "B2",
+    "topic": "Architecture talk",
+    "term": "latency",
+    "pos": "noun",
+    "meaning_vi": "độ trễ",
+    "example": "Latency went up after the release.",
+    "collocations": [
+      "high latency",
+      "p95 latency"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B2-W-T2-04",
+    "level": "B2",
+    "topic": "Architecture talk",
+    "term": "throughput",
+    "pos": "noun",
+    "meaning_vi": "thông lượng",
+    "example": "We need higher throughput.",
+    "collocations": [
+      "increase throughput"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B2-W-T2-05",
+    "level": "B2",
+    "topic": "Architecture talk",
+    "term": "coupling",
+    "pos": "noun",
+    "meaning_vi": "sự phụ thuộc chặt giữa các phần",
+    "example": "There's too much coupling between services.",
+    "collocations": [
+      "tight coupling",
+      "loose coupling"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B2-W-T2-06",
+    "level": "B2",
+    "topic": "Architecture talk",
+    "term": "migrate",
+    "pos": "verb",
+    "meaning_vi": "chuyển đổi, di chuyển",
+    "example": "We'll migrate to Postgres 16.",
+    "collocations": [
+      "migrate data",
+      "migrate to"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B2-W-T2-07",
+    "level": "B2",
+    "topic": "Architecture talk",
+    "term": "deprecate",
+    "pos": "verb",
+    "meaning_vi": "ngừng hỗ trợ dần",
+    "example": "We'll deprecate the v1 API in March.",
+    "collocations": [
+      "deprecate an endpoint"
+    ],
+    "register": "formal",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "B2-W-T2-08",
+    "level": "B2",
+    "topic": "Architecture talk",
+    "term": "legacy",
+    "pos": "adjective",
+    "meaning_vi": "(hệ thống/code) cũ, có từ trước và vẫn đang chạy",
+    "example": "It's legacy code with no tests.",
+    "collocations": [
+      "legacy system",
+      "legacy code"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "C1-W-T1-01",
+    "level": "C1",
+    "topic": "Strategy and stakeholders",
+    "term": "alignment",
+    "pos": "noun",
+    "meaning_vi": "sự thống nhất",
+    "example": "We need alignment with the product team.",
+    "collocations": [
+      "get alignment",
+      "alignment on"
+    ],
+    "register": "formal",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "C1-W-T1-02",
+    "level": "C1",
+    "topic": "Strategy and stakeholders",
+    "term": "buy-in",
+    "pos": "noun",
+    "meaning_vi": "sự ủng hộ, đồng thuận",
+    "example": "We need buy-in from leadership.",
+    "collocations": [
+      "get buy-in"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "C1-W-T1-03",
+    "level": "C1",
+    "topic": "Strategy and stakeholders",
+    "term": "rationale",
+    "pos": "noun",
+    "meaning_vi": "lý do, cơ sở của quyết định",
+    "example": "Please add the rationale to the design doc.",
+    "collocations": [
+      "the rationale behind"
+    ],
+    "register": "formal",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "C1-W-T1-04",
+    "level": "C1",
+    "topic": "Strategy and stakeholders",
+    "term": "caveat",
+    "pos": "noun",
+    "meaning_vi": "lưu ý, điều kiện đi kèm",
+    "example": "One caveat: this only works for new users.",
+    "collocations": [
+      "with one caveat"
+    ],
+    "register": "formal",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "C1-W-T1-05",
+    "level": "C1",
+    "topic": "Strategy and stakeholders",
+    "term": "ownership",
+    "pos": "noun",
+    "meaning_vi": "tinh thần/trách nhiệm làm chủ (một service, đầu việc)",
+    "example": "The team takes ownership of the service.",
+    "collocations": [
+      "take ownership"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "C1-W-T1-06",
+    "level": "C1",
+    "topic": "Strategy and stakeholders",
+    "term": "escalate",
+    "pos": "verb",
+    "meaning_vi": "báo lên cấp trên",
+    "example": "Let's escalate this to the account manager.",
+    "collocations": [
+      "escalate an issue"
+    ],
+    "register": "formal",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "C1-W-T1-07",
+    "level": "C1",
+    "topic": "Strategy and stakeholders",
+    "term": "consensus",
+    "pos": "noun",
+    "meaning_vi": "sự đồng thuận",
+    "example": "We reached consensus on the design.",
+    "collocations": [
+      "reach consensus"
+    ],
+    "register": "formal",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "C1-W-T1-08",
+    "level": "C1",
+    "topic": "Strategy and stakeholders",
+    "term": "stakeholder",
+    "pos": "noun",
+    "meaning_vi": "bên liên quan",
+    "example": "Let's update the stakeholders weekly.",
+    "collocations": [
+      "key stakeholder"
+    ],
+    "register": "formal",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "C1-W-T2-01",
+    "level": "C1",
+    "topic": "Incidents and postmortems",
+    "term": "degradation",
+    "pos": "noun",
+    "meaning_vi": "sự suy giảm (hiệu năng, dịch vụ)",
+    "example": "Users saw a partial degradation for 20 minutes.",
+    "collocations": [
+      "service degradation",
+      "performance degradation"
+    ],
+    "register": "formal",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "C1-W-T2-02",
+    "level": "C1",
+    "topic": "Incidents and postmortems",
+    "term": "mitigation",
+    "pos": "noun",
+    "meaning_vi": "biện pháp giảm thiểu",
+    "example": "Mitigation: we disabled the feature flag.",
+    "collocations": [
+      "temporary mitigation"
+    ],
+    "register": "formal",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "C1-W-T2-03",
+    "level": "C1",
+    "topic": "Incidents and postmortems",
+    "term": "remediation",
+    "pos": "noun",
+    "meaning_vi": "biện pháp khắc phục triệt để",
+    "example": "Remediation will take two sprints.",
+    "collocations": [
+      "remediation plan"
+    ],
+    "register": "formal",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "C1-W-T2-04",
+    "level": "C1",
+    "topic": "Incidents and postmortems",
+    "term": "contributing factor",
+    "pos": "noun",
+    "meaning_vi": "yếu tố góp phần",
+    "example": "A missing alert was a contributing factor.",
+    "collocations": [
+      "main contributing factor"
+    ],
+    "register": "formal",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "C1-W-T2-05",
+    "level": "C1",
+    "topic": "Incidents and postmortems",
+    "term": "blameless",
+    "pos": "adjective",
+    "meaning_vi": "không đổ lỗi",
+    "example": "We run blameless postmortems.",
+    "collocations": [
+      "blameless postmortem"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "C1-W-T2-06",
+    "level": "C1",
+    "topic": "Incidents and postmortems",
+    "term": "safeguard",
+    "pos": "noun",
+    "meaning_vi": "biện pháp bảo vệ, chốt chặn",
+    "example": "We added a safeguard against double charges.",
+    "collocations": [
+      "put safeguards in place"
+    ],
+    "register": "formal",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "C1-W-T2-07",
+    "level": "C1",
+    "topic": "Incidents and postmortems",
+    "term": "SLA",
+    "pos": "noun",
+    "meaning_vi": "thỏa thuận mức dịch vụ (Service Level Agreement)",
+    "example": "We stayed within the SLA.",
+    "collocations": [
+      "meet the SLA",
+      "breach the SLA"
+    ],
+    "register": "neutral",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  },
+  {
+    "id": "C1-W-T2-08",
+    "level": "C1",
+    "topic": "Incidents and postmortems",
+    "term": "recurrence",
+    "pos": "noun",
+    "meaning_vi": "sự tái diễn",
+    "example": "These steps prevent a recurrence.",
+    "collocations": [
+      "prevent recurrence"
+    ],
+    "register": "formal",
+    "pack": "software",
+    "source": "original",
+    "status": "draft",
+    "reviewed_by": null,
+    "version": 1
+  }
+]

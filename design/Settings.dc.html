@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F5F7FC}
+a{color:#1F5AE6}a:hover{color:#1A47B8}
+:focus-visible{outline:2px solid #1F5AE6;outline-offset:2px}
+.nav{padding:28px 16px;border-right:1px solid #DDE3F0;display:flex;flex-direction:column;gap:20px}
+.brand{padding:0 12px}
+.nav-links{display:flex;flex-direction:column;gap:2px}
+.nav-link{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 12px;border-radius:8px;text-decoration:none;color:#5B6380}
+.nav-link:hover{background:#EEF1F8;color:#15173D}
+.nav-link[aria-current="page"]{background:#E8EEFF;color:#1A47B8;font-weight:600}
+.badge{min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:#C2410C;color:#FFFFFF;font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;padding:14px 0;border-bottom:1px solid #EEF1F8}
+.switch{position:relative;width:48px;height:28px;flex:0 0 auto}
+.switch input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.switch span{position:absolute;inset:0;border-radius:999px;background:#C9D1E3;transition:background .15s}
+.switch span::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:999px;background:#FFFFFF;transition:transform .15s}
+.switch input:checked+span{background:#1F5AE6}
+.switch input:checked+span::after{transform:translateX(20px)}
+.switch input:focus-visible+span{outline:2px solid #1F5AE6;outline-offset:2px}
+@media (max-width:760px){
+.nav{flex:1 1 100% !important;flex-direction:row;align-items:center;justify-content:space-between;min-height:56px;padding:8px 16px;border-right:0;border-bottom:1px solid #DDE3F0}
+.brand{padding:0}
+.nav-links{position:fixed;left:0;right:0;bottom:0;z-index:30;flex-direction:row;justify-content:space-around;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:#FFFFFF;border-top:1px solid #DDE3F0}
+.nav-link{position:relative;flex:1 1 0;justify-content:center;min-height:56px;padding:4px 2px;border-radius:12px;font-size:11px}
+.nav-link[aria-current="page"]{background:transparent;color:#1F5AE6}
+main{padding-bottom:104px !important}
+}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F5F7FC; color: #15173D; font-family: 'Inter', -apple-system, system-ui, sans-serif; font-size: 15px; line-height: 1.5">
+
+<nav class="nav" aria-label="Main" style="flex: 1 1 200px; background: #FFFFFF">
+<dc-import name="Brand" hint-size="140px,28px"></dc-import>
+<dc-import name="NavLinks" current="settings" hint-size="100%,230px"></dc-import>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: clamp(20px, 4vw, 48px)">
+<div style="max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+
+<h1 style="margin: 0; font-size: clamp(24px, 3vw, 30px); font-weight: 700; letter-spacing: -0.02em">Settings</h1>
+
+<section aria-labelledby="lang-h" style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: clamp(16px, 3vw, 24px)">
+<h2 id="lang-h" style="margin: 0 0 4px; font-size: 17px; font-weight: 600">Language and appearance</h2>
+<div class="row"><span style="flex: 1 1 260px"><label for="native" style="display: block; font-weight: 500">Explain mistakes in</label><span style="display: block; font-size: 13px; color: #5B6380">Your native language. Lessons and examples stay in English.</span></span><select id="native" style="min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #C9D1E3; background: #FFFFFF; font: 400 15px Inter, sans-serif"><option>Tiếng Việt</option><option>English only</option><option>日本語</option><option>한국어</option><option>中文 (简体)</option><option>Español</option></select></div>
+<div class="row" style="border-bottom: 0"><span id="appear-l" style="font-weight: 500">Appearance</span>
+<div role="radiogroup" aria-labelledby="appear-l" style="display: inline-flex; padding: 4px; border-radius: 999px; background: #EEF1F8; gap: 4px">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="3">
+<button type="button" role="radio" aria-checked="{{t.checked}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button>
+</sc-for>
+</div></div>
+</section>
+
+<section aria-labelledby="work-h" style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: clamp(16px, 3vw, 24px)">
+<h2 id="work-h" style="margin: 0 0 4px; font-size: 17px; font-weight: 600">Your work</h2>
+<p style="margin: 0 0 4px; font-size: 13px; color: #5B6380">Sets the phrases, scenarios and people you practise with. Changing it never deletes your history.</p>
+<div class="row"><span style="flex: 1 1 260px"><span style="display: block; font-weight: 500">Industry</span><span style="display: block; font-size: 13px; color: #5B6380">Built for software teams. More industries soon.</span></span><span style="padding: 4px 12px; border-radius: 999px; background: #E8EEFF; color: #1A47B8; font-size: 14px; font-weight: 600">Software</span></div>
+<div class="row"><label for="role" style="font-weight: 500">Role</label><select id="role" style="min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #C9D1E3; background: #FFFFFF; font: 400 15px Inter, sans-serif"><option>Software engineer</option><option>QA engineer</option><option>Tech lead</option><option>PM / BA</option><option>Something else</option></select></div>
+<div class="row" style="border-bottom: 0"><label for="goal" style="font-weight: 500">What matters most</label><select id="goal" style="min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #C9D1E3; background: #FFFFFF; font: 400 15px Inter, sans-serif"><option>Sound professional with clients</option><option>Write clearer messages to my team</option><option>Speak up in meetings</option><option>Prepare for an interview or promotion</option></select></div>
+</section>
+
+<section aria-labelledby="sess-h" style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: clamp(16px, 3vw, 24px)">
+<h2 id="sess-h" style="margin: 0 0 4px; font-size: 17px; font-weight: 600">Evening session</h2>
+<div class="row"><label for="len" style="font-weight: 500">Default length</label><select id="len" style="min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #C9D1E3; background: #FFFFFF; font: 400 15px Inter, sans-serif"><option>10 minutes</option><option>20 minutes</option></select></div>
+<div class="row"><label for="rem" style="font-weight: 500">Reminder</label><select id="rem" style="min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #C9D1E3; background: #FFFFFF; font: 400 15px Inter, sans-serif"><option>21:00</option><option>20:30</option><option>No reminder</option></select></div>
+<div class="row" style="border-bottom: 0"><span><span style="display: block; font-weight: 500">New phrases per day</span><span style="display: block; font-size: 13px; color: #5B6380">Reviews are capped at 40 so a busy week never piles up</span></span><select aria-label="New phrases per day" style="min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #C9D1E3; background: #FFFFFF; font: 400 15px Inter, sans-serif"><option>10</option><option>5</option><option>20</option></select></div>
+</section>
+
+<section aria-labelledby="teach-h" style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: clamp(16px, 3vw, 24px)">
+<h2 id="teach-h" style="margin: 0 0 4px; font-size: 17px; font-weight: 600">Teachers</h2>
+<div class="row"><span><span style="display: block; font-weight: 600">Lan Pham</span><span style="display: block; font-size: 13px; color: #5B6380">lan.pham@example.com · 2 reviews</span></span><button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #DDE3F0; background: #FFFFFF; color: #3A4060; font: 400 14px Inter, sans-serif; cursor: pointer">Edit</button></div>
+<div class="row"><span style="flex: 1 1 300px"><span style="display: block; font-weight: 500">Share progress report with Lan Pham</span><span style="display: block; font-size: 13px; color: #5B6380">Level, mistakes, practice results and masked samples. Updated Sundays. Never your notebook.</span></span><label class="switch"><input type="checkbox" role="switch" defaultChecked="{{ true }}" aria-label="Share progress report with Lan Pham"><span></span></label></div>
+<div style="padding-top: 12px"><button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid #C9D1E3; background: #FFFFFF; color: #15173D; font: 600 14px Inter, sans-serif; cursor: pointer">Add teacher</button></div>
+</section>
+
+<section aria-labelledby="priv-h" style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: clamp(16px, 3vw, 24px)">
+<h2 id="priv-h" style="margin: 0 0 4px; font-size: 17px; font-weight: 600">Data and privacy</h2>
+<div class="row"><span style="flex: 1 1 300px"><span style="display: block; font-weight: 500">Keep original text of messages</span><span style="display: block; font-size: 13px; color: #5B6380">Off: only the masked version is stored</span></span><label class="switch"><input type="checkbox" role="switch" aria-label="Keep original text of messages"><span></span></label></div>
+<div class="row"><span style="flex: 1 1 300px"><span style="display: block; font-weight: 500">Download my data</span><span style="display: block; font-size: 13px; color: #5B6380">Messages, journal, phrases and progress as a ZIP</span></span><button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #C9D1E3; background: #FFFFFF; color: #15173D; font: 600 14px Inter, sans-serif; cursor: pointer">Download</button></div>
+<div class="row" style="border-bottom: 0"><span style="flex: 1 1 300px"><span style="display: block; font-weight: 500; color: #9A3412">Delete account</span><span style="display: block; font-size: 13px; color: #5B6380">Confirm by email, then 30 days to change your mind. Shared links stop at once.</span></span><button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #C2410C; background: #FFFFFF; color: #9A3412; font: 600 14px Inter, sans-serif; cursor: pointer">Delete account</button></div>
+</section>
+
+<section aria-labelledby="acc-h" style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: clamp(16px, 3vw, 24px)">
+<h2 id="acc-h" style="margin: 0 0 4px; font-size: 17px; font-weight: 600">Account</h2>
+<div class="row"><span><span style="display: block; font-weight: 600">Minh</span><span style="display: block; font-size: 13px; color: #5B6380">minh.tran@example.com</span></span><a href="SignIn.dc.html" style="display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #C9D1E3; text-decoration: none; color: #15173D; font-weight: 600; font-size: 14px">Sign out</a></div>
+<div class="row" style="border-bottom: 0"><span style="flex: 1 1 300px"><span style="display: block; font-weight: 500">Sign out of all devices</span><span style="display: block; font-size: 13px; color: #5B6380">Use this if you signed in on a shared computer.</span></span><a href="SignIn.dc.html" style="display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #C9D1E3; text-decoration: none; color: #15173D; font-weight: 600; font-size: 14px">Sign out everywhere</a></div>
+</section>
+
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1500}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { theme: 'System' }; }
+renderVals() {
+const seg = 'min-height: 40px; padding: 0 14px; border-radius: 999px; border: 0; font: inherit; font-size: 14px; cursor: pointer; ';
+return {
+themes: ['System', 'Light', 'Dark'].map((label) => ({ label, checked: this.state.theme === label ? 'true' : 'false', pick: () => this.setState({ theme: label }),
+style: seg + (this.state.theme === label ? 'background: #FFFFFF; color: #15173D; font-weight: 600; box-shadow: 0 1px 3px rgba(21,23,61,.12)' : 'background: transparent; color: #5B6380') })),
+
+};
+}
+}
+</script>
+</body>
+</html>

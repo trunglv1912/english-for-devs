@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Progress</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F5F7FC}
+a{color:#1F5AE6}a:hover{color:#1A47B8}
+:focus-visible{outline:2px solid #1F5AE6;outline-offset:2px}
+.nav{padding:28px 16px;border-right:1px solid #DDE3F0;display:flex;flex-direction:column;gap:20px}
+.brand{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:15px;padding:0 12px}
+.nav-links{display:flex;flex-direction:column;gap:2px}
+.nav-link{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 12px;border-radius:8px;text-decoration:none;color:#5B6380}
+.nav-link:hover{background:#EEF1F8;color:#15173D}
+.nav-link[aria-current="page"]{background:#E8EEFF;color:#1A47B8;font-weight:600}
+.badge{min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:#C2410C;color:#FFFFFF;font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.subnav{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid #DDE3F0}
+.subnav a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;text-decoration:none;color:#5B6380;border-bottom:2px solid transparent;white-space:nowrap;margin-bottom:-1px}
+.subnav a[aria-current="page"]{color:#15173D;font-weight:600;border-bottom-color:#1F5AE6}
+.rate{display:flex;gap:6px}
+.rate label{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid #C9D1E3;border-radius:8px;cursor:pointer;font-weight:600}
+.rate input{position:absolute;opacity:0;width:1px;height:1px}
+.rate label:has(input:checked){background:#E8EEFF;border-color:#1F5AE6;color:#1A47B8}
+.rate label:has(input:focus-visible){outline:2px solid #1F5AE6;outline-offset:2px}
+@media (max-width:760px){
+.nav{flex:1 1 100% !important;flex-direction:row;align-items:center;justify-content:space-between;min-height:56px;padding:8px 16px;border-right:0;border-bottom:1px solid #DDE3F0}
+.brand{padding:0}
+.nav-links{position:fixed;left:0;right:0;bottom:0;z-index:30;flex-direction:row;justify-content:space-around;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:#FFFFFF;border-top:1px solid #DDE3F0}
+.nav-link{position:relative;flex:1 1 0;justify-content:center;min-height:56px;padding:4px 2px;border-radius:12px;font-size:11px}
+.nav-link[aria-current="page"]{background:transparent;color:#1F5AE6}
+main{padding-bottom:104px !important}
+}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F5F7FC; color: #15173D; font-family: 'Inter', system-ui, sans-serif; font-size: 15px; line-height: 1.5">
+
+<nav class="nav" aria-label="Main" style="flex: 1 1 200px; background: #FFFFFF">
+<dc-import name="Brand" hint-size="140px,28px"></dc-import>
+<dc-import name="NavLinks" current="progress" hint-size="100%,184px"></dc-import>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: clamp(20px, 4vw, 48px)">
+<div style="max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+
+<dc-import name="SubNav" section="progress" current="overview" hint-size="100%,45px"></dc-import>
+
+<header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+<h1 style="margin: 0; font-size: clamp(24px, 3vw, 30px); font-weight: 700; letter-spacing: -0.02em">Progress</h1>
+<span style="font-size: 13px; color: #5B6380">Week of Oct 26 – Nov 1 · week 4</span>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<div style="flex: 1 1 200px; background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 16px 18px">
+<p style="margin: 0; font-size: 13px; color: #5B6380">Recurring errors (top 5)</p>
+<p style="margin: 4px 0 0; font-size: 28px; font-weight: 700">7 <span style="font-size: 14px; font-weight: 600; color: #0B7A3B">↓ 3</span></p>
+</div>
+<div style="flex: 1 1 200px; background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 16px 18px">
+<p style="margin: 0; font-size: 13px; color: #5B6380">Streak</p>
+<p style="margin: 4px 0 0; font-size: 28px; font-weight: 700">12 days <span style="font-size: 14px; font-weight: 400; color: #5B6380">· 5 / 7 this week · 2 freezes</span></p>
+</div>
+<div style="flex: 1 1 200px; background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 16px 18px">
+<p style="margin: 0; font-size: 13px; color: #5B6380">Sent without major fixes</p>
+<p style="margin: 4px 0 0; font-size: 28px; font-weight: 700">58% <span style="font-size: 14px; font-weight: 600; color: #0B7A3B">↑ 14 pts</span></p>
+</div>
+</div>
+
+<form aria-labelledby="conf-h" style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 16px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<legend id="conf-h" style="float: left; padding: 0; margin-right: 8px; font-weight: 600">Weekly check: how confident do you feel sending Slack/email in English?</legend>
+<div class="rate">
+<label><input type="radio" name="conf" value="1">1</label>
+<label><input type="radio" name="conf" value="2">2</label>
+<label><input type="radio" name="conf" value="3">3</label>
+<label><input type="radio" name="conf" value="4" defaultChecked="{{ true }}">4</label>
+<label><input type="radio" name="conf" value="5">5</label>
+</div>
+</fieldset>
+<span style="font-size: 13px; color: #5B6380">Last 4 weeks: 2 → 3 → 3 → 4</span>
+</form>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<section aria-labelledby="log-h" style="flex: 3 1 440px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: clamp(16px, 3vw, 24px)">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px">
+<h2 id="log-h" style="margin: 0; font-size: 17px; font-weight: 600">Mistake log</h2>
+<span style="font-size: 12px; color: #5B6380">times per week, last 4 weeks</span>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0">
+<sc-for list="{{errors}}" as="e" hint-placeholder-count="5">
+<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 0; border-bottom: 1px solid #EEF1F8">
+<span style="flex: 1 1 220px; min-width: 0">
+<span style="display: block; font-weight: 600">{{e.name}}</span>
+<span style="display: block; font-size: 13px; color: #5B6380">{{e.example}}</span>
+</span>
+<span role="img" aria-label="{{e.label}}" style="display: flex; align-items: flex-end; gap: 3px; height: 28px">
+<sc-for list="{{e.bars}}" as="b" hint-placeholder-count="4">
+<span style="{{b}}"></span>
+</sc-for>
+</span>
+<span style="{{e.trendStyle}}">{{e.trend}}</span>
+<a href="Tenses.dc.html" style="font-size: 14px; font-weight: 600; text-decoration: none; min-height: 32px; display: inline-flex; align-items: center">Practice</a>
+</li>
+</sc-for>
+</ul>
+</section>
+
+<div style="flex: 2 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<section aria-labelledby="tone-h" style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: clamp(16px, 3vw, 22px); display: flex; flex-direction: column; gap: 10px">
+<h2 id="tone-h" style="margin: 0; font-size: 16px; font-weight: 600">Tone fit by audience</h2>
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 14px"><span>Teammate</span><span style="color: #0B7A3B; font-weight: 600">Great</span></div>
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 14px"><span>Manager / Lead</span><span style="font-weight: 600">Good</span></div>
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 14px"><span>Client</span><span style="color: #9A3412; font-weight: 600">Needs work → Good</span></div>
+<p style="margin: 0; font-size: 13px; color: #5B6380">Often too casual with clients. Try “Could you please…” and “Apologies for…”.</p>
+</section>
+
+<section aria-labelledby="ba-h" style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: clamp(16px, 3vw, 22px); display: flex; flex-direction: column; gap: 10px">
+<h2 id="ba-h" style="margin: 0; font-size: 16px; font-weight: 600">Then vs now</h2>
+<div style="padding: 10px 12px; border-radius: 8px; background: #FFF7ED; font-size: 14px"><span style="display: block; font-size: 12px; color: #9A3412; font-weight: 600">Oct 3</span>I already fix the bug, you can check.</div>
+<div style="padding: 10px 12px; border-radius: 8px; background: #E8EEFF; font-size: 14px"><span style="display: block; font-size: 12px; color: #1A47B8; font-weight: 600">Oct 30</span>I've fixed the bug and deployed it to staging. Could you take a look?</div>
+</section>
+</div>
+</div>
+
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#1F5AE6","options":["#1F5AE6","#1D4ED8","#C2410C","#15173D"]},"$preview":{"width":1280,"height":1200}}'>
+class Component extends DCLogic {
+renderVals() {
+const accent = this.props.accent ?? '#1F5AE6';
+const rows = [
+['Missing article (the / a)', '“Sorry for late reply”', [6, 5, 4, 2]],
+['Present Perfect with past time', '“I have fixed it yesterday”', [5, 4, 2, 1]],
+['Too casual for clients', '“you can check at…”', [4, 4, 3, 3]],
+['Verb after need / want', '“I need merge”', [3, 2, 2, 0]],
+['Literal translation from Vietnamese', '“I will try my best to finish soon”', [2, 3, 2, 1]]
+];
+return {
+accent,
+errors: rows.map(([name, example, w]) => {
+const max = 6;
+const delta = w[3] - w[0];
+return {
+name, example,
+label: 'Weekly counts: ' + w.join(', '),
+bars: w.map((v, i) => 'width: 10px; border-radius: 2px; height: ' + Math.max(3, Math.round((v / max) * 28)) + 'px; background: ' + (i === 3 ? accent : '#C9D1E3')),
+trend: delta < 0 ? '↓ ' + Math.abs(delta) : delta > 0 ? '↑ ' + delta : 'flat',
+trendStyle: 'flex: 0 0 52px; font-family: JetBrains Mono, monospace; font-size: 13px; font-weight: 600; ' + (delta < 0 ? 'color: #0B7A3B' : 'color: #9A3412')
+};
+})
+};
+}
+}
+</script>
+</body>
+</html>
