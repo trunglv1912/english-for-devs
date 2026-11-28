@@ -1,0 +1,28 @@
+name: release
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      RELEASE_PLEASE: release-please@17.11.2
+      REPO: ${{ github.repository }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - name: Tag and publish a merged release PR
+        run: npx --yes "$RELEASE_PLEASE" github-release --token "$GITHUB_TOKEN" --repo-url "$REPO"
+      - name: Open or update the release PR
+        run: npx --yes "$RELEASE_PLEASE" release-pr --token "$GITHUB_TOKEN" --repo-url "$REPO"

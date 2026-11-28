@@ -26,9 +26,11 @@ jobs:
       - run: python3 scripts/lint/product_name.py
       - run: python3 -m unittest discover -q -s scripts/lint/tests -t scripts/lint
       - run: python3 -m unittest discover -q -s .claude/hooks -p 'test_*.py'
+      - run: pipx install uv==0.13.10
+      - run: make lint-github
 
   commits:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:

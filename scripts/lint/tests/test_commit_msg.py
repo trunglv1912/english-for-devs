@@ -92,6 +92,7 @@ class BranchTest(unittest.TestCase):
             "p0-api",
             "dependabot/npm/x-1.2",
             "claude/x",
+            "release-please--branches--main",
         ):
             self.assertIsNone(commit_msg.branch_problem(name), name)
 

@@ -2,7 +2,7 @@
 title: Runbooks
 type: meta
 status: Active
-updated: 2026-11-01
+updated: 2026-11-28
 ---
 
 # Runbooks
@@ -13,3 +13,4 @@ Repeatable steps for alerts, jobs and manual operations: `<slug>.md` from [`../_
 | --- | --- |
 | [Local development](local-development.md) | Tools, commands, layout, Claude Code setup |
 | [Database migrations — standard](database-migrations.md) | Rules, zero-downtime patterns, commands |
+| [CI, release and dependency updates](ci-cd.md) | Workflows, release-please flow, Dependabot, repo settings |
