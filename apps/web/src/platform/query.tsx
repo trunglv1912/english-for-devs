@@ -1,7 +1,7 @@
 "use client";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { ApiError } from "@/platform/api/client";
 
 function retryable(failures: number, error: unknown): boolean {
@@ -16,6 +16,19 @@ export function createQueryClient(): QueryClient {
       mutations: { retry: false },
     },
   });
+}
+
+export function useSingleFlight(): (run: () => Promise<unknown>) => void {
+  const busy = useRef(false);
+  return (run) => {
+    if (busy.current) return;
+    busy.current = true;
+    run()
+      .catch(() => undefined)
+      .finally(() => {
+        busy.current = false;
+      });
+  };
 }
 
 export function QueryProvider({ children }: { children: ReactNode }) {

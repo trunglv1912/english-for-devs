@@ -167,6 +167,7 @@
   "settings.privacy.title": "Data and privacy",
   "settings.privacy.keepOriginal": "Keep original text of messages",
   "settings.privacy.keepOriginalHint": "Off: only the masked version is stored",
+  "settings.privacy.keepOriginalHintOn": "On: the original text is stored with the masked version",
   "settings.privacy.download": "Download my data",
   "settings.privacy.downloadHint": "Your account, settings and teachers as a JSON file",
   "settings.privacy.downloadButton": "Download",

@@ -6,6 +6,7 @@ import { api, call } from "@/platform/api/client";
 import { t } from "@/platform/copy";
 import { useDialog } from "@/platform/dialog";
 import { saveJson } from "@/platform/download";
+import { useSingleFlight } from "@/platform/query";
 import { Section } from "@/features/settings/Section";
 import type { Say, SectionStatus } from "@/features/settings/useSettingsSave";
 import styles from "./settings.module.css";
@@ -20,6 +21,7 @@ type PrivacyProps = { keepOriginal: boolean; status: SectionStatus; say: Say; on
 
 export function PrivacySection({ keepOriginal, status, say, onKeepOriginal }: PrivacyProps) {
   const dialog = useDialog();
+  const once = useSingleFlight();
   const download = useMutation({
     mutationFn: downloadExport,
     onSuccess: () => say("privacy", "settings.privacy.downloaded"),
@@ -41,7 +43,7 @@ export function PrivacySection({ keepOriginal, status, say, onKeepOriginal }: Pr
     <Section id="privacy" title="settings.privacy.title" status={status}>
       <Switch
         label={t("settings.privacy.keepOriginal")}
-        hint={t("settings.privacy.keepOriginalHint")}
+        hint={t(keepOriginal ? "settings.privacy.keepOriginalHintOn" : "settings.privacy.keepOriginalHint")}
         checked={keepOriginal}
         onChange={onKeepOriginal}
       />
@@ -72,7 +74,7 @@ export function PrivacySection({ keepOriginal, status, say, onKeepOriginal }: Pr
             <Button variant="secondary" size="medium" onClick={dialog.close}>
               {t("common.cancel")}
             </Button>
-            <Button variant="danger" size="medium" disabled={requestDeletion.isPending} onClick={() => requestDeletion.mutate()}>
+            <Button variant="danger" size="medium" disabled={requestDeletion.isPending} onClick={() => once(() => requestDeletion.mutateAsync())}>
               {t("settings.deleteDialog.confirm")}
             </Button>
           </>
