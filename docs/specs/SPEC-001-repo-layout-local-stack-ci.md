@@ -79,7 +79,7 @@ scheduler will call later.
 
 | Name | Local default | Meaning |
 | --- | --- | --- |
-| `APP_ENV` | none: required (`.env.example` and `make` set `local`) | `local`, `test`, `staging`, `production` |
+| `APP_ENV` | none: required (`.env.example` sets `local`; the dev scripts and `make openapi` fall back to `local` only when `apps/api/.env` is missing) | `local`, `test`, `staging`, `production` |
 | `DATABASE_URL` | `postgresql+psycopg://efd:efd@127.0.0.1:5432/efd` | SQLAlchemy URL |
 | `APP_ORIGIN` | `http://127.0.0.1:3000` | The one allowed origin (CSRF check, links in email) |
 | `SMTP_HOST`, `SMTP_PORT` | `127.0.0.1`, `1025` | Mail sink |
