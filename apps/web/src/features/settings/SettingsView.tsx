@@ -38,8 +38,7 @@ function SettingsSections({ me }: { me: Me }) {
 
 export function SettingsForm({ me, options }: { me: Me; options: Options }) {
   const { status, say } = useStatus();
-  const save = useSettingsSave(say);
-  const settings = me.settings;
+  const { settings, save } = useSettingsSave(me.settings, say);
   const appearanceChoices = keyedChoices(options.appearances);
   const phraseChoices = options.new_phrases_per_day.map((count) => ({ value: String(count), label: String(count) }));
 
@@ -52,7 +51,7 @@ export function SettingsForm({ me, options }: { me: Me; options: Options }) {
           hint={t("settings.language.hint")}
           options={languageChoices(options)}
           value={settings.explanation_lang}
-          onChange={(event) => save.mutate({ section: "language", patch: { explanation_lang: event.target.value } })}
+          onChange={(event) => save("language", { explanation_lang: event.target.value })}
         />
         <Segmented
           legend={t("settings.appearance.label")}
@@ -60,7 +59,7 @@ export function SettingsForm({ me, options }: { me: Me; options: Options }) {
           value={settings.appearance}
           onChange={(appearance) => {
             if (isAppearance(appearance)) applyAppearance(appearance);
-            save.mutate({ section: "language", patch: { appearance } });
+            save("language", { appearance });
           }}
         />
       </Section>
@@ -78,14 +77,14 @@ export function SettingsForm({ me, options }: { me: Me; options: Options }) {
           label={t("settings.role.label")}
           options={keyedChoices(options.roles)}
           value={settings.role}
-          onChange={(event) => save.mutate({ section: "work", patch: { role: event.target.value } })}
+          onChange={(event) => save("work", { role: event.target.value })}
         />
         <SelectField
           inline
           label={t("settings.goal.label")}
           options={keyedChoices(options.goals)}
           value={settings.goal}
-          onChange={(event) => save.mutate({ section: "work", patch: { goal: event.target.value } })}
+          onChange={(event) => save("work", { goal: event.target.value })}
         />
       </Section>
 
@@ -95,14 +94,14 @@ export function SettingsForm({ me, options }: { me: Me; options: Options }) {
           label={t("settings.session.length")}
           options={minuteChoices(options, false)}
           value={String(settings.session_minutes)}
-          onChange={(event) => save.mutate({ section: "session", patch: { session_minutes: Number(event.target.value) } })}
+          onChange={(event) => save("session", { session_minutes: Number(event.target.value) })}
         />
         <SelectField
           inline
           label={t("settings.session.reminder")}
           options={reminderChoices(options)}
           value={settings.reminder_time ?? NO_REMINDER}
-          onChange={(event) => save.mutate({ section: "session", patch: { reminder_time: reminderValue(event.target.value) } })}
+          onChange={(event) => save("session", { reminder_time: reminderValue(event.target.value) })}
         />
         <SelectField
           inline
@@ -110,12 +109,12 @@ export function SettingsForm({ me, options }: { me: Me; options: Options }) {
           hint={t("settings.session.phrasesHint")}
           options={phraseChoices}
           value={String(settings.new_phrases_per_day)}
-          onChange={(event) => save.mutate({ section: "session", patch: { new_phrases_per_day: Number(event.target.value) } })}
+          onChange={(event) => save("session", { new_phrases_per_day: Number(event.target.value) })}
         />
       </Section>
 
       <TeachersSection status={status} say={say} />
-      <PrivacySection me={me} status={status} say={say} onKeepOriginal={(keep_original) => save.mutate({ section: "privacy", patch: { keep_original } })} />
+      <PrivacySection keepOriginal={settings.keep_original} status={status} say={say} onKeepOriginal={(keep_original) => save("privacy", { keep_original })} />
       <AccountSection me={me} status={status} say={say} />
     </>
   );

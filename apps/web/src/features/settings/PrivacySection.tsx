@@ -3,7 +3,6 @@ import { Button } from "@/components/Button/Button";
 import { Dialog } from "@/components/Dialog/Dialog";
 import { Switch } from "@/components/Switch/Switch";
 import { api, call } from "@/platform/api/client";
-import type { Me } from "@/platform/api/queries";
 import { t } from "@/platform/copy";
 import { useDialog } from "@/platform/dialog";
 import { saveJson } from "@/platform/download";
@@ -18,9 +17,9 @@ async function downloadExport(): Promise<void> {
   saveJson(`my-data-${data.exported_at.slice(0, 10)}.json`, data);
 }
 
-type PrivacyProps = { me: Me; status: SectionStatus; say: Say; onKeepOriginal: (keep: boolean) => void };
+type PrivacyProps = { keepOriginal: boolean; status: SectionStatus; say: Say; onKeepOriginal: (keep: boolean) => void };
 
-export function PrivacySection({ me, status, say, onKeepOriginal }: PrivacyProps) {
+export function PrivacySection({ keepOriginal, status, say, onKeepOriginal }: PrivacyProps) {
   const dialog = useDialog();
   const download = useMutation({
     mutationFn: downloadExport,
@@ -44,7 +43,7 @@ export function PrivacySection({ me, status, say, onKeepOriginal }: PrivacyProps
       <Switch
         label={t("settings.privacy.keepOriginal")}
         hint={t("settings.privacy.keepOriginalHint")}
-        checked={me.settings.keep_original}
+        checked={keepOriginal}
         onChange={onKeepOriginal}
       />
       <div className={styles.row}>

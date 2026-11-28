@@ -6,7 +6,8 @@ import { t, type CopyKey } from "@/platform/copy";
 
 export type SectionId = "language" | "work" | "session" | "teachers" | "privacy" | "account";
 export type SectionStatus = { section: SectionId; text: string; tone: "success" | "error" } | null;
-type Patch = Schemas["SettingsUpdate"];
+type Settings = Me["settings"];
+type Patch = Partial<Settings> & Schemas["SettingsUpdate"];
 
 export function useStatus() {
   const [status, setStatus] = useState<SectionStatus>(null);
@@ -15,26 +16,26 @@ export function useStatus() {
   return { status, say };
 }
 
-export function useSettingsSave(say: ReturnType<typeof useStatus>["say"]) {
+export function useSettingsSave(initial: Settings, say: ReturnType<typeof useStatus>["say"]) {
   const queryClient = useQueryClient();
-  const patchMe = (settings: Partial<Me["settings"]>) =>
-    queryClient.setQueryData<Me>(queryKeys.me, (me) => (me ? { ...me, settings: { ...me.settings, ...settings } } : me));
-
-  return useMutation({
-    mutationFn: ({ patch }: { section: SectionId; patch: Patch }) => call(api.PATCH("/api/me/settings", { body: patch })),
-    onMutate: ({ patch }) => {
-      const previous = queryClient.getQueryData<Me>(queryKeys.me)?.settings;
-      const defined = Object.fromEntries(Object.entries(patch).filter(([, value]) => value !== undefined));
-      patchMe(defined);
-      return { previous };
-    },
-    onSuccess: (settings, { section }) => {
-      patchMe(settings);
+  const [settings, setSettings] = useState(initial);
+  const mutation = useMutation({
+    mutationFn: ({ patch }: { section: SectionId; patch: Patch; previous: Settings }) =>
+      call(api.PATCH("/api/me/settings", { body: patch })),
+    onSuccess: (saved, { section }) => {
+      setSettings(saved);
+      queryClient.setQueryData<Me>(queryKeys.me, (me) => (me ? { ...me, settings: saved } : me));
       say(section, section === "work" ? "settings.work.saved" : "common.saved");
     },
-    onError: (_error, { section }, context) => {
-      if (context?.previous) patchMe(context.previous);
+    onError: (_error, { section, previous }) => {
+      setSettings(previous);
       say(section, "common.saveError", "error");
     },
   });
+
+  const save = (section: SectionId, patch: Patch) => {
+    setSettings({ ...settings, ...patch });
+    mutation.mutate({ section, patch, previous: settings });
+  };
+  return { settings, save };
 }

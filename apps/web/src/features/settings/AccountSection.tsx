@@ -28,7 +28,7 @@ export function AccountSection({ me, status, say }: { me: Me; status: SectionSta
           {t("settings.account.signOut")}
         </Button>
       </div>
-      <div className={`${styles.row} ${styles.last}`}>
+      <div className={styles.row}>
         <span className={styles.rowText}>
           <span className={styles.rowLabel}>{t("settings.account.everywhere")}</span>
           <span className={styles.rowHint}>{t("settings.account.everywhereHint")}</span>

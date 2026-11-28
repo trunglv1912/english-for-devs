@@ -24,7 +24,7 @@ export function Section({
         {t(title)}
       </h2>
       {hint && <p className={styles.sectionHint}>{t(hint)}</p>}
-      {children}
+      <div className={styles.rows}>{children}</div>
       <LiveRegion tone={own?.tone ?? "success"} className={styles.status}>
         {own?.text ?? ""}
       </LiveRegion>
