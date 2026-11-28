@@ -25,6 +25,17 @@ def queue(db: Session, template: TemplateName, to_email: str, payload: dict[str,
     repo.add(db, template, to_email, payload, now)
 
 
+def sent_at(db: Session, template: TemplateName, to_email: str, since: datetime) -> datetime | None:
+    return repo.last_sent_at(db, template, to_email, since)
+
+
+def requeue(
+    db: Session, template: TemplateName, to_email: str, payload: dict[str, str], now: datetime
+) -> None:
+    repo.delete_unsent(db, template, to_email)
+    repo.add(db, template, to_email, payload, now)
+
+
 def _send_one(row: EmailOutbox, sender: EmailSender, product: str, now: datetime) -> bool:
     try:
         sender.send(render(row.template, row.to_email, row.payload or {}, product))

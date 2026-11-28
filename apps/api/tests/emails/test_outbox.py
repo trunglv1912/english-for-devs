@@ -16,12 +16,7 @@ from app.core.container import Container
 from app.core.ports import Email
 from app.modules.emails import service as emails
 from app.modules.emails.templates import render
-from tests.support import EMAIL, PRODUCT, allowlist, request_link
-
-
-class BrokenSender:
-    def send(self, email: Email) -> None:
-        raise smtplib.SMTPServerDisconnected("mail server down")
+from tests.support import EMAIL, PRODUCT, BrokenSender, allowlist, request_link
 
 
 def outbox(db: Session) -> list[Any]:

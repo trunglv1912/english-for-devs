@@ -14,7 +14,7 @@ from app.adapters.memory.fakes import FixedClock, MemorySender
 from app.core.config import Settings
 from app.core.container import Container
 from app.modules.account import service as account
-from tests.support import EMAIL, OTHER_EMAIL, allowlist, last_token, request_link, sign_in
+from tests.support import EMAIL, OTHER_EMAIL, BrokenSender, allowlist, last_token, request_link, sign_in
 
 Purge = Callable[[], dict[str, int]]
 
@@ -88,6 +88,35 @@ def test_ac10_13_reminder_is_sent_once_7_days_before(
     assert (reminder.to, reminder.subject) == (EMAIL, "Your account will be deleted Dec 1")
     assert "7 days left" in reminder.text
     assert f"Keep my account: {settings.origin}/settings/" in reminder.text
+
+
+def reminded_at(db: Session) -> object:
+    db.expire_all()
+    return db.scalar(text("SELECT deletion_reminded_at FROM users"))
+
+
+def test_ac10_13_reminder_survives_a_mail_outage(
+    learner: TestClient,
+    db: Session,
+    container: Container,
+    sender: MemorySender,
+    clock: FixedClock,
+    purge: Purge,
+) -> None:
+    confirm_deletion(learner, request_deletion(learner, sender))
+    clock.advance(timedelta(days=23))
+    outage = dataclasses.replace(container, clock=clock, sender=BrokenSender())
+
+    assert cli.purge(outage, argparse.Namespace()) == {"reminded": 1, "purged": 0, "outbox_sent": 0}
+    assert reminded_at(db) is None
+
+    clock.advance(timedelta(days=1))
+    assert purge() == {"reminded": 1, "purged": 0, "outbox_sent": 1}
+    assert "6 days left" in sender.sent[-1].text
+    assert purge() == {"reminded": 0, "purged": 0, "outbox_sent": 0}
+    assert reminded_at(db) is not None
+    query = text("SELECT status FROM email_outbox WHERE template = 'email.deletionReminder'")
+    assert db.scalars(query).all() == ["sent"]
 
 
 def test_ac10_13_reminder_states_the_days_actually_left(
