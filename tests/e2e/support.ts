@@ -28,7 +28,7 @@ export function uniqueEmail(tag: string): string {
 }
 
 export function fixtureEmail(info: TestInfo, tag: string): string {
-  return `minh.tran+${tag}@example.${info.project.name === "desktop" ? "org" : "com"}`;
+  return `minh.tran+${tag}${info.project.name === "desktop" ? ".d" : ""}@example.com`;
 }
 
 export async function freshAccount(email: string): Promise<void> {

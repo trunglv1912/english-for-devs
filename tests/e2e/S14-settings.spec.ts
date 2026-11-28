@@ -49,15 +49,15 @@ test.describe("S14 settings", () => {
     await expect(teachers.getByText("lan.pham@example.com")).toBeVisible();
 
     await teachers.getByRole("button", { name: "Edit Lan Pham" }).click();
-    await teachers.getByLabel("Email").fill("lan.pham@example.org");
+    await teachers.getByLabel("Email").fill("lan.pham+new@example.com");
     await teachers.getByRole("button", { name: "Save" }).click();
     await expect(teachers.getByRole("status")).toHaveText("Lan Pham updated.");
-    await expect(teachers.getByText("lan.pham@example.org")).toBeVisible();
+    await expect(teachers.getByText("lan.pham+new@example.com")).toBeVisible();
 
     await teachers.getByRole("button", { name: "Edit Lan Pham" }).click();
     await teachers.getByRole("button", { name: "Remove teacher" }).click();
     await expect(teachers.getByRole("status")).toHaveText("Lan Pham can no longer see your work.");
-    await expect(teachers.getByText("lan.pham@example.org")).toHaveCount(0);
+    await expect(teachers.getByText("lan.pham+new@example.com")).toHaveCount(0);
   });
 
   test("data download is one JSON file and keep original is off (AC-10.4)", async ({ page }) => {

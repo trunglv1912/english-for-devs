@@ -1,3 +1,4 @@
+import os
 import sys
 
 from sqlalchemy import delete
@@ -29,4 +30,6 @@ def reset(emails: list[str]) -> None:
 
 
 if __name__ == "__main__":
+    if os.environ.get("APP_ENV") not in ("local", "test"):
+        sys.exit("reset_accounts.py runs only with APP_ENV=local or APP_ENV=test")
     reset([normalize_email(email) for email in sys.argv[1:]])
