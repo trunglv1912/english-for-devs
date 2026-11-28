@@ -59,3 +59,7 @@
     padding-top: clamp(48px, 10vw, 120px);
   }
 }
+
+.page.flow {
+  padding-top: clamp(24px, 6vw, 64px);
+}

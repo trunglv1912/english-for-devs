@@ -56,7 +56,7 @@ export function SelectField({ label, hint, error, options, inline = false, ...se
         <label htmlFor={id} className={inline ? styles.rowLabel : styles.label}>
           {label}
         </label>
-        <Notes id={id} hint={hint} error={error} />
+        {inline && <Notes id={id} hint={hint} error={error} />}
       </span>
       <select id={id} className={styles.control} aria-describedby={describedBy(id, hint, error)} {...select}>
         {options.map((option) => (
@@ -65,6 +65,7 @@ export function SelectField({ label, hint, error, options, inline = false, ...se
           </option>
         ))}
       </select>
+      {!inline && <Notes id={id} hint={hint} error={error} />}
     </div>
   );
 }

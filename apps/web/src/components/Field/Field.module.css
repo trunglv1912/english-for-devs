@@ -44,7 +44,9 @@
 }
 
 .control[aria-invalid="true"] {
-  border-color: var(--color-attention);
+  padding: 0 calc(var(--space-3) - 1px);
+  border: 2px solid var(--color-attention);
+  background: var(--color-attention-subtle);
 }
 
 .row {

@@ -40,9 +40,11 @@ export function RadioCards({ legend, choices, value, onChange, hideLegend = fals
 export function Segmented({ legend, choices, value, onChange }: Omit<ChoiceProps, "hideLegend" | "columns">) {
   const name = useId();
   return (
-    <fieldset className={styles.segmentRow}>
-      <legend className={styles.segmentLegend}>{legend}</legend>
-      <span className={styles.segments}>
+    <div className={styles.segmentRow}>
+      <span id={`${name}-label`} className={styles.segmentLegend}>
+        {legend}
+      </span>
+      <span role="radiogroup" aria-labelledby={`${name}-label`} className={styles.segments}>
         {choices.map((choice) => (
           <label key={choice.value} className={styles.segment}>
             <input
@@ -57,6 +59,6 @@ export function Segmented({ legend, choices, value, onChange }: Omit<ChoiceProps
           </label>
         ))}
       </span>
-    </fieldset>
+    </div>
   );
 }

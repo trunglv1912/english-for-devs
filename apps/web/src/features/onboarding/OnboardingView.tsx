@@ -67,7 +67,7 @@ export function OnboardingView() {
   return (
     <SessionGate page="onboarding">
       {(me) => (
-        <OptionsGate frame={(content) => <CenteredPage width="wide">{content}</CenteredPage>}>
+        <OptionsGate frame={(content) => <CenteredPage width="wide" flow>{content}</CenteredPage>}>
           {(options) => <OnboardingFlow me={me} options={options} />}
         </OptionsGate>
       )}
@@ -115,7 +115,7 @@ export function OnboardingFlow({ me, options }: { me: Me; options: Options }) {
 
   if (resuming) {
     return (
-      <CenteredPage width="wide" aside={<span className={styles.stepLabel}>{stepLabel}</span>}>
+      <CenteredPage width="wide" flow aside={<span className={styles.stepLabel}>{stepLabel}</span>}>
         <section className={styles.card} aria-labelledby="resume-title">
           <h1 id="resume-title" ref={headingRef} tabIndex={-1} className={styles.title}>
             {t("onboarding.resume.title")}
@@ -131,7 +131,7 @@ export function OnboardingFlow({ me, options }: { me: Me; options: Options }) {
   }
 
   return (
-    <CenteredPage width="wide" aside={<span className={styles.stepLabel}>{stepLabel}</span>}>
+    <CenteredPage width="wide" flow aside={<span className={styles.stepLabel}>{stepLabel}</span>}>
       {progress}
       <section className={styles.card} aria-labelledby="step-title">
         {step === 1 && (
@@ -189,7 +189,7 @@ export function OnboardingFlow({ me, options }: { me: Me; options: Options }) {
               value={answers.minutes}
               onChange={(minutes) => set({ minutes })}
             />
-            <div className={styles.narrowField}>
+            <div className={styles.reminderField}>
               <SelectField
                 label={t("onboarding.reminder.label")}
                 options={reminderChoices(options)}

@@ -3,11 +3,11 @@ import { Brand } from "@/components/Brand/Brand";
 import { Card } from "@/components/Card/Card";
 import styles from "./Page.module.css";
 
-type CenteredPageProps = { width?: "narrow" | "wide"; aside?: ReactNode; footer?: ReactNode; children: ReactNode };
+type CenteredPageProps = { width?: "narrow" | "wide"; flow?: boolean; aside?: ReactNode; footer?: ReactNode; children: ReactNode };
 
-export function CenteredPage({ width = "narrow", aside, footer, children }: CenteredPageProps) {
+export function CenteredPage({ width = "narrow", flow = false, aside, footer, children }: CenteredPageProps) {
   return (
-    <div className={styles.page}>
+    <div className={flow ? `${styles.page} ${styles.flow}` : styles.page}>
       <main className={`${styles.main} ${styles[width]}`}>
         <div className={styles.header}>
           <Brand />

@@ -51,6 +51,10 @@
   max-width: 320px;
 }
 
+.reminderField {
+  max-width: 260px;
+}
+
 .note {
   display: flex;
   flex-wrap: wrap;

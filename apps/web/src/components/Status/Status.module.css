@@ -5,7 +5,12 @@
 }
 
 .live:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   min-height: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .neutral {

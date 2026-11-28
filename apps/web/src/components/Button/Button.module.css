@@ -84,6 +84,13 @@
   font-size: inherit;
 }
 
+p .link {
+  display: inline;
+  min-height: 0;
+  vertical-align: baseline;
+  line-height: inherit;
+}
+
 .link:disabled {
   color: var(--color-text-muted);
   opacity: 1;

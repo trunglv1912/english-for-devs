@@ -22,7 +22,7 @@ describe("S14 settings", () => {
 
   it("offers the appearance choices as one radio group", () => {
     renderWithClient(<SettingsForm me={meFixture()} options={optionsFixture} />);
-    const group = screen.getByRole("group", { name: "Appearance" });
+    const group = screen.getByRole("radiogroup", { name: "Appearance" });
     expect(within(group).getAllByRole("radio").map((radio) => radio.parentElement?.textContent)).toEqual(["System", "Light", "Dark"]);
     expect(within(group).getByRole("radio", { name: "System" })).toHaveProperty("checked", true);
   });
