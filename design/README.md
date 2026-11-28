@@ -46,18 +46,18 @@ Grouped by IA section. "Canvas title" is the board title in `canvas.json`.
 | S01 | Session done + leave session (end states) | `SessionDone.dc.html` | S01 · Session done + leave session (phone) | F-01, F-06 | (phone board) |
 | **Write** | | | | | |
 | S02 | Today's messages | `Messages.dc.html` | 02 · Write › Today's messages | F-02 | `Phone-Messages` |
-| S04 | Journal | `Journal.dc.html` | 04 · Write › Journal | F-07 | |
+| S04 | Journal | `Journal.dc.html` | 04 · Write › Journal | F-07 | `Phone-Journal` |
 | S07 | Role-play | `Roleplay.dc.html` | 07 · Write › Role-play | F-08 | |
 | S03 | Feedback & rewrite | `Review.dc.html` | 03 · Feedback & rewrite | F-03 | `Phone-Review` |
 | **Learn** | | | | | |
 | S16 | Levels (CEFR A1–C1) | `Levels.dc.html` | S16 · Learn › Levels (CEFR A1–C1) | F-15 | |
-| S05 | Tenses | `Tenses.dc.html` | 05 · Learn › Tenses | F-05 | |
+| S05 | Tenses | `Tenses.dc.html` | 05 · Learn › Tenses | F-05 | `Phone-Tenses` |
 | S06 | Phrases | `Phrases.dc.html` | 06 · Learn › Phrases | F-04 | `Phone-Phrases` |
-| S15 | Practice | `Practice.dc.html` | S15 · Learn › Practice | F-13 | |
+| S15 | Practice | `Practice.dc.html` | S15 · Learn › Practice | F-13 | `Phone-Practice` |
 | S15 | Practice: 5 exercise types and answer states | `Exercises.dc.html` | S15 · Practice › Exercise types (5) and answer states | F-13 | (360 px cards) |
 | S17 | Notebook | `Notebook.dc.html` | S17 · Learn › Notebook | F-16 | |
 | **Progress** | | | | | |
-| S08 | Progress overview | `Progress.dc.html` | 08 · Progress | F-06 | |
+| S08 | Progress overview | `Progress.dc.html` | 08 · Progress | F-06 | `Phone-Progress` |
 | S11 | Feedback inbox | `Feedback.dc.html` | 11 · Progress › Feedback inbox | F-09 | |
 | **Account & settings** | | | | | |
 | S12 | Sign in | `SignIn.dc.html` | S12 · Sign in | F-12 | |
@@ -80,6 +80,10 @@ Phone-first: the 390 × 844 boards are the primary layout for these screens; the
 | `Phone-Messages.dc.html` | Native, in-session header | S02 |
 | `Phone-Review.dc.html` | Native, in-session header | S03 |
 | `Phone-Phrases.dc.html` | Native, in-session header | S06 |
+| `Phone-Tenses.dc.html` | Native, section chips, `Lesson`, `TabBar` | S05 |
+| `Phone-Practice.dc.html` | Native, section chips, `TabBar` | S15 |
+| `Phone-Progress.dc.html` | Native, section chips, `TabBar` | S08 |
+| `Phone-Journal.dc.html` | Native, section chips, `TabBar` | S04 |
 | `Phone-Settings.dc.html` | Embeds `Settings` | S14 |
 
 ## Design system v0.2
@@ -103,8 +107,8 @@ Edit these once; every board that imports them updates.
 | `NavLinks.dc.html` | Main menu | S01–S08, S11, S14–S17 |
 | `SubNav.dc.html` | Section tabs (Write, Learn, Progress) | S02, S04–S08, S11, S15–S17 |
 | `SessionBar.dc.html` | Evening session steps; Finish opens SessionDone | S02, S03, S05, S06 |
-| `TabBar.dc.html` | Phone tab bar: the NavLinks sections at 390 px | Phone-Today; every phone board outside a session |
-| `Lesson.dc.html` | Lesson sheet: key rule, watch-out, pattern, Vietnamese gloss, teammate vs client | Not imported yet; for Tenses, Levels units, Practice intros, Phrases |
+| `TabBar.dc.html` | Phone tab bar: the NavLinks sections at 390 px | Phone-Today, Phone-Tenses, Phone-Practice, Phone-Progress, Phone-Journal |
+| `Lesson.dc.html` | Lesson sheet: key rule, watch-out, pattern, Vietnamese gloss, teammate vs client | Tenses, Phone-Tenses (full); Phone-Today (compact) |
 
 ## Specs and coverage boards
 
@@ -119,6 +123,7 @@ Edit these once; every board that imports them updates.
 
 ## Change log
 
+- Nov 28, 2026: P1 (canvas version 50). Tenses uses the `Lesson` component in place of its own examples card. New native phone boards `Phone-Tenses`, `Phone-Practice`, `Phone-Progress` and `Phone-Journal`; outside a session, phone boards show section chips under the brand. TabBar Learn opens Phone-Tenses and Progress opens Phone-Progress.
 - Nov 28, 2026: phone-first (canvas version 49). `Phone-Today`, `Phone-Messages` and `Phone-Review` redrawn as native 390 × 844 boards; added `Phone-Phrases` (S06 review with interval buttons) and the `TabBar` component; accent colour now comes only from `tokens.css` (the Tweaks accent was removed).
 - Nov 28, 2026: P0 from the design review. Added `tokens.css` and DS 0 · Tokens; replaced 1,640 hex values on 35 boards with tokens; added `Exercises` (S15, five types × four answer states), `SessionDone` (S01 end states) and the `Lesson` component; SessionBar Finish now opens SessionDone.
 

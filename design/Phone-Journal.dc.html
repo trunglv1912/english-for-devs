@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Journal on a phone</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+:focus-visible{outline:var(--focus-ring);outline-offset:var(--focus-offset)}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: 16px; line-height: 1.5; overflow: hidden">
+
+<header style="flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 0">
+<dc-import name="Brand" hint-size="140px,28px"></dc-import>
+<nav aria-label="Write" style="display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<a href="{{t.href}}" aria-current="{{t.cur}}" style="{{t.style}}">{{t.label}}</a>
+</sc-for>
+</nav>
+</header>
+
+<main style="flex: 1 1 auto; min-height: 0; overflow: auto; padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<a href="#" aria-label="Previous day" style="flex: 0 0 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 12px; border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text); text-decoration: none; font-size: 20px">‹</a>
+<div style="text-align: center">
+<h1 style="margin: 0; font-size: 22px; font-weight: 700">Sat, Oct 31</h1>
+<span style="font-size: 13px; color: var(--color-text-muted)">Draft · saved 2 min ago</span>
+</div>
+<a href="#" aria-label="Next day" style="flex: 0 0 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 12px; border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text); text-decoration: none; font-size: 20px">›</a>
+</div>
+
+<section aria-label="Today's goal" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="font-size: 14px"><strong>96</strong> / 150 words</span>
+<span aria-hidden="true" style="flex: 1; height: 8px; border-radius: var(--radius-pill); background: var(--color-surface-muted); overflow: hidden"><span style="display: block; width: 64%; height: 100%; background: var(--color-accent)"></span></span>
+</div>
+<ul aria-label="Target phrases, 2 of 4 used" style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{targets}}" as="w" hint-placeholder-count="4"><li style="{{w.style}}">{{w.mark}} {{w.word}}</li></sc-for>
+</ul>
+</section>
+
+<sc-for list="{{sections}}" as="s" hint-placeholder-count="3">
+<label style="display: flex; flex-direction: column; gap: 6px">
+<span style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><span style="font-size: 15px; font-weight: 600">{{s.label}}</span><span style="font-size: 12px; color: var(--color-text-muted)">{{s.hint}}</span></span>
+<textarea rows="{{s.rows}}" placeholder="{{s.placeholder}}" defaultValue="{{s.text}}" style="box-sizing: border-box; width: 100%; font: 400 16px var(--font-sans); line-height: 1.5; color: var(--color-text); background: var(--color-surface); padding: 12px 14px; border-radius: var(--radius-md); border: 1px solid var(--color-border-strong); resize: vertical"></textarea>
+</label>
+</sc-for>
+</main>
+
+<div style="flex: 0 0 auto; padding: 10px 16px; background: var(--color-bg); border-top: 1px solid var(--color-border); display: flex; gap: 10px">
+<a href="SendTeacher.dc.html" style="flex: 0 0 auto; display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 18px; border-radius: var(--radius-pill); border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text); text-decoration: none; font-weight: 600; font-size: 16px">Send to teacher</a>
+<a href="Phone-Review.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-text-inverse); text-decoration: none; font-weight: 600; font-size: 17px">Check</a>
+</div>
+<dc-import name="TabBar" current="write" hint-size="100%,84px"></dc-import>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const chip = (on) => 'flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: var(--radius-pill); text-decoration: none; font-size: 14px; white-space: nowrap; ' + (on ? 'background: var(--color-text); color: var(--color-text-inverse); font-weight: 600' : 'background: var(--color-surface); border: 1px solid var(--color-border); color: var(--color-text-secondary)');
+const tabs = [['Today’s messages', 'Phone-Messages.dc.html'], ['Journal', 'Phone-Journal.dc.html'], ['Role-play', 'Roleplay.dc.html']].map(([label, href], i) => ({ label, href, cur: i === 1 ? 'page' : 'false', style: chip(i === 1) }));
+const list = [['follow up on', true], ['roll back', true], ['I’m wrapping up', false], ['ahead of schedule', false]];
+return { tabs,
+targets: list.map(([word, used]) => ({ word, mark: used ? '✓' : '○', style: 'padding: 4px 10px; border-radius: var(--radius-pill); font-size: 13px; ' + (used ? 'background: var(--color-accent-subtle); color: var(--color-accent-strong); font-weight: 600' : 'background: var(--color-surface-muted); color: var(--color-text-muted)') })),
+sections: [
+{ label: 'What I did today', hint: 'Past Simple · Present Perfect', rows: 6, placeholder: 'Today I worked on… I’ve finished…', text: 'This morning I joined the sprint planning and we agreed on the scope for the payment feature. After that I fixed a bug in the checkout flow. I’ve already opened a PR, but it hasn’t been reviewed yet, so it is a small blocker for QA.' },
+{ label: 'What happened', hint: 'Past Simple · Past Continuous', rows: 3, placeholder: 'While I was…, …', text: 'While I was testing on staging, the deploy failed and we had to roll back.' },
+{ label: 'Plan for tomorrow', hint: 'will · be going to', rows: 3, placeholder: 'Tomorrow I’m going to…', text: 'Tomorrow I’m going to follow up with Linh about the PR. I will also write unit tests for the refund API.' }
+] };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Practice on a phone</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+:focus-visible{outline:var(--focus-ring);outline-offset:var(--focus-offset)}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: 16px; line-height: 1.5; overflow: hidden">
+
+<header style="flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 0">
+<dc-import name="Brand" hint-size="140px,28px"></dc-import>
+<nav aria-label="Learn" style="display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<a href="{{t.href}}" aria-current="{{t.cur}}" style="{{t.style}}">{{t.label}}</a>
+</sc-for>
+</nav>
+</header>
+
+<main style="flex: 1 1 auto; min-height: 0; overflow: auto; padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 16px">
+<div>
+<h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2">Practice</h1>
+<p style="margin: 4px 0 0; font-size: 15px; color: var(--color-text-muted)">Short sets by topic. Your own mistakes come first.</p>
+</div>
+
+<a href="Exercises.dc.html" style="display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: var(--radius-lg); background: var(--color-violet-subtle); border: 1px solid var(--color-violet-border); text-decoration: none; color: var(--color-text)">
+<span style="font-size: 13px; font-weight: 600; color: var(--color-violet)">From your mistakes · 7 due</span>
+<span style="font-size: 18px; font-weight: 700">Tense · Tone · Phrases</span>
+<span style="font-size: 14px; color: var(--color-text-secondary)">Built from your messages on Oct 30 and 31. About 4 min.</span>
+</a>
+
+<section aria-labelledby="sets-h" style="display: flex; flex-direction: column">
+<h2 id="sets-h" style="margin: 0; font-size: var(--font-size-label); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-muted); margin-bottom: 6px">Topic sets</h2>
+<sc-for list="{{sets}}" as="s" hint-placeholder-count="6">
+<a href="Exercises.dc.html" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 60px; padding: 8px 0; border-top: 1px solid var(--color-border); text-decoration: none; color: var(--color-text)">
+<span style="min-width: 0"><span style="display: block; font-weight: 600">{{s.name}}</span><span style="display: block; font-size: 13px; color: var(--color-text-muted)">{{s.skills}}</span></span>
+<span style="flex: 0 0 auto; font-family: var(--font-mono); font-size: 13px; color: var(--color-text-muted)">{{s.count}}</span>
+</a>
+</sc-for>
+</section>
+
+<p style="margin: 0; font-size: 13px; color: var(--color-text-muted)">Five question types rotate in every set: pick the natural reply, fix the sentence, fill the tense, say it to a client, Vietnamese → English.</p>
+</main>
+
+<div style="flex: 0 0 auto; padding: 10px 16px; background: var(--color-bg); border-top: 1px solid var(--color-border); display: flex; gap: 10px">
+<a href="Exercises.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-text-inverse); text-decoration: none; font-weight: 600; font-size: 17px">Start · 7 from your mistakes</a>
+</div>
+<dc-import name="TabBar" current="learn" hint-size="100%,84px"></dc-import>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const chip = (on) => 'flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: var(--radius-pill); text-decoration: none; font-size: 14px; white-space: nowrap; ' + (on ? 'background: var(--color-text); color: var(--color-text-inverse); font-weight: 600' : 'background: var(--color-surface); border: 1px solid var(--color-border); color: var(--color-text-secondary)');
+const tabs = [['Levels', 'Levels.dc.html'], ['Tenses', 'Phone-Tenses.dc.html'], ['Phrases', 'Phone-Phrases.dc.html'], ['Practice', 'Phone-Practice.dc.html'], ['Notebook', 'Notebook.dc.html']].map(([label, href], i) => ({ label, href, cur: i === 3 ? 'page' : 'false', style: chip(i === 3) }));
+const sets = [['Standup update', '10', 'Past Simple · Present Perfect'], ['Code review comments', '10', 'Phrases · Tone'], ['Incident update', '8', 'Past Continuous · Tone'], ['Email to a client', '8', 'Tone · Structure'], ['Estimates and deadlines', '8', 'Future · Phrases'], ['Small talk at work', '8', 'Phrases']];
+return { tabs, sets: sets.map(([name, count, skills]) => ({ name, count: count + ' Qs', skills })) };
+}
+}
+</script>
+</body>
+</html>
