@@ -1,0 +1,42 @@
+.banner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-attention-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-attention-subtle);
+}
+
+.title {
+  font-size: var(--font-size-h2);
+  line-height: var(--line-height-h2);
+  font-weight: 700;
+  color: var(--color-attention-text);
+}
+
+.body {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.status:empty {
+  display: none;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.heading {
+  font-size: clamp(24px, 4vw, 28px);
+  line-height: var(--line-height-h1);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.secondary {
+  color: var(--color-text-secondary);
+}
