@@ -12,10 +12,10 @@ vi.mock("@/platform/api/client", async (load) => ({
 }));
 
 function onDevice(timeZone: string) {
-  const real = Intl.DateTimeFormat.prototype.resolvedOptions;
-  vi.spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions").mockImplementation(function (this: Intl.DateTimeFormat) {
-    return { ...real.call(this), timeZone };
-  });
+  const Real = Intl.DateTimeFormat;
+  vi.spyOn(Intl, "DateTimeFormat").mockImplementation(function (locales?: string | string[], options?: Intl.DateTimeFormatOptions) {
+    return new Real(locales, options ?? { timeZone });
+  } as typeof Intl.DateTimeFormat);
 }
 
 function signedIn() {
@@ -37,6 +37,14 @@ describe("the device time zone reaches the account once", () => {
 
   it("sends nothing when the zones match", async () => {
     onDevice("Asia/Ho_Chi_Minh");
+    signedIn();
+    await screen.findByText("Asia/Ho_Chi_Minh");
+    await settle(20);
+    expect(apiMock.PATCH).not.toHaveBeenCalled();
+  });
+
+  it("sends nothing when the browser names the saved zone by another alias", async () => {
+    onDevice("Asia/Saigon");
     signedIn();
     await screen.findByText("Asia/Ho_Chi_Minh");
     await settle(20);

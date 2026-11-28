@@ -58,11 +58,20 @@ export function deviceTimezone(): string | null {
   }
 }
 
+function sameZone(saved: string, device: string): boolean {
+  try {
+    return new Intl.DateTimeFormat("en", { timeZone: saved }).resolvedOptions().timeZone === device;
+  } catch {
+    return saved === device;
+  }
+}
+
 export function useTimezoneSync(saved: string | undefined, send: (timezone: string) => void): void {
   const sent = useRef(false);
   useEffect(() => {
     const device = deviceTimezone();
-    if (sent.current || !saved || !device || device === saved) return;
+    // WHY: browsers report ICU names, so Asia/Ho_Chi_Minh comes back as Asia/Saigon; compare the zone, not the spelling.
+    if (sent.current || !saved || !device || sameZone(saved, device)) return;
     sent.current = true;
     send(device);
   }, [saved, send]);
