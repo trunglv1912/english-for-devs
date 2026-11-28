@@ -52,7 +52,7 @@ def purge(container: Container, _: argparse.Namespace) -> dict[str, int]:
         auth.forget(db, result.emails)
         emails.forget(db, result.emails)
         db.commit()
-    return {"reminded": result.reminded, "purged": len(result.emails), "sent": _drain(container)}
+    return {"reminded": result.reminded, "purged": len(result.emails), "outbox_sent": _drain(container)}
 
 
 def allowlist_add(container: Container, args: argparse.Namespace) -> object:

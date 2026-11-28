@@ -58,6 +58,30 @@ def test_adr015_d4_failed_send_retries_then_is_scrubbed_after_15_minutes(
     assert memory.sent == []
 
 
+def test_drain_sends_every_due_row_not_one_batch(
+    container: Container, db: Session, clock: FixedClock
+) -> None:
+    rows = 2 * emails.BATCH_SIZE + 5
+    for n in range(rows):
+        emails.queue(db, "email.waitlist", f"dev{n}@example.com", {}, clock.now())
+    db.commit()
+    memory = MemorySender()
+
+    assert emails.drain(container.session_factory, memory, clock, PRODUCT) == rows
+    assert len(memory.sent) == rows
+
+
+def test_one_bad_payload_fails_only_its_row(container: Container, db: Session, clock: FixedClock) -> None:
+    emails.queue(db, "email.signIn", EMAIL, {}, clock.now())
+    emails.queue(db, "email.waitlist", EMAIL, {}, clock.now() + timedelta(seconds=1))
+    db.commit()
+    clock.advance(timedelta(seconds=1))
+    memory = MemorySender()
+
+    assert emails.drain(container.session_factory, memory, clock, PRODUCT) == 1
+    assert sorted((row.status, row.attempts) for row in outbox(db)) == [("pending", 1), ("sent", 0)]
+
+
 def test_adr015_d4_cleanup_scrubs_stale_token_payloads_only(db: Session, clock: FixedClock) -> None:
     emails.queue(db, "email.signIn", EMAIL, {"link": "http://x.example.com/?t=a"}, clock.now())
     emails.queue(db, "email.waitlist", EMAIL, {}, clock.now())

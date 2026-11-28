@@ -79,10 +79,10 @@ def test_ac10_13_reminder_is_sent_once_7_days_before(
     confirm_deletion(learner, request_deletion(learner, sender))
 
     clock.advance(timedelta(days=22))
-    assert purge() == {"reminded": 0, "purged": 0, "sent": 0}
+    assert purge() == {"reminded": 0, "purged": 0, "outbox_sent": 0}
     clock.advance(timedelta(days=1))
-    assert purge() == {"reminded": 1, "purged": 0, "sent": 1}
-    assert purge() == {"reminded": 0, "purged": 0, "sent": 0}
+    assert purge() == {"reminded": 1, "purged": 0, "outbox_sent": 1}
+    assert purge() == {"reminded": 0, "purged": 0, "outbox_sent": 0}
 
     reminder = sender.sent[-1]
     assert (reminder.to, reminder.subject) == (EMAIL, "Your account will be deleted Dec 1")
@@ -96,7 +96,7 @@ def test_ac10_13_reminder_states_the_days_actually_left(
     confirm_deletion(learner, request_deletion(learner, sender))
     clock.advance(timedelta(days=29, hours=1))
 
-    assert purge()["sent"] == 1
+    assert purge()["outbox_sent"] == 1
     assert "1 day left" in sender.sent[-1].text
     assert "7 days" not in sender.sent[-1].text
 
@@ -151,7 +151,7 @@ def test_ac10_13_cancelled_deletion_is_never_purged(
     learner.delete("/api/me/deletion")
     clock.advance(timedelta(days=31))
 
-    assert purge() == {"reminded": 0, "purged": 0, "sent": 0}
+    assert purge() == {"reminded": 0, "purged": 0, "outbox_sent": 0}
 
 
 def test_ac10_11_second_confirmation_keeps_the_due_date_and_reminder(
@@ -165,7 +165,7 @@ def test_ac10_11_second_confirmation_keeps_the_due_date_and_reminder(
     second = confirm_deletion(learner, request_deletion(learner, sender))
 
     assert second == first
-    assert purge() == {"reminded": 0, "purged": 0, "sent": 0}
+    assert purge() == {"reminded": 0, "purged": 0, "outbox_sent": 0}
 
 
 def preview_deletion(client: TestClient, token: str) -> tuple[int, dict[str, object]]:
