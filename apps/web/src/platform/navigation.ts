@@ -14,9 +14,13 @@ export function rememberReturn(pathname: string): void {
   if (isReturnRoute(pathname)) writeStored("session", STORAGE_KEYS.returnTo, pathname);
 }
 
-export function returnTarget(home: string): string {
+export function rememberedReturn(): string | null {
   const stored = readStored("session", STORAGE_KEYS.returnTo);
-  return home === "/today/" && isReturnRoute(stored) ? stored : home;
+  return isReturnRoute(stored) ? stored : null;
+}
+
+export function returnTarget(home: string, remembered: string | null): string {
+  return home === "/today/" && remembered ? remembered : home;
 }
 
 export function rememberEmail(email: string): void {
