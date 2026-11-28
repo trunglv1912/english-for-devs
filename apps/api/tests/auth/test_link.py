@@ -29,7 +29,7 @@ def outbox_templates(db: Session) -> list[str]:
 
 
 def link(client: TestClient, email: str, ip: str = "203.0.113.7") -> tuple[int, str]:
-    headers = {"X-Forwarded-For": f"{ip}, 10.0.0.1", "X-Origin-Auth": PROXY_SECRET}
+    headers = {"X-Client-IP": ip, "X-Origin-Auth": PROXY_SECRET}
     response = client.post("/api/auth/link", json={"email": email}, headers=headers)
     return response.status_code, response.text
 
@@ -121,7 +121,7 @@ def test_a4_limit_per_ip_same_response_and_no_mail(
     assert len(sender.sent) == 5
 
 
-def test_a4_untrusted_forwarded_header_does_not_reset_the_ip_limit(
+def test_a4_untrusted_client_ip_header_does_not_reset_the_ip_limit(
     client: TestClient, db: Session, sender: MemorySender
 ) -> None:
     emails = [f"dev{n}@example.com" for n in range(7)]
@@ -129,7 +129,7 @@ def test_a4_untrusted_forwarded_header_does_not_reset_the_ip_limit(
         allowlist(db, email)
 
     for n, email in enumerate(emails):
-        client.post("/api/auth/link", json={"email": email}, headers={"X-Forwarded-For": f"198.51.100.{n}"})
+        client.post("/api/auth/link", json={"email": email}, headers={"X-Client-IP": f"198.51.100.{n}"})
 
     assert len(sender.sent) == 5
 

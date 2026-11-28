@@ -37,6 +37,7 @@ PRODUCTION: dict[str, Any] = {
     "app_origin": "https://app.example.com",
     "session_cookie_secure": True,
     "auth_hash_key": "k" * 40,
+    "trust_proxy_secret": "p" * 40,
     "database_url": TEST_DATABASE_URL,
 }
 

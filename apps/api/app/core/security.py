@@ -1,5 +1,6 @@
 import hashlib
 import hmac
+import ipaddress
 import secrets
 from datetime import timedelta
 
@@ -26,12 +27,20 @@ def normalize_email(raw: str) -> str:
     return raw.strip().lower()
 
 
+def _from_edge(request: Request, trust_proxy_secret: str) -> bool:
+    presented = request.headers.get("x-origin-auth", "").encode("latin-1")
+    return bool(trust_proxy_secret) and hmac.compare_digest(presented, trust_proxy_secret.encode())
+
+
 def client_ip(request: Request, trust_proxy_secret: str) -> str:
-    presented = request.headers.get("x-origin-auth", "")
-    forwarded = request.headers.get("x-forwarded-for", "")
-    if trust_proxy_secret and forwarded and hmac.compare_digest(presented, trust_proxy_secret):
-        return forwarded.split(",")[0].strip()
-    return request.client.host if request.client else ""
+    socket_ip = request.client.host if request.client else ""
+    values = request.headers.getlist("x-client-ip")
+    if len(values) != 1 or not _from_edge(request, trust_proxy_secret):
+        return socket_ip
+    try:
+        return str(ipaddress.ip_address(values[0].strip()))
+    except ValueError:
+        return socket_ip
 
 
 def session_cookie_name(settings: Settings) -> str:

@@ -75,19 +75,55 @@ def test_adr015_d2_unknown_api_path_stays_json_with_export(web_client: TestClien
     assert web_client.get("/api/health").json() == {"status": "ok"}
 
 
-def test_client_ip_trusts_forwarded_for_only_with_the_proxy_secret(app: FastAPI) -> None:
+EDGE_SECRET = "edge-secret"
+Headers = list[tuple[str, str | bytes]]
+
+
+@pytest.fixture
+def ip_client(app: FastAPI) -> TestClient:
     @app.get("/api/test-ip")
     def echo(request: Request) -> dict[str, str]:
-        return {"ip": client_ip(request, "edge-secret")}
+        return {"ip": client_ip(request, EDGE_SECRET), "untrusted": client_ip(request, "")}
 
-    client = TestClient(app)
-    forwarded = {"X-Forwarded-For": "203.0.113.9, 10.0.0.1"}
+    return TestClient(app)
 
-    assert client.get("/api/test-ip", headers=forwarded).json() == {"ip": "testclient"}
-    wrong = {**forwarded, "X-Origin-Auth": "guess"}
-    assert client.get("/api/test-ip", headers=wrong).json() == {"ip": "testclient"}
-    right = {**forwarded, "X-Origin-Auth": "edge-secret"}
-    assert client.get("/api/test-ip", headers=right).json() == {"ip": "203.0.113.9"}
+
+@pytest.mark.parametrize(
+    ("headers", "ip"),
+    [
+        ([("X-Client-IP", "203.0.113.9")], "testclient"),
+        ([("X-Client-IP", "203.0.113.9"), ("X-Origin-Auth", "guess")], "testclient"),
+        ([("X-Client-IP", "203.0.113.9"), ("X-Origin-Auth", "édge".encode())], "testclient"),
+        ([("X-Client-IP", "203.0.113.9"), ("X-Origin-Auth", EDGE_SECRET)], "203.0.113.9"),
+        ([("X-Client-IP", "2001:db8::1"), ("X-Origin-Auth", EDGE_SECRET)], "2001:db8::1"),
+        ([("X-Forwarded-For", "203.0.113.9"), ("X-Origin-Auth", EDGE_SECRET)], "testclient"),
+        ([("X-Client-IP", "203.0.113.9, 10.0.0.1"), ("X-Origin-Auth", EDGE_SECRET)], "testclient"),
+        ([("X-Client-IP", "not-an-ip"), ("X-Origin-Auth", EDGE_SECRET)], "testclient"),
+        (
+            [("X-Client-IP", "203.0.113.9"), ("X-Client-IP", "10.0.0.1"), ("X-Origin-Auth", EDGE_SECRET)],
+            "testclient",
+        ),
+    ],
+    ids=[
+        "no-proof",
+        "wrong-proof",
+        "non-ascii-proof",
+        "edge-ipv4",
+        "edge-ipv6",
+        "forwarded-for-ignored",
+        "list-value",
+        "malformed",
+        "repeated",
+    ],
+)
+def test_a4_client_ip_trusts_the_edge_header_only_with_the_proxy_secret(
+    ip_client: TestClient, headers: Headers, ip: str
+) -> None:
+    raw = [(name.encode(), value if isinstance(value, bytes) else value.encode()) for name, value in headers]
+
+    response = ip_client.get("/api/test-ip", headers=raw)
+
+    assert response.json() == {"ip": ip, "untrusted": "testclient"}
 
 
 def test_nfr05_logs_never_contain_email_or_token(

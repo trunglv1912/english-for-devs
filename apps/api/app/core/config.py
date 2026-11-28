@@ -6,6 +6,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 LOCAL_HASH_KEY = "local-only-auth-hash-key-not-secret"
 SAFE_TO_RELAX = ("local", "test")
+MIN_SECRET = 32
 
 
 class Settings(BaseSettings):
@@ -37,7 +38,11 @@ class Settings(BaseSettings):
                 ("EMAIL_PROVIDER must be smtp", self.email_provider != "smtp"),
                 (
                     "AUTH_HASH_KEY must be a secret of 32+ characters",
-                    self.auth_hash_key == LOCAL_HASH_KEY or len(self.auth_hash_key) < 32,
+                    self.auth_hash_key == LOCAL_HASH_KEY or len(self.auth_hash_key) < MIN_SECRET,
+                ),
+                (
+                    "TRUST_PROXY_SECRET must be a secret of 32+ characters",
+                    len(self.trust_proxy_secret) < MIN_SECRET,
                 ),
             )
             if unsafe

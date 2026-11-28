@@ -20,6 +20,8 @@ from tests.support import API_DIR, EMAIL, PRODUCTION, allowlist, last_token, pro
         ({"web_dist": Path("out")}, "WEB_DIST must be empty"),
         ({"email_provider": "memory"}, "EMAIL_PROVIDER must be smtp"),
         ({"auth_hash_key": "short"}, "AUTH_HASH_KEY must be a secret"),
+        ({"trust_proxy_secret": ""}, "TRUST_PROXY_SECRET must be a secret"),
+        ({"trust_proxy_secret": "p" * 31}, "TRUST_PROXY_SECRET must be a secret"),
     ],
 )
 @pytest.mark.parametrize("env", ["staging", "production"])
