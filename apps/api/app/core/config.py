@@ -11,7 +11,7 @@ SAFE_TO_RELAX = ("local", "test")
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_ignore_empty=True, extra="ignore", frozen=True)
 
-    app_env: Literal["local", "test", "staging", "production"] = "local"
+    app_env: Literal["local", "test", "staging", "production"]
     database_url: str = "postgresql+psycopg://efd:efd@127.0.0.1:5432/efd"
     app_origin: str = "http://127.0.0.1:3000"
     smtp_host: str = "127.0.0.1"

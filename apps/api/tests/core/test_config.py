@@ -9,7 +9,7 @@ from app.adapters.memory.fakes import FixedClock, MemorySender
 from app.core.config import Settings
 from app.core.container import Container
 from tests.conftest import client_with
-from tests.support import EMAIL, PRODUCTION, allowlist, last_token, production
+from tests.support import API_DIR, EMAIL, PRODUCTION, allowlist, last_token, production
 
 
 @pytest.mark.parametrize(
@@ -48,9 +48,22 @@ def test_empty_env_values_fall_back_to_defaults(monkeypatch: pytest.MonkeyPatch)
     monkeypatch.setenv("WEB_DIST", "")
     monkeypatch.setenv("TRUST_PROXY_SECRET", "")
 
-    settings = Settings(_env_file=None)
+    settings = Settings(_env_file=None, app_env="test")
 
     assert (settings.web_dist, settings.trust_proxy_secret) == (None, "")
+
+
+def test_startup_fails_without_app_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("APP_ENV", raising=False)
+
+    with pytest.raises(ValidationError, match="app_env"):
+        Settings(_env_file=None)
+
+
+def test_env_example_is_a_working_local_config(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("APP_ENV", raising=False)
+
+    assert Settings(_env_file=API_DIR / ".env.example").app_env == "local"
 
 
 def confirm_cookie(container: Container, settings: Settings, db: Session) -> str:
