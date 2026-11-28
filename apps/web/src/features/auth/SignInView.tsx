@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useState, type FormEvent } from "react";
 import { Button } from "@/components/Button/Button";
 import { Card } from "@/components/Card/Card";
 import { TextField } from "@/components/Field/Field";
@@ -19,6 +20,18 @@ const PROBLEM_COPY = {
   invalid: "auth.signIn.emailInvalid",
   tooLong: "auth.signIn.emailTooLong",
 } as const;
+
+function SignInFromUrl() {
+  return <SignInView expired={useSearchParams().get("expired") === "1"} />;
+}
+
+export function SignInPage() {
+  return (
+    <Suspense>
+      <SignInFromUrl />
+    </Suspense>
+  );
+}
 
 export function SignInView({ expired: expiredParam }: { expired: boolean }) {
   useSession("guest");

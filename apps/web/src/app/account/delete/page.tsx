@@ -1,17 +1,9 @@
-"use client";
+import type { Metadata } from "next";
+import { t } from "@/platform/copy";
+import { DeleteConfirmPage } from "@/features/deletion/DeleteConfirmView";
 
-import { useSearchParams } from "next/navigation";
-import { Suspense } from "react";
-import { DeleteConfirmView } from "@/features/deletion/DeleteConfirmView";
+export const metadata: Metadata = { title: t("meta.title.deleteAccount") };
 
-function DeleteRoute() {
-  return <DeleteConfirmView token={useSearchParams().get("t") ?? ""} />;
-}
-
-export default function DeleteAccountPage() {
-  return (
-    <Suspense>
-      <DeleteRoute />
-    </Suspense>
-  );
+export default function DeleteAccountRoute() {
+  return <DeleteConfirmPage />;
 }

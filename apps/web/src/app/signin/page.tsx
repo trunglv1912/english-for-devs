@@ -1,17 +1,9 @@
-"use client";
+import type { Metadata } from "next";
+import { t } from "@/platform/copy";
+import { SignInPage } from "@/features/auth/SignInView";
 
-import { useSearchParams } from "next/navigation";
-import { Suspense } from "react";
-import { SignInView } from "@/features/auth/SignInView";
+export const metadata: Metadata = { title: t("meta.title.signIn") };
 
-function SignInRoute() {
-  return <SignInView expired={useSearchParams().get("expired") === "1"} />;
-}
-
-export default function SignInPage() {
-  return (
-    <Suspense>
-      <SignInRoute />
-    </Suspense>
-  );
+export default function SignInRoute() {
+  return <SignInPage />;
 }

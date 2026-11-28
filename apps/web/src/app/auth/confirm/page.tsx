@@ -1,17 +1,9 @@
-"use client";
+import type { Metadata } from "next";
+import { t } from "@/platform/copy";
+import { ConfirmPage } from "@/features/auth/ConfirmView";
 
-import { useSearchParams } from "next/navigation";
-import { Suspense } from "react";
-import { ConfirmView } from "@/features/auth/ConfirmView";
+export const metadata: Metadata = { title: t("meta.title.confirm") };
 
-function ConfirmRoute() {
-  return <ConfirmView token={useSearchParams().get("t") ?? ""} />;
-}
-
-export default function ConfirmPage() {
-  return (
-    <Suspense>
-      <ConfirmRoute />
-    </Suspense>
-  );
+export default function ConfirmRoute() {
+  return <ConfirmPage />;
 }

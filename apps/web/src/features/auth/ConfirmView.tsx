@@ -1,8 +1,8 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 import { Button, ButtonLink } from "@/components/Button/Button";
 import { Card } from "@/components/Card/Card";
 import { CenteredPage, Muted } from "@/components/Page/Page";
@@ -15,6 +15,18 @@ import { SentView } from "@/features/auth/SentView";
 import { isDeadLink, useLinkPreview } from "@/features/auth/useLinkPreview";
 import { useSendLink } from "@/features/auth/useSendLink";
 import styles from "./auth.module.css";
+
+function ConfirmFromUrl() {
+  return <ConfirmView token={useSearchParams().get("t") ?? ""} />;
+}
+
+export function ConfirmPage() {
+  return (
+    <Suspense>
+      <ConfirmFromUrl />
+    </Suspense>
+  );
+}
 
 export function ConfirmView({ token }: { token: string }) {
   const preview = useLinkPreview("/api/auth/confirm/preview", token);

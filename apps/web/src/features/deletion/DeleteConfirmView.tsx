@@ -1,6 +1,8 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
+import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import { Button, ButtonLink } from "@/components/Button/Button";
 import { Card } from "@/components/Card/Card";
 import { CenteredPage } from "@/components/Page/Page";
@@ -12,6 +14,18 @@ import { rememberEmail } from "@/platform/navigation";
 import { LinkCheckFailed } from "@/features/auth/LinkCheckFailed";
 import { isDeadLink, useLinkPreview } from "@/features/auth/useLinkPreview";
 import styles from "./deletion.module.css";
+
+function DeleteConfirmFromUrl() {
+  return <DeleteConfirmView token={useSearchParams().get("t") ?? ""} />;
+}
+
+export function DeleteConfirmPage() {
+  return (
+    <Suspense>
+      <DeleteConfirmFromUrl />
+    </Suspense>
+  );
+}
 
 export function DeleteConfirmView({ token }: { token: string }) {
   const preview = useLinkPreview("/api/me/deletion/confirm/preview", token);

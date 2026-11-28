@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Brand } from "@/components/Brand/Brand";
+import { Card } from "@/components/Card/Card";
 import styles from "./Page.module.css";
 
 type CenteredPageProps = { width?: "narrow" | "wide"; aside?: ReactNode; footer?: ReactNode; children: ReactNode };
@@ -16,6 +17,20 @@ export function CenteredPage({ width = "narrow", aside, footer, children }: Cent
         {footer}
       </main>
     </div>
+  );
+}
+
+export function MessagePage({ title, body, actions }: { title: string; body: string; actions: ReactNode }) {
+  return (
+    <CenteredPage>
+      <Card labelledBy="message-title">
+        <h1 id="message-title" className={styles.title}>
+          {title}
+        </h1>
+        <p className={styles.body}>{body}</p>
+        <div className={styles.actions}>{actions}</div>
+      </Card>
+    </CenteredPage>
   );
 }
 
