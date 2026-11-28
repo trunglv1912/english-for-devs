@@ -12,7 +12,7 @@ TYPES = ("feat", "fix", "docs", "style", "refactor", "perf", "test", "build", "c
 MAX_LENGTH = 72
 SUBJECT = re.compile(r"(?:{})(?:\([a-z0-9][a-z0-9-]*\))?!?: [^\sA-Z].*".format("|".join(TYPES)))
 BRANCH = re.compile(r"(?:{})/[a-z0-9][a-z0-9-]*|p[0-4]-[a-z0-9-]+".format("|".join(TYPES)))
-BRANCH_EXEMPT = re.compile(r"main|dependabot/.+|claude/.+")
+BRANCH_EXEMPT = re.compile(r"main|dependabot/.+|claude/.+|release-please--.+")
 GIT_GENERATED = ("Merge ",)
 
 

@@ -1,7 +1,7 @@
 SHELL := bash
 .SHELLFLAGS := -euo pipefail -c
 .DEFAULT_GOAL := help
-.PHONY: help setup up down seed migration dev preview lint typecheck test openapi check e2e
+.PHONY: help setup up down seed migration dev preview lint lint-github typecheck test openapi check e2e
 
 API := apps/api
 WEB := apps/web
@@ -43,7 +43,7 @@ dev: ## API (8000) and web (3000) dev servers; Ctrl-C stops both
 preview: ## Build the web export and serve it from the API on 127.0.0.1:8000
 	scripts/dev/preview.sh
 
-lint: ## Repo lint scripts, ruff, import-linter, eslint, stylelint
+lint: lint-github ## Repo lint scripts, workflow lint, ruff, import-linter, eslint, stylelint
 	$(PYTHON) scripts/lint/no_comments.py
 	$(PYTHON) scripts/lint/product_name.py
 	$(PYTHON) scripts/lint/commit_msg.py --range $(COMMITS)
@@ -51,6 +51,11 @@ lint: ## Repo lint scripts, ruff, import-linter, eslint, stylelint
 	$(call in_api,uv run ruff format --check .)
 	$(call in_api,uv run lint-imports)
 	$(call in_web,pnpm lint)
+
+lint-github: ## actionlint, zizmor and the Dependabot schema on .github/
+	uvx --from actionlint-py@1.7.12.25 actionlint
+	uvx zizmor@1.33.1 --offline .github
+	uvx check-jsonschema@0.40.0 --builtin-schema vendor.dependabot .github/dependabot.yml
 
 typecheck: ## mypy and tsc
 	$(call in_api,uv run mypy)
