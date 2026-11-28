@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Component — product wordmark</title>
 <script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
 </head>
 <body>
 <x-dc>
@@ -13,9 +14,9 @@
 body{margin:0}
 </style>
 </helmet>
-<div class="brand" aria-label="{{name}}" style="display: inline-flex; align-items: center; gap: 8px; font-family: 'Inter', system-ui, sans-serif; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: #15173D; white-space: nowrap">
-<span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 7px; background: #1F5AE6; display: inline-flex; align-items: center; justify-content: center">
-<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 3.5h8M2 6h6M2 8.5h4"></path></svg>
+<div class="brand" aria-label="{{name}}" style="display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-sans); font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--color-text); white-space: nowrap">
+<span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 7px; background: var(--color-accent); display: inline-flex; align-items: center; justify-content: center">
+<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" style="color: var(--color-text-inverse)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 3.5h8M2 6h6M2 8.5h4"></path></svg>
 </span>
 <span>{{name}}</span>
 </div>

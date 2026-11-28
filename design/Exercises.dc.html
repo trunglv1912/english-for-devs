@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Practice exercise types</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--color-accent)}a:hover{color:var(--color-accent-strong)}
+:focus-visible{outline:var(--focus-ring);outline-offset:var(--focus-offset)}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; padding: clamp(20px, 4vw, 48px); background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: 16px; line-height: 1.5">
+<div style="max-width: 1880px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-6)">
+
+<header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-4)">
+<div style="max-width: 760px">
+<p style="margin: 0; font-family: var(--font-mono); font-size: 13px; color: var(--color-text-muted)">S15 · Learn › Practice · F-13</p>
+<h1 style="margin: 4px 0 0; font-size: clamp(24px, 3vw, 30px); font-weight: 700; letter-spacing: -0.02em">Five exercise types, every answer state</h1>
+<p style="margin: 6px 0 0; color: var(--color-text-secondary)">Phone width (360 px). After every answer: the full correct sentence, one short reason in Vietnamese, and on a wrong answer the key rule again. The main action stays docked at the bottom.</p>
+</div>
+<div role="radiogroup" aria-label="Answer state" style="display: inline-flex; flex-wrap: wrap; padding: 4px; border-radius: var(--radius-pill); background: var(--color-surface-muted); gap: 4px">
+<sc-for list="{{states}}" as="s" hint-placeholder-count="4">
+<button type="button" role="radio" aria-checked="{{s.checked}}" onClick="{{s.pick}}" style="{{s.style}}">{{s.label}}</button>
+</sc-for>
+</div>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: var(--space-5); align-items: flex-start">
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="5">
+<section aria-label="{{c.title}}" style="flex: 0 0 360px; max-width: 100%; box-sizing: border-box; min-height: 660px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); padding: var(--space-5) var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: var(--space-4)">
+
+<div style="display: flex; align-items: center; gap: var(--space-3)">
+<span aria-hidden="true" style="flex: 1; height: 8px; border-radius: var(--radius-pill); background: var(--color-surface-muted); overflow: hidden"><span style="display: block; height: 100%; width: {{c.pct}}; background: var(--color-accent); border-radius: var(--radius-pill)"></span></span>
+<span role="progressbar" aria-label="Set progress" aria-valuemin="1" aria-valuemax="7" aria-valuenow="{{c.n}}" style="font-family: var(--font-mono); font-size: 13px; color: var(--color-text-muted)">{{c.n}} / 7</span>
+</div>
+
+<p style="margin: 0; font-size: var(--font-size-label); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-muted)">{{c.title}}</p>
+
+<sc-if value="{{c.ctx}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 2px; align-items: flex-start; max-width: 90%">
+<span style="font-size: 13px; color: var(--color-text-muted)">{{c.ctxWho}}</span>
+<span style="background: var(--color-surface-muted); padding: 10px 14px; border-radius: 4px 16px 16px 16px; font-size: 16px">{{c.ctx}}</span>
+</div>
+</sc-if>
+
+<p lang="{{c.promptLang}}" style="margin: 0; font-size: 18px; font-weight: 600; line-height: 1.4">{{c.prompt}}</p>
+
+<sc-if value="{{c.isPick}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: var(--space-2)">
+<sc-for list="{{c.opts}}" as="o" hint-placeholder-count="3">
+<button type="button" aria-pressed="{{o.pressed}}" style="{{o.style}}"><span style="font-family: var(--font-mono); font-size: 13px; color: var(--color-text-muted); flex: 0 0 24px">{{o.key}}</span>{{o.text}}</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{c.isFix}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: var(--space-2)">
+<span style="font-size: 15px; color: var(--color-text-secondary)">We <mark style="background: var(--color-highlight-issue); color: inherit; border-radius: 4px; padding: 0 2px">already deploy</mark> the fix yesterday.</span>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Your sentence
+<input type="text" value="{{c.typed}}" placeholder="Type the whole sentence" aria-invalid="{{c.invalid}}" style="{{c.inputStyle}}">
+</label>
+</div>
+</sc-if>
+
+<sc-if value="{{c.isGap}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: var(--space-2)">
+<span style="font-size: 17px">We <span style="display: inline-block; min-width: 120px; border-bottom: 2px solid var(--color-text); text-align: center; font-weight: 700">{{c.gapShown}}</span> the change yet. <span style="color: var(--color-text-muted)">(not / deploy)</span></span>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Type the missing words
+<input type="text" value="{{c.typed}}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-invalid="{{c.invalid}}" style="{{c.inputStyle}}">
+</label>
+</div>
+</sc-if>
+
+<sc-if value="{{c.isSay}}" hint-placeholder-val="{{ false }}">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Your message to the client
+<textarea rows="3" placeholder="Write it as you would send it" style="{{c.areaStyle}}">{{c.typed}}</textarea>
+<span style="font-size: 13px; font-weight: 400; color: var(--color-text-muted)">Names and links are masked before the AI check.</span>
+</label>
+</sc-if>
+
+<sc-if value="{{c.isOrder}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: var(--space-3)">
+<div aria-label="Your sentence" style="min-height: 56px; display: flex; flex-wrap: wrap; gap: var(--space-2); align-content: flex-start; padding-bottom: var(--space-3); border-bottom: 2px dashed var(--color-border-strong)">
+<sc-for list="{{c.picked}}" as="w" hint-placeholder-count="0"><button type="button" style="min-height: 44px; padding: 0 14px; border-radius: var(--radius-md); border: 1px solid var(--color-accent); background: var(--color-accent-subtle); color: var(--color-accent-strong); font: 500 16px var(--font-sans)">{{w}}</button></sc-for>
+<sc-if value="{{c.noPick}}" hint-placeholder-val="{{ true }}"><span style="align-self: center; font-size: 15px; color: var(--color-text-muted)">Tap the words in order</span></sc-if>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: var(--space-2); min-height: 44px">
+<sc-for list="{{c.pool}}" as="w" hint-placeholder-count="5"><button type="button" style="min-height: 44px; padding: 0 14px; border-radius: var(--radius-md); border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text); font: 500 16px var(--font-sans)">{{w}}</button></sc-for>
+</div>
+</div>
+</sc-if>
+
+<div style="flex: 1"></div>
+
+<sc-if value="{{c.fb.show}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="{{c.fb.box}}">
+<strong style="{{c.fb.headStyle}}">{{c.fb.head}}</strong>
+<span style="font-size: 17px; font-weight: 600">{{c.fb.sentence}}</span>
+<sc-if value="{{c.fb.yours}}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: var(--color-text-secondary)">You wrote: {{c.fb.yours}}</span></sc-if>
+<span lang="vi" style="font-size: 15px; color: var(--color-text-secondary)">{{c.fb.why}}</span>
+<sc-if value="{{c.fb.rule}}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: var(--color-text-secondary)"><b>Key rule:</b> {{c.fb.rule}}</span></sc-if>
+<sc-if value="{{c.fb.note}}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; font-weight: 600; color: var(--color-success)">{{c.fb.note}}</span></sc-if>
+</div>
+</sc-if>
+
+<div style="position: sticky; bottom: 0; display: flex; flex-direction: column; gap: var(--space-2); padding-top: var(--space-2); background: var(--color-surface)">
+<sc-if value="{{c.hint}}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; color: var(--color-text-muted); text-align: center">{{c.hint}}</span></sc-if>
+<button type="button" disabled="{{c.disabled}}" style="{{c.mainStyle}}">{{c.main}}</button>
+</div>
+
+</section>
+</sc-for>
+</div>
+
+<p style="margin: 0; font-size: 14px; color: var(--color-text-muted)">“Also correct” means the answer is good English but not the form this set practises; it counts as right. Types 2 and 3 accept every listed answer, case and final punctuation ignored. Type 4 is checked by AI after masking; when AI is unavailable, the learner compares with a sample answer and continues. Back to <a href="Practice.dc.html">S15 · Practice</a>.</p>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1000}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { st: 'default' }; }
+renderVals() {
+const st = this.state.st;
+const seg = 'min-height: 40px; padding: 0 16px; border-radius: var(--radius-pill); border: 0; font: inherit; font-size: 14px; cursor: pointer; ';
+const ok = 'display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: var(--radius-lg); border: 1.5px solid var(--color-success); background: var(--color-success-subtle)';
+const no = 'display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: var(--radius-lg); border: 1.5px solid var(--color-attention); background: var(--color-attention-subtle)';
+const head = (good) => 'font-size: 16px; color: var(' + (good ? '--color-success-strong' : '--color-attention-strong') + ')';
+const input = (s) => 'min-height: 48px; padding: 0 14px; border-radius: var(--radius-md); font: 400 17px var(--font-sans); color: var(--color-text); ' + (s === 'wrong' ? 'border: 2px solid var(--color-attention); background: var(--color-attention-subtle)' : s === 'right' || s === 'also' ? 'border: 2px solid var(--color-success); background: var(--color-success-subtle)' : 'border: 1px solid var(--color-border-strong); background: var(--color-surface)');
+const main = (on) => 'min-height: 52px; border-radius: var(--radius-pill); border: 0; font: 600 17px var(--font-sans); cursor: pointer; ' + (on ? 'background: var(--color-accent); color: var(--color-text-inverse)' : 'background: var(--color-surface-muted); color: var(--color-text-muted)');
+const answered = st !== 'default';
+const fb = (good, sentence, why, rule, extra) => Object.assign({ show: answered, head: good ? 'Right' : 'Not quite', headStyle: head(good), box: good ? ok : no, sentence, why, rule: good ? '' : rule, note: '', yours: '' }, extra || {});
+const rightish = st === 'right' || st === 'also';
+
+const pickOpts = [['A', 'Sorry for late reply, we fix it already.'], ['B', 'Apologies for the delay. We’ve fixed the issue.'], ['C', 'Yes fixed, check pls.']];
+const chosen = st === 'wrong' ? 'A' : rightish ? 'B' : null;
+const optBase = 'display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 12px 14px; min-height: 56px; border-radius: var(--radius-lg); font: 500 16px var(--font-sans); color: var(--color-text); cursor: pointer; ';
+
+const orderWords = ['We’ve', 'received', 'your', 'request.'];
+const cards = [
+{ n: 2, title: 'Type 1 · Pick the natural reply', isPick: true, ctxWho: 'Client', ctx: 'Is the login bug fixed yet?', prompt: 'Choose the client-safe reply.', promptLang: 'en',
+  opts: pickOpts.map(([key, text]) => {
+    let look = 'background: var(--color-surface); border: 1px solid var(--color-border-strong)';
+    if (answered && key === 'B') look = 'background: var(--color-success-subtle); border: 2px solid var(--color-success)';
+    if (answered && key === chosen && key !== 'B') look = 'background: var(--color-attention-subtle); border: 2px solid var(--color-attention)';
+    if (answered && key !== chosen && key !== 'B') look += '; opacity: .55';
+    return { key, text, pressed: key === chosen ? 'true' : 'false', style: optBase + look };
+  }),
+  fb: fb(st !== 'wrong', 'Apologies for the delay. We’ve fixed the issue.', st === 'wrong' ? '“fix it already” sai thì: kết quả vừa xong dùng Present Perfect. “Sorry for late reply” thiếu “the” và hơi suồng sã với client.' : 'Present Perfect cho kết quả vừa xong; “Apologies for…” lịch sự với client.', 'A result now, no finished time: have / has + V3.', st === 'right' ? { note: '3 in a row. Your practice is working.' } : {}),
+  hint: answered ? '' : 'Tap the right answer.', main: answered ? 'Next' : 'Check', disabled: false },
+{ n: 3, title: 'Type 2 · Fix the sentence', isFix: true, ctxWho: '', ctx: '', prompt: 'Fix the tense. Keep the meaning.', promptLang: 'en',
+  typed: { default: '', right: 'We deployed the fix yesterday.', wrong: 'We have deployed the fix yesterday.', also: 'We rolled out the fix yesterday.' }[st], invalid: st === 'wrong' ? 'true' : 'false', inputStyle: input(st),
+  fb: st === 'also'
+    ? fb(true, 'We deployed the fix yesterday.', 'Câu của bạn đúng tiếng Anh. Bộ này luyện Past Simple với mốc thời gian đã qua.', '', { head: 'Also correct', yours: 'We rolled out the fix yesterday.' })
+    : fb(st !== 'wrong', 'We deployed the fix yesterday.', 'Có “yesterday” (mốc đã qua) nên dùng Past Simple, không dùng Present Perfect.', 'A finished time (yesterday, at 3pm) needs Past Simple.', st === 'wrong' ? { yours: 'We have deployed the fix yesterday.' } : {}),
+  hint: answered ? '' : 'Type the whole sentence, then Check.', main: answered ? 'Next' : 'Check', disabled: false },
+{ n: 4, title: 'Type 3 · Fill the tense', isGap: true, ctxWho: 'Lead', ctx: 'Is the new build on staging?', prompt: 'Type the missing words.', promptLang: 'en',
+  typed: { default: '', right: 'haven’t deployed', wrong: 'don’t deploy', also: 'didn’t deploy' }[st], gapShown: { default: '', right: 'haven’t deployed', wrong: 'haven’t deployed', also: 'haven’t deployed' }[st], invalid: st === 'wrong' ? 'true' : 'false', inputStyle: input(st),
+  fb: st === 'also'
+    ? fb(true, 'We haven’t deployed the change yet.', 'US English cũng chấp nhận Past Simple với “yet”. Bộ này luyện Present Perfect.', '', { head: 'Also correct', yours: 'didn’t deploy' })
+    : fb(st !== 'wrong', 'We haven’t deployed the change yet.', '“yet” + chưa xong tới bây giờ: haven’t + V3.', 'Not done until now: haven’t / hasn’t + V3, often with “yet”.', st === 'wrong' ? { yours: 'don’t deploy' } : {}),
+  hint: answered ? '' : 'Accepted: haven’t deployed, have not deployed.', main: answered ? 'Next' : 'Check', disabled: false },
+{ n: 5, title: 'Type 4 · Say it to a client', isSay: true, ctxWho: 'Your note to a teammate', ctx: 'Running a bit behind, should be done by EOD.', prompt: 'Now write the same news for the client.', promptLang: 'en',
+  typed: { default: '', right: 'We’re slightly behind schedule and expect to finish this by end of day.', wrong: 'Sorry we late, done by EOD.', also: 'We’re slightly behind schedule and expect to finish this by end of day.' }[st],
+  areaStyle: 'min-height: 104px; padding: 12px 14px; border-radius: var(--radius-md); font: 400 17px var(--font-sans); color: var(--color-text); resize: vertical; ' + (st === 'wrong' ? 'border: 2px solid var(--color-attention)' : answered ? 'border: 2px solid var(--color-success)' : 'border: 1px solid var(--color-border-strong)'),
+  fb: st === 'wrong'
+    ? fb(false, 'We’re slightly behind schedule and expect to finish this by end of day.', 'Thiếu động từ “are”, và “EOD” quá suồng sã với client. Viết rõ “end of day”.', 'Client messages: full sentences, no chat shortcuts.', { head: 'Almost there', yours: 'Sorry we late, done by EOD.' })
+    : fb(true, 'We’re slightly behind schedule and expect to finish this by end of day.', 'Rõ ràng, lịch sự, đúng giọng với client.', '', { head: 'Good message' }),
+  hint: answered ? '' : 'Checked by AI after masking. Usually about 10 seconds.', main: answered ? 'Next' : 'Check with AI', disabled: false },
+{ n: 6, title: 'Type 5 · Vietnamese → English', isOrder: true, ctxWho: '', ctx: '', prompt: 'Bên mình đã nhận được yêu cầu của bạn.', promptLang: 'vi',
+  picked: answered ? (st === 'wrong' ? ['Your', 'request', 'we’ve', 'received.'] : orderWords) : [], noPick: !answered, pool: answered ? [] : ['request.', 'We’ve', 'your', 'received'],
+  fb: fb(st !== 'wrong', 'We’ve received your request.', st === 'wrong' ? 'Tiếng Anh giữ thứ tự chủ ngữ + động từ + tân ngữ.' : 'Đã nhận và kết quả còn tới bây giờ: Present Perfect.', 'Subject + have / has + V3 + object.', st === 'wrong' ? { yours: 'Your request we’ve received.' } : {}),
+  hint: answered ? '' : 'Check turns on when every word is placed.', main: answered ? 'Finish' : 'Check', disabled: !answered }
+];
+return {
+states: [['default', 'Not answered'], ['right', 'Right'], ['wrong', 'Wrong'], ['also', 'Also correct']].map(([id, label]) => ({
+  label, checked: st === id ? 'true' : 'false', pick: () => this.setState({ st: id }),
+  style: seg + (st === id ? 'background: var(--color-surface); color: var(--color-text); font-weight: 600; box-shadow: var(--shadow-segment)' : 'background: transparent; color: var(--color-text-muted)')
+})),
+cards: cards.map((c) => Object.assign({ isPick: false, isFix: false, isGap: false, isSay: false, isOrder: false, typed: '', pct: Math.round(c.n / 7 * 100) + '%', mainStyle: main(!c.disabled) }, c))
+};
+}
+}
+</script>
+</body>
+</html>

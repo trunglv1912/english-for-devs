@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Learn — Tense path</title>
 <script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
 </head>
 <body>
 <x-dc>
@@ -11,32 +12,32 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#F5F7FC}
-a{color:#1F5AE6}a:hover{color:#1A47B8}
-:focus-visible{outline:2px solid #1F5AE6;outline-offset:2px}
-.nav{padding:28px 16px;border-right:1px solid #DDE3F0;display:flex;flex-direction:column;gap:20px}
-.brand{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:15px;padding:0 12px}
+body{margin:0;background:var(--color-bg)}
+a{color:var(--color-accent)}a:hover{color:var(--color-accent-strong)}
+:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+.nav{padding:28px 16px;border-right:1px solid var(--color-border);display:flex;flex-direction:column;gap:20px}
+.brand{font-family: var(--font-mono);font-weight:600;font-size:15px;padding:0 12px}
 .nav-links{display:flex;flex-direction:column;gap:2px}
-.nav-link{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 12px;border-radius:8px;text-decoration:none;color:#5B6380}
-.nav-link:hover{background:#EEF1F8;color:#15173D}
-.nav-link[aria-current="page"]{background:#E8EEFF;color:#1A47B8;font-weight:600}
-.badge{min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:#C2410C;color:#FFFFFF;font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
-.subnav{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid #DDE3F0}
-.subnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;text-decoration:none;color:#5B6380;border-bottom:2px solid transparent;white-space:nowrap;margin-bottom:-1px}
-.subnav a[aria-current="page"]{color:#15173D;font-weight:600;border-bottom-color:#1F5AE6}
+.nav-link{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 12px;border-radius:8px;text-decoration:none;color:var(--color-text-muted)}
+.nav-link:hover{background:var(--color-surface-muted);color:var(--color-text)}
+.nav-link[aria-current="page"]{background:var(--color-accent-subtle);color:var(--color-accent-strong);font-weight:600}
+.badge{min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:var(--color-attention);color:var(--color-text-inverse);font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.subnav{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--color-border)}
+.subnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;text-decoration:none;color:var(--color-text-muted);border-bottom:2px solid transparent;white-space:nowrap;margin-bottom:-1px}
+.subnav a[aria-current="page"]{color:var(--color-text);font-weight:600;border-bottom-color:var(--color-accent)}
 @media (max-width:760px){
-.nav{flex:1 1 100% !important;flex-direction:row;align-items:center;justify-content:space-between;min-height:56px;padding:8px 16px;border-right:0;border-bottom:1px solid #DDE3F0}
+.nav{flex:1 1 100% !important;flex-direction:row;align-items:center;justify-content:space-between;min-height:56px;padding:8px 16px;border-right:0;border-bottom:1px solid var(--color-border)}
 .brand{padding:0}
-.nav-links{position:fixed;left:0;right:0;bottom:0;z-index:30;flex-direction:row;justify-content:space-around;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:#FFFFFF;border-top:1px solid #DDE3F0}
+.nav-links{position:fixed;left:0;right:0;bottom:0;z-index:30;flex-direction:row;justify-content:space-around;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:var(--color-surface);border-top:1px solid var(--color-border)}
 .nav-link{position:relative;flex:1 1 0;justify-content:center;min-height:56px;padding:4px 2px;border-radius:12px;font-size:11px}
-.nav-link[aria-current="page"]{background:transparent;color:#1F5AE6}
+.nav-link[aria-current="page"]{background:transparent;color:var(--color-accent)}
 main{padding-bottom:104px !important}
 }
 </style>
 </helmet>
-<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F5F7FC; color: #15173D; font-family: 'Inter', system-ui, sans-serif; font-size: 15px; line-height: 1.5">
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: 15px; line-height: 1.5">
 
-<nav class="nav" aria-label="Main" style="flex: 1 1 200px; background: #FFFFFF">
+<nav class="nav" aria-label="Main" style="flex: 1 1 200px; background: var(--color-surface)">
 <dc-import name="Brand" hint-size="140px,28px"></dc-import>
 <dc-import name="NavLinks" current="learn" hint-size="100%,184px"></dc-import>
 </nav>
@@ -50,14 +51,14 @@ main{padding-bottom:104px !important}
 <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
 
 <aside aria-labelledby="path-h" style="flex: 1 1 260px; min-width: 0">
-<h2 id="path-h" style="margin: 0 0 10px; font-size: 13px; color: #5B6380; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em">Your path · 2 / 8 done</h2>
+<h2 id="path-h" style="margin: 0 0 10px; font-size: 13px; color: var(--color-text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em">Your path · 2 / 8 done</h2>
 <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px">
 <sc-for list="{{units}}" as="u" hint-placeholder-count="8">
 <li style="{{u.rowStyle}}">
 <span aria-hidden="true" style="{{u.dotStyle}}">{{u.mark}}</span>
 <span style="flex: 1; min-width: 0">
 <span style="display: block; font-weight: 600">{{u.name}}</span>
-<span style="display: block; font-size: 12px; color: #5B6380">{{u.state}}</span>
+<span style="display: block; font-size: 12px; color: var(--color-text-muted)">{{u.state}}</span>
 </span>
 </li>
 </sc-for>
@@ -66,39 +67,39 @@ main{padding-bottom:104px !important}
 
 <section aria-labelledby="u-h" style="flex: 3 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
 <header>
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #5B6380">Unit 3 · B1</p>
+<p style="margin: 0; font-family: var(--font-mono); font-size: 13px; color: var(--color-text-muted)">Unit 3 · B1</p>
 <h1 id="u-h" style="margin: 4px 0 0; font-size: clamp(26px, 3.4vw, 32px); font-weight: 700; letter-spacing: -0.02em">Present Perfect</h1>
-<p style="margin: 6px 0 0; color: #3A4060">Báo kết quả công việc mà không nêu thời điểm: “I've fixed…”, “We haven't deployed… yet”.</p>
+<p style="margin: 6px 0 0; color: var(--color-text-secondary)">Báo kết quả công việc mà không nêu thời điểm: “I've fixed…”, “We haven't deployed… yet”.</p>
 </header>
 
 <ol aria-label="Unit steps" style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
-<li style="display: flex; flex-direction: column; gap: 6px"><span aria-hidden="true" style="height: 4px; border-radius: 999px; background: {{accent}}"></span><span style="font-size: 12px; color: #1A47B8; font-weight: 600">1 Concept ✓</span></li>
+<li style="display: flex; flex-direction: column; gap: 6px"><span aria-hidden="true" style="height: 4px; border-radius: 999px; background: {{accent}}"></span><span style="font-size: 12px; color: var(--color-accent-strong); font-weight: 600">1 Concept ✓</span></li>
 <li style="display: flex; flex-direction: column; gap: 6px"><span aria-hidden="true" style="height: 4px; border-radius: 999px; background: {{accent}}; opacity: .45"></span><span style="font-size: 12px; font-weight: 700">2 Dev examples</span></li>
-<li style="display: flex; flex-direction: column; gap: 6px"><span aria-hidden="true" style="height: 4px; border-radius: 999px; background: #DDE3F0"></span><span style="font-size: 12px; color: #5B6380">3 Guided practice</span></li>
-<li style="display: flex; flex-direction: column; gap: 6px"><span aria-hidden="true" style="height: 4px; border-radius: 999px; background: #DDE3F0"></span><span style="font-size: 12px; color: #5B6380">4 Use it for real</span></li>
+<li style="display: flex; flex-direction: column; gap: 6px"><span aria-hidden="true" style="height: 4px; border-radius: 999px; background: var(--color-border)"></span><span style="font-size: 12px; color: var(--color-text-muted)">3 Guided practice</span></li>
+<li style="display: flex; flex-direction: column; gap: 6px"><span aria-hidden="true" style="height: 4px; border-radius: 999px; background: var(--color-border)"></span><span style="font-size: 12px; color: var(--color-text-muted)">4 Use it for real</span></li>
 </ol>
 
-<div style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: clamp(16px, 3vw, 24px); display: flex; flex-direction: column; gap: 14px">
+<div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: clamp(16px, 3vw, 24px); display: flex; flex-direction: column; gap: 14px">
 <h2 style="margin: 0; font-size: 17px; font-weight: 600">Same news, two audiences</h2>
 <sc-for list="{{examples}}" as="e" hint-placeholder-count="3">
-<div style="display: flex; flex-wrap: wrap; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid #EEF1F8">
-<p style="margin: 0; flex: 1 1 100%; font-size: 13px; color: #5B6380">{{e.situation}}</p>
-<div style="flex: 1 1 240px; padding: 10px 12px; border-radius: 8px; background: #F5F7FC">
-<span style="display: block; font-size: 12px; color: #5B6380; font-weight: 600">Teammate</span>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--color-surface-muted)">
+<p style="margin: 0; flex: 1 1 100%; font-size: 13px; color: var(--color-text-muted)">{{e.situation}}</p>
+<div style="flex: 1 1 240px; padding: 10px 12px; border-radius: 8px; background: var(--color-bg)">
+<span style="display: block; font-size: 12px; color: var(--color-text-muted); font-weight: 600">Teammate</span>
 <span>{{e.mate}}</span>
 </div>
-<div style="flex: 1 1 240px; padding: 10px 12px; border-radius: 8px; background: #E8EEFF">
-<span style="display: block; font-size: 12px; color: #1A47B8; font-weight: 600">Client</span>
+<div style="flex: 1 1 240px; padding: 10px 12px; border-radius: 8px; background: var(--color-accent-subtle)">
+<span style="display: block; font-size: 12px; color: var(--color-accent-strong); font-weight: 600">Client</span>
 <span>{{e.client}}</span>
 </div>
 </div>
 </sc-for>
-<p style="margin: 0; font-size: 14px; color: #3A4060"><strong>Nhớ:</strong> có mốc thời gian đã qua (yesterday, at 3pm) → chuyển sang Past Simple.</p>
+<p style="margin: 0; font-size: 14px; color: var(--color-text-secondary)"><strong>Nhớ:</strong> có mốc thời gian đã qua (yesterday, at 3pm) → chuyển sang Past Simple.</p>
 </div>
 
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
-<p style="margin: 0; flex: 1 1 300px; font-size: 13px; color: #5B6380">Mở Unit 4 khi: bài luyện đạt ≥ 80% <strong>và</strong> dùng đúng Present Perfect ít nhất 1 lần trong tin nhắn hoặc journal thật.</p>
-<a href="Phrases.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 999px; background: {{accent}}; color: #FFFFFF; text-decoration: none; font-weight: 600">Continue</a>
+<p style="margin: 0; flex: 1 1 300px; font-size: 13px; color: var(--color-text-muted)">Mở Unit 4 khi: bài luyện đạt ≥ 80% <strong>và</strong> dùng đúng Present Perfect ít nhất 1 lần trong tin nhắn hoặc journal thật.</p>
+<a href="Phrases.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 999px; background: {{accent}}; color: var(--color-text-inverse); text-decoration: none; font-weight: 600">Continue</a>
 </div>
 </section>
 
@@ -110,7 +111,7 @@ main{padding-bottom:104px !important}
 <script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#1F5AE6","options":["#1F5AE6","#1D4ED8","#C2410C","#15173D"]},"$preview":{"width":1280,"height":1100}}'>
 class Component extends DCLogic {
 renderVals() {
-const accent = this.props.accent ?? '#1F5AE6';
+const accent = this.props.accent ?? 'var(--color-accent)';
 const units = [
 ['Present Simple', 'done'], ['Past Simple', 'done'], ['Present Perfect', 'current'], ['Present Continuous', 'locked'],
 ['Future — will / going to', 'locked'], ['Past Continuous', 'locked'], ['Present Perfect Continuous', 'locked'], ['Mixing tenses in one message', 'locked']
@@ -121,8 +122,8 @@ units: units.map(([name, st], i) => ({
 name: (i + 1) + '. ' + name,
 mark: st === 'done' ? '✓' : st === 'current' ? '•' : '',
 state: st === 'done' ? 'Done · used correctly 6× in real writing' : st === 'current' ? 'In progress · step 2 of 4' : 'Locked',
-rowStyle: 'display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; ' + (st === 'current' ? 'background: #FFFFFF; border: 2px solid ' + accent : st === 'done' ? 'background: #FFFFFF; border: 1px solid #DDE3F0' : 'background: transparent; border: 1px dashed #C9D1E3; color: #5B6380'),
-dotStyle: 'flex: 0 0 24px; height: 24px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 13px; ' + (st === 'done' ? 'background: ' + accent + '; color: #FFFFFF' : st === 'current' ? 'border: 2px solid ' + accent + '; color: ' + accent : 'border: 1.5px solid #9AA3BD')
+rowStyle: 'display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; ' + (st === 'current' ? 'background: var(--color-surface); border: 2px solid ' + accent : st === 'done' ? 'background: var(--color-surface); border: 1px solid var(--color-border)' : 'background: transparent; border: 1px dashed var(--color-border-strong); color: var(--color-text-muted)'),
+dotStyle: 'flex: 0 0 24px; height: 24px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 13px; ' + (st === 'done' ? 'background: ' + accent + '; color: var(--color-text-inverse)' : st === 'current' ? 'border: 2px solid ' + accent + '; color: ' + accent : 'border: 1.5px solid var(--color-decor)')
 })),
 examples: [
 { situation: 'Báo đã sửa xong bug', mate: 'Fixed it, PR’s up.', client: 'We’ve fixed the issue and the update is ready for your review.' },

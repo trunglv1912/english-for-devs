@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Send to teacher</title>
 <script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
 </head>
 <body>
 <x-dc>
@@ -11,28 +12,28 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#F5F7FC}
-a{color:#1F5AE6}a:hover{color:#1A47B8}
-:focus-visible{outline:2px solid #1F5AE6;outline-offset:2px}
-.pick{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;border:1px solid #DDE3F0;border-radius:8px;cursor:pointer}
-.pick:hover{background:#F5F7FC}
+body{margin:0;background:var(--color-bg)}
+a{color:var(--color-accent)}a:hover{color:var(--color-accent-strong)}
+:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+.pick{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;border:1px solid var(--color-border);border-radius:8px;cursor:pointer}
+.pick:hover{background:var(--color-bg)}
 @media (max-width:760px){.sheet-wrap{padding:0 !important;align-items:stretch !important}.sheet{max-width:none !important;min-height:100vh;border-radius:0 !important;box-shadow:none !important}}
-.pick input{width:18px;height:18px;accent-color:#1F5AE6;flex:0 0 auto}
+.pick input{width:18px;height:18px;accent-color:var(--color-accent);flex:0 0 auto}
 </style>
 </helmet>
-<div class="sheet-wrap" style="min-height: 100vh; background: rgba(21, 23, 61, 0.5); color: #15173D; font-family: 'Inter', system-ui, sans-serif; font-size: 15px; line-height: 1.5; display: flex; align-items: flex-start; justify-content: center; padding: clamp(16px, 6vw, 72px) 16px">
+<div class="sheet-wrap" style="min-height: 100vh; background: rgba(21, 23, 61, 0.5); color: var(--color-text); font-family: var(--font-sans); font-size: 15px; line-height: 1.5; display: flex; align-items: flex-start; justify-content: center; padding: clamp(16px, 6vw, 72px) 16px">
 
-<section class="sheet" role="dialog" aria-modal="true" aria-labelledby="dlg-h" style="width: 100%; max-width: 560px; background: #FFFFFF; border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,.18); display: flex; flex-direction: column">
+<section class="sheet" role="dialog" aria-modal="true" aria-labelledby="dlg-h" style="width: 100%; max-width: 560px; background: var(--color-surface); border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,.18); display: flex; flex-direction: column">
 
-<header style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px clamp(18px, 4vw, 28px); border-bottom: 1px solid #DDE3F0">
+<header style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px clamp(18px, 4vw, 28px); border-bottom: 1px solid var(--color-border)">
 <h1 id="dlg-h" style="margin: 0; font-size: 19px; font-weight: 700">{{title}}</h1>
-<a href="Journal.dc.html" aria-label="Close" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 8px; text-decoration: none; color: #5B6380; font-size: 22px">×</a>
+<a href="Journal.dc.html" aria-label="Close" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 8px; text-decoration: none; color: var(--color-text-muted); font-size: 22px">×</a>
 </header>
 
 <sc-if value="{{editing}}" hint-placeholder-val="{{ true }}">
 <form style="display: flex; flex-direction: column; gap: 20px; padding: clamp(18px, 4vw, 28px)">
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Teacher
-<select style="min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #C9D1E3; background: #FFFFFF; font: inherit; font-weight: 400">
+<select style="min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--color-border-strong); background: var(--color-surface); font: inherit; font-weight: 400">
 <option>Lan Pham · lan.pham@example.com</option>
 <option>Add teacher…</option>
 </select>
@@ -40,19 +41,19 @@ a{color:#1F5AE6}a:hover{color:#1A47B8}
 
 <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
 <legend style="font-size: 14px; font-weight: 600; margin-bottom: 8px; padding: 0">What to send</legend>
-<label class="pick"><input type="checkbox" defaultChecked="{{ true }}"><span style="flex: 1"><span style="display: block; font-weight: 600">Journal · Sat, Oct 31</span><span style="display: block; font-size: 13px; color: #5B6380">148 words · AI checked</span></span></label>
-<label class="pick"><input type="checkbox"><span style="flex: 1"><span style="display: block; font-weight: 600">Journal · Fri, Oct 30</span><span style="display: block; font-size: 13px; color: #5B6380">172 words · already reviewed by Lan Pham</span></span></label>
-<label class="pick"><input type="checkbox" defaultChecked="{{ true }}"><span style="flex: 1"><span style="display: block; font-weight: 600">Slack rewrite · PR #482</span><span style="display: block; font-size: 13px; color: #5B6380">Workplace · AI checked</span></span></label>
+<label class="pick"><input type="checkbox" defaultChecked="{{ true }}"><span style="flex: 1"><span style="display: block; font-weight: 600">Journal · Sat, Oct 31</span><span style="display: block; font-size: 13px; color: var(--color-text-muted)">148 words · AI checked</span></span></label>
+<label class="pick"><input type="checkbox"><span style="flex: 1"><span style="display: block; font-weight: 600">Journal · Fri, Oct 30</span><span style="display: block; font-size: 13px; color: var(--color-text-muted)">172 words · already reviewed by Lan Pham</span></span></label>
+<label class="pick"><input type="checkbox" defaultChecked="{{ true }}"><span style="flex: 1"><span style="display: block; font-weight: 600">Slack rewrite · PR #482</span><span style="display: block; font-size: 13px; color: var(--color-text-muted)">Workplace · AI checked</span></span></label>
 </fieldset>
 
-<label class="pick" style="border-style: dashed"><input type="checkbox" defaultChecked="{{ true }}"><span style="flex: 1"><span style="display: block; font-weight: 600">Include AI feedback</span><span style="display: block; font-size: 13px; color: #5B6380">Teacher can agree or disagree with each AI suggestion</span></span></label>
+<label class="pick" style="border-style: dashed"><input type="checkbox" defaultChecked="{{ true }}"><span style="flex: 1"><span style="display: block; font-weight: 600">Include AI feedback</span><span style="display: block; font-size: 13px; color: var(--color-text-muted)">Teacher can agree or disagree with each AI suggestion</span></span></label>
 
-<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Note to teacher <span style="font-weight: 400; color: #5B6380">(optional)</span>
-<textarea rows="3" placeholder="Em muốn cô xem kỹ phần dùng Present Perfect ạ." style="width: 100%; font: inherit; font-weight: 400; padding: 10px 12px; border-radius: 8px; border: 1px solid #C9D1E3; resize: vertical"></textarea>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Note to teacher <span style="font-weight: 400; color: var(--color-text-muted)">(optional)</span>
+<textarea rows="3" placeholder="Em muốn cô xem kỹ phần dùng Present Perfect ạ." style="width: 100%; font: inherit; font-weight: 400; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--color-border-strong); resize: vertical"></textarea>
 </label>
 
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; max-width: 240px">Link expires in
-<select style="min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #C9D1E3; background: #FFFFFF; font: inherit; font-weight: 400">
+<select style="min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--color-border-strong); background: var(--color-surface); font: inherit; font-weight: 400">
 <option>7 days</option>
 <option>3 days</option>
 <option>14 days</option>
@@ -66,25 +67,25 @@ a{color:#1F5AE6}a:hover{color:#1A47B8}
 <p style="margin: 0">Lan Pham gets a private link by email. You'll hear back in <strong>Feedback</strong>.</p>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Review link
 <span style="display: flex; gap: 8px">
-<input type="text" readOnly="{{ true }}" aria-label="Review link" defaultValue="eng.dev/review/k7f2…9xq" style="flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #C9D1E3; background: #F5F7FC; font-family: 'JetBrains Mono', monospace; font-size: 14px">
-<button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #C9D1E3; background: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Copy</button>
+<input type="text" readOnly="{{ true }}" aria-label="Review link" defaultValue="eng.dev/review/k7f2…9xq" style="flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--color-border-strong); background: var(--color-bg); font-family: var(--font-mono); font-size: 14px">
+<button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--color-border-strong); background: var(--color-surface); font: inherit; font-weight: 600; cursor: pointer">Copy</button>
 </span>
 </label>
 <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px">
-<li style="padding: 4px 10px; border-radius: 999px; background: #E8EEFF; color: #1A47B8; font-weight: 600">✓ Sent</li>
-<li style="padding: 4px 10px; border-radius: 999px; background: #EEF1F8; color: #5B6380">In review</li>
-<li style="padding: 4px 10px; border-radius: 999px; background: #EEF1F8; color: #5B6380">Reviewed</li>
+<li style="padding: 4px 10px; border-radius: 999px; background: var(--color-accent-subtle); color: var(--color-accent-strong); font-weight: 600">✓ Sent</li>
+<li style="padding: 4px 10px; border-radius: 999px; background: var(--color-surface-muted); color: var(--color-text-muted)">In review</li>
+<li style="padding: 4px 10px; border-radius: 999px; background: var(--color-surface-muted); color: var(--color-text-muted)">Reviewed</li>
 </ol>
 </div>
 </sc-if>
 
-<footer style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; padding: 16px clamp(18px, 4vw, 28px); border-top: 1px solid #DDE3F0">
+<footer style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; padding: 16px clamp(18px, 4vw, 28px); border-top: 1px solid var(--color-border)">
 <sc-if value="{{editing}}" hint-placeholder-val="{{ true }}">
-<a href="Journal.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; color: #3A4060; text-decoration: none; font-weight: 600">Cancel</a>
-<button type="button" onClick="{{send}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 1px solid {{accent}}; background: {{accent}}; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Send 2 items</button>
+<a href="Journal.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; color: var(--color-text-secondary); text-decoration: none; font-weight: 600">Cancel</a>
+<button type="button" onClick="{{send}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 1px solid {{accent}}; background: {{accent}}; color: var(--color-text-inverse); font: inherit; font-weight: 600; cursor: pointer">Send 2 items</button>
 </sc-if>
 <sc-if value="{{sent}}" hint-placeholder-val="{{ false }}">
-<a href="Feedback.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 999px; background: {{accent}}; color: #FFFFFF; text-decoration: none; font-weight: 600">Done</a>
+<a href="Feedback.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 999px; background: {{accent}}; color: var(--color-text-inverse); text-decoration: none; font-weight: 600">Done</a>
 </sc-if>
 </footer>
 
@@ -97,7 +98,7 @@ constructor(props) { super(props); this.state = { sent: false }; }
 renderVals() {
 const sent = this.state.sent;
 return {
-accent: this.props.accent ?? '#1F5AE6',
+accent: this.props.accent ?? 'var(--color-accent)',
 sent, editing: !sent,
 title: sent ? 'Sent to Lan Pham' : 'Send to teacher',
 send: () => this.setState({ sent: true })

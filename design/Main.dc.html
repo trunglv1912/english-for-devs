@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Today</title>
 <script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
 </head>
 <body>
 <x-dc>
@@ -11,31 +12,31 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#F5F7FC}
-a{color:#1F5AE6}a:hover{color:#1A47B8}
-:focus-visible{outline:2px solid #1F5AE6;outline-offset:2px}
-.nav{padding:28px 16px;border-right:1px solid #DDE3F0;display:flex;flex-direction:column;gap:20px}
-.brand{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:15px;padding:0 12px}
+body{margin:0;background:var(--color-bg)}
+a{color:var(--color-accent)}a:hover{color:var(--color-accent-strong)}
+:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+.nav{padding:28px 16px;border-right:1px solid var(--color-border);display:flex;flex-direction:column;gap:20px}
+.brand{font-family: var(--font-mono);font-weight:600;font-size:15px;padding:0 12px}
 .nav-links{display:flex;flex-direction:column;gap:2px}
-.nav-link{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 12px;border-radius:8px;text-decoration:none;color:#5B6380}
-.nav-link:hover{background:#EEF1F8;color:#15173D}
-.nav-link[aria-current="page"]{background:#E8EEFF;color:#1A47B8;font-weight:600}
-.badge{min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:#C2410C;color:#FFFFFF;font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
-.step{display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 14px;border:1px solid #DDE3F0;border-radius:10px;text-decoration:none;color:#15173D;background:#FFFFFF}
-.step:hover{border-color:#9AA3BD;color:#15173D}
+.nav-link{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 12px;border-radius:8px;text-decoration:none;color:var(--color-text-muted)}
+.nav-link:hover{background:var(--color-surface-muted);color:var(--color-text)}
+.nav-link[aria-current="page"]{background:var(--color-accent-subtle);color:var(--color-accent-strong);font-weight:600}
+.badge{min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:var(--color-attention);color:var(--color-text-inverse);font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.step{display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 14px;border:1px solid var(--color-border);border-radius:10px;text-decoration:none;color:var(--color-text);background:var(--color-surface)}
+.step:hover{border-color:var(--color-decor);color:var(--color-text)}
 @media (max-width:760px){
-.nav{flex:1 1 100% !important;flex-direction:row;align-items:center;justify-content:space-between;min-height:56px;padding:8px 16px;border-right:0;border-bottom:1px solid #DDE3F0}
+.nav{flex:1 1 100% !important;flex-direction:row;align-items:center;justify-content:space-between;min-height:56px;padding:8px 16px;border-right:0;border-bottom:1px solid var(--color-border)}
 .brand{padding:0}
-.nav-links{position:fixed;left:0;right:0;bottom:0;z-index:30;flex-direction:row;justify-content:space-around;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:#FFFFFF;border-top:1px solid #DDE3F0}
+.nav-links{position:fixed;left:0;right:0;bottom:0;z-index:30;flex-direction:row;justify-content:space-around;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:var(--color-surface);border-top:1px solid var(--color-border)}
 .nav-link{position:relative;flex:1 1 0;justify-content:center;min-height:56px;padding:4px 2px;border-radius:12px;font-size:11px}
-.nav-link[aria-current="page"]{background:transparent;color:#1F5AE6}
+.nav-link[aria-current="page"]{background:transparent;color:var(--color-accent)}
 main{padding-bottom:104px !important}
 }
 </style>
 </helmet>
-<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F5F7FC; color: #15173D; font-family: 'Inter', system-ui, sans-serif; font-size: 15px; line-height: 1.5">
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: 15px; line-height: 1.5">
 
-<nav class="nav" aria-label="Main" style="flex: 1 1 200px; background: #FFFFFF">
+<nav class="nav" aria-label="Main" style="flex: 1 1 200px; background: var(--color-surface)">
 <dc-import name="Brand" hint-size="140px,28px"></dc-import>
 <dc-import name="NavLinks" current="today" hint-size="100%,184px"></dc-import>
 </nav>
@@ -45,46 +46,46 @@ main{padding-bottom:104px !important}
 
 <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
 <div>
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #5B6380">Sat, Oct 31 · 12-day streak · 5 of 7 this week</p>
+<p style="margin: 0; font-family: var(--font-mono); font-size: 13px; color: var(--color-text-muted)">Sat, Oct 31 · 12-day streak · 5 of 7 this week</p>
 <h1 style="margin: 4px 0 0; font-size: clamp(24px, 3vw, 30px); font-weight: 700; letter-spacing: -0.02em">Good evening, Minh</h1>
 </div>
-<div role="radiogroup" aria-label="Session length" style="display: inline-flex; padding: 4px; border-radius: 999px; background: #EEF1F8; gap: 4px">
+<div role="radiogroup" aria-label="Session length" style="display: inline-flex; padding: 4px; border-radius: 999px; background: var(--color-surface-muted); gap: 4px">
 <sc-for list="{{lengths}}" as="l" hint-placeholder-count="2">
 <button type="button" role="radio" aria-checked="{{l.checked}}" onClick="{{l.pick}}" style="{{l.style}}">{{l.label}}</button>
 </sc-for>
 </div>
 </header>
 
-<section aria-labelledby="s-h" style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: clamp(18px, 4vw, 28px); display: flex; flex-direction: column; gap: 16px">
+<section aria-labelledby="s-h" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: clamp(18px, 4vw, 28px); display: flex; flex-direction: column; gap: 16px">
 <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
 <h2 id="s-h" style="margin: 0; font-size: 19px; font-weight: 700">Tonight's session</h2>
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #5B6380">{{summary}}</span>
+<span style="font-family: var(--font-mono); font-size: 13px; color: var(--color-text-muted)">{{summary}}</span>
 </div>
 <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
 <sc-for list="{{steps}}" as="s" hint-placeholder-count="3">
 <li><a class="step" href="{{s.href}}">
-<span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 999px; background: #E8EEFF; color: #1A47B8; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 14px">{{s.n}}</span>
+<span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 999px; background: var(--color-accent-subtle); color: var(--color-accent-strong); display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-weight: 600; font-size: 14px">{{s.n}}</span>
 <span style="flex: 1; min-width: 0">
 <span style="display: block; font-weight: 600">{{s.title}}</span>
-<span style="display: block; font-size: 13px; color: #5B6380">{{s.detail}}</span>
+<span style="display: block; font-size: 13px; color: var(--color-text-muted)">{{s.detail}}</span>
 </span>
-<span style="flex: 0 0 auto; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #5B6380">{{s.min}}</span>
+<span style="flex: 0 0 auto; font-family: var(--font-mono); font-size: 13px; color: var(--color-text-muted)">{{s.min}}</span>
 </a></li>
 </sc-for>
 </ol>
-<a href="Phrases.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 999px; background: {{accent}}; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 16px">Start</a>
+<a href="Phrases.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 999px; background: {{accent}}; color: var(--color-text-inverse); text-decoration: none; font-weight: 600; font-size: 16px">Start</a>
 </section>
 
 <div style="display: flex; flex-wrap: wrap; gap: 16px">
-<a href="Progress.dc.html" style="flex: 1 1 280px; background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 18px 20px; text-decoration: none; color: #15173D; display: flex; flex-direction: column; gap: 6px">
-<span style="font-size: 13px; color: #5B6380">This week</span>
-<span style="font-size: 17px; font-weight: 600">Recurring errors: 7 <span style="color: #0B7A3B; font-size: 14px">↓ 3 vs last week</span></span>
-<span style="font-size: 14px; color: #3A4060">Top: missing “the” · Past Simple with “yesterday”</span>
+<a href="Progress.dc.html" style="flex: 1 1 280px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 18px 20px; text-decoration: none; color: var(--color-text); display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; color: var(--color-text-muted)">This week</span>
+<span style="font-size: 17px; font-weight: 600">Recurring errors: 7 <span style="color: var(--color-success); font-size: 14px">↓ 3 vs last week</span></span>
+<span style="font-size: 14px; color: var(--color-text-secondary)">Top: missing “the” · Past Simple with “yesterday”</span>
 </a>
-<a href="Feedback.dc.html" style="flex: 1 1 280px; background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 18px 20px; text-decoration: none; color: #15173D; display: flex; flex-direction: column; gap: 6px">
-<span style="font-size: 13px; color: #5B6380">From your teacher</span>
+<a href="Feedback.dc.html" style="flex: 1 1 280px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 18px 20px; text-decoration: none; color: var(--color-text); display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; color: var(--color-text-muted)">From your teacher</span>
 <span style="font-size: 17px; font-weight: 600">Lan Pham reviewed 1 item</span>
-<span style="font-size: 14px; color: #3A4060">Journal Oct 30 · 3 comments to acknowledge</span>
+<span style="font-size: 14px; color: var(--color-text-secondary)">Journal Oct 30 · 3 comments to acknowledge</span>
 </a>
 </div>
 
@@ -96,7 +97,7 @@ main{padding-bottom:104px !important}
 class Component extends DCLogic {
 constructor(props) { super(props); this.state = { len: 10 }; }
 renderVals() {
-const accent = this.props.accent ?? '#1F5AE6';
+const accent = this.props.accent ?? 'var(--color-accent)';
 const len = this.state.len;
 const seg = 'min-height: 40px; padding: 0 16px; border-radius: 999px; border: 0; font: inherit; font-size: 14px; cursor: pointer; ';
 const base = [
@@ -113,7 +114,7 @@ steps,
 lengths: [10, 20].map((v) => ({
 label: v + ' min', checked: len === v ? 'true' : 'false',
 pick: () => this.setState({ len: v }),
-style: seg + (len === v ? 'background: #FFFFFF; color: #15173D; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08)' : 'background: transparent; color: #5B6380')
+style: seg + (len === v ? 'background: var(--color-surface); color: var(--color-text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08)' : 'background: transparent; color: var(--color-text-muted)')
 }))
 };
 }

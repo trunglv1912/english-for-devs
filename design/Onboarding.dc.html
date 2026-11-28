@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Onboarding</title>
 <script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
 </head>
 <body>
 <x-dc>
@@ -11,44 +12,44 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#F5F7FC}
-a{color:#1F5AE6}a:hover{color:#1A47B8}
-:focus-visible{outline:2px solid #1F5AE6;outline-offset:2px}
-.opt{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 14px;border:1px solid #DDE3F0;border-radius:14px;background:#FFFFFF;cursor:pointer}
-.opt input{width:18px;height:18px;accent-color:#1F5AE6;flex:0 0 auto}
-.opt:has(input:checked){border:2px solid #1F5AE6;background:#E8EEFF}
+body{margin:0;background:var(--color-bg)}
+a{color:var(--color-accent)}a:hover{color:var(--color-accent-strong)}
+:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+.opt{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 14px;border:1px solid var(--color-border);border-radius:14px;background:var(--color-surface);cursor:pointer}
+.opt input{width:18px;height:18px;accent-color:var(--color-accent);flex:0 0 auto}
+.opt:has(input:checked){border:2px solid var(--color-accent);background:var(--color-accent-subtle)}
 </style>
 </helmet>
-<div style="min-height: 100vh; background: #F5F7FC; color: #15173D; font-family: 'Inter', -apple-system, system-ui, sans-serif; font-size: 15px; line-height: 1.5; display: flex; justify-content: center; padding: clamp(24px, 6vw, 64px) 16px">
+<div style="min-height: 100vh; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: 15px; line-height: 1.5; display: flex; justify-content: center; padding: clamp(24px, 6vw, 64px) 16px">
 <main style="width: 100%; max-width: 600px; display: flex; flex-direction: column; gap: 24px">
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
 <dc-import name="Brand" hint-size="140px,28px"></dc-import>
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #5B6380">{{stepLabel}}</span>
+<span style="font-family: var(--font-mono); font-size: 13px; color: var(--color-text-muted)">{{stepLabel}}</span>
 </div>
 <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
 <span style="{{bar1}}"></span><span style="{{bar2}}"></span><span style="{{bar3}}"></span>
 </div>
 
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 20px; padding: clamp(20px, 5vw, 32px); display: flex; flex-direction: column; gap: 20px">
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 20px; padding: clamp(20px, 5vw, 32px); display: flex; flex-direction: column; gap: 20px">
 <sc-if value="{{s1}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; flex-direction: column; gap: 6px">
 <h1 style="margin: 0; font-size: clamp(22px, 4vw, 26px); font-weight: 700">About your work</h1>
-<p style="margin: 0; color: #3A4060">We pick phrases and scenarios for your job.</p>
+<p style="margin: 0; color: var(--color-text-secondary)">We pick phrases and scenarios for your job.</p>
 </div>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; max-width: 320px">Explain mistakes in
-<select style="min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid #C9D1E3; background: #FFFFFF; font: 400 15px Inter, sans-serif; color: #15173D"><option>Tiếng Việt</option><option>English only</option><option>日本語</option><option>한국어</option><option>中文 (简体)</option><option>Español</option></select>
-<span style="font-size: 13px; font-weight: 400; color: #5B6380">Your native language. Lessons stay in English.</span>
+<select style="min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--color-border-strong); background: var(--color-surface); font: 400 15px Inter, sans-serif; color: var(--color-text)"><option>Tiếng Việt</option><option>English only</option><option>日本語</option><option>한국어</option><option>中文 (简体)</option><option>Español</option></select>
+<span style="font-size: 13px; font-weight: 400; color: var(--color-text-muted)">Your native language. Lessons stay in English.</span>
 </label>
 <fieldset style="border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px">
 <legend style="font-size: 14px; font-weight: 600; padding: 0; margin-bottom: 8px">Your role</legend>
 <sc-for list="{{roles}}" as="r" hint-placeholder-count="5">
-<label class="opt"><input type="radio" name="role" defaultChecked="{{r.checked}}"><span><span style="display: block; font-weight: 600">{{r.name}}</span><span style="display: block; font-size: 13px; color: #5B6380">{{r.hint}}</span></span></label>
+<label class="opt"><input type="radio" name="role" defaultChecked="{{r.checked}}"><span><span style="display: block; font-weight: 600">{{r.name}}</span><span style="display: block; font-size: 13px; color: var(--color-text-muted)">{{r.hint}}</span></span></label>
 </sc-for>
 </fieldset>
-<div style="display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 14px; background: #EEF1F8">
-<p style="margin: 0; font-size: 14px"><strong>Built for software teams.</strong> <span style="color: #3A4060">More industries soon.</span></p>
-<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #3A4060">Work in another industry? Tell us (optional)
-<input type="text" placeholder="e.g. Banking, Insurance, Construction" style="min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid #C9D1E3; background: #FFFFFF; font: 400 15px Inter, sans-serif; color: #15173D">
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 14px; background: var(--color-surface-muted)">
+<p style="margin: 0; font-size: 14px"><strong>Built for software teams.</strong> <span style="color: var(--color-text-secondary)">More industries soon.</span></p>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--color-text-secondary)">Work in another industry? Tell us (optional)
+<input type="text" placeholder="e.g. Banking, Insurance, Construction" style="min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--color-border-strong); background: var(--color-surface); font: 400 15px Inter, sans-serif; color: var(--color-text)">
 </label>
 </div>
 </sc-if>
@@ -56,12 +57,12 @@ a{color:#1F5AE6}a:hover{color:#1A47B8}
 <sc-if value="{{s2}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 6px">
 <h1 style="margin: 0; font-size: clamp(22px, 4vw, 26px); font-weight: 700">What matters most?</h1>
-<p style="margin: 0; color: #3A4060">Pick one. It sets your first sessions, not your limits.</p>
+<p style="margin: 0; color: var(--color-text-secondary)">Pick one. It sets your first sessions, not your limits.</p>
 </div>
 <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
 <legend style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Your main goal</legend>
 <sc-for list="{{goals}}" as="g" hint-placeholder-count="4">
-<label class="opt"><input type="radio" name="goal" defaultChecked="{{g.checked}}"><span><span style="display: block; font-weight: 600">{{g.name}}</span><span style="display: block; font-size: 13px; color: #5B6380">{{g.hint}}</span></span></label>
+<label class="opt"><input type="radio" name="goal" defaultChecked="{{g.checked}}"><span><span style="display: block; font-weight: 600">{{g.name}}</span><span style="display: block; font-size: 13px; color: var(--color-text-muted)">{{g.hint}}</span></span></label>
 </sc-for>
 </fieldset>
 </sc-if>
@@ -69,15 +70,15 @@ a{color:#1F5AE6}a:hover{color:#1A47B8}
 <sc-if value="{{s3}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 6px">
 <h1 style="margin: 0; font-size: clamp(22px, 4vw, 26px); font-weight: 700">Your evening session</h1>
-<p style="margin: 0; color: #3A4060">Short and steady wins. Change it any time.</p>
+<p style="margin: 0; color: var(--color-text-secondary)">Short and steady wins. Change it any time.</p>
 </div>
 <fieldset style="border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
 <legend style="font-size: 14px; font-weight: 600; padding: 0; margin-bottom: 8px">Session length</legend>
-<label class="opt"><input type="radio" name="len" defaultChecked="{{ true }}"><span><span style="display: block; font-weight: 600">10 minutes</span><span style="display: block; font-size: 13px; color: #5B6380">Most days</span></span></label>
-<label class="opt"><input type="radio" name="len"><span><span style="display: block; font-weight: 600">20 minutes</span><span style="display: block; font-size: 13px; color: #5B6380">Adds role-play</span></span></label>
+<label class="opt"><input type="radio" name="len" defaultChecked="{{ true }}"><span><span style="display: block; font-weight: 600">10 minutes</span><span style="display: block; font-size: 13px; color: var(--color-text-muted)">Most days</span></span></label>
+<label class="opt"><input type="radio" name="len"><span><span style="display: block; font-weight: 600">20 minutes</span><span style="display: block; font-size: 13px; color: var(--color-text-muted)">Adds role-play</span></span></label>
 </fieldset>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; max-width: 260px">Remind me at
-<select style="min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid #C9D1E3; background: #FFFFFF; font: 400 15px Inter, sans-serif; color: #15173D">
+<select style="min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--color-border-strong); background: var(--color-surface); font: 400 15px Inter, sans-serif; color: var(--color-text)">
 <option>20:30</option><option>21:00</option><option>21:30</option><option>No reminder</option>
 </select>
 </label>
@@ -86,14 +87,14 @@ a{color:#1F5AE6}a:hover{color:#1A47B8}
 <sc-if value="{{s4}}" hint-placeholder-val="{{ false }}">
 <div role="status" style="display: flex; flex-direction: column; gap: 6px">
 <h1 style="margin: 0; font-size: clamp(22px, 4vw, 26px); font-weight: 700">Your first session is ready</h1>
-<p style="margin: 0; color: #3A4060">10 minutes, built for a software engineer talking to clients.</p>
+<p style="margin: 0; color: var(--color-text-secondary)">10 minutes, built for a software engineer talking to clients.</p>
 </div>
 <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
-<li class="opt" style="cursor: default"><span style="font-family: 'JetBrains Mono', monospace; color: #1A47B8; font-weight: 600">1</span><span><span style="display: block; font-weight: 600">6 phrases for clients</span><span style="display: block; font-size: 13px; color: #5B6380">“Could you please confirm…”, “Apologies for the delay…”</span></span></li>
-<li class="opt" style="cursor: default"><span style="font-family: 'JetBrains Mono', monospace; color: #1A47B8; font-weight: 600">2</span><span><span style="display: block; font-weight: 600">Present Perfect · step 1</span><span style="display: block; font-size: 13px; color: #5B6380">The tense behind most status updates</span></span></li>
-<li class="opt" style="cursor: default"><span style="font-family: 'JetBrains Mono', monospace; color: #1A47B8; font-weight: 600">3</span><span><span style="display: block; font-weight: 600">Your first message</span><span style="display: block; font-size: 13px; color: #5B6380">Paste one you sent today. Names, emails, links and keys are masked before AI sees it.</span></span></li>
+<li class="opt" style="cursor: default"><span style="font-family: var(--font-mono); color: var(--color-accent-strong); font-weight: 600">1</span><span><span style="display: block; font-weight: 600">6 phrases for clients</span><span style="display: block; font-size: 13px; color: var(--color-text-muted)">“Could you please confirm…”, “Apologies for the delay…”</span></span></li>
+<li class="opt" style="cursor: default"><span style="font-family: var(--font-mono); color: var(--color-accent-strong); font-weight: 600">2</span><span><span style="display: block; font-weight: 600">Present Perfect · step 1</span><span style="display: block; font-size: 13px; color: var(--color-text-muted)">The tense behind most status updates</span></span></li>
+<li class="opt" style="cursor: default"><span style="font-family: var(--font-mono); color: var(--color-accent-strong); font-weight: 600">3</span><span><span style="display: block; font-weight: 600">Your first message</span><span style="display: block; font-size: 13px; color: var(--color-text-muted)">Paste one you sent today. Names, emails, links and keys are masked before AI sees it.</span></span></li>
 </ol>
-<button type="button" onClick="{{restart}}" style="align-self: flex-start; min-height: 40px; padding: 0; border: 0; background: transparent; color: #1F5AE6; font: 600 14px Inter, sans-serif; cursor: pointer">Change answers</button>
+<button type="button" onClick="{{restart}}" style="align-self: flex-start; min-height: 40px; padding: 0; border: 0; background: transparent; color: var(--color-accent); font: 600 14px Inter, sans-serif; cursor: pointer">Change answers</button>
 </sc-if>
 </section>
 
@@ -101,12 +102,12 @@ a{color:#1F5AE6}a:hover{color:#1A47B8}
 <button type="button" onClick="{{back}}" style="{{backStyle}}">Back</button>
 <sc-if value="{{notLast}}" hint-placeholder-val="{{ true }}">
 <span style="display: inline-flex; align-items: center; gap: 8px">
-<button type="button" onClick="{{next}}" style="min-height: 48px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: #3A4060; font: 600 15px Inter, sans-serif; cursor: pointer">Skip</button>
-<button type="button" onClick="{{next}}" style="min-height: 52px; padding: 0 28px; border-radius: 999px; border: 0; background: #1F5AE6; color: #FFFFFF; font: 600 16px Inter, sans-serif; cursor: pointer">Continue</button>
+<button type="button" onClick="{{next}}" style="min-height: 48px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: var(--color-text-secondary); font: 600 15px Inter, sans-serif; cursor: pointer">Skip</button>
+<button type="button" onClick="{{next}}" style="min-height: 52px; padding: 0 28px; border-radius: 999px; border: 0; background: var(--color-accent); color: var(--color-text-inverse); font: 600 16px Inter, sans-serif; cursor: pointer">Continue</button>
 </span>
 </sc-if>
 <sc-if value="{{last}}" hint-placeholder-val="{{ false }}">
-<a href="Main.dc.html" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: #1F5AE6; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 16px">Start</a>
+<a href="Main.dc.html" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: var(--color-accent); color: var(--color-text-inverse); text-decoration: none; font-weight: 600; font-size: 16px">Start</a>
 </sc-if>
 </div>
 </main>
@@ -117,7 +118,7 @@ class Component extends DCLogic {
 constructor(props) { super(props); this.state = { step: 1 }; }
 renderVals() {
 const st = this.state.step;
-const bar = (n) => 'height: 6px; border-radius: 999px; background: ' + (n <= st ? '#1F5AE6' : '#DDE3F0');
+const bar = (n) => 'height: 6px; border-radius: 999px; background: ' + (n <= st ? 'var(--color-accent)' : 'var(--color-border)');
 const opt = (name, hint, checked) => ({ name, hint, checked });
 return {
 stepLabel: st <= 3 ? 'Step ' + st + ' of 3' : 'All set',
@@ -128,7 +129,7 @@ goals: [opt('Sound professional with clients', 'ETAs, incidents, polite requests
 next: () => this.setState({ step: Math.min(4, st + 1) }),
 back: () => this.setState({ step: Math.max(1, st - 1) }),
 restart: () => this.setState({ step: 1 }),
-backStyle: 'min-height: 48px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; font: 600 15px Inter, sans-serif; cursor: pointer; ' + (st === 1 ? 'visibility: hidden' : 'color: #3A4060')
+backStyle: 'min-height: 48px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; font: 600 15px Inter, sans-serif; cursor: pointer; ' + (st === 1 ? 'visibility: hidden' : 'color: var(--color-text-secondary)')
 };
 }
 }

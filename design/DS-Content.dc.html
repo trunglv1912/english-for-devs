@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Content, copy and sample data</title>
 <script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
 </head>
 <body>
 <x-dc>
@@ -11,83 +12,83 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
 <style>
 body{margin:0}
-a{color:#1F5AE6}a:hover{color:#1A47B8}
+a{color:var(--color-accent)}a:hover{color:var(--color-accent-strong)}
 </style>
 </helmet>
-<div style="width: 1280px; height: 1560px; box-sizing: border-box; padding: 56px 64px; background: #F5F7FC; color: #15173D; font-family: 'Inter', system-ui, sans-serif; font-size: 15px; line-height: 1.5; display: flex; flex-direction: column; gap: 28px">
+<div style="width: 1280px; height: 1560px; box-sizing: border-box; padding: 56px 64px; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: 15px; line-height: 1.5; display: flex; flex-direction: column; gap: 28px">
 
-<header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; border-bottom: 1px solid #DDE3F0; padding-bottom: 20px">
+<header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; border-bottom: 1px solid var(--color-border); padding-bottom: 20px">
 <div>
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #5B6380">Design system v0.1 · Content</p>
+<p style="margin: 0; font-family: var(--font-mono); font-size: 13px; color: var(--color-text-muted)">Design system v0.1 · Content</p>
 <h1 style="margin: 6px 0 0; font-size: 36px; font-weight: 700; letter-spacing: -0.02em">Real-looking, never real</h1>
 </div>
-<p style="margin: 0; max-width: 480px; color: #3A4060">Mockups use one fictional dataset. Specs name every runtime value as a token. Full rules live in the UX writing &amp; content standards doc.</p>
+<p style="margin: 0; max-width: 480px; color: var(--color-text-secondary)">Mockups use one fictional dataset. Specs name every runtime value as a token. Full rules live in the UX writing &amp; content standards doc.</p>
 </header>
 
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px">
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px">
 <h2 style="margin: 0; font-size: 18px; font-weight: 600">Sample dataset · used on every screen, in seed data and in tests</h2>
 <div style="display: grid; grid-template-columns: 1.3fr 1fr 1.3fr 1.4fr; gap: 0; font-size: 14px">
-<span style="padding: 8px 10px; border-bottom: 1px solid #DDE3F0; font-size: 12px; font-weight: 600; color: #5B6380">Token</span>
-<span style="padding: 8px 10px; border-bottom: 1px solid #DDE3F0; font-size: 12px; font-weight: 600; color: #5B6380">Sample</span>
-<span style="padding: 8px 10px; border-bottom: 1px solid #DDE3F0; font-size: 12px; font-weight: 600; color: #5B6380">Edge case to design</span>
-<span style="padding: 8px 10px; border-bottom: 1px solid #DDE3F0; font-size: 12px; font-weight: 600; color: #5B6380">Where</span>
+<span style="padding: 8px 10px; border-bottom: 1px solid var(--color-border); font-size: 12px; font-weight: 600; color: var(--color-text-muted)">Token</span>
+<span style="padding: 8px 10px; border-bottom: 1px solid var(--color-border); font-size: 12px; font-weight: 600; color: var(--color-text-muted)">Sample</span>
+<span style="padding: 8px 10px; border-bottom: 1px solid var(--color-border); font-size: 12px; font-weight: 600; color: var(--color-text-muted)">Edge case to design</span>
+<span style="padding: 8px 10px; border-bottom: 1px solid var(--color-border); font-size: 12px; font-weight: 600; color: var(--color-text-muted)">Where</span>
 <sc-for list="{{rows}}" as="r" hint-placeholder-count="9">
-<span style="padding: 8px 10px; border-bottom: 1px solid #EEF1F8; font-family: 'JetBrains Mono', monospace; font-size: 13px">{{r.token}}</span>
-<span style="padding: 8px 10px; border-bottom: 1px solid #EEF1F8">{{r.sample}}</span>
-<span style="padding: 8px 10px; border-bottom: 1px solid #EEF1F8; color: #3A4060">{{r.edge}}</span>
-<span style="padding: 8px 10px; border-bottom: 1px solid #EEF1F8; color: #3A4060">{{r.where}}</span>
+<span style="padding: 8px 10px; border-bottom: 1px solid var(--color-surface-muted); font-family: var(--font-mono); font-size: 13px">{{r.token}}</span>
+<span style="padding: 8px 10px; border-bottom: 1px solid var(--color-surface-muted)">{{r.sample}}</span>
+<span style="padding: 8px 10px; border-bottom: 1px solid var(--color-surface-muted); color: var(--color-text-secondary)">{{r.edge}}</span>
+<span style="padding: 8px 10px; border-bottom: 1px solid var(--color-surface-muted); color: var(--color-text-secondary)">{{r.where}}</span>
 </sc-for>
 </div>
 </section>
 
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px">
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px">
 <h2 style="margin: 0; font-size: 18px; font-weight: 600">How a token is annotated</h2>
-<div style="border: 1px solid #DDE3F0; border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px">
-<span style="font-size: 13px; color: #5B6380">From your teacher</span>
-<span style="font-size: 17px; font-weight: 600"><span style="background: #E8EEFF; outline: 1px dashed #1F5AE6; padding: 0 2px">Lan Pham</span> reviewed <span style="background: #E8EEFF; outline: 1px dashed #1F5AE6; padding: 0 2px">1</span> item</span>
-<span style="font-size: 14px; color: #3A4060">Journal <span style="background: #E8EEFF; outline: 1px dashed #1F5AE6; padding: 0 2px">Oct 30</span> · <span style="background: #E8EEFF; outline: 1px dashed #1F5AE6; padding: 0 2px">3</span> comments to acknowledge</span>
+<div style="border: 1px solid var(--color-border); border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; color: var(--color-text-muted)">From your teacher</span>
+<span style="font-size: 17px; font-weight: 600"><span style="background: var(--color-accent-subtle); outline: 1px dashed var(--color-accent); padding: 0 2px">Lan Pham</span> reviewed <span style="background: var(--color-accent-subtle); outline: 1px dashed var(--color-accent); padding: 0 2px">1</span> item</span>
+<span style="font-size: 14px; color: var(--color-text-secondary)">Journal <span style="background: var(--color-accent-subtle); outline: 1px dashed var(--color-accent); padding: 0 2px">Oct 30</span> · <span style="background: var(--color-accent-subtle); outline: 1px dashed var(--color-accent); padding: 0 2px">3</span> comments to acknowledge</span>
 </div>
-<ul style="margin: 0; padding-left: 18px; font-size: 13px; font-family: 'JetBrains Mono', monospace; color: #3A4060; display: flex; flex-direction: column; gap: 4px">
+<ul style="margin: 0; padding-left: 18px; font-size: 13px; font-family: var(--font-mono); color: var(--color-text-secondary); display: flex; flex-direction: column; gap: 4px">
 <li>{teacher.displayName} reviewed {count} item|items</li>
 <li>{item.kind} {item.date} · {commentCount} comment|comments to acknowledge</li>
 <li>key: today.teacherCard.title / .subtitle</li>
 </ul>
-<p style="margin: 0; font-size: 13px; color: #5B6380">Dashed outline = dynamic value. Plurals always spelled both ways. The learner's name only appears in the greeting and on the teacher page.</p>
+<p style="margin: 0; font-size: 13px; color: var(--color-text-muted)">Dashed outline = dynamic value. Plurals always spelled both ways. The learner's name only appears in the greeting and on the teacher page.</p>
 </section>
 
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 10px">
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 10px">
 <h2 style="margin: 0; font-size: 18px; font-weight: 600">Voice · a calm senior colleague</h2>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; font-size: 14px">
-<span style="font-size: 12px; font-weight: 600; color: #1A47B8">Do</span>
-<span style="font-size: 12px; font-weight: 600; color: #9A3412">Don't</span>
-<span style="padding: 8px 10px; border-radius: 8px; background: #E8EEFF">Check</span>
-<span style="padding: 8px 10px; border-radius: 8px; background: #FFF7ED">Submit</span>
-<span style="padding: 8px 10px; border-radius: 8px; background: #E8EEFF">Use Past Simple with “yesterday”.</span>
-<span style="padding: 8px 10px; border-radius: 8px; background: #FFF7ED">Wrong! You made a mistake.</span>
-<span style="padding: 8px 10px; border-radius: 8px; background: #E8EEFF">18 phrases due</span>
-<span style="padding: 8px 10px; border-radius: 8px; background: #FFF7ED">Let's crush your goals!</span>
-<span style="padding: 8px 10px; border-radius: 8px; background: #E8EEFF">3 items masked. The original isn't stored.</span>
-<span style="padding: 8px 10px; border-radius: 8px; background: #FFF7ED">Your data is 100% safe with our AI magic.</span>
-<span style="padding: 8px 10px; border-radius: 8px; background: #E8EEFF">Fixed · 3 errors logged</span>
-<span style="padding: 8px 10px; border-radius: 8px; background: #FFF7ED">Awesome job!!! You're a superstar!!!</span>
+<span style="font-size: 12px; font-weight: 600; color: var(--color-accent-strong)">Do</span>
+<span style="font-size: 12px; font-weight: 600; color: var(--color-attention-text)">Don't</span>
+<span style="padding: 8px 10px; border-radius: 8px; background: var(--color-accent-subtle)">Check</span>
+<span style="padding: 8px 10px; border-radius: 8px; background: var(--color-attention-subtle)">Submit</span>
+<span style="padding: 8px 10px; border-radius: 8px; background: var(--color-accent-subtle)">Use Past Simple with “yesterday”.</span>
+<span style="padding: 8px 10px; border-radius: 8px; background: var(--color-attention-subtle)">Wrong! You made a mistake.</span>
+<span style="padding: 8px 10px; border-radius: 8px; background: var(--color-accent-subtle)">18 phrases due</span>
+<span style="padding: 8px 10px; border-radius: 8px; background: var(--color-attention-subtle)">Let's crush your goals!</span>
+<span style="padding: 8px 10px; border-radius: 8px; background: var(--color-accent-subtle)">3 items masked. The original isn't stored.</span>
+<span style="padding: 8px 10px; border-radius: 8px; background: var(--color-attention-subtle)">Your data is 100% safe with our AI magic.</span>
+<span style="padding: 8px 10px; border-radius: 8px; background: var(--color-accent-subtle)">Fixed · 3 errors logged</span>
+<span style="padding: 8px 10px; border-radius: 8px; background: var(--color-attention-subtle)">Awesome job!!! You're a superstar!!!</span>
 </div>
-<p style="margin: 0; font-size: 13px; color: #5B6380">UI and examples in English. Explanations of a mistake in Vietnamese, two sentences at most.</p>
+<p style="margin: 0; font-size: 13px; color: var(--color-text-muted)">UI and examples in English. Explanations of a mistake in Vietnamese, two sentences at most.</p>
 </section>
 </div>
 
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px">
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px">
 <h2 style="margin: 0; font-size: 18px; font-weight: 600">State copy for the core flow</h2>
 <div style="display: grid; grid-template-columns: 1fr 1.4fr 1.4fr 1.4fr; gap: 0; font-size: 14px">
-<span style="padding: 8px 10px; border-bottom: 1px solid #DDE3F0; font-size: 12px; font-weight: 600; color: #5B6380">Screen</span>
-<span style="padding: 8px 10px; border-bottom: 1px solid #DDE3F0; font-size: 12px; font-weight: 600; color: #5B6380">Empty</span>
-<span style="padding: 8px 10px; border-bottom: 1px solid #DDE3F0; font-size: 12px; font-weight: 600; color: #5B6380">Loading</span>
-<span style="padding: 8px 10px; border-bottom: 1px solid #DDE3F0; font-size: 12px; font-weight: 600; color: #5B6380">Error</span>
+<span style="padding: 8px 10px; border-bottom: 1px solid var(--color-border); font-size: 12px; font-weight: 600; color: var(--color-text-muted)">Screen</span>
+<span style="padding: 8px 10px; border-bottom: 1px solid var(--color-border); font-size: 12px; font-weight: 600; color: var(--color-text-muted)">Empty</span>
+<span style="padding: 8px 10px; border-bottom: 1px solid var(--color-border); font-size: 12px; font-weight: 600; color: var(--color-text-muted)">Loading</span>
+<span style="padding: 8px 10px; border-bottom: 1px solid var(--color-border); font-size: 12px; font-weight: 600; color: var(--color-text-muted)">Error</span>
 <sc-for list="{{states}}" as="s" hint-placeholder-count="5">
-<span style="padding: 8px 10px; border-bottom: 1px solid #EEF1F8; font-weight: 600">{{s.screen}}</span>
-<span style="padding: 8px 10px; border-bottom: 1px solid #EEF1F8; color: #3A4060">{{s.empty}}</span>
-<span style="padding: 8px 10px; border-bottom: 1px solid #EEF1F8; color: #3A4060">{{s.loading}}</span>
-<span style="padding: 8px 10px; border-bottom: 1px solid #EEF1F8; color: #3A4060">{{s.error}}</span>
+<span style="padding: 8px 10px; border-bottom: 1px solid var(--color-surface-muted); font-weight: 600">{{s.screen}}</span>
+<span style="padding: 8px 10px; border-bottom: 1px solid var(--color-surface-muted); color: var(--color-text-secondary)">{{s.empty}}</span>
+<span style="padding: 8px 10px; border-bottom: 1px solid var(--color-surface-muted); color: var(--color-text-secondary)">{{s.loading}}</span>
+<span style="padding: 8px 10px; border-bottom: 1px solid var(--color-surface-muted); color: var(--color-text-secondary)">{{s.error}}</span>
 </sc-for>
 </div>
 </section>

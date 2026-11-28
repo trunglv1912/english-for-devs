@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Edge cases · review, teacher and progress</title>
 <script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
 </head>
 <body>
 <x-dc>
@@ -11,88 +12,88 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
 <style>
 body{margin:0}
-a{color:#1F5AE6}
+a{color:var(--color-accent)}
 </style>
 </helmet>
-<div style="width: 1280px; height: 1660px; box-sizing: border-box; padding: 56px 64px; background: #F5F7FC; color: #15173D; font-family: 'Inter', -apple-system, system-ui, sans-serif; font-size: 15px; line-height: 1.5; display: flex; flex-direction: column; gap: 24px">
-<header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; border-bottom: 1px solid #DDE3F0; padding-bottom: 20px">
+<div style="width: 1280px; height: 1660px; box-sizing: border-box; padding: 56px 64px; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: 15px; line-height: 1.5; display: flex; flex-direction: column; gap: 24px">
+<header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; border-bottom: 1px solid var(--color-border); padding-bottom: 20px">
 <div>
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #5B6380">Edge cases · F-02, F-03, F-06, F-09, F-17 · from the Scenarios doc</p>
+<p style="margin: 0; font-family: var(--font-mono); font-size: 13px; color: var(--color-text-muted)">Edge cases · F-02, F-03, F-06, F-09, F-17 · from the Scenarios doc</p>
 <h1 style="margin: 6px 0 0; font-size: 32px; font-weight: 700; letter-spacing: -0.02em">When the input, the AI or the data isn’t typical</h1>
 </div>
-<p style="margin: 0; max-width: 500px; color: #3A4060">Tone stays calm and specific. No blame, no dead ends, and the teacher never sees more than the learner shared.</p>
+<p style="margin: 0; max-width: 500px; color: var(--color-text-secondary)">Tone stays calm and specific. No blame, no dead ends, and the teacher never sees more than the learner shared.</p>
 </header>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start">
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">M3 · S02 · too long</p>
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">M3 · S02 · too long</p>
 <h2 style="margin: 0; font-size: 19px; font-weight: 700">Paste only the part you wrote</h2>
-<div style="padding: 10px 12px; border-radius: 12px; border: 2px solid #C2410C; font-size: 14px; color: #3A4060">Hi team, following up on the thread below… (thread continues)</div><p style="margin: 0; align-self: flex-end; font-family: JetBrains Mono, monospace; font-size: 12px; color: #9A3412">1,620 / 1,500</p><p style="margin: 0; font-size: 13px; color: #9A3412">Reviews work best on one message up to 1,500 characters.</p>
+<div style="padding: 10px 12px; border-radius: 12px; border: 2px solid var(--color-attention); font-size: 14px; color: var(--color-text-secondary)">Hi team, following up on the thread below… (thread continues)</div><p style="margin: 0; align-self: flex-end; font-family: JetBrains Mono, monospace; font-size: 12px; color: var(--color-attention-text)">1,620 / 1,500</p><p style="margin: 0; font-size: 13px; color: var(--color-attention-text)">Reviews work best on one message up to 1,500 characters.</p>
 </section>
 
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">M6 · S02 · Vietnamese detected</p>
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">M6 · S02 · Vietnamese detected</p>
 <h2 style="margin: 0; font-size: 19px; font-weight: 700">This looks like Vietnamese</h2>
-<p style="margin: 0; font-size: 14px; color: #3A4060">Write it in English first and we’ll check it. Here’s a start:</p><div style="padding: 10px 12px; border-radius: 12px; background: #E8EEFF; font-size: 14px">“We’re slightly behind schedule and expect to finish by end of day.”</div><button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #C9D1E3; background: #FFFFFF; color: #15173D; font: 600 14px Inter, sans-serif; align-self: flex-start">Use as a starting point</button>
+<p style="margin: 0; font-size: 14px; color: var(--color-text-secondary)">Write it in English first and we’ll check it. Here’s a start:</p><div style="padding: 10px 12px; border-radius: 12px; background: var(--color-accent-subtle); font-size: 14px">“We’re slightly behind schedule and expect to finish by end of day.”</div><button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text); font: 600 14px Inter, sans-serif; align-self: flex-start">Use as a starting point</button>
 </section>
 
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">M2 · S02 · too short</p>
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">M2 · S02 · too short</p>
 <h2 style="margin: 0; font-size: 19px; font-weight: 700">Too short to review</h2>
-<p style="margin: 0; font-size: 14px; color: #3A4060">“ok thanks” is fine as is. Try a full sentence or two.</p>
+<p style="margin: 0; font-size: 14px; color: var(--color-text-secondary)">“ok thanks” is fine as is. Try a full sentence or two.</p>
 </section>
 
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">M8 · S03 · second try still wrong</p>
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">M8 · S03 · second try still wrong</p>
 <h2 style="margin: 0; font-size: 19px; font-weight: 700">Close. Here’s one way to say it</h2>
-<div style="padding: 10px 12px; border-radius: 12px; background: #FFF7ED; font-size: 14px">Your try: “I have deployed it yesterday.”</div><div style="padding: 10px 12px; border-radius: 12px; background: #E9F8EF; font-size: 14px">“I deployed it yesterday.” Finished time → Past Simple.</div><div style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: #1F5AE6; color: #FFFFFF; font: 600 15px Inter, sans-serif">Got it</button><button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #C9D1E3; background: #FFFFFF; color: #15173D; font: 600 14px Inter, sans-serif">Save to notebook</button></div>
+<div style="padding: 10px 12px; border-radius: 12px; background: var(--color-attention-subtle); font-size: 14px">Your try: “I have deployed it yesterday.”</div><div style="padding: 10px 12px; border-radius: 12px; background: var(--color-success-subtle); font-size: 14px">“I deployed it yesterday.” Finished time → Past Simple.</div><div style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: var(--color-accent); color: var(--color-text-inverse); font: 600 15px Inter, sans-serif">Got it</button><button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text); font: 600 14px Inter, sans-serif">Save to notebook</button></div>
 </section>
 
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">M7 · S03 · learner disagrees</p>
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">M7 · S03 · learner disagrees</p>
 <h2 style="margin: 0; font-size: 19px; font-weight: 700">Not right?</h2>
-<div style="display: flex; flex-direction: column; gap: 6px; font-size: 14px"><label><input type="radio" name="dis"> The suggestion is wrong</label><label><input type="radio" name="dis"> Too formal for my team</label><label><input type="radio" name="dis"> My team says it this way</label></div><p style="margin: 0; font-size: 13px; color: #5B6380">We’ll drop it from your mistake log.</p>
+<div style="display: flex; flex-direction: column; gap: 6px; font-size: 14px"><label><input type="radio" name="dis"> The suggestion is wrong</label><label><input type="radio" name="dis"> Too formal for my team</label><label><input type="radio" name="dis"> My team says it this way</label></div><p style="margin: 0; font-size: 13px; color: var(--color-text-muted)">We’ll drop it from your mistake log.</p>
 </section>
 
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">M13 · S02 · duplicate</p>
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">M13 · S02 · duplicate</p>
 <h2 style="margin: 0; font-size: 19px; font-weight: 700">You checked this at 20:41</h2>
-<p style="margin: 0; font-size: 14px; color: #3A4060">Same message, same result. No need to wait again.</p><button type="button" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: #1F5AE6; color: #FFFFFF; font: 600 15px Inter, sans-serif; align-self: flex-start">Open result</button>
+<p style="margin: 0; font-size: 14px; color: var(--color-text-secondary)">Same message, same result. No need to wait again.</p><button type="button" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: var(--color-accent); color: var(--color-text-inverse); font: 600 15px Inter, sans-serif; align-self: flex-start">Open result</button>
 </section>
 
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">K3 · S10 / S18 · teacher link expired</p>
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">K3 · S10 / S18 · teacher link expired</p>
 <h2 style="margin: 0; font-size: 19px; font-weight: 700">This link has expired</h2>
-<p style="margin: 0; font-size: 14px; color: #3A4060">Ask Minh to send it again. Nothing from the review is shown here.</p>
+<p style="margin: 0; font-size: 14px; color: var(--color-text-secondary)">Ask Minh to send it again. Nothing from the review is shown here.</p>
 </section>
 
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">G1 · S18 · report on day 1</p>
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">G1 · S18 · report on day 1</p>
 <h2 style="margin: 0; font-size: 19px; font-weight: 700">Minh just started</h2>
-<p style="margin: 0; font-size: 14px; color: #3A4060">The first weekly report arrives Sunday, Nov 8. It will show level, recurring mistakes and practice results.</p><p style="margin: 0; font-size: 13px; color: #5B6380">Nothing to read yet. That’s normal.</p>
+<p style="margin: 0; font-size: 14px; color: var(--color-text-secondary)">The first weekly report arrives Sunday, Nov 8. It will show level, recurring mistakes and practice results.</p><p style="margin: 0; font-size: 13px; color: var(--color-text-muted)">Nothing to read yet. That’s normal.</p>
 </section>
 
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">G2 · S18 · sharing stopped</p>
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">G2 · S18 · sharing stopped</p>
 <h2 style="margin: 0; font-size: 19px; font-weight: 700">Minh stopped sharing this report</h2>
-<p style="margin: 0; font-size: 14px; color: #3A4060">The link no longer shows any data. If you think this is a mistake, ask Minh.</p>
+<p style="margin: 0; font-size: 14px; color: var(--color-text-secondary)">The link no longer shows any data. If you think this is a mistake, ask Minh.</p>
 </section>
 
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">G6 · S18 · thin data</p>
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">G6 · S18 · thin data</p>
 <h2 style="margin: 0; font-size: 19px; font-weight: 700">Not enough data yet</h2>
-<div style="padding: 10px 12px; border-radius: 12px; background: #EEF1F8; font-size: 14px; color: #3A4060">Signals appear after 3 data points across 2 weeks, so they describe real patterns, not one bad night.</div>
+<div style="padding: 10px 12px; border-radius: 12px; background: var(--color-surface-muted); font-size: 14px; color: var(--color-text-secondary)">Signals appear after 3 data points across 2 weeks, so they describe real patterns, not one bad night.</div>
 </section>
 
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">P1 · S08 · first week</p>
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">P1 · S08 · first week</p>
 <h2 style="margin: 0; font-size: 19px; font-weight: 700">Your first trends</h2>
-<p style="margin: 0; font-size: 14px; color: #3A4060">Check 3 messages to see your recurring mistakes and tone by audience.</p><a href="Messages.dc.html" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: #1F5AE6; color: #FFFFFF; font: 600 15px Inter, sans-serif; display: inline-flex; align-items: center; text-decoration: none; align-self: flex-start">Check a message</a>
+<p style="margin: 0; font-size: 14px; color: var(--color-text-secondary)">Check 3 messages to see your recurring mistakes and tone by audience.</p><a href="Messages.dc.html" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: var(--color-accent); color: var(--color-text-inverse); font: 600 15px Inter, sans-serif; display: inline-flex; align-items: center; text-decoration: none; align-self: flex-start">Check a message</a>
 </section>
 
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">S5 · S14 · deletion scheduled</p>
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">S5 · S14 · deletion scheduled</p>
 <h2 style="margin: 0; font-size: 19px; font-weight: 700">Deletion scheduled for Dec 1</h2>
-<p style="margin: 0; font-size: 14px; color: #3A4060">Teacher links stopped working today. We’ll email you 7 days before. Everything else is removed on Dec 1.</p><button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #C9D1E3; background: #FFFFFF; color: #15173D; font: 600 14px Inter, sans-serif; align-self: flex-start">Cancel deletion</button>
+<p style="margin: 0; font-size: 14px; color: var(--color-text-secondary)">Teacher links stopped working today. We’ll email you 7 days before. Everything else is removed on Dec 1.</p><button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text); font: 600 14px Inter, sans-serif; align-self: flex-start">Cancel deletion</button>
 </section>
 </div>
 </div>

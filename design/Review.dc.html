@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Feedback and rewrite</title>
 <script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
 </head>
 <body>
 <x-dc>
@@ -11,31 +12,31 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#F5F7FC}
-a{color:#1F5AE6}a:hover{color:#1A47B8}
-:focus-visible{outline:2px solid #1F5AE6;outline-offset:2px}
-.nav{padding:28px 16px;border-right:1px solid #DDE3F0;display:flex;flex-direction:column;gap:20px}
-.brand{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:15px;padding:0 12px}
+body{margin:0;background:var(--color-bg)}
+a{color:var(--color-accent)}a:hover{color:var(--color-accent-strong)}
+:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+.nav{padding:28px 16px;border-right:1px solid var(--color-border);display:flex;flex-direction:column;gap:20px}
+.brand{font-family: var(--font-mono);font-weight:600;font-size:15px;padding:0 12px}
 .nav-links{display:flex;flex-direction:column;gap:2px}
-.nav-link{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 12px;border-radius:8px;text-decoration:none;color:#5B6380}
-.nav-link:hover{background:#EEF1F8;color:#15173D}
-.nav-link[aria-current="page"]{background:#E8EEFF;color:#1A47B8;font-weight:600}
-.badge{min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:#C2410C;color:#FFFFFF;font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
-.mask{padding:1px 6px;border-radius:4px;background:#15173D;color:#FFFFFF;font-family:'JetBrains Mono',monospace;font-size:13px}
+.nav-link{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 12px;border-radius:8px;text-decoration:none;color:var(--color-text-muted)}
+.nav-link:hover{background:var(--color-surface-muted);color:var(--color-text)}
+.nav-link[aria-current="page"]{background:var(--color-accent-subtle);color:var(--color-accent-strong);font-weight:600}
+.badge{min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:var(--color-attention);color:var(--color-text-inverse);font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.mask{padding:1px 6px;border-radius:4px;background:var(--color-surface-inverse);color:var(--color-text-inverse);font-family: var(--font-mono);font-size:13px}
 summary{cursor:pointer}
 @media (max-width:760px){
-.nav{flex:1 1 100% !important;flex-direction:row;align-items:center;justify-content:space-between;min-height:56px;padding:8px 16px;border-right:0;border-bottom:1px solid #DDE3F0}
+.nav{flex:1 1 100% !important;flex-direction:row;align-items:center;justify-content:space-between;min-height:56px;padding:8px 16px;border-right:0;border-bottom:1px solid var(--color-border)}
 .brand{padding:0}
-.nav-links{position:fixed;left:0;right:0;bottom:0;z-index:30;flex-direction:row;justify-content:space-around;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:#FFFFFF;border-top:1px solid #DDE3F0}
+.nav-links{position:fixed;left:0;right:0;bottom:0;z-index:30;flex-direction:row;justify-content:space-around;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:var(--color-surface);border-top:1px solid var(--color-border)}
 .nav-link{position:relative;flex:1 1 0;justify-content:center;min-height:56px;padding:4px 2px;border-radius:12px;font-size:11px}
-.nav-link[aria-current="page"]{background:transparent;color:#1F5AE6}
+.nav-link[aria-current="page"]{background:transparent;color:var(--color-accent)}
 main{padding-bottom:104px !important}
 }
 </style>
 </helmet>
-<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F5F7FC; color: #15173D; font-family: 'Inter', system-ui, sans-serif; font-size: 15px; line-height: 1.5">
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: 15px; line-height: 1.5">
 
-<nav class="nav" aria-label="Main" style="flex: 1 1 200px; background: #FFFFFF">
+<nav class="nav" aria-label="Main" style="flex: 1 1 200px; background: var(--color-surface)">
 <dc-import name="Brand" hint-size="140px,28px"></dc-import>
 <dc-import name="NavLinks" current="write" hint-size="100%,184px"></dc-import>
 </nav>
@@ -47,81 +48,81 @@ main{padding-bottom:104px !important}
 <dc-import name="SessionBar" step="3" hint-size="100%,56px"></dc-import>
 
 <header style="display: flex; flex-direction: column; gap: 8px">
-<p style="margin: 0; font-size: 13px; color: #5B6380">Slack · to <strong style="color: #15173D">Client</strong> · checked 21:12</p>
+<p style="margin: 0; font-size: 13px; color: var(--color-text-muted)">Slack · to <strong style="color: var(--color-text)">Client</strong> · checked 21:12</p>
 <h1 style="margin: 0; font-size: clamp(22px, 3vw, 28px); font-weight: 700; letter-spacing: -0.02em">Three fixes. Then you're done.</h1>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
-<span style="padding: 4px 10px; border-radius: 999px; background: #FFF7ED; color: #9A3412; font-size: 13px; font-weight: 600">Tone fit · too casual for a client</span>
-<span style="padding: 4px 10px; border-radius: 999px; background: #EEF1F8; color: #3A4060; font-size: 13px; font-weight: 600">Tense · 1 error</span>
-<span style="padding: 4px 10px; border-radius: 999px; background: #EEF1F8; color: #3A4060; font-size: 13px; font-weight: 600">Naturalness · Good</span>
+<span style="padding: 4px 10px; border-radius: 999px; background: var(--color-attention-subtle); color: var(--color-attention-text); font-size: 13px; font-weight: 600">Tone fit · too casual for a client</span>
+<span style="padding: 4px 10px; border-radius: 999px; background: var(--color-surface-muted); color: var(--color-text-secondary); font-size: 13px; font-weight: 600">Tense · 1 error</span>
+<span style="padding: 4px 10px; border-radius: 999px; background: var(--color-surface-muted); color: var(--color-text-secondary); font-size: 13px; font-weight: 600">Naturalness · Good</span>
 </div>
 </header>
 
-<figure style="margin: 0; padding: 14px 16px; border-radius: 10px; background: #FFFFFF; border: 1px solid #DDE3F0">
-<figcaption style="font-size: 12px; color: #5B6380; margin-bottom: 4px">Your message</figcaption>
-<p style="margin: 0; line-height: 1.9">Hi <span class="mask">[CLIENT]</span> team, <mark style="background: #FFEDD5; color: inherit; padding: 1px 2px">we already deploy the fix</mark><sup style="font-size: 11px; color: #9A3412">1</sup> for <span class="mask">[PROJECT]</span> yesterday, <mark style="background: #FFEDD5; color: inherit; padding: 1px 2px">you can check at</mark><sup style="font-size: 11px; color: #9A3412">2</sup> <span class="mask">[URL]</span>. <mark style="background: #FFEDD5; color: inherit; padding: 1px 2px">Sorry for late reply.</mark><sup style="font-size: 11px; color: #9A3412">3</sup></p>
+<figure style="margin: 0; padding: 14px 16px; border-radius: 10px; background: var(--color-surface); border: 1px solid var(--color-border)">
+<figcaption style="font-size: 12px; color: var(--color-text-muted); margin-bottom: 4px">Your message</figcaption>
+<p style="margin: 0; line-height: 1.9">Hi <span class="mask">[CLIENT]</span> team, <mark style="background: var(--color-highlight-issue); color: inherit; padding: 1px 2px">we already deploy the fix</mark><sup style="font-size: 11px; color: var(--color-attention-text)">1</sup> for <span class="mask">[PROJECT]</span> yesterday, <mark style="background: var(--color-highlight-issue); color: inherit; padding: 1px 2px">you can check at</mark><sup style="font-size: 11px; color: var(--color-attention-text)">2</sup> <span class="mask">[URL]</span>. <mark style="background: var(--color-highlight-issue); color: inherit; padding: 1px 2px">Sorry for late reply.</mark><sup style="font-size: 11px; color: var(--color-attention-text)">3</sup></p>
 </figure>
 
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
 <h2 style="margin: 0; font-size: 17px; font-weight: 600">Rewrite</h2>
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #5B6380">{{done}} / 3 fixed</span>
+<span style="font-family: var(--font-mono); font-size: 13px; color: var(--color-text-muted)">{{done}} / 3 fixed</span>
 </div>
 
 <sc-for list="{{issues}}" as="it" hint-placeholder-count="3">
 <section style="{{it.cardStyle}}">
 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; color: #9A3412">{{it.n}}</span>
-<span style="padding: 2px 8px; border-radius: 6px; background: #EEF1F8; font-size: 12px; font-weight: 600; color: #3A4060">{{it.cat}}</span>
-<span style="font-size: 14px; color: #3A4060">“{{it.orig}}”</span>
+<span style="font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--color-attention-text)">{{it.n}}</span>
+<span style="padding: 2px 8px; border-radius: 6px; background: var(--color-surface-muted); font-size: 12px; font-weight: 600; color: var(--color-text-secondary)">{{it.cat}}</span>
+<span style="font-size: 14px; color: var(--color-text-secondary)">“{{it.orig}}”</span>
 </div>
 <p style="margin: 0; font-size: 14px">{{it.why}}</p>
 <sc-if value="{{it.open}}" hint-placeholder-val="{{ true }}">
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Your rewrite
-<input type="text" placeholder="{{it.hint}}" style="min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #C9D1E3; font: inherit; font-weight: 400; width: 100%">
+<input type="text" placeholder="{{it.hint}}" style="min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--color-border-strong); font: inherit; font-weight: 400; width: 100%">
 </label>
 <div style="display: flex; gap: 8px; flex-wrap: wrap">
-<button type="button" onClick="{{it.check}}" style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid {{accent}}; background: {{accent}}; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Check</button>
-<button type="button" style="min-height: 40px; padding: 0 12px; border-radius: 999px; border: 0; background: transparent; color: #3A4060; font: inherit; font-size: 14px; cursor: pointer; text-decoration: underline">Disagree</button>
+<button type="button" onClick="{{it.check}}" style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid {{accent}}; background: {{accent}}; color: var(--color-text-inverse); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Check</button>
+<button type="button" style="min-height: 40px; padding: 0 12px; border-radius: 999px; border: 0; background: transparent; color: var(--color-text-secondary); font: inherit; font-size: 14px; cursor: pointer; text-decoration: underline">Disagree</button>
 </div>
 </sc-if>
 <sc-if value="{{it.fixed}}" hint-placeholder-val="{{ false }}">
-<p style="margin: 0; font-size: 14px; color: #0B7A3B"><strong>✓ Fixed.</strong> Client-safe: “{{it.model}}”</p>
+<p style="margin: 0; font-size: 14px; color: var(--color-success)"><strong>✓ Fixed.</strong> Client-safe: “{{it.model}}”</p>
 </sc-if>
 </section>
 </sc-for>
 
-<details style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 10px; padding: 12px 16px">
-<summary style="min-height: 28px; font-size: 14px; font-weight: 600; color: #3A4060">+2 minor notes (optional)</summary>
-<ul style="margin: 8px 0 0; padding-left: 18px; font-size: 14px; color: #3A4060">
+<details style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; padding: 12px 16px">
+<summary style="min-height: 28px; font-size: 14px; font-weight: 600; color: var(--color-text-secondary)">+2 minor notes (optional)</summary>
+<ul style="margin: 8px 0 0; padding-left: 18px; font-size: 14px; color: var(--color-text-secondary)">
 <li>Câu đầu hơi dài; tách thành 2 câu ngắn sẽ dễ đọc hơn trên Slack.</li>
 <li>Có thể thêm câu kết: “Please let us know if you notice anything else.”</li>
 </ul>
 </details>
 
 <sc-if value="{{allDone}}" hint-placeholder-val="{{ false }}">
-<section style="background: #E9F8EF; border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; color: #0B5A2C">
-<h2 style="margin: 0; font-size: 15px; font-weight: 600; color: #0B7A3B">Natural version</h2>
+<section style="background: var(--color-success-subtle); border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; color: var(--color-success-strong)">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600; color: var(--color-success)">Natural version</h2>
 <p style="margin: 0">Hi [CLIENT] team, we deployed the fix for [PROJECT] yesterday. Could you please verify it at [URL]? Apologies for the delayed response.</p>
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
-<button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: #0B7A3B; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Copy with real names</button>
-<button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #A7E3BE; background: #FFFFFF; color: #0B5A2C; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Save to notebook</button>
-<span style="font-size: 13px; color: #0B5A2C">Names are put back on this device only.</span>
+<button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--color-success); color: var(--color-text-inverse); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Copy with real names</button>
+<button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--color-success-border); background: var(--color-surface); color: var(--color-success-strong); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Save to notebook</button>
+<span style="font-size: 13px; color: var(--color-success-strong)">Names are put back on this device only.</span>
 </div>
 </section>
 </sc-if>
 <sc-if value="{{notDone}}" hint-placeholder-val="{{ true }}">
-<p style="margin: 0; padding: 14px 16px; border-radius: 999px; background: #EEF1F8; font-size: 14px; color: #3A4060">Fix all three to unlock the natural version.</p>
+<p style="margin: 0; padding: 14px 16px; border-radius: 999px; background: var(--color-surface-muted); font-size: 14px; color: var(--color-text-secondary)">Fix all three to unlock the natural version.</p>
 </sc-if>
 
 <section aria-labelledby="save-h" style="display: flex; flex-direction: column; gap: 8px">
 <h2 id="save-h" style="margin: 0; font-size: 15px; font-weight: 600">Save phrases</h2>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
-<button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #C9D1E3; background: #FFFFFF; font: inherit; font-size: 14px; cursor: pointer">+ Apologies for the delayed response</button>
-<button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #C9D1E3; background: #FFFFFF; font: inherit; font-size: 14px; cursor: pointer">+ Could you please verify…?</button>
+<button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--color-border-strong); background: var(--color-surface); font: inherit; font-size: 14px; cursor: pointer">+ Apologies for the delayed response</button>
+<button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--color-border-strong); background: var(--color-surface); font: inherit; font-size: 14px; cursor: pointer">+ Could you please verify…?</button>
 </div>
 </section>
 
 <div style="display: flex; justify-content: flex-end; padding-top: 4px">
-<a href="Main.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 999px; background: {{accent}}; color: #FFFFFF; text-decoration: none; font-weight: 600">Done</a>
+<a href="Main.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 999px; background: {{accent}}; color: var(--color-text-inverse); text-decoration: none; font-weight: 600">Done</a>
 </div>
 
 </div>
@@ -132,7 +133,7 @@ main{padding-bottom:104px !important}
 class Component extends DCLogic {
 constructor(props) { super(props); this.state = { fixed: { 0: true } }; }
 renderVals() {
-const accent = this.props.accent ?? '#1F5AE6';
+const accent = this.props.accent ?? 'var(--color-accent)';
 const f = this.state.fixed;
 const raw = [
 { cat: 'Tense', orig: 'we already deploy the fix … yesterday', why: 'Có “yesterday” (mốc đã qua) → Past Simple. “already” thường đi với Present Perfect, không đi với mốc thời gian.', hint: 'we … the fix for [PROJECT] yesterday', model: 'we deployed the fix for [PROJECT] yesterday' },
@@ -149,7 +150,7 @@ issues: raw.map((it, i) => ({
 ...it, n: i + 1,
 fixed: !!f[i], open: !f[i],
 check: () => this.setState({ fixed: { ...f, [i]: true } }),
-cardStyle: 'background: #FFFFFF; border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; ' + (f[i] ? 'border: 1px solid #A7E3BE' : 'border: 1px solid #DDE3F0')
+cardStyle: 'background: var(--color-surface); border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; ' + (f[i] ? 'border: 1px solid var(--color-success-border)' : 'border: 1px solid var(--color-border)')
 }))
 };
 }

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Components and states</title>
 <script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
 </head>
 <body>
 <x-dc>
@@ -11,146 +12,146 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
 <style>
 body{margin:0}
-a{color:#1F5AE6}a:hover{color:#1A47B8}
+a{color:var(--color-accent)}a:hover{color:var(--color-accent-strong)}
 </style>
 </helmet>
-<div style="width: 1280px; height: 1560px; box-sizing: border-box; padding: 56px 64px; background: #F5F7FC; color: #15173D; font-family: 'Inter', system-ui, sans-serif; font-size: 15px; line-height: 1.5; display: flex; flex-direction: column; gap: 28px">
+<div style="width: 1280px; height: 1560px; box-sizing: border-box; padding: 56px 64px; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: 15px; line-height: 1.5; display: flex; flex-direction: column; gap: 28px">
 
-<header style="border-bottom: 1px solid #DDE3F0; padding-bottom: 20px">
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #5B6380">Design system v0.1 · Components</p>
+<header style="border-bottom: 1px solid var(--color-border); padding-bottom: 20px">
+<p style="margin: 0; font-family: var(--font-mono); font-size: 13px; color: var(--color-text-muted)">Design system v0.1 · Components</p>
 <h1 style="margin: 6px 0 0; font-size: 36px; font-weight: 700; letter-spacing: -0.02em">Every component, every state</h1>
 </header>
 
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px">
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px">
 <h2 style="margin: 0; font-size: 18px; font-weight: 600">Buttons · one primary per screen</h2>
-<div style="display: grid; grid-template-columns: 140px repeat(5, minmax(0, 1fr)); gap: 12px; align-items: center; font-size: 12px; color: #5B6380">
+<div style="display: grid; grid-template-columns: 140px repeat(5, minmax(0, 1fr)); gap: 12px; align-items: center; font-size: 12px; color: var(--color-text-muted)">
 <span></span><span>Default</span><span>Hover</span><span>Focus</span><span>Disabled</span><span>Loading</span>
-<span style="font-family: 'JetBrains Mono', monospace">primary</span>
-<button type="button" style="min-height: 44px; border-radius: 999px; border: 1px solid #1F5AE6; background: #1F5AE6; color: #FFFFFF; font: 600 15px Inter, sans-serif">Check</button>
-<button type="button" style="min-height: 44px; border-radius: 999px; border: 1px solid #1A47B8; background: #1A47B8; color: #FFFFFF; font: 600 15px Inter, sans-serif">Check</button>
-<button type="button" style="min-height: 44px; border-radius: 999px; border: 1px solid #1F5AE6; background: #1F5AE6; color: #FFFFFF; font: 600 15px Inter, sans-serif; outline: 2px solid #1F5AE6; outline-offset: 2px">Check</button>
-<button type="button" disabled="" style="min-height: 44px; border-radius: 999px; border: 1px solid #C9D1E3; background: #EEF1F8; color: #5B6380; font: 600 15px Inter, sans-serif">Check</button>
-<button type="button" aria-busy="true" style="min-height: 44px; border-radius: 999px; border: 1px solid #1F5AE6; background: #1F5AE6; color: #FFFFFF; font: 600 15px Inter, sans-serif">Checking…</button>
-<span style="font-family: 'JetBrains Mono', monospace">secondary</span>
-<button type="button" style="min-height: 44px; border-radius: 999px; border: 1px solid #C9D1E3; background: #FFFFFF; color: #15173D; font: 600 15px Inter, sans-serif">Send to teacher</button>
-<button type="button" style="min-height: 44px; border-radius: 999px; border: 1px solid #9AA3BD; background: #F5F7FC; color: #15173D; font: 600 15px Inter, sans-serif">Send to teacher</button>
-<button type="button" style="min-height: 44px; border-radius: 999px; border: 1px solid #C9D1E3; background: #FFFFFF; color: #15173D; font: 600 15px Inter, sans-serif; outline: 2px solid #1F5AE6; outline-offset: 2px">Send to teacher</button>
-<button type="button" disabled="" style="min-height: 44px; border-radius: 999px; border: 1px solid #DDE3F0; background: #FFFFFF; color: #5B6380; font: 600 15px Inter, sans-serif">Send to teacher</button>
-<button type="button" aria-busy="true" style="min-height: 44px; border-radius: 999px; border: 1px solid #C9D1E3; background: #FFFFFF; color: #15173D; font: 600 15px Inter, sans-serif">Sending…</button>
-<span style="font-family: 'JetBrains Mono', monospace">tertiary</span>
-<button type="button" style="min-height: 44px; border-radius: 999px; border: 0; background: transparent; color: #3A4060; font: 600 15px Inter, sans-serif; text-decoration: underline">Skip</button>
-<button type="button" style="min-height: 44px; border-radius: 999px; border: 0; background: #EEF1F8; color: #15173D; font: 600 15px Inter, sans-serif; text-decoration: underline">Skip</button>
-<button type="button" style="min-height: 44px; border-radius: 999px; border: 0; background: transparent; color: #3A4060; font: 600 15px Inter, sans-serif; text-decoration: underline; outline: 2px solid #1F5AE6; outline-offset: 2px">Skip</button>
-<button type="button" disabled="" style="min-height: 44px; border-radius: 999px; border: 0; background: transparent; color: #5B6380; font: 600 15px Inter, sans-serif">Skip</button>
+<span style="font-family: var(--font-mono)">primary</span>
+<button type="button" style="min-height: 44px; border-radius: 999px; border: 1px solid var(--color-accent); background: var(--color-accent); color: var(--color-text-inverse); font: 600 15px Inter, sans-serif">Check</button>
+<button type="button" style="min-height: 44px; border-radius: 999px; border: 1px solid var(--color-accent-strong); background: var(--color-accent-strong); color: var(--color-text-inverse); font: 600 15px Inter, sans-serif">Check</button>
+<button type="button" style="min-height: 44px; border-radius: 999px; border: 1px solid var(--color-accent); background: var(--color-accent); color: var(--color-text-inverse); font: 600 15px Inter, sans-serif; outline: 2px solid var(--color-accent); outline-offset: 2px">Check</button>
+<button type="button" disabled="" style="min-height: 44px; border-radius: 999px; border: 1px solid var(--color-border-strong); background: var(--color-surface-muted); color: var(--color-text-muted); font: 600 15px Inter, sans-serif">Check</button>
+<button type="button" aria-busy="true" style="min-height: 44px; border-radius: 999px; border: 1px solid var(--color-accent); background: var(--color-accent); color: var(--color-text-inverse); font: 600 15px Inter, sans-serif">Checking…</button>
+<span style="font-family: var(--font-mono)">secondary</span>
+<button type="button" style="min-height: 44px; border-radius: 999px; border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text); font: 600 15px Inter, sans-serif">Send to teacher</button>
+<button type="button" style="min-height: 44px; border-radius: 999px; border: 1px solid var(--color-decor); background: var(--color-bg); color: var(--color-text); font: 600 15px Inter, sans-serif">Send to teacher</button>
+<button type="button" style="min-height: 44px; border-radius: 999px; border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text); font: 600 15px Inter, sans-serif; outline: 2px solid var(--color-accent); outline-offset: 2px">Send to teacher</button>
+<button type="button" disabled="" style="min-height: 44px; border-radius: 999px; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text-muted); font: 600 15px Inter, sans-serif">Send to teacher</button>
+<button type="button" aria-busy="true" style="min-height: 44px; border-radius: 999px; border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text); font: 600 15px Inter, sans-serif">Sending…</button>
+<span style="font-family: var(--font-mono)">tertiary</span>
+<button type="button" style="min-height: 44px; border-radius: 999px; border: 0; background: transparent; color: var(--color-text-secondary); font: 600 15px Inter, sans-serif; text-decoration: underline">Skip</button>
+<button type="button" style="min-height: 44px; border-radius: 999px; border: 0; background: var(--color-surface-muted); color: var(--color-text); font: 600 15px Inter, sans-serif; text-decoration: underline">Skip</button>
+<button type="button" style="min-height: 44px; border-radius: 999px; border: 0; background: transparent; color: var(--color-text-secondary); font: 600 15px Inter, sans-serif; text-decoration: underline; outline: 2px solid var(--color-accent); outline-offset: 2px">Skip</button>
+<button type="button" disabled="" style="min-height: 44px; border-radius: 999px; border: 0; background: transparent; color: var(--color-text-muted); font: 600 15px Inter, sans-serif">Skip</button>
 <span></span>
 </div>
-<p style="margin: 0; font-size: 13px; color: #5B6380">Labels: verb + outcome, sentence case. Disabled buttons keep a reason nearby (“Choose an answer first”). Loading keeps width; label ends with an ellipsis.</p>
+<p style="margin: 0; font-size: 13px; color: var(--color-text-muted)">Labels: verb + outcome, sentence case. Disabled buttons keep a reason nearby (“Choose an answer first”). Loading keeps width; label ends with an ellipsis.</p>
 </section>
 
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px">
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px">
 <h2 style="margin: 0; font-size: 18px; font-weight: 600">Text input · label always visible</h2>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Your rewrite
-<input type="text" placeholder="we … the fix yesterday" style="min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #C9D1E3; font: 400 15px Inter, sans-serif">
-<span style="font-size: 12px; font-weight: 400; color: #5B6380">Default · helper text below</span>
+<input type="text" placeholder="we … the fix yesterday" style="min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--color-border-strong); font: 400 15px Inter, sans-serif">
+<span style="font-size: 12px; font-weight: 400; color: var(--color-text-muted)">Default · helper text below</span>
 </label>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Your rewrite
-<input type="text" value="we deployed the fix yesterday" style="min-height: 44px; padding: 0 12px; border-radius: 8px; border: 2px solid #1F5AE6; font: 400 15px Inter, sans-serif">
-<span style="font-size: 12px; font-weight: 400; color: #5B6380">Focus · 2 px accent border</span>
+<input type="text" value="we deployed the fix yesterday" style="min-height: 44px; padding: 0 12px; border-radius: 8px; border: 2px solid var(--color-accent); font: 400 15px Inter, sans-serif">
+<span style="font-size: 12px; font-weight: 400; color: var(--color-text-muted)">Focus · 2 px accent border</span>
 </label>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Your rewrite
-<input type="text" value="we already deploy the fix" aria-invalid="true" style="min-height: 44px; padding: 0 12px; border-radius: 8px; border: 2px solid #C2410C; background: #FFF7ED; font: 400 15px Inter, sans-serif">
-<span style="font-size: 12px; font-weight: 600; color: #9A3412">Not quite: “yesterday” needs Past Simple. 1 try left.</span>
+<input type="text" value="we already deploy the fix" aria-invalid="true" style="min-height: 44px; padding: 0 12px; border-radius: 8px; border: 2px solid var(--color-attention); background: var(--color-attention-subtle); font: 400 15px Inter, sans-serif">
+<span style="font-size: 12px; font-weight: 600; color: var(--color-attention-text)">Not quite: “yesterday” needs Past Simple. 1 try left.</span>
 </label>
 </section>
 
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px">
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px">
 <h2 style="margin: 0; font-size: 18px; font-weight: 600">Selection controls</h2>
 <div style="display: flex; flex-direction: column; gap: 6px">
-<span style="font-size: 12px; color: #5B6380">Segmented control · mutually exclusive views or values (try it)</span>
-<div role="radiogroup" aria-label="Session length" style="display: inline-flex; align-self: flex-start; padding: 4px; border-radius: 999px; background: #EEF1F8; gap: 4px">
+<span style="font-size: 12px; color: var(--color-text-muted)">Segmented control · mutually exclusive views or values (try it)</span>
+<div role="radiogroup" aria-label="Session length" style="display: inline-flex; align-self: flex-start; padding: 4px; border-radius: 999px; background: var(--color-surface-muted); gap: 4px">
 <sc-for list="{{seg}}" as="s" hint-placeholder-count="2">
 <button type="button" role="radio" aria-checked="{{s.checked}}" onClick="{{s.pick}}" style="{{s.style}}">{{s.label}}</button>
 </sc-for>
 </div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 6px">
-<span style="font-size: 12px; color: #5B6380">Option buttons · audience, personas (equal width grid)</span>
+<span style="font-size: 12px; color: var(--color-text-muted)">Option buttons · audience, personas (equal width grid)</span>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
-<button type="button" style="min-height: 44px; border-radius: 999px; border: 1px solid #C9D1E3; background: #FFFFFF; font: 400 14px Inter, sans-serif">Teammate</button>
-<button type="button" style="min-height: 44px; border-radius: 999px; border: 1px solid #C9D1E3; background: #FFFFFF; font: 400 14px Inter, sans-serif">Manager</button>
-<button type="button" aria-pressed="true" style="min-height: 44px; border-radius: 999px; border: 2px solid #1F5AE6; background: #E8EEFF; color: #1A47B8; font: 600 14px Inter, sans-serif">Client</button>
+<button type="button" style="min-height: 44px; border-radius: 999px; border: 1px solid var(--color-border-strong); background: var(--color-surface); font: 400 14px Inter, sans-serif">Teammate</button>
+<button type="button" style="min-height: 44px; border-radius: 999px; border: 1px solid var(--color-border-strong); background: var(--color-surface); font: 400 14px Inter, sans-serif">Manager</button>
+<button type="button" aria-pressed="true" style="min-height: 44px; border-radius: 999px; border: 2px solid var(--color-accent); background: var(--color-accent-subtle); color: var(--color-accent-strong); font: 600 14px Inter, sans-serif">Client</button>
 </div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 6px">
-<span style="font-size: 12px; color: #5B6380">Filter chips · scroll sideways on phone</span>
+<span style="font-size: 12px; color: var(--color-text-muted)">Filter chips · scroll sideways on phone</span>
 <div style="display: flex; gap: 8px; flex-wrap: wrap">
-<button type="button" aria-pressed="true" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #1F5AE6; background: #1F5AE6; color: #FFFFFF; font: 600 14px Inter, sans-serif">All due</button>
-<button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #DDE3F0; background: #FFFFFF; font: 400 14px Inter, sans-serif">Status update</button>
-<button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #DDE3F0; background: #FFFFFF; font: 400 14px Inter, sans-serif">Small talk</button>
+<button type="button" aria-pressed="true" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--color-accent); background: var(--color-accent); color: var(--color-text-inverse); font: 600 14px Inter, sans-serif">All due</button>
+<button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--color-border); background: var(--color-surface); font: 400 14px Inter, sans-serif">Status update</button>
+<button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--color-border); background: var(--color-surface); font: 400 14px Inter, sans-serif">Small talk</button>
 </div>
 </div>
 </section>
 </div>
 
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px">
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px">
 <h2 style="margin: 0; font-size: 18px; font-weight: 600">Badges & tags · words, never colour alone</h2>
 <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
-<span style="padding: 2px 8px; border-radius: 6px; background: #E8EEFF; color: #1A47B8; font-size: 12px; font-weight: 600">AI</span>
-<span style="padding: 2px 8px; border-radius: 6px; background: #FFF7ED; color: #9A3412; font-size: 12px; font-weight: 600">Teacher</span>
-<span style="padding: 4px 10px; border-radius: 999px; background: #FFF7ED; color: #9A3412; font-size: 13px; font-weight: 600">Tone fit · too casual for a client</span>
-<span style="padding: 4px 10px; border-radius: 999px; background: #E8EEFF; color: #1A47B8; font-size: 13px; font-weight: 600">Tone fit · good</span>
-<span style="padding: 2px 8px; border-radius: 999px; background: #EEF1F8; color: #3A4060; font-size: 12px">New</span>
-<span style="padding: 2px 8px; border-radius: 999px; background: #FFF7ED; color: #9A3412; font-size: 12px">Learning</span>
-<span style="padding: 2px 8px; border-radius: 999px; background: #E8EEFF; color: #1A47B8; font-size: 12px">Known</span>
-<span style="min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: #C2410C; color: #FFFFFF; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center">2</span>
-<span style="padding: 1px 6px; border-radius: 4px; background: #15173D; color: #FFFFFF; font-family: 'JetBrains Mono', monospace; font-size: 13px">[CLIENT]</span>
+<span style="padding: 2px 8px; border-radius: 6px; background: var(--color-accent-subtle); color: var(--color-accent-strong); font-size: 12px; font-weight: 600">AI</span>
+<span style="padding: 2px 8px; border-radius: 6px; background: var(--color-attention-subtle); color: var(--color-attention-text); font-size: 12px; font-weight: 600">Teacher</span>
+<span style="padding: 4px 10px; border-radius: 999px; background: var(--color-attention-subtle); color: var(--color-attention-text); font-size: 13px; font-weight: 600">Tone fit · too casual for a client</span>
+<span style="padding: 4px 10px; border-radius: 999px; background: var(--color-accent-subtle); color: var(--color-accent-strong); font-size: 13px; font-weight: 600">Tone fit · good</span>
+<span style="padding: 2px 8px; border-radius: 999px; background: var(--color-surface-muted); color: var(--color-text-secondary); font-size: 12px">New</span>
+<span style="padding: 2px 8px; border-radius: 999px; background: var(--color-attention-subtle); color: var(--color-attention-text); font-size: 12px">Learning</span>
+<span style="padding: 2px 8px; border-radius: 999px; background: var(--color-accent-subtle); color: var(--color-accent-strong); font-size: 12px">Known</span>
+<span style="min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: var(--color-attention); color: var(--color-text-inverse); font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center">2</span>
+<span style="padding: 1px 6px; border-radius: 4px; background: var(--color-surface-inverse); color: var(--color-text-inverse); font-family: var(--font-mono); font-size: 13px">[CLIENT]</span>
 </div>
-<p style="margin: 0; font-size: 13px; color: #5B6380">Count badges carry an aria-label (“2 new reviews”). Mask chips are read as “masked client name”.</p>
+<p style="margin: 0; font-size: 13px; color: var(--color-text-muted)">Count badges carry an aria-label (“2 new reviews”). Mask chips are read as “masked client name”.</p>
 </section>
 
-<section style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px">
+<section style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px">
 <h2 style="margin: 0; font-size: 18px; font-weight: 600">Navigation item</h2>
-<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; font-size: 12px; color: #5B6380">
-<div style="display: flex; flex-direction: column; gap: 6px">Default<span style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #5B6380; font-size: 15px">Learn</span></div>
-<div style="display: flex; flex-direction: column; gap: 6px">Hover<span style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; background: #EEF1F8; color: #15173D; font-size: 15px">Learn</span></div>
-<div style="display: flex; flex-direction: column; gap: 6px">Current (aria-current)<span style="display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 12px; border-radius: 8px; background: #E8EEFF; color: #1A47B8; font-weight: 600; font-size: 15px">Progress <span style="min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: #C2410C; color: #FFFFFF; font-size: 12px; display: inline-flex; align-items: center; justify-content: center">1</span></span></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; font-size: 12px; color: var(--color-text-muted)">
+<div style="display: flex; flex-direction: column; gap: 6px">Default<span style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--color-text-muted); font-size: 15px">Learn</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px">Hover<span style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; background: var(--color-surface-muted); color: var(--color-text); font-size: 15px">Learn</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px">Current (aria-current)<span style="display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 12px; border-radius: 8px; background: var(--color-accent-subtle); color: var(--color-accent-strong); font-weight: 600; font-size: 15px">Progress <span style="min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: var(--color-attention); color: var(--color-text-inverse); font-size: 12px; display: inline-flex; align-items: center; justify-content: center">1</span></span></div>
 </div>
-<p style="margin: 0; font-size: 13px; color: #5B6380">5 top-level items: Today · Write · Learn · Progress · Settings (NavLinks). Sidebar on desktop, bottom tab bar on phones. Sub-sections are underline tabs (SubNav), never a second sidebar.</p>
+<p style="margin: 0; font-size: 13px; color: var(--color-text-muted)">5 top-level items: Today · Write · Learn · Progress · Settings (NavLinks). Sidebar on desktop, bottom tab bar on phones. Sub-sections are underline tabs (SubNav), never a second sidebar.</p>
 </section>
 </div>
 
 <section style="display: flex; flex-direction: column; gap: 14px">
 <h2 style="margin: 0; font-size: 18px; font-weight: 600">Page states · every screen designs all five</h2>
 <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px">
-<div style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">default</span>
+<div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">default</span>
 <span style="font-weight: 600">Three fixes. Then you're done.</span>
-<span style="font-size: 13px; color: #3A4060">Content as designed.</span>
+<span style="font-size: 13px; color: var(--color-text-secondary)">Content as designed.</span>
 </div>
-<div style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">empty</span>
+<div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">empty</span>
 <span style="font-weight: 600">No messages checked today</span>
-<span style="font-size: 13px; color: #3A4060">Paste one you sent to start.</span>
-<span style="align-self: flex-start; min-height: 36px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 8px; background: #1F5AE6; color: #FFFFFF; font-size: 13px; font-weight: 600">Paste</span>
+<span style="font-size: 13px; color: var(--color-text-secondary)">Paste one you sent to start.</span>
+<span style="align-self: flex-start; min-height: 36px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 8px; background: var(--color-accent); color: var(--color-text-inverse); font-size: 13px; font-weight: 600">Paste</span>
 </div>
-<div style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6380">loading</span>
-<span aria-hidden="true" style="height: 12px; width: 70%; border-radius: 4px; background: #EEF1F8"></span>
-<span aria-hidden="true" style="height: 12px; width: 90%; border-radius: 4px; background: #EEF1F8"></span>
-<span style="font-size: 13px; color: #3A4060">Checking your message… usually 10 seconds. You can leave this page.</span>
+<div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted)">loading</span>
+<span aria-hidden="true" style="height: 12px; width: 70%; border-radius: 4px; background: var(--color-surface-muted)"></span>
+<span aria-hidden="true" style="height: 12px; width: 90%; border-radius: 4px; background: var(--color-surface-muted)"></span>
+<span style="font-size: 13px; color: var(--color-text-secondary)">Checking your message… usually 10 seconds. You can leave this page.</span>
 </div>
-<div style="background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9A3412">error</span>
-<span style="font-weight: 600; color: #7C2D12">We couldn't check this message</span>
-<span style="font-size: 13px; color: #7C2D12">Your text is saved. Try again in a minute.</span>
-<span style="align-self: flex-start; min-height: 36px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 8px; border: 1px solid #C2410C; color: #9A3412; font-size: 13px; font-weight: 600">Try again</span>
+<div style="background: var(--color-attention-subtle); border: 1px solid var(--color-attention-border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: var(--font-mono); font-size: 12px; color: var(--color-attention-text)">error</span>
+<span style="font-weight: 600; color: var(--color-attention-strong)">We couldn't check this message</span>
+<span style="font-size: 13px; color: var(--color-attention-strong)">Your text is saved. Try again in a minute.</span>
+<span style="align-self: flex-start; min-height: 36px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 8px; border: 1px solid var(--color-attention); color: var(--color-attention-text); font-size: 13px; font-weight: 600">Try again</span>
 </div>
-<div style="background: #E8EEFF; border: 1px solid #BFD0FF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #1A47B8">success</span>
-<span style="font-weight: 600; color: #173A8F">Fixed · 3 errors logged</span>
-<span style="font-size: 13px; color: #173A8F">2 phrases saved to your bank.</span>
+<div style="background: var(--color-accent-subtle); border: 1px solid var(--color-accent-border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: var(--font-mono); font-size: 12px; color: var(--color-accent-strong)">success</span>
+<span style="font-weight: 600; color: var(--color-accent-deep)">Fixed · 3 errors logged</span>
+<span style="font-size: 13px; color: var(--color-accent-deep)">2 phrases saved to your bank.</span>
 </div>
 </div>
 </section>
@@ -166,7 +167,7 @@ return {
 seg: [10, 20].map((v) => ({
 label: v + ' min', checked: this.state.len === v ? 'true' : 'false',
 pick: () => this.setState({ len: v }),
-style: seg + (this.state.len === v ? 'background: #FFFFFF; color: #15173D; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08)' : 'background: transparent; color: #5B6380')
+style: seg + (this.state.len === v ? 'background: var(--color-surface); color: var(--color-text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08)' : 'background: transparent; color: var(--color-text-muted)')
 }))
 };
 }

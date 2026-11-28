@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Learn — Levels</title>
 <script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
 </head>
 <body>
 <x-dc>
@@ -11,37 +12,37 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#F5F7FC}
-a{color:#1F5AE6}a:hover{color:#1A47B8}
-:focus-visible{outline:2px solid #1F5AE6;outline-offset:2px}
-.nav{padding:28px 16px;border-right:1px solid #DDE3F0;display:flex;flex-direction:column;gap:20px}
-.brand{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:15px;padding:0 12px}
+body{margin:0;background:var(--color-bg)}
+a{color:var(--color-accent)}a:hover{color:var(--color-accent-strong)}
+:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+.nav{padding:28px 16px;border-right:1px solid var(--color-border);display:flex;flex-direction:column;gap:20px}
+.brand{font-family: var(--font-mono);font-weight:600;font-size:15px;padding:0 12px}
 .nav-links{display:flex;flex-direction:column;gap:2px}
-.nav-link{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 12px;border-radius:8px;text-decoration:none;color:#5B6380}
-.nav-link:hover{background:#EEF1F8;color:#15173D}
-.nav-link[aria-current="page"]{background:#E8EEFF;color:#1A47B8;font-weight:600}
-.badge{min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:#C2410C;color:#FFFFFF;font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
-.subnav{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid #DDE3F0}
-.subnav a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;text-decoration:none;color:#5B6380;border-bottom:2px solid transparent;white-space:nowrap;margin-bottom:-1px}
-.subnav a[aria-current="page"]{color:#15173D;font-weight:600;border-bottom-color:#1F5AE6}
+.nav-link{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 12px;border-radius:8px;text-decoration:none;color:var(--color-text-muted)}
+.nav-link:hover{background:var(--color-surface-muted);color:var(--color-text)}
+.nav-link[aria-current="page"]{background:var(--color-accent-subtle);color:var(--color-accent-strong);font-weight:600}
+.badge{min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:var(--color-attention);color:var(--color-text-inverse);font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.subnav{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--color-border)}
+.subnav a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;text-decoration:none;color:var(--color-text-muted);border-bottom:2px solid transparent;white-space:nowrap;margin-bottom:-1px}
+.subnav a[aria-current="page"]{color:var(--color-text);font-weight:600;border-bottom-color:var(--color-accent)}
 .rate{display:flex;gap:6px}
-.rate label{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid #C9D1E3;border-radius:8px;cursor:pointer;font-weight:600}
+.rate label{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--color-border-strong);border-radius:8px;cursor:pointer;font-weight:600}
 .rate input{position:absolute;opacity:0;width:1px;height:1px}
-.rate label:has(input:checked){background:#E8EEFF;border-color:#1F5AE6;color:#1A47B8}
-.rate label:has(input:focus-visible){outline:2px solid #1F5AE6;outline-offset:2px}
+.rate label:has(input:checked){background:var(--color-accent-subtle);border-color:var(--color-accent);color:var(--color-accent-strong)}
+.rate label:has(input:focus-visible){outline:2px solid var(--color-accent);outline-offset:2px}
 @media (max-width:760px){
-.nav{flex:1 1 100% !important;flex-direction:row;align-items:center;justify-content:space-between;min-height:56px;padding:8px 16px;border-right:0;border-bottom:1px solid #DDE3F0}
+.nav{flex:1 1 100% !important;flex-direction:row;align-items:center;justify-content:space-between;min-height:56px;padding:8px 16px;border-right:0;border-bottom:1px solid var(--color-border)}
 .brand{padding:0}
-.nav-links{position:fixed;left:0;right:0;bottom:0;z-index:30;flex-direction:row;justify-content:space-around;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:#FFFFFF;border-top:1px solid #DDE3F0}
+.nav-links{position:fixed;left:0;right:0;bottom:0;z-index:30;flex-direction:row;justify-content:space-around;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:var(--color-surface);border-top:1px solid var(--color-border)}
 .nav-link{position:relative;flex:1 1 0;justify-content:center;min-height:56px;padding:4px 2px;border-radius:12px;font-size:11px}
-.nav-link[aria-current="page"]{background:transparent;color:#1F5AE6}
+.nav-link[aria-current="page"]{background:transparent;color:var(--color-accent)}
 main{padding-bottom:104px !important}
 }
 </style>
 </helmet>
-<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F5F7FC; color: #15173D; font-family: 'Inter', system-ui, sans-serif; font-size: 15px; line-height: 1.5">
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: 15px; line-height: 1.5">
 
-<nav class="nav" aria-label="Main" style="flex: 1 1 200px; background: #FFFFFF">
+<nav class="nav" aria-label="Main" style="flex: 1 1 200px; background: var(--color-surface)">
 <dc-import name="Brand" hint-size="140px,28px"></dc-import>
 <dc-import name="NavLinks" current="learn" hint-size="100%,184px"></dc-import>
 </nav>
@@ -54,36 +55,36 @@ main{padding-bottom:104px !important}
 <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
 <div>
 <h1 style="margin: 0; font-size: clamp(24px, 3vw, 30px); font-weight: 700; letter-spacing: -0.02em">Levels</h1>
-<p style="margin: 4px 0 0; color: #5B6380">From the basics to advanced. Tenses, patterns and words, one level at a time.</p>
+<p style="margin: 4px 0 0; color: var(--color-text-muted)">From the basics to advanced. Tenses, patterns and words, one level at a time.</p>
 </div>
-<a href="Practice.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid #C9D1E3; background: #FFFFFF; color: #15173D; text-decoration: none; font-weight: 600; font-size: 14px">Check my level · 10 min</a>
+<a href="Practice.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text); text-decoration: none; font-weight: 600; font-size: 14px">Check my level · 10 min</a>
 </header>
 
 <ol aria-label="CEFR levels" style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px">
 <sc-for list="{{levels}}" as="l" hint-placeholder-count="5">
 <li><button type="button" onClick="{{l.pick}}" aria-pressed="{{l.selected}}" style="{{l.style}}">
 <span style="display: flex; justify-content: space-between; align-items: center; gap: 6px"><strong style="font-size: 20px">{{l.code}}</strong><span style="{{l.tagStyle}}">{{l.tag}}</span></span>
-<span style="font-size: 13px; color: #3A4060; text-align: left">{{l.cando}}</span>
-<span aria-hidden="true" style="height: 6px; border-radius: 999px; background: #EEF1F8; overflow: hidden"><span style="{{l.bar}}"></span></span>
-<span style="font-size: 12px; color: #5B6380; text-align: left">{{l.count}}</span>
+<span style="font-size: 13px; color: var(--color-text-secondary); text-align: left">{{l.cando}}</span>
+<span aria-hidden="true" style="height: 6px; border-radius: 999px; background: var(--color-surface-muted); overflow: hidden"><span style="{{l.bar}}"></span></span>
+<span style="font-size: 12px; color: var(--color-text-muted); text-align: left">{{l.count}}</span>
 </button></li>
 </sc-for>
 </ol>
 
-<section aria-labelledby="lv-h" style="background: #FFFFFF; border: 1px solid #DDE3F0; border-radius: 16px; padding: clamp(16px, 3vw, 24px); display: flex; flex-direction: column; gap: 16px">
+<section aria-labelledby="lv-h" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: clamp(16px, 3vw, 24px); display: flex; flex-direction: column; gap: 16px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px">
 <h2 id="lv-h" style="margin: 0; font-size: 18px; font-weight: 700">{{sel.code}} · {{sel.name}}</h2>
-<span style="font-size: 13px; color: #5B6380">Level up: core units done, 80% in practice, used 5× in real writing</span>
+<span style="font-size: 13px; color: var(--color-text-muted)">Level up: core units done, 80% in practice, used 5× in real writing</span>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 16px">
 <sc-for list="{{sel.groups}}" as="g" hint-placeholder-count="3">
 <div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
-<h3 style="margin: 0; font-size: 13px; color: #5B6380; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em">{{g.name}}</h3>
+<h3 style="margin: 0; font-size: 13px; color: var(--color-text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em">{{g.name}}</h3>
 <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px">
 <sc-for list="{{g.units}}" as="u" hint-placeholder-count="3">
-<li><a href="{{u.href}}" style="display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; border-radius: 12px; border: 1px solid #DDE3F0; text-decoration: none; color: #15173D">
+<li><a href="{{u.href}}" style="display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--color-border); text-decoration: none; color: var(--color-text)">
 <span aria-hidden="true" style="{{u.dot}}">{{u.mark}}</span>
-<span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 600; font-size: 14px">{{u.name}}</span><span style="display: block; font-size: 12px; color: #5B6380">{{u.state}}</span></span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 600; font-size: 14px">{{u.name}}</span><span style="display: block; font-size: 12px; color: var(--color-text-muted)">{{u.state}}</span></span>
 </a></li>
 </sc-for>
 </ul>
@@ -104,7 +105,7 @@ const st = this.state.lv;
 const U = (name, s, href) => ({ name, href: href || 'Tenses.dc.html',
 mark: s === 'done' ? '✓' : s === 'now' ? '•' : '',
 state: s === 'done' ? 'Done' : s === 'now' ? 'In progress' : s === 'lock' ? 'After the unit above' : 'Not started',
-dot: 'flex: 0 0 24px; height: 24px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; ' + (s === 'done' ? 'background: #E9F8EF; color: #0B7A3B' : s === 'now' ? 'background: #1F5AE6; color: #FFFFFF' : 'background: #EEF1F8; color: #5B6380') });
+dot: 'flex: 0 0 24px; height: 24px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; ' + (s === 'done' ? 'background: var(--color-success-subtle); color: var(--color-success)' : s === 'now' ? 'background: var(--color-accent); color: var(--color-text-inverse)' : 'background: var(--color-surface-muted); color: var(--color-text-muted)') });
 const data = [
 { code: 'A1', name: 'Starter', cando: 'Introduce yourself and your role', done: 100, count: 'Done', tag: 'Done', groups: [] },
 { code: 'A2', name: 'Elementary', cando: 'Short daily updates and simple requests', done: 100, count: 'Done', tag: 'Done', groups: [] },
@@ -122,13 +123,13 @@ const data = [
 { name: 'Words', units: [U('Strategy and stakeholders', 'todo', 'Phrases.dc.html')] }] }
 ];
 const sel = data.find((d) => d.code === st);
-const base = 'width: 100%; min-height: 128px; display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 16px; font: inherit; color: #15173D; cursor: pointer; ';
+const base = 'width: 100%; min-height: 128px; display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 16px; font: inherit; color: var(--color-text); cursor: pointer; ';
 return {
 sel: { ...sel, groups: sel.groups.length ? sel.groups : [{ name: 'Completed', units: [U('All core units done', 'done')] }] },
 levels: data.map((d) => ({ ...d, selected: d.code === st ? 'true' : 'false', pick: () => this.setState({ lv: d.code }),
-style: base + (d.code === st ? 'background: #E8EEFF; border: 2px solid #1F5AE6' : 'background: #FFFFFF; border: 1px solid #DDE3F0'),
-tagStyle: 'padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600' + '; ' + (d.tag === 'Done' ? 'background: #E9F8EF; color: #0B7A3B' : d.tag === 'You are here' ? 'background: #1F5AE6; color: #FFFFFF' : 'background: #EEF1F8; color: #5B6380'),
-bar: 'display: block; height: 100%; width: ' + d.done + '%; background: ' + (d.done === 100 ? '#0B7A3B' : '#1F5AE6') }))
+style: base + (d.code === st ? 'background: var(--color-accent-subtle); border: 2px solid var(--color-accent)' : 'background: var(--color-surface); border: 1px solid var(--color-border)'),
+tagStyle: 'padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600' + '; ' + (d.tag === 'Done' ? 'background: var(--color-success-subtle); color: var(--color-success)' : d.tag === 'You are here' ? 'background: var(--color-accent); color: var(--color-text-inverse)' : 'background: var(--color-surface-muted); color: var(--color-text-muted)'),
+bar: 'display: block; height: 100%; width: ' + d.done + '%; background: ' + (d.done === 100 ? 'var(--color-success)' : 'var(--color-accent)') }))
 };
 }
 }

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Component — lesson sheet</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<article aria-label="Lesson: {{name}}" style="box-sizing: border-box; width: 100%; max-width: 640px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-4); color: var(--color-text); font-family: var(--font-sans); font-size: 16px; line-height: 1.5">
+
+<div style="display: flex; flex-direction: column; gap: var(--space-1)">
+<span style="font-size: var(--font-size-label); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-accent-strong)">Key rule</span>
+<p style="margin: 0; font-size: 17px; font-weight: 600">{{rule}}</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: var(--space-1); padding-bottom: var(--space-4); border-bottom: 1px solid var(--color-border)">
+<span style="font-size: var(--font-size-label); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-attention-text)">Watch out</span>
+<p style="margin: 0">{{watch}}</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: var(--space-2)">
+<span style="font-size: var(--font-size-label); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-muted)">Pattern</span>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-3) var(--space-2)">
+<sc-for list="{{segs}}" as="s" hint-placeholder-count="3">
+<sc-if value="{{s.plus}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="font-size: 18px; font-weight: 500; color: var(--color-text-muted)">+</span></sc-if>
+<span style="display: flex; flex-direction: column; gap: var(--space-1); min-width: 0">
+<b style="font-size: 18px; font-weight: 600; padding-bottom: 3px; border-bottom: 4px solid {{s.color}}">{{s.form}}</b>
+<span style="font-size: var(--font-size-small); font-weight: 500; color: {{s.color}}">{{s.note}}</span>
+</span>
+</sc-for>
+</div>
+<p lang="vi" style="margin: 0; font-size: 15px; color: var(--color-text-secondary)">{{vi}}</p>
+</div>
+
+<sc-if value="{{full}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: var(--space-2)">
+<span style="font-size: var(--font-size-label); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-muted)">Same news, two audiences</span>
+<sc-for list="{{pairs}}" as="p" hint-placeholder-count="2">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2)">
+<div style="display: flex; flex-direction: column; gap: 2px; padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-surface-muted)">
+<span style="font-size: var(--font-size-label); color: var(--color-text-muted)">Teammate</span>
+<span>{{p.mateA}}<mark style="background: var(--color-accent-subtle); color: inherit; font-weight: 700; border-radius: 4px; padding: 0 2px">{{p.mateM}}</mark>{{p.mateB}}</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px; padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-surface-muted)">
+<span style="font-size: var(--font-size-label); color: var(--color-text-muted)">Client</span>
+<span>{{p.clientA}}<mark style="background: var(--color-accent-subtle); color: inherit; font-weight: 700; border-radius: 4px; padding: 0 2px">{{p.clientM}}</mark>{{p.clientB}}</span>
+</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+</article>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"compact":{"editor":"boolean","default":false},"$preview":{"width":640,"height":620}}'>
+class Component extends DCLogic {
+renderVals() {
+// One lesson anatomy for Tenses, Levels units, Practice intros and Phrases: rule, watch-out, pattern, Vietnamese gloss, teammate vs client.
+const c = ['var(--color-accent)', 'var(--color-success)', 'var(--color-violet)', 'var(--color-attention-text)'];
+const segs = [['have / has', 'has for he, she, it'], ['V3', 'fixed, deployed, sent'], ['(no finished time)', 'not yesterday, not at 3pm']];
+return {
+full: !this.props.compact,
+name: 'Present Perfect',
+rule: 'Use Present Perfect to report a result now, without saying when it happened.',
+watch: 'A finished time (yesterday, last week, at 3pm) needs Past Simple: “We deployed it yesterday”, not “We have deployed it yesterday”.',
+vi: 'Báo kết quả công việc mà không nêu thời điểm. Có mốc thời gian đã qua thì dùng Past Simple.',
+segs: segs.map(([form, note], i) => ({ form, note, plus: i > 0, color: c[i % c.length] })),
+pairs: [
+{ mateA: 'I', mateM: '’ve fixed', mateB: ' it, PR’s up.', clientA: 'We', clientM: '’ve fixed', clientB: ' the issue and the update is ready for your review.' },
+{ mateA: '', mateM: 'Haven’t deployed', mateB: ' yet, will do after lunch.', clientA: 'We ', clientM: 'haven’t deployed', clientB: ' the change yet. We expect to do so this afternoon.' }
+]
+};
+}
+}
+</script>
+</body>
+</html>
