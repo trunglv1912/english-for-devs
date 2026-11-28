@@ -1,0 +1,44 @@
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import { applyAppearance, isAppearance } from "@/platform/theme";
+
+export function useRedirect(target: string | null): void {
+  const router = useRouter();
+  useEffect(() => {
+    if (target) router.replace(target);
+  }, [router, target]);
+}
+
+export function useCountdown(seconds: number, restartKey: number): number {
+  const [count, setCount] = useState({ key: restartKey, left: seconds });
+  if (count.key !== restartKey) setCount({ key: restartKey, left: seconds });
+  useEffect(() => {
+    const startedAt = Date.now();
+    const timer = window.setInterval(() => {
+      const left = Math.max(0, seconds - Math.floor((Date.now() - startedAt) / 1000));
+      setCount({ key: restartKey, left });
+      if (left === 0) window.clearInterval(timer);
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, [seconds, restartKey]);
+  return count.key === restartKey ? count.left : seconds;
+}
+
+export function useFocusOnChange<T extends HTMLElement>(key: unknown): RefObject<T | null> {
+  const ref = useRef<T>(null);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    ref.current?.focus();
+  }, [key]);
+  return ref;
+}
+
+export function useAppearance(appearance: string | undefined): void {
+  useEffect(() => {
+    if (isAppearance(appearance)) applyAppearance(appearance);
+  }, [appearance]);
+}

@@ -1,0 +1,74 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.field .text {
+  display: contents;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.hint {
+  display: block;
+  font-size: var(--font-size-small);
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.error {
+  display: block;
+  font-size: var(--font-size-small);
+  color: var(--color-attention-text);
+}
+
+.control {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 16px;
+}
+
+.control:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 0;
+  border-color: var(--color-accent);
+}
+
+.control[aria-invalid="true"] {
+  border-color: var(--color-attention);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-surface-muted);
+}
+
+.row .text {
+  flex: 1 1 220px;
+}
+
+.rowLabel {
+  display: block;
+  font-weight: 500;
+}
+
+.row .control {
+  width: auto;
+  min-width: 160px;
+  max-width: 100%;
+  min-height: var(--target-min);
+}
