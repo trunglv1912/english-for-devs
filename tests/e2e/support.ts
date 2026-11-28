@@ -16,8 +16,8 @@ export function clientHeaders(): Record<string, string> {
 }
 
 export const test = base.extend({
-  extraHTTPHeaders: async ({}, use) => {
-    await use(clientHeaders());
+  extraHTTPHeaders: async ({ extraHTTPHeaders }, use) => {
+    await use({ ...extraHTTPHeaders, ...clientHeaders() });
   },
 });
 

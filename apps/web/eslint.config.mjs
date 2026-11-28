@@ -4,7 +4,10 @@ import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
 const EFFECT_HOOKS = ["useEffect", "useLayoutEffect", "useInsertionEffect"];
+const EFFECT_NAMES = `/^(${EFFECT_HOOKS.join("|")})$/`;
 const EFFECT_MESSAGE = "Effects live in src/platform/ (data through TanStack Query, events through handlers).";
+const NETWORK_MESSAGE = "Call the API through the generated client in src/platform/api/.";
+const KNOWN_FOLDERS = ["app", "features", "components", "platform"];
 
 const layer = (...names) => names.map((name) => ({ group: [`@/${name}`, `@/${name}/**`], message: `Imports only point down: app → features → components → platform.` }));
 
@@ -12,28 +15,56 @@ const parentImports = { group: ["../*", "../**"], message: "Use the @/ alias acr
 const copyData = { group: ["@/copy/*"], message: "Read copy through t() from @/platform/copy." };
 
 const effectImports = { name: "react", importNames: EFFECT_HOOKS, message: EFFECT_MESSAGE };
-const effectMember = {
-  selector: `MemberExpression[object.name='React'][property.name=/^(${EFFECT_HOOKS.join("|")})$/]`,
-  message: EFFECT_MESSAGE,
-};
+const clientImport = { name: "openapi-fetch", message: NETWORK_MESSAGE };
+const effectSyntax = [
+  { selector: `MemberExpression[property.name=${EFFECT_NAMES}]`, message: EFFECT_MESSAGE },
+  { selector: `ObjectPattern > Property[key.name=${EFFECT_NAMES}]`, message: EFFECT_MESSAGE },
+];
 const hexLiteral = {
   selector: "Literal[value=/^#(?:[0-9a-fA-F]{3,4}){1,2}$/]",
   message: "Colours exist only as tokens in src/styles/tokens.css.",
 };
-const fetchMember = {
-  selector: "MemberExpression[object.name=/^(window|globalThis|self)$/][property.name='fetch']",
-  message: "Call the API through the generated client in src/platform/api/.",
-};
-const fetchGlobal = { name: "fetch", message: fetchMember.message };
+const COPY_MESSAGE = "Text people read or hear comes from copy keys through t().";
+const literalCopyProps = [
+  { selector: "JSXAttribute[name.name=/^(aria-label|aria-description|aria-valuetext|aria-roledescription|placeholder|alt)$/] > Literal", message: COPY_MESSAGE },
+  { selector: "JSXOpeningElement[name.name=/^[a-z]/] > JSXAttribute[name.name='title'] > Literal", message: COPY_MESSAGE },
+  { selector: "JSXAttribute[name.name=/^(aria-label|placeholder|alt)$/] > JSXExpressionContainer > :matches(Literal, TemplateLiteral)", message: COPY_MESSAGE },
+];
+const networkSyntax = [
+  { selector: "MemberExpression[property.name=/^(fetch|sendBeacon)$/]", message: NETWORK_MESSAGE },
+];
+const networkGlobals = ["fetch", "XMLHttpRequest", "WebSocket", "EventSource"].map((name) => ({ name, message: NETWORK_MESSAGE }));
 
-const restrict = ({ patterns = [], effects = true, fetch = true }) => ({
+const restrict = ({ patterns, effects = true, network = true }) => ({
   "no-restricted-imports": [
     "error",
-    { paths: effects ? [effectImports] : [], patterns: [parentImports, ...patterns] },
+    {
+      paths: [...(effects ? [effectImports] : []), ...(network ? [clientImport] : [])],
+      patterns: [parentImports, ...patterns],
+    },
   ],
-  "no-restricted-syntax": ["error", hexLiteral, ...(effects ? [effectMember] : []), ...(fetch ? [fetchMember] : [])],
-  "no-restricted-globals": ["error", ...(fetch ? [fetchGlobal] : [])],
+  "no-restricted-syntax": [
+    "error",
+    hexLiteral,
+    ...literalCopyProps,
+    ...(effects ? effectSyntax : []),
+    ...(network ? networkSyntax : []),
+  ],
+  "no-restricted-globals": ["error", ...(network ? networkGlobals : [])],
 });
+
+const unknownFolder = {
+  "no-restricted-syntax": [
+    "error",
+    { selector: "Program", message: `Code under src/ lives in ${KNOWN_FOLDERS.join(", ")}; add a layer rule before a new folder.` },
+  ],
+};
+
+export const typescriptRules = {
+  "@typescript-eslint/consistent-type-imports": "error",
+  "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
+  eqeqeq: "error",
+};
 
 export default tseslint.config(
   { ignores: ["node_modules/", ".next/", "out/", "next-env.d.ts", "src/platform/api/schema.d.ts", "test-results/"] },
@@ -50,15 +81,15 @@ export default tseslint.config(
       ...reactHooks.configs.recommended.rules,
       "react/jsx-no-literals": ["error", { noStrings: true, ignoreProps: true }],
       "react/no-unknown-property": "error",
-      "@typescript-eslint/consistent-type-imports": "error",
-      "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
-      eqeqeq: "error",
+      ...typescriptRules,
     },
   },
+  { files: ["src/**/*.{ts,tsx,js,jsx,mjs}"], rules: restrict({ patterns: [...layer(...KNOWN_FOLDERS), copyData] }) },
+  { files: ["src/**/*.{ts,tsx,js,jsx,mjs}"], ignores: KNOWN_FOLDERS.map((name) => `src/${name}/**`), rules: unknownFolder },
   { files: ["src/app/**"], rules: restrict({ patterns: [copyData] }) },
   { files: ["src/features/**"], rules: restrict({ patterns: [...layer("app"), copyData] }) },
   { files: ["src/components/**"], rules: restrict({ patterns: [...layer("app", "features"), copyData] }) },
   { files: ["src/platform/**"], rules: restrict({ patterns: layer("app", "features", "components"), effects: false }) },
-  { files: ["src/platform/api/**"], rules: restrict({ patterns: layer("app", "features", "components"), effects: false, fetch: false }) },
-  { files: ["src/**/*.test.{ts,tsx}"], rules: { "react/jsx-no-literals": "off" } },
+  { files: ["src/platform/api/**"], rules: restrict({ patterns: layer("app", "features", "components"), effects: false, network: false }) },
+  { files: ["src/**/*.test.{ts,tsx}", "src/platform/testing.tsx"], rules: { "react/jsx-no-literals": "off" } },
 );
