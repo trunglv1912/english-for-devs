@@ -1,0 +1,74 @@
+SHELL := bash
+.SHELLFLAGS := -euo pipefail -c
+.DEFAULT_GOAL := help
+.PHONY: help setup up down seed migration dev preview lint typecheck test openapi check e2e
+
+API := apps/api
+WEB := apps/web
+PYTHON ?= python3
+COMMITS ?= main..HEAD
+PRE_COMMIT := uvx pre-commit@4.7.0
+GENERATED := $(API)/openapi.json $(WEB)/src/platform/api/schema.d.ts
+export TEST_DATABASE_URL ?= postgresql+psycopg://efd:efd@127.0.0.1:5432/efd_test
+
+in_api = $(if $(wildcard $(API)),cd $(API) && $(1),@echo "skip: $(API) not found")
+in_web = $(if $(wildcard $(WEB)),cd $(WEB) && $(1),@echo "skip: $(WEB) not found")
+
+help: ## List targets
+	@awk 'BEGIN {FS = ":.*## "} /^[a-z0-9]+:.*## / {printf "  %-10s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+
+setup: ## Install git hooks, API and web dependencies, the Playwright browser
+	$(PRE_COMMIT) install --hook-type pre-commit --hook-type commit-msg --hook-type pre-push
+	$(call in_api,uv sync --frozen)
+	$(call in_web,pnpm install --frozen-lockfile)
+	$(call in_web,pnpm exec playwright install chromium)
+
+up: ## Start Postgres and Mailpit (or use running ones), migrate, seed
+	scripts/dev/up.sh
+	scripts/dev/migrate.sh
+	scripts/dev/seed.sh
+
+down: ## Stop the compose services
+	scripts/dev/down.sh
+
+seed: ## Validate the content pack and load it (idempotent)
+	scripts/dev/seed.sh
+
+migration: ## New Alembic revision: make migration m="add x"
+	scripts/dev/migration.sh "$(m)"
+
+dev: ## API (8000) and web (3000) dev servers; Ctrl-C stops both
+	scripts/dev/dev.sh
+
+preview: ## Build the web export and serve it from the API on 127.0.0.1:8000
+	scripts/dev/preview.sh
+
+lint: ## Repo lint scripts, ruff, import-linter, eslint, stylelint
+	$(PYTHON) scripts/lint/no_comments.py
+	$(PYTHON) scripts/lint/product_name.py
+	$(PYTHON) scripts/lint/commit_msg.py --range $(COMMITS)
+	$(call in_api,uv run ruff check .)
+	$(call in_api,uv run ruff format --check .)
+	$(call in_api,uv run lint-imports)
+	$(call in_web,pnpm lint)
+
+typecheck: ## mypy and tsc
+	$(call in_api,uv run mypy)
+	$(call in_web,pnpm typecheck)
+
+test: ## Lint script tests, pytest, vitest
+	$(PYTHON) -m unittest discover -q -s scripts/lint/tests -t scripts/lint
+	$(call in_api,uv run pytest)
+	$(call in_web,pnpm test)
+
+openapi: ## Regenerate apps/api/openapi.json and the web schema types
+	$(call in_api,uv run python -m app.cli export-openapi)
+	$(call in_web,pnpm gen:api)
+
+check: lint typecheck test ## What a PR must pass: lint, types, tests, web build, OpenAPI drift
+	$(call in_web,pnpm build)
+	$(MAKE) --no-print-directory openapi
+	git diff --exit-code -- $(GENERATED)
+
+e2e: up ## Playwright against the preview (390 and 1280 px)
+	scripts/dev/e2e.sh

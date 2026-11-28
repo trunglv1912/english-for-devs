@@ -11,4 +11,5 @@ Repeatable steps for alerts, jobs and manual operations: `<slug>.md` from [`../_
 
 | Runbook | For |
 | --- | --- |
+| [Local development](local-development.md) | Tools, commands, layout, Claude Code setup |
 | [Database migrations — standard](database-migrations.md) | Rules, zero-downtime patterns, commands |
