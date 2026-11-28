@@ -50,6 +50,24 @@ export function usePageRestore(onRestore: () => void): void {
   }, [onRestore]);
 }
 
+export function deviceTimezone(): string | null {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
+  } catch {
+    return null;
+  }
+}
+
+export function useTimezoneSync(saved: string | undefined, send: (timezone: string) => void): void {
+  const sent = useRef(false);
+  useEffect(() => {
+    const device = deviceTimezone();
+    if (sent.current || !saved || !device || device === saved) return;
+    sent.current = true;
+    send(device);
+  }, [saved, send]);
+}
+
 export function useAppearance(appearance: string | undefined): void {
   useEffect(() => {
     if (isAppearance(appearance)) applyAppearance(appearance);

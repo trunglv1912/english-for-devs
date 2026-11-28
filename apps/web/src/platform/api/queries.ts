@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, call, type Schemas } from "@/platform/api/client";
 import { rememberEmail } from "@/platform/navigation";
 
@@ -21,6 +21,15 @@ export async function fetchMe(): Promise<Me> {
 
 export function useMe() {
   return useQuery({ queryKey: queryKeys.me, queryFn: fetchMe, retry: false, refetchOnWindowFocus: true });
+}
+
+export function useSaveTimezone() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    scope: { id: "settings" },
+    mutationFn: (timezone: string) => call(api.PATCH("/api/me/settings", { body: { timezone } })),
+    onSuccess: (settings) => queryClient.setQueryData<Me>(queryKeys.me, (me) => (me ? { ...me, settings: { ...me.settings, timezone: settings.timezone } } : me)),
+  });
 }
 
 export function useOptions() {
