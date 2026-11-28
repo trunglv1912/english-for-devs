@@ -204,6 +204,15 @@ def test_link_normalises_email(client: TestClient, db: Session, sender: MemorySe
     assert [(mail.to, mail.subject) for mail in sender.sent] == [(EMAIL, "Your sign-in link")]
 
 
+def test_nfr05_over_long_email_is_422_naming_only_the_field(client: TestClient) -> None:
+    long_email = f"{'a' * 64}@{'b' * 63}.{'c' * 63}.{'d' * 63}.example.com"
+
+    response = client.post("/api/auth/link", json={"email": long_email})
+
+    assert response.status_code == 422
+    assert response.json() == {"error": {"code": "invalid_request", "message": "invalid fields: body.email"}}
+
+
 def test_link_rejects_malformed_email_with_error_shape(client: TestClient) -> None:
     response = client.post("/api/auth/link", json={"email": "not-an-email"})
 

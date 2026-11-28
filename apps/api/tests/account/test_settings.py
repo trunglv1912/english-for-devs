@@ -1,8 +1,10 @@
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import pytest
 from fastapi.testclient import TestClient
 
+from app.modules.account.schemas import TIMEZONE_ALIASES
 from tests.support import DEFAULTS, EMAIL
 
 
@@ -72,6 +74,56 @@ def test_ac10_3_br15_invalid_or_unknown_settings_are_rejected(
     status, body = patch(learner, change)
 
     assert (status, body["error"]["code"]) == (422, "invalid_request")
+
+
+@pytest.mark.parametrize(
+    ("reported", "stored"),
+    [
+        ("Asia/Saigon", "Asia/Ho_Chi_Minh"),
+        ("Asia/Calcutta", "Asia/Kolkata"),
+        ("Asia/Katmandu", "Asia/Kathmandu"),
+        ("America/Buenos_Aires", "America/Argentina/Buenos_Aires"),
+        ("Europe/Kiev", "Europe/Kyiv"),
+        ("Asia/Ho_Chi_Minh", "Asia/Ho_Chi_Minh"),
+        ("UTC", "UTC"),
+    ],
+)
+def test_ac10_4_legacy_browser_time_zones_are_stored_canonical(
+    learner: TestClient, reported: str, stored: str
+) -> None:
+    status, settings = patch(learner, {"timezone": reported})
+
+    assert (status, settings["timezone"]) == (200, stored)
+    assert ZoneInfo(settings["timezone"]).key == stored
+
+
+def test_every_time_zone_alias_points_at_a_loadable_zone() -> None:
+    assert [name for name in TIMEZONE_ALIASES.values() if ZoneInfo(name).key != name] == []
+
+
+@pytest.mark.parametrize(
+    "garbage",
+    [
+        "garbage",
+        "Asia",
+        "../etc/passwd",
+        "/etc/localtime",
+        "Asia/./Saigon",
+        "zone.tab",
+        "",
+        "Asia/Ho_Chi_Minh\x00",
+        "localtime",
+        "posixrules",
+        "A" * 65,
+    ],
+)
+def test_garbage_and_path_like_time_zones_are_rejected(learner: TestClient, garbage: str) -> None:
+    status, body = patch(learner, {"timezone": garbage})
+
+    assert (status, body["error"]) == (
+        422,
+        {"code": "invalid_request", "message": "invalid fields: body.timezone"},
+    )
 
 
 def test_ac10_3_choosing_a_listed_role_clears_the_other_role_text(learner: TestClient) -> None:

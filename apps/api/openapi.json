@@ -622,6 +622,7 @@
         "properties": {
           "email": {
             "format": "email",
+            "maxLength": 254,
             "title": "Email",
             "type": "string"
           }
@@ -1053,6 +1054,7 @@
           "timezone": {
             "anyOf": [
               {
+                "maxLength": 64,
                 "type": "string"
               },
               {
@@ -1097,6 +1099,7 @@
         "properties": {
           "email": {
             "format": "email",
+            "maxLength": 254,
             "title": "Email",
             "type": "string"
           },
@@ -1151,6 +1154,7 @@
             "anyOf": [
               {
                 "format": "email",
+                "maxLength": 254,
                 "type": "string"
               },
               {
