@@ -25,7 +25,8 @@ deploys.
 | Folder layout and path ownership | Terraform, Cloudflare, Lambda, SES, SQS (after the P0 gate) |
 | Local Postgres 17 and Mailpit (`compose.yaml`) | Staging and production environments |
 | `Makefile`, `mise.toml`, pre-commit | Backups (needs the hosted database) |
-| CI: lint, types, tests, build, contract drift | Release and deploy workflows |
+| CI: lint, types, tests, build, contract drift | Deploy workflows |
+| Release: tag and changelog (release-please), Dependabot | |
 
 **P0 gate (PRD roadmap):** sign-in works, seed content loads, CI green.
 
@@ -143,7 +144,9 @@ commit SHAs.
 
 Kept out of CI on purpose, run locally with `make e2e` and `make check`: Playwright end-to-end flows, the
 content pack validator and the guard tests. Add an `e2e` job when the suite is stable and worth the minutes.
-Dependabot: weekly for `uv`, `npm` and `github-actions`.
+Plus the `repo` (lint scripts, `make lint-github`) and `commits` jobs. Release (`release.yml`, release-please)
+and Dependabot (weekly, grouped minor and patch, 7-day cooldown, `uv`, `npm`, `docker-compose`,
+`github-actions`): [CI/CD runbook](../runbooks/ci-cd.md).
 
 ## Non-functional
 
@@ -170,3 +173,4 @@ because some build machines have no Docker; `DATABASE_URL` and `SMTP_*` make the
 | Date | Change |
 | --- | --- |
 | 2026-11-28 | Draft for the P0 build |
+| 2026-11-28 | Release workflow and Dependabot details moved in scope; see the CI/CD runbook |
