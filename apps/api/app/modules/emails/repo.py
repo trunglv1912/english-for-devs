@@ -38,6 +38,12 @@ def fail_stale(db: Session, templates: Collection[str], created_before: datetime
     return affected(db, query)
 
 
-def delete_sent_before(db: Session, sent_before: datetime) -> int:
-    query = delete(EmailOutbox).where(EmailOutbox.status == "sent", EmailOutbox.sent_at < sent_before)
+def delete_finished_before(db: Session, created_before: datetime) -> int:
+    query = delete(EmailOutbox).where(
+        EmailOutbox.status.in_(("sent", "failed")), EmailOutbox.created_at < created_before
+    )
     return affected(db, query)
+
+
+def delete_to(db: Session, emails: Collection[str]) -> int:
+    return affected(db, delete(EmailOutbox).where(EmailOutbox.to_email.in_(emails)))

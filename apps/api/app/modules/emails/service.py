@@ -1,5 +1,5 @@
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from datetime import datetime, timedelta
 from functools import partial
 from typing import Annotated
@@ -16,7 +16,7 @@ from app.modules.emails.templates import TOKEN_TEMPLATES, TemplateName, render
 log = logging.getLogger("app.emails")
 
 PAYLOAD_LIFETIME = timedelta(minutes=15)
-SENT_RETENTION = timedelta(days=7)
+RETENTION = timedelta(days=7)
 BATCH_SIZE = 20
 MAX_ATTEMPTS = 5
 
@@ -67,5 +67,9 @@ DrainLater = Annotated[Callable[[], None], Depends(drain_later)]
 def cleanup(db: Session, now: datetime) -> dict[str, int]:
     return {
         "outbox_scrubbed": repo.fail_stale(db, TOKEN_TEMPLATES, now - PAYLOAD_LIFETIME),
-        "outbox_deleted": repo.delete_sent_before(db, now - SENT_RETENTION),
+        "outbox_deleted": repo.delete_finished_before(db, now - RETENTION),
     }
+
+
+def forget(db: Session, emails: Collection[str]) -> int:
+    return repo.delete_to(db, emails)

@@ -1,4 +1,5 @@
 import uuid
+from collections.abc import Collection
 from datetime import datetime
 
 from sqlalchemy import delete, func, select, update
@@ -116,6 +117,10 @@ def delete_user_sessions(db: Session, user_id: uuid.UUID) -> int:
 def list_sessions(db: Session, user_id: uuid.UUID) -> list[AuthSession]:
     query = select(AuthSession).where(AuthSession.user_id == user_id).order_by(AuthSession.created_at)
     return list(db.scalars(query))
+
+
+def delete_tokens_for(db: Session, emails: Collection[str]) -> int:
+    return affected(db, delete(LoginToken).where(LoginToken.email.in_(emails)))
 
 
 def delete_old_tokens(db: Session, before: datetime) -> int:

@@ -179,7 +179,13 @@ def _queue_reminder(db: Session, user: User, due_at: datetime, origin: str, now:
     repo.update_user(db, user.id, {"deletion_reminded_at": now})
 
 
-def purge(db: Session, origin: str, now: datetime) -> dict[str, int]:
+@dataclass(frozen=True)
+class Purged:
+    reminded: int
+    emails: list[str]
+
+
+def purge(db: Session, origin: str, now: datetime) -> Purged:
     due_users = [
         (user, user.deletion_due_at)
         for user in repo.users_to_remind(db, now + REMINDER_LEAD, now)
@@ -187,6 +193,4 @@ def purge(db: Session, origin: str, now: datetime) -> dict[str, int]:
     ]
     for user, due_at in due_users:
         _queue_reminder(db, user, due_at, origin, now)
-    purged = repo.delete_users_due(db, now)
-    db.commit()
-    return {"reminded": len(due_users), "purged": purged}
+    return Purged(reminded=len(due_users), emails=repo.delete_users_due(db, now))

@@ -14,7 +14,7 @@ from app.adapters.memory.fakes import FixedClock, MemorySender
 from app.core.config import Settings
 from app.core.container import Container
 from app.modules.account import service as account
-from tests.support import EMAIL, last_token, sign_in
+from tests.support import EMAIL, OTHER_EMAIL, last_token, request_link, sign_in
 
 Purge = Callable[[], dict[str, int]]
 
@@ -115,12 +115,32 @@ def test_a12_purge_deletes_everything_and_same_email_is_a_new_user(
     clock.advance(timedelta(days=30))
 
     assert purge()["purged"] == 1
-    for name in ("users", "user_settings", "teachers", "sessions"):
+    for name in ("users", "user_settings", "teachers", "sessions", "login_tokens", "email_outbox"):
         assert db.scalar(select(func.count()).select_from(sa_table(name))) == 0
 
+    request_link(other_client)
+    assert sender.sent[-1].subject == "Your sign-in link"
     assert sign_in(other_client, db, sender) == "onboarding"
     assert user_id(db) not in (None, old_id)
     assert other_client.get("/api/me/teachers").json() == []
+
+
+def test_a12_nfr05_purge_keeps_other_people_s_mail_and_links(
+    learner: TestClient,
+    other_client: TestClient,
+    db: Session,
+    sender: MemorySender,
+    clock: FixedClock,
+    purge: Purge,
+) -> None:
+    confirm_deletion(learner, request_deletion(learner, sender))
+    clock.advance(timedelta(days=30))
+    sign_in(other_client, db, sender, OTHER_EMAIL)
+
+    assert purge()["purged"] == 1
+    assert db.scalars(text("SELECT email FROM login_tokens")).all() == [OTHER_EMAIL]
+    assert db.scalars(text("SELECT to_email FROM email_outbox")).all() == [OTHER_EMAIL]
+    assert set(db.scalars(text("SELECT email FROM allowlist"))) == {EMAIL, OTHER_EMAIL}
 
 
 def test_ac10_13_cancelled_deletion_is_never_purged(

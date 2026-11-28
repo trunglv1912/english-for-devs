@@ -49,7 +49,10 @@ def cleanup(container: Container, _: argparse.Namespace) -> object:
 def purge(container: Container, _: argparse.Namespace) -> dict[str, int]:
     with container.session_factory() as db:
         result = account.purge(db, container.settings.origin, container.clock.now())
-    return {**result, "sent": _drain(container)}
+        auth.forget(db, result.emails)
+        emails.forget(db, result.emails)
+        db.commit()
+    return {"reminded": result.reminded, "purged": len(result.emails), "sent": _drain(container)}
 
 
 def allowlist_add(container: Container, args: argparse.Namespace) -> object:

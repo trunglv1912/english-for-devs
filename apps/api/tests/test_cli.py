@@ -84,6 +84,9 @@ def test_cleanup_removes_only_expired_rows(db: Session, clock: FixedClock) -> No
     )
     emails.queue(db, "email.waitlist", EMAIL, {}, clock.now() - timedelta(days=8))
     db.execute(text("UPDATE email_outbox SET status = 'sent', sent_at = created_at, payload = NULL"))
+    for age in (8, 1):
+        emails.queue(db, "email.signIn", EMAIL, {}, clock.now() - timedelta(days=age))
+    db.execute(text("UPDATE email_outbox SET status = 'failed', payload = NULL WHERE status = 'pending'"))
     db.commit()
 
     result = {**auth.cleanup(db, clock.now()), **emails.cleanup(db, clock.now())}
@@ -94,6 +97,7 @@ def test_cleanup_removes_only_expired_rows(db: Session, clock: FixedClock) -> No
         "tokens_deleted": 1,
         "sessions_deleted": 0,
         "outbox_scrubbed": 0,
-        "outbox_deleted": 1,
+        "outbox_deleted": 2,
     }
     assert db.scalar(text("SELECT count(*) FROM login_tokens")) == 1
+    assert db.scalar(text("SELECT count(*) FROM email_outbox")) == 1

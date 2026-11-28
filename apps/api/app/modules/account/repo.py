@@ -58,8 +58,8 @@ def users_to_remind(db: Session, remind_from: datetime, now: datetime) -> list[U
     return list(db.scalars(query))
 
 
-def delete_users_due(db: Session, now: datetime) -> int:
-    return affected(db, delete(User).where(User.deletion_due_at <= now))
+def delete_users_due(db: Session, now: datetime) -> list[str]:
+    return list(db.scalars(delete(User).where(User.deletion_due_at <= now).returning(User.email)))
 
 
 def list_teachers(db: Session, user_id: uuid.UUID) -> list[Teacher]:

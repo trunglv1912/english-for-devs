@@ -1,4 +1,5 @@
 import uuid
+from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Annotated, Literal
@@ -189,6 +190,10 @@ def confirm_deletion(db: Session, token: str, now: datetime) -> DeletionSchedule
 def allow(db: Session, email: str, now: datetime) -> None:
     repo.upsert_allowlist(db, email, now)
     db.commit()
+
+
+def forget(db: Session, emails: Collection[str]) -> int:
+    return repo.delete_tokens_for(db, emails)
 
 
 def cleanup(db: Session, now: datetime) -> dict[str, int]:
