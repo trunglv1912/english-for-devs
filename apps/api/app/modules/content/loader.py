@@ -3,11 +3,12 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.core.db import Base
 from app.modules.content.models import (
+    ContentItem,
     ContentLevel,
     ContentPack,
     ContentPlacementItem,
@@ -35,12 +36,25 @@ def _row(item: Item, pack: str, status: str, order: int, **columns: Any) -> Item
     }
 
 
-def _upsert(db: Session, model: type[Base], rows: list[Item]) -> int:
+def _upsert(db: Session, model: type[ContentItem], rows: list[Item]) -> int:
     if rows:
         query = insert(model).values(rows)
         columns = {key: query.excluded[key] for key in rows[0] if key != "id"}
         db.execute(query.on_conflict_do_update(index_elements=["id"], set_=columns))
     return len(rows)
+
+
+def _refuse_dropped(db: Session, pack: str, tables: dict[str, tuple[type[ContentItem], list[Item]]]) -> None:
+    dropped = sorted(
+        item_id
+        for model, rows in tables.values()
+        for item_id in set(db.scalars(select(model.id).where(model.pack == pack)))
+        - {row["id"] for row in rows}
+    )
+    if dropped:
+        raise ValueError(
+            f"pack {pack} drops {len(dropped)} loaded items ({', '.join(dropped[:5])}): retire them instead"
+        )
 
 
 def _expect(counts: dict[str, int], manifest: Item) -> None:
@@ -67,13 +81,15 @@ def load(db: Session, directory: Path, now: datetime) -> dict[str, int]:
             for index, item in enumerate(_read(directory, name), start=1)
         ]
 
-    counts = {
-        "levels": _upsert(db, ContentLevel, rows("levels.json")),
-        "units": _upsert(db, ContentUnit, rows("units.json", "level", "kind")),
-        "practice_items": _upsert(db, ContentPracticeItem, rows("practice.json", "level", "unit_id", "type")),
-        "words": _upsert(db, ContentWord, rows("words.json", "level", "topic")),
-        "placement_items": _upsert(db, ContentPlacementItem, rows("placement.json", "level", "type")),
+    tables: dict[str, tuple[type[ContentItem], list[Item]]] = {
+        "levels": (ContentLevel, rows("levels.json")),
+        "units": (ContentUnit, rows("units.json", "level", "kind")),
+        "practice_items": (ContentPracticeItem, rows("practice.json", "level", "unit_id", "type")),
+        "words": (ContentWord, rows("words.json", "level", "topic")),
+        "placement_items": (ContentPlacementItem, rows("placement.json", "level", "type")),
     }
+    _refuse_dropped(db, pack, tables)
+    counts = {name: _upsert(db, model, items) for name, (model, items) in tables.items()}
     _expect(counts, manifest)
     db.commit()
     return counts

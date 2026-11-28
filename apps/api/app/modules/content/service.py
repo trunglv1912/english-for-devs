@@ -55,7 +55,7 @@ def levels(db: Session, is_production: bool) -> list[LevelOut]:
 
 
 def unit(db: Session, unit_id: str, is_production: bool) -> UnitOut:
-    row = repo.visible_unit(db, unit_id, visible_statuses(is_production))
+    row = repo.visible_unit(db, _pack_or_404(db).pack, unit_id, visible_statuses(is_production))
     if row is None:
         raise ApiError(404, ErrorCode.NOT_FOUND, "unit not found")
     return UnitOut.model_validate(row)

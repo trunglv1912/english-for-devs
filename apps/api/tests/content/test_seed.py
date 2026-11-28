@@ -48,6 +48,40 @@ def test_seed_refuses_a_pack_whose_counts_disagree(db: Session, clock: FixedCloc
 
 
 @pytest.mark.usefixtures("seeded")
+def test_br14_seed_refuses_a_pack_that_drops_loaded_items(
+    db: Session, clock: FixedClock, tmp_path: Path
+) -> None:
+    pack = shutil.copytree(content.DEFAULT_PACK_DIR, tmp_path / "pack")
+    words = json.loads((pack / "words.json").read_text())
+    (pack / "words.json").write_text(json.dumps(words[1:]))
+    manifest = {**MANIFEST, "counts": {**MANIFEST["counts"], "words": COUNTS["words"] - 1}}
+    (pack / "manifest.json").write_text(json.dumps(manifest))
+
+    with pytest.raises(ValueError, match=f"drops 1 loaded item.*{words[0]['id']}.*retire"):
+        content.seed(db, pack, clock.now())
+    db.rollback()
+    assert db.scalar(text("SELECT count(*) FROM content_words")) == COUNTS["words"]
+
+
+@pytest.mark.usefixtures("seeded")
+def test_unit_of_an_older_pack_is_not_served(learner: TestClient, db: Session) -> None:
+    db.execute(
+        text(
+            "INSERT INTO content_packs (pack, version, status, loaded_at, manifest) "
+            "VALUES ('legacy', '0', 'draft', now() - interval '1 day', '{}');"
+            'INSERT INTO content_levels (id, pack, "order", status, version, body) '
+            "VALUES ('L1', 'legacy', 1, 'draft', 1, '{}');"
+            'INSERT INTO content_units (id, pack, level, kind, "order", status, version, body) '
+            "VALUES ('L1-T-01', 'legacy', 'L1', 'tense', 1, 'draft', 1, '{}')"
+        )
+    )
+    db.commit()
+
+    assert learner.get("/api/content/units/L1-T-01").status_code == 404
+    assert learner.get("/api/content/units/A1-T-01").status_code == 200
+
+
+@pytest.mark.usefixtures("seeded")
 def test_p0_summary_returns_the_pack_counts(learner: TestClient) -> None:
     summary = learner.get("/api/content/summary").json()
 

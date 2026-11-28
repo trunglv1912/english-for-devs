@@ -45,6 +45,8 @@ def visible_units(db: Session, pack: str, statuses: Collection[str]) -> list[Con
     return list(db.scalars(query.order_by(ContentUnit.level, ContentUnit.kind, ContentUnit.order)))
 
 
-def visible_unit(db: Session, unit_id: str, statuses: Collection[str]) -> ContentUnit | None:
-    query = select(ContentUnit).where(ContentUnit.id == unit_id, ContentUnit.status.in_(statuses))
+def visible_unit(db: Session, pack: str, unit_id: str, statuses: Collection[str]) -> ContentUnit | None:
+    query = select(ContentUnit).where(
+        ContentUnit.pack == pack, ContentUnit.id == unit_id, ContentUnit.status.in_(statuses)
+    )
     return db.scalar(query)
