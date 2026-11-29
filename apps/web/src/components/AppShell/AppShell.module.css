@@ -77,6 +77,7 @@
 }
 
 .main {
+  position: relative;
   display: flex;
   flex: 1 0 auto;
   flex-direction: column;
@@ -92,6 +93,10 @@
   width: 100%;
   max-width: 760px;
   margin: 0 auto;
+}
+
+.wide {
+  max-width: 1040px;
 }
 
 @media (width < 761px) {
@@ -196,5 +201,9 @@
 
   .main {
     padding: var(--space-8);
+  }
+
+  .main:has(.wide) {
+    padding-bottom: var(--space-4);
   }
 }

@@ -36,7 +36,7 @@ describe("copy", () => {
   });
 
   it("uses only the registry prefixes for keys", () => {
-    const prefixes = /^(auth|onboarding|settings|today|phrases|common)\./;
+    const prefixes = /^(auth|onboarding|settings|today|phrases|tenses|practice|common)\./;
     expect(Object.keys(en).filter((key) => !prefixes.test(key))).toEqual([]);
   });
 

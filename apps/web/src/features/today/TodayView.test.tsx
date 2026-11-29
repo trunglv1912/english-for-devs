@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as Client from "@/platform/api/client";
 import type { Today } from "@/platform/api/queries";
 import { apiMock, failure, reply, route, settle } from "@/platform/apiMock";
-import { meFixture, optionsFixture, renderWithClient, sessionFixture, todayFixture } from "@/platform/testing";
+import { meFixture, optionsFixture, renderWithClient, sessionFixture, tenseUnitFixture, todayFixture } from "@/platform/testing";
 import { TodayView } from "@/features/today/TodayView";
 
 const replace = vi.fn();
@@ -95,6 +95,31 @@ describe("S01 Today", () => {
     await waitFor(() => expect(push).toHaveBeenCalledWith("/session/"));
   });
 
+  it("names the tense step when tonight had no warm-up, not 0 phrases (D25)", async () => {
+    const tense = { unit_id: "A2-T-01", title: "Past Simple", unit_step: 1, step_key: "concept", practice: null, unit_done: false, opened: null } as const;
+    const summary = { minutes_spent: 2, right: 0, total: 0, topics: [], misses: [], tomorrow_due: 0, tense };
+    serve(todayFixture({ plan: { minutes: 0, steps: [] }, finished: sessionFixture({ status: "finished", current: null, summary }) }));
+    renderWithClient(<TodayView />);
+    expect(await screen.findByText("Past Simple · step 1 of 4 done")).toBeTruthy();
+    expect(screen.queryByText("0 phrases reviewed.")).toBeNull();
+  });
+
+  it("holds tonight's pattern on a skeleton, and leaves it out when the unit fails", async () => {
+    const tense = { kind: "tense", minutes: 2, unit_id: "A2-T-01", title: "Past Simple", level: "A2", number: 1, unit_step: 1, step_key: "concept" } as const;
+    const today = todayFixture({ plan: { minutes: 4, steps: [...todayFixture().plan.steps, tense] } });
+    route("GET", { "/api/me": () => reply(me), "/api/meta/options": () => reply(optionsFixture), "/api/study/today": () => reply(today), "/api/tenses/units/{unit_id}": () => new Promise(() => undefined) });
+    const { unmount } = renderWithClient(<TodayView />);
+    const pattern = await screen.findByRole("region", { name: "Tonight’s pattern" });
+    expect(within(pattern).getByRole("status")).toBeTruthy();
+    unmount();
+
+    route("GET", { "/api/me": () => reply(me), "/api/meta/options": () => reply(optionsFixture), "/api/study/today": () => reply(today), "/api/tenses/units/{unit_id}": () => failure(422) });
+    renderWithClient(<TodayView />);
+    await screen.findByRole("region", { name: "Tonight’s session" });
+    await waitFor(() => expect(screen.queryByRole("region", { name: "Tonight’s pattern" })).toBeNull());
+    expect(screen.getByRole("button", { name: "Start · about 4 min" })).toBeTruthy();
+  });
+
   it("says done for tonight after a finished session (AC-01.4)", async () => {
     const summary = { minutes_spent: 3, right: 5, total: 6, topics: [], misses: [], tomorrow_due: 4, tense: null };
     serve(todayFixture({ plan: { minutes: 0, steps: [] }, finished: sessionFixture({ status: "finished", current: null, summary }) }));
@@ -104,8 +129,29 @@ describe("S01 Today", () => {
     expect(screen.getByRole("link", { name: "See summary" }).getAttribute("href")).toMatch(/^\/session\/done\/?$/);
   });
 
+  it("lists the tense step and shows tonight's pattern from its unit (AC-01.2, AC-05.1)", async () => {
+    const tense = { kind: "tense", minutes: 2, unit_id: "A2-T-01", title: "Past Simple", level: "A2", number: 1, unit_step: 1, step_key: "concept" } as const;
+    route("GET", {
+      "/api/me": () => reply(me),
+      "/api/meta/options": () => reply(optionsFixture),
+      "/api/study/today": () => reply(todayFixture({ plan: { minutes: 4, steps: [...todayFixture().plan.steps, tense] } })),
+      "/api/tenses/units/{unit_id}": () => reply(tenseUnitFixture()),
+    });
+    renderWithClient(<TodayView />);
+    const steps = await screen.findByRole("region", { name: "Tonight’s session" });
+    expect(within(steps).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      expect.stringContaining("Warm-up · 6 phrases"),
+      expect.stringContaining("Step 1 of 4 · Concept"),
+    ]);
+    expect(within(steps).getByText("Past Simple")).toBeTruthy();
+    const pattern = screen.getByRole("region", { name: "Tonight’s pattern" });
+    expect(await within(pattern).findByText("Use the past simple for finished actions at a stated past time.")).toBeTruthy();
+    expect(within(pattern).queryByText("Same news, two audiences")).toBeNull();
+    expect(screen.getAllByRole("button", { name: "Start · about 4 min" })).toHaveLength(1);
+  });
+
   it("skips a step kind it does not know", async () => {
-    const tense = { kind: "tense", minutes: 4, count: 1, due: 0, fresh: 1, topics: [] } as unknown as Today["plan"]["steps"][number];
+    const tense = { kind: "messages", minutes: 4, count: 1, due: 0, fresh: 1, topics: [] } as unknown as Today["plan"]["steps"][number];
     serve(todayFixture({ plan: { minutes: 6, steps: [...todayFixture().plan.steps, tense] } }));
     renderWithClient(<TodayView />);
     expect(await screen.findByText("Warm-up · 6 phrases")).toBeTruthy();

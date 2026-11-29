@@ -1,0 +1,137 @@
+.lesson {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 640px;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.label,
+.ruleLabel,
+.watchLabel {
+  font-size: var(--font-size-label);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.ruleLabel {
+  color: var(--color-accent-strong);
+}
+
+.watchLabel {
+  color: var(--color-attention-text);
+}
+
+.rule {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.watch {
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.mistake {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+.change {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+}
+
+.wrong {
+  color: var(--color-text-muted);
+}
+
+.wrong::after {
+  content: "→" / "";
+  display: inline-block;
+  margin-left: var(--space-2);
+  text-decoration: none;
+}
+
+.right {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.why {
+  font-size: 15px;
+  color: var(--color-text-secondary);
+}
+
+.segments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.segment {
+  min-width: 0;
+  padding-bottom: 3px;
+  border-bottom: 4px solid var(--color-accent);
+  font-size: 18px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.segment:nth-child(4n + 2) {
+  border-bottom-color: var(--color-success);
+}
+
+.segment:nth-child(4n + 3) {
+  border-bottom-color: var(--color-violet);
+}
+
+.segment:nth-child(4n + 4) {
+  border-bottom-color: var(--color-attention-text);
+}
+
+.gloss {
+  margin-top: var(--space-2);
+  font-size: 15px;
+  color: var(--color-text-secondary);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.pairCell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+}
+
+.pairLabel {
+  font-size: var(--font-size-label);
+  color: var(--color-text-muted);
+}
+

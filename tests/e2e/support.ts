@@ -43,6 +43,10 @@ export function seedCards(email: string, count: number, dueInDays: number): void
   runApiScript("seed_cards.py", email, String(count), String(dueInDays));
 }
 
+export function seedProgress(email: string, done: number, fails = 0): void {
+  runApiScript("seed_progress.py", email, String(done), String(fails));
+}
+
 export async function freshAccount(email: string): Promise<void> {
   runApiScript("reset_accounts.py", email);
   const query = encodeURIComponent(`to:"${email}"`);
@@ -50,40 +54,43 @@ export async function freshAccount(email: string): Promise<void> {
   expect(cleared.ok).toBe(true);
 }
 
-type MailSummary = { ID: string; Created: string };
-type MailMessage = { Text: string; Subject: string };
+type MailSummary = { ID: string };
+type MailMessage = { ID: string; Text: string; Subject: string };
 type LinkPath = "/auth/confirm/" | "/account/delete/";
 
-async function mailsTo(email: string, matching: RegExp): Promise<MailMessage[]> {
+async function summariesTo(email: string): Promise<MailSummary[]> {
   const query = encodeURIComponent(`to:"${email}"`);
-  const found = (await (await fetch(`${MAILPIT_API}/search?query=${query}`)).json()) as { messages: MailSummary[] };
-  const newestFirst = [...found.messages].sort((a, b) => b.Created.localeCompare(a.Created));
-  const messages = await Promise.all(
-    newestFirst.map(async (summary) => (await (await fetch(`${MAILPIT_API}/message/${summary.ID}`)).json()) as MailMessage),
-  );
-  return messages.filter((message) => matching.test(message.Text));
+  return ((await (await fetch(`${MAILPIT_API}/search?query=${query}`)).json()) as { messages: MailSummary[] }).messages;
 }
 
-export async function latestMail(email: string, matching: RegExp = /./, atLeast = 1): Promise<MailMessage> {
+export async function mailIds(email: string): Promise<Set<string>> {
+  return new Set((await summariesTo(email)).map((summary) => summary.ID));
+}
+
+async function newMail(email: string, matching: RegExp, seen: Set<string>): Promise<MailMessage> {
   for (let attempt = 0; attempt < 60; attempt++) {
-    const messages = await mailsTo(email, matching);
-    if (messages.length >= atLeast && messages[0]) return messages[0];
+    const fresh = (await summariesTo(email)).filter((summary) => !seen.has(summary.ID));
+    const messages = await Promise.all(
+      fresh.map(async (summary) => (await (await fetch(`${MAILPIT_API}/message/${summary.ID}`)).json()) as MailMessage),
+    );
+    const found = messages.find((message) => matching.test(message.Text));
+    if (found) return found;
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
-  throw new Error(`no mail ${atLeast} for ${email} matching ${matching}`);
+  throw new Error(`no new mail for ${email} matching ${matching}`);
+}
+
+export async function latestMail(email: string, matching: RegExp = /./): Promise<MailMessage> {
+  return newMail(email, matching, new Set());
 }
 
 function linkPattern(path: LinkPath): RegExp {
   return new RegExp(`${BASE_URL.replace(/[.]/g, "\\.")}${path.replace(/[/]/g, "\\/")}\\?t=[\\w-]+`);
 }
 
-export async function linkCount(email: string, path: LinkPath): Promise<number> {
-  return (await mailsTo(email, linkPattern(path))).length;
-}
-
-export async function linkFrom(email: string, path: LinkPath, atLeast = 1): Promise<string> {
+export async function linkFrom(email: string, path: LinkPath, seen: Set<string> = new Set()): Promise<string> {
   const pattern = linkPattern(path);
-  const match = pattern.exec((await latestMail(email, pattern, atLeast)).Text);
+  const match = pattern.exec((await newMail(email, pattern, seen)).Text);
   if (!match) throw new Error(`no ${path} link for ${email}`);
   return match[0];
 }
@@ -95,12 +102,14 @@ export async function requestLink(page: Page, email: string): Promise<void> {
   await expect(page.getByRole("heading", { name: "Check your inbox" })).toBeVisible();
 }
 
-export async function signIn(page: Page, email: string, landing: RegExp): Promise<void> {
-  const before = await linkCount(email, "/auth/confirm/");
+export async function signIn(page: Page, email: string, landing: RegExp): Promise<string> {
+  const seen = await mailIds(email);
   await requestLink(page, email);
-  await page.goto(await linkFrom(email, "/auth/confirm/", before + 1));
+  const link = await linkFrom(email, "/auth/confirm/", seen);
+  await page.goto(link);
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page).toHaveURL(landing);
+  return link;
 }
 
 export async function newUser(page: Page, tag: string): Promise<string> {
@@ -142,9 +151,58 @@ export async function rate(page: Page, rating: "Again" | "Hard" | "Good" | "Easy
 
 export async function finishWarmUp(page: Page): Promise<void> {
   await expect(page.getByRole("heading", { name: "Warm-up done" })).toBeVisible();
-  const finish = page.getByRole("button", { name: "Finish" }).filter({ visible: true });
-  await finish.click();
+  await page.getByRole("button", { name: "Next: Tense path" }).filter({ visible: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+}
+
+export async function finishTenseStep(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { name: "Step done" })).toBeFocused();
+  await page.getByRole("button", { name: "Finish" }).filter({ visible: true }).click();
   await expect(page).toHaveURL(/\/session\/done\/$/);
+}
+
+export async function finishSession(page: Page): Promise<void> {
+  await finishWarmUp(page);
+  await finishTenseStep(page);
+}
+
+export const UNIT_ONE = {
+  title: "Past Simple: regular and irregular",
+  choose: "shipped",
+  fill: "wrote",
+  rewrite: "Yesterday I deployed the new version.",
+  rewriteAlso: "I deployed the new version yesterday.",
+};
+
+export async function openTenses(page: Page): Promise<void> {
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Learn" }).click();
+  await expect(page).toHaveURL(/\/learn\/tenses\/$/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+}
+
+export async function answer(page: Page, text: string, outcome: string | RegExp): Promise<void> {
+  await expect(page.getByRole("button", { name: "Check" })).toBeVisible();
+  const choice = page.getByRole("radio", { name: text, exact: true });
+  if (await choice.count()) await choice.check();
+  else await page.getByRole("textbox").fill(text);
+  await page.getByRole("button", { name: "Check" }).click();
+  await expect(page.getByRole("status").filter({ hasText: outcome }).first()).toBeFocused();
+}
+
+export async function nextQuestion(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.locator("form p[tabindex='-1']")).toBeFocused();
+}
+
+export async function passUnitOne(page: Page): Promise<void> {
+  await answer(page, UNIT_ONE.choose, "Right");
+  await nextQuestion(page);
+  await answer(page, UNIT_ONE.fill, "Right");
+  await nextQuestion(page);
+  await answer(page, UNIT_ONE.rewrite, "Right");
+  await page.getByRole("button", { name: "Finish" }).click();
+  await expect(page.getByRole("heading", { name: "3 of 3 right" })).toBeFocused();
 }
 
 export async function newPage(browser: Browser): Promise<Page> {

@@ -4,7 +4,7 @@ import type * as Client from "@/platform/api/client";
 import type { StudySession, Today } from "@/platform/api/queries";
 import { failure, reply, route } from "@/platform/apiMock";
 import { meFixture, renderWithClient, sessionFixture, todayFixture } from "@/platform/testing";
-import { SessionDoneView } from "@/features/study/SessionDoneView";
+import { SessionDoneView, tenseLines } from "@/features/study/SessionDoneView";
 
 const replace = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace, push: vi.fn() }) }));
@@ -14,6 +14,7 @@ vi.mock("@/platform/api/client", async (load) => ({
 }));
 
 type Summary = NonNullable<StudySession["summary"]>;
+type Tense = NonNullable<Summary["tense"]>;
 
 const summary: Summary = {
   minutes_spent: 3,
@@ -62,6 +63,39 @@ describe("S01 Session done", () => {
     expect(screen.getByText("Session done")).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Look at these again" })).toBeNull();
     expect(screen.getByText("Tomorrow: 1 phrase due. Your progress is saved.")).toBeTruthy();
+  });
+
+  it("names the tense step under the score (AC-01.2, D25)", async () => {
+    const tense: Tense = { unit_id: "A2-T-01", title: "Past Simple", unit_step: 1, step_key: "concept", practice: null, unit_done: false, opened: null };
+    serve(finishedWith({ tense }));
+    renderWithClient(<SessionDoneView />);
+    expect(await screen.findByRole("heading", { level: 1, name: "5 of 6 correct" })).toBeTruthy();
+    expect(screen.getByText("Past Simple · step 1 of 4 done").tagName).toBe("LI");
+  });
+
+  it("leads with the tense line when there was no warm-up, and says which unit opened (AC-05.2)", async () => {
+    const tense: Tense = {
+      unit_id: "A2-T-01",
+      title: "Past Simple",
+      unit_step: 3,
+      step_key: "practice",
+      practice: { right: 3, total: 3, passed: true },
+      unit_done: false,
+      opened: { id: "A2-T-02", title: "Past Continuous" },
+    };
+    serve(finishedWith({ right: 0, total: 0, topics: [], misses: [], tense }));
+    renderWithClient(<SessionDoneView />);
+    const heading = await screen.findByRole("heading", { level: 1, name: "Past Simple · practice passed" });
+    await waitFor(() => expect(document.activeElement).toBe(heading));
+    expect(screen.getByText("Past Continuous is open.")).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "By topic" })).toBeNull();
+  });
+
+  it("gives the score of a failed practice run", () => {
+    const practice = { right: 1, total: 3, passed: false };
+    const tense: Tense = { unit_id: "A2-T-01", title: "Past Simple", unit_step: 3, step_key: "practice", practice, unit_done: false, opened: null };
+    expect(tenseLines(tense)).toEqual(["Past Simple · 1 of 3 right"]);
+    expect(tenseLines({ ...tense, practice: { ...practice, right: 3, passed: true } })).toEqual(["Past Simple · practice passed"]);
   });
 
   it("offers Retry when the summary fails to load", async () => {
