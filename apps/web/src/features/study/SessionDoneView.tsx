@@ -4,9 +4,10 @@ import { ButtonLink } from "@/components/Button/Button";
 import { DockedAction } from "@/components/DockedAction/DockedAction";
 import { Skeleton } from "@/components/Skeleton/Skeleton";
 import { StatTile } from "@/components/StatTile/StatTile";
-import { useToday, type Today } from "@/platform/api/queries";
+import { usePracticeSets, useToday, type Today } from "@/platform/api/queries";
 import { t, tPlural } from "@/platform/copy";
 import { useFocusOnMount, useRedirect } from "@/platform/effects";
+import { setHref } from "@/features/practice/sets";
 import { PageError, SessionGate } from "@/features/session/SessionGate";
 import styles from "./study.module.css";
 
@@ -41,8 +42,10 @@ export function tenseLines(tense: TenseSummary): string[] {
 function Summary({ today, summary }: { today: Today; summary: SummaryData }) {
   const headingRef = useFocusOnMount<HTMLHeadingElement>();
   const { streak_days: streak, week_done: week } = today.habit;
-  const lines = summary.tense ? tenseLines(summary.tense) : [];
+  const practice = summary.practice ? [t("today.sessionDone.practice", { right: summary.practice.right, total: summary.practice.total })] : [];
+  const tense = summary.tense ? tenseLines(summary.tense) : [];
   const warmedUp = summary.total > 0;
+  const lines = warmedUp ? [...tense, ...practice] : [...practice, ...tense];
   const listed = warmedUp ? lines : lines.slice(1);
   return (
     <div className={styles.summary}>
@@ -109,10 +112,22 @@ function Summary({ today, summary }: { today: Today; summary: SummaryData }) {
       )}
       <p className={styles.tomorrow}>{tPlural("today.sessionDone.tomorrow", summary.tomorrow_due, { due: summary.tomorrow_due })}</p>
       <DockedAction>
+        <MissesLink />
         <ButtonLink href="/today/" block>
           {t("today.sessionDone.back")}
         </ButtonLink>
       </DockedAction>
     </div>
+  );
+}
+
+function MissesLink() {
+  const sets = usePracticeSets();
+  const count = sets.data?.missed.questions ?? 0;
+  if (count === 0) return null;
+  return (
+    <ButtonLink href={setHref("missed")} variant="secondary" block>
+      {tPlural("practice.result.misses", count, { count })}
+    </ButtonLink>
   );
 }
