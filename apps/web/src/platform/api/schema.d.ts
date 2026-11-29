@@ -633,6 +633,8 @@ export interface components {
         AnswerIn: {
             /** Answer */
             answer: string;
+            /** Attempt No */
+            attempt_no?: (1 | 2) | null;
             /**
              * Id
              * Format: uuid
