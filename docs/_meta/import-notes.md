@@ -144,6 +144,11 @@ Written during the import from claude.ai artifacts. Not a source doc: it records
 | D92 | When the reminder is sent | AC-01.7: "at my chosen time" and "no session was started". P1 ships: Within 90 minutes after the chosen time, with a 15-minute schedule; any session row of the study day blocks it; no email when the plan is empty |
 | D93 | Reminder link lifetime | Not specified. P1 ships: 30 days; it only reads and sets the reminder time |
 | D94 | Freeze count on Today | Boards show "12-day streak · 5 of 7 this week" with no freeze count. P1 ships: The count is added to the habit line; frozen days are marked in the 14-day strip |
+| D98 | Phrases topic control | `Phrases` board: a "Topic" select in the header and a separate row of situation chips with "All due" first. P1 ships: One row of pack-topic chips (toggle buttons) with "All topics" first, no select; on a phone the row scrolls sideways, on wide it wraps |
+| D99 | Review header outside the session | `Phrases` board imports `SessionBar` above the header and shows "2 / 6 · Delay & apology" on the card. P1 ships: No session bar on Learn › Phrases; the card line reads "{count} left · {topic}" (there is no fixed total outside the session) |
+| D100 | Library card body | `Phrases` board: pair cards with Teammate and Client rows. P1 ships: A word card: topic and "Starter" on the top line, term with part of speech, the Vietnamese meaning, the example on a tinted row, and a state line (strength pips with a text label, "Due today", "Next review in N days", "Not started", or "Paused" with "Bring it back") |
+| D101 | Again label outside the session | `Phone-Phrases` board: "Again · today". P1 ships: In the warm-up "Again · today" (BR-23); on Learn › Phrases the real interval, "Again · 1 day" (D81) |
+| D102 | Leech notice and Phrases empty states | No board (SPEC-006 Q8). P1 ships: The notice replaces the next card (heading, body, "Continue" and "See it in the library", docked on a phone); empty states are a line plus one docked action (the suggested topic, or "Browse the library"); built from tokens and existing components, screenshots `s06-leech*`, `s06-empty-*`, `s06-review-no-cards`, `s06-phrases-done` for the designer |
 
 ## Repo reorganisation (Nov 1, 2026)
 
