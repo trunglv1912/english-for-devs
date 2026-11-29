@@ -46,7 +46,8 @@ function Summary({ today, summary }: { today: Today; summary: SummaryData }) {
   const tense = summary.tense ? tenseLines(summary.tense) : [];
   const warmedUp = summary.total > 0;
   const lines = warmedUp ? [...tense, ...practice] : [...practice, ...tense];
-  const listed = warmedUp ? lines : lines.slice(1);
+  const freeze = summary.freeze_earned ? [t("today.sessionDone.freezeEarned")] : [];
+  const listed = [...(warmedUp ? lines : lines.slice(1)), ...freeze];
   return (
     <div className={styles.summary}>
       <p className={styles.kicker}>

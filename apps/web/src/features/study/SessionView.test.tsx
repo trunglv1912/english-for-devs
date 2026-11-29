@@ -57,6 +57,15 @@ describe("S01 session, warm-up step (S06 card)", () => {
     expect(answer.querySelector('[lang="vi"]')?.textContent).toBe("lỗi phần mềm");
   });
 
+  it("runs a Quick 5 session on the warm-up screens with a one-step bar (T5)", async () => {
+    serve(() => reply(warmUpFixture()), todayFixture({ active: sessionFixture({ kind: "quick" }) }));
+    renderWithClient(<SessionView />);
+    expect(await screen.findByText("bug")).toBeTruthy();
+    expect(screen.getByText("Session · 1 of 1")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Finish" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Next:/ })).toBeNull();
+  });
+
   it("labels each rating with the interval it schedules (AC-04.3)", async () => {
     serve(() => reply(warmUpFixture()));
     renderWithClient(<SessionView />);
@@ -106,6 +115,22 @@ describe("S01 session, warm-up step (S06 card)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     const prompt = await screen.findByText("ảnh chụp màn hình");
     await waitFor(() => expect(document.activeElement).toBe(prompt));
+  });
+
+  it("shows the leech notice and its leave dialog in a Quick 5 session too (T5, L7)", async () => {
+    serve(() => reply(warmUpFixture()), todayFixture({ active: sessionFixture({ kind: "quick" }) }));
+    route("POST", { [REVIEWS]: () => reply({ ...warmUpFixture([secondCard]), paused: { card_id: cardFixture().id, term: "bug", lapses: 6 } }) });
+    renderWithClient(<SessionView />);
+    fireEvent.click(await screen.findByRole("button", { name: "Reveal" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Again/ }));
+    expect(await screen.findByRole("heading", { name: "This one keeps slipping." })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "See it in the library" }));
+    expect(screen.getByRole("dialog", { name: "Leave this session?" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Leave" }).getAttribute("href")).toMatch(/^\/learn\/phrases\/?\?mode=library$/);
+    fireEvent.click(screen.getByRole("button", { name: "Keep going" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(await screen.findByText("ảnh chụp màn hình")).toBeTruthy();
+    expect(screen.getByText("Session · 1 of 1")).toBeTruthy();
   });
 
   it("keeps the typed answer only for the current card", async () => {
