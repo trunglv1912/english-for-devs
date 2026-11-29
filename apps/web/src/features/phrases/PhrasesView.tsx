@@ -3,7 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Chips } from "@/components/Chips/Chips";
-import { Segmented, segmentId } from "@/components/Segmented/Segmented";
+import { Tabs, tabId } from "@/components/Tabs/Tabs";
 import { Skeleton } from "@/components/Skeleton/Skeleton";
 import { usePhraseLibrary, type PhraseLibrary } from "@/platform/api/queries";
 import { t, tPlural } from "@/platform/copy";
@@ -67,11 +67,11 @@ function Phrases({ library, asked, topic }: { library: PhraseLibrary; asked: Mod
   return (
     <>
       <header className={styles.header}>
-        <div>
-          <h1 className={styles.title}>{t("phrases.title")}</h1>
-          <p className={styles.count}>{tPlural("phrases.count", library.total, { total: library.total, started: library.started })}</p>
-        </div>
-        <Segmented
+        <h1 className={styles.title}>{t("phrases.title")}</h1>
+        <p className={styles.count}>{tPlural("phrases.count", library.total, { total: library.total, started: library.started })}</p>
+      </header>
+      <div className={styles.controls}>
+        <Tabs
           label={t("phrases.mode.label")}
           idPrefix={MODE_TABS}
           panelId={PANEL}
@@ -82,14 +82,14 @@ function Phrases({ library, asked, topic }: { library: PhraseLibrary; asked: Mod
           selected={mode}
           onSelect={(next) => go(isMode(next) ? next : mode, topic)}
         />
-      </header>
-      <Chips
-        label={t("phrases.topic.label")}
-        items={[{ key: "", label: t("phrases.topic.all") }, ...library.topics.map((each) => ({ key: each.name, label: each.name }))]}
-        selected={topic ?? ""}
-        onSelect={(next) => go(mode, next || null)}
-      />
-      <div id={PANEL} role="tabpanel" aria-labelledby={segmentId(MODE_TABS, mode)} className={styles.panel}>
+        <Chips
+          label={t("phrases.topic.label")}
+          items={[{ key: "", label: t("phrases.topic.all") }, ...library.topics.map((each) => ({ key: each.name, label: each.name }))]}
+          selected={topic ?? ""}
+          onSelect={(next) => go(mode, next || null)}
+        />
+      </div>
+      <div id={PANEL} role="tabpanel" aria-labelledby={tabId(MODE_TABS, mode)} className={styles.panel}>
         {mode === "review" ? (
           <ReviewQueue key={topic ?? ""} library={library} topic={topic} onTopic={(next) => go("review", next)} />
         ) : (

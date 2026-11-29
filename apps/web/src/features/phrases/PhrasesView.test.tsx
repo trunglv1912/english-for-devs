@@ -1,8 +1,9 @@
+import { QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as Client from "@/platform/api/client";
 import type { PhraseLibrary, Review, ReviewQueue } from "@/platform/api/queries";
-import { apiMock, failure, reply, route } from "@/platform/apiMock";
+import { apiMock, failure, reply, route, settle } from "@/platform/apiMock";
 import { cardFixture, libraryFixture, libraryWordFixture, meFixture, newWord, pausedWord, queueFixture, renderWithClient, secondCard } from "@/platform/testing";
 import { PhrasesView } from "@/features/phrases/PhrasesView";
 
@@ -30,7 +31,16 @@ function serve(library: () => PhraseLibrary, queue: (topic?: string) => ReviewQu
 
 function open(params = "") {
   search = new URLSearchParams(params);
-  return renderWithClient(<PhrasesView />);
+  const rendered = renderWithClient(<PhrasesView />);
+  const navigate = (next: string) => {
+    search = new URLSearchParams(next);
+    rendered.rerender(
+      <QueryClientProvider client={rendered.client}>
+        <PhrasesView />
+      </QueryClientProvider>,
+    );
+  };
+  return { ...rendered, navigate };
 }
 
 async function wordCards(): Promise<HTMLElement[]> {
@@ -84,6 +94,37 @@ describe("S06 Learn › Phrases", () => {
     const review = screen.getByRole("tab", { name: "Review 1" });
     fireEvent.keyDown(review, { key: "ArrowRight" });
     expect(replace).toHaveBeenLastCalledWith("/learn/phrases/?mode=library", { scroll: false });
+  });
+
+  it("keeps focus on the tab when the arrow keys open Review and its first card loads (X10)", async () => {
+    serve(() => libraryFixture());
+    const { navigate } = open("mode=library");
+    const library = await screen.findByRole("tab", { name: "Library", selected: true });
+    library.focus();
+    fireEvent.keyDown(library, { key: "ArrowLeft" });
+    expect(replace).toHaveBeenLastCalledWith("/learn/phrases/?mode=review", { scroll: false });
+    navigate("mode=review");
+    expect(await screen.findByText("1 left · Bugs and testing")).toBeTruthy();
+    await settle(50);
+    expect(document.activeElement).toBe(screen.getByRole("tab", { name: "Review 1" }));
+  });
+
+  it("keeps focus on a topic chip when that topic's queue loads, and on page open", async () => {
+    serve(
+      () => libraryFixture(),
+      (topic) => queueFixture({ topic: topic ?? null, cards: [topic === "Meetings" ? secondCard : cardFixture({ seen: 3 })] }),
+    );
+    const { navigate } = open("mode=review");
+    expect(await screen.findByText("1 left · Bugs and testing")).toBeTruthy();
+    await settle(50);
+    expect(document.activeElement).toBe(document.body);
+    const chip = screen.getByRole("button", { name: "Meetings" });
+    chip.focus();
+    fireEvent.click(chip);
+    navigate("mode=review&topic=Meetings");
+    expect(await screen.findByText("ảnh chụp màn hình")).toBeTruthy();
+    await settle(50);
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Meetings", pressed: true }));
   });
 
   it("rates outside the session with the interval of every rating, Again included (AC-04.3, D81)", async () => {
@@ -214,6 +255,19 @@ describe("S06 Learn › Phrases", () => {
     expect(screen.queryByRole("button", { name: "Bring it back" })).toBeNull();
     await waitFor(() => expect(document.activeElement?.id).toBe("word-A2-W-T1-05"));
     expect(apiMock.POST.mock.calls.find(([path]) => path === RESUME)?.[1]).toEqual({ params: { path: { card_id: pausedWord.card_id } } });
+  });
+
+  it("holds every Bring it back while one resume is pending", async () => {
+    const otherPaused = libraryWordFixture({ item_id: "A2-W-T2-02", term: "stand-up", topic: "Meetings", state: "paused", card_id: "00000000-0000-4000-8000-0000000000c3" });
+    serve(() => libraryFixture({ words: [pausedWord, otherPaused] }));
+    route("POST", { [RESUME]: () => new Promise(() => undefined) });
+    open("mode=library");
+    const [first] = await screen.findAllByRole("button", { name: "Bring it back" });
+    if (!first) throw new Error("a paused word expected");
+    fireEvent.click(first);
+    await waitFor(() => expect(screen.getAllByRole("button", { name: "Bring it back" }).map((button) => button.getAttribute("aria-disabled"))).toEqual(["true", "true"]));
+    fireEvent.click(screen.getAllByRole("button", { name: "Bring it back" })[1] ?? first);
+    expect(apiMock.POST.mock.calls.filter(([path]) => path === RESUME)).toHaveLength(1);
   });
 
   it("shows the empty pack line when no words are visible (BR-14)", async () => {

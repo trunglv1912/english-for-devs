@@ -41,6 +41,18 @@ export function useFocusOnChange<T extends HTMLElement>(key: unknown, onMount = 
   return ref;
 }
 
+export function useFocusOnLaterChange<T extends HTMLElement>(key: string | null): RefObject<T | null> {
+  const ref = useRef<T>(null);
+  const seen = useRef<string | null>(null);
+  useEffect(() => {
+    if (key === null || seen.current === key) return;
+    const first = seen.current === null;
+    seen.current = key;
+    if (!first) ref.current?.focus();
+  }, [key]);
+  return ref;
+}
+
 export function useScrollIntoView<T extends HTMLElement>(key: unknown): RefObject<T | null> {
   const ref = useRef<T>(null);
   useEffect(() => {

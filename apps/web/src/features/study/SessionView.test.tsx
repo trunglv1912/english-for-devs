@@ -97,8 +97,12 @@ describe("S01 session, warm-up step (S06 card)", () => {
     const title = await screen.findByRole("heading", { name: "This one keeps slipping." });
     await waitFor(() => expect(document.activeElement).toBe(title));
     expect(screen.getByText("We paused bug after 6 misses. Bring it back from the library when you are ready.")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "See it in the library" }).getAttribute("href")).toMatch(/^\/learn\/phrases\/?\?mode=library$/);
     expect(screen.queryByText("ảnh chụp màn hình")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "See it in the library" }));
+    expect(screen.getByRole("dialog", { name: "Leave this session?" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Leave" }).getAttribute("href")).toMatch(/^\/learn\/phrases\/?\?mode=library$/);
+    fireEvent.click(screen.getByRole("button", { name: "Keep going" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     const prompt = await screen.findByText("ảnh chụp màn hình");
     await waitFor(() => expect(document.activeElement).toBe(prompt));

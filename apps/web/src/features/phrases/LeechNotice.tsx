@@ -6,9 +6,17 @@ import { t } from "@/platform/copy";
 import { phrasesHref } from "@/features/phrases/phrases";
 import styles from "./phrases.module.css";
 
-type LeechNoticeProps = { paused: PausedCard; headingRef: Ref<HTMLHeadingElement>; aboveTabs?: boolean; onContinue: () => void };
+type LeechNoticeProps = {
+  paused: PausedCard;
+  headingRef: Ref<HTMLHeadingElement>;
+  aboveTabs?: boolean;
+  onContinue: () => void;
+  onLibrary?: (href: string) => void;
+};
 
-export function LeechNotice({ paused, headingRef, aboveTabs = false, onContinue }: LeechNoticeProps) {
+const LIBRARY = phrasesHref("library", null);
+
+export function LeechNotice({ paused, headingRef, aboveTabs = false, onContinue, onLibrary }: LeechNoticeProps) {
   const titleId = useId();
   return (
     <section aria-labelledby={titleId} className={styles.leech}>
@@ -20,9 +28,15 @@ export function LeechNotice({ paused, headingRef, aboveTabs = false, onContinue 
         <Button block onClick={onContinue}>
           {t("phrases.leech.continue")}
         </Button>
-        <ButtonLink href={phrasesHref("library", null)} variant="secondary" block>
-          {t("phrases.leech.library")}
-        </ButtonLink>
+        {onLibrary ? (
+          <Button variant="secondary" block onClick={() => onLibrary(LIBRARY)}>
+            {t("phrases.leech.library")}
+          </Button>
+        ) : (
+          <ButtonLink href={LIBRARY} variant="secondary" block>
+            {t("phrases.leech.library")}
+          </ButtonLink>
+        )}
       </DockedAction>
     </section>
   );

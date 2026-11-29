@@ -27,7 +27,7 @@ export function LibraryList({ library, topic, onTopic }: LibraryListProps) {
           <WordCard
             key={word.item_id}
             word={word}
-            resuming={resume.isPending && resume.variables === word.card_id}
+            resuming={resume.isPending}
             onResume={(cardId) => resume.mutate(cardId, { onSuccess: () => focusAfterRender(wordTitleId(word)) })}
           />
         ))}

@@ -118,23 +118,27 @@ function WarmUpSession({ session, step, todayFailed, onRetryToday, finishing, fi
 
   return (
     <SessionFrame session={session} step={step} progress={progress} finishDisabled={!finished || finishing} onFinish={finish}>
-      <LiveRegion tone={notice.tone}>{notice.text}</LiveRegion>
-      {warmUp.isError && !warmUp.data && !waitingForToday && <PageError onRetry={() => void warmUp.refetch()} />}
-      {waitingForToday && todayFailed && <PageError onRetry={onRetryToday} />}
-      {!warmUp.data && (!warmUp.isError || (waitingForToday && !todayFailed)) && <Skeleton label={t("common.loading")} shape="card" />}
-      {paused && <LeechNotice paused={paused} headingRef={focusRef} onContinue={review.reset} />}
-      {!paused && card && <ReviewCard key={cardKey} card={card} progress={progress} promptRef={focusRef} saving={review.isPending} onRate={rate} />}
-      {!paused && finished && (
-        <section aria-labelledby="warm-up-done" className={styles.done}>
-          <h2 id="warm-up-done" ref={focusRef} tabIndex={-1} className={styles.doneTitle}>
-            {t("phrases.review.done")}
-          </h2>
-          <DockedAction phoneOnly>
-            <Button block disabled={finishing} onClick={finish}>
-              {t(finishLabel(session, step))}
-            </Button>
-          </DockedAction>
-        </section>
+      {(leaveTo) => (
+        <>
+          <LiveRegion tone={notice.tone}>{notice.text}</LiveRegion>
+          {warmUp.isError && !warmUp.data && !waitingForToday && <PageError onRetry={() => void warmUp.refetch()} />}
+          {waitingForToday && todayFailed && <PageError onRetry={onRetryToday} />}
+          {!warmUp.data && (!warmUp.isError || (waitingForToday && !todayFailed)) && <Skeleton label={t("common.loading")} shape="card" />}
+          {paused && <LeechNotice paused={paused} headingRef={focusRef} onContinue={review.reset} onLibrary={leaveTo} />}
+          {!paused && card && <ReviewCard key={cardKey} card={card} place={{ kind: "session", progress }} promptRef={focusRef} saving={review.isPending} onRate={rate} />}
+          {!paused && finished && (
+            <section aria-labelledby="warm-up-done" className={styles.done}>
+              <h2 id="warm-up-done" ref={focusRef} tabIndex={-1} className={styles.doneTitle}>
+                {t("phrases.review.done")}
+              </h2>
+              <DockedAction phoneOnly>
+                <Button block disabled={finishing} onClick={finish}>
+                  {t(finishLabel(session, step))}
+                </Button>
+              </DockedAction>
+            </section>
+          )}
+        </>
       )}
     </SessionFrame>
   );

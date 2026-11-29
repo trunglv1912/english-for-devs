@@ -8,41 +8,41 @@ import { RatingButtons } from "@/features/phrases/RatingButtons";
 import styles from "./phrases.module.css";
 
 export type Progress = { label: string; text: string; position: number; total: number };
+export type Place = { kind: "session"; progress: Progress } | { kind: "outside"; left: string };
 
 type ReviewCardProps = {
   card: Card;
-  progress?: Progress;
-  queueLine?: string;
+  place: Place;
   promptRef: Ref<HTMLParagraphElement>;
   saving: boolean;
   aboveTabs?: boolean;
   onRate: (rating: Rating) => void;
 };
 
-export function ReviewCard({ card, progress, queueLine, promptRef, saving, aboveTabs = false, onRate }: ReviewCardProps) {
+export function ReviewCard({ card, place, promptRef, saving, aboveTabs = false, onRate }: ReviewCardProps) {
   const [revealed, setRevealed] = useState(false);
   const [typed, setTyped] = useState("");
   const promptId = useId();
   const produce = card.direction === "produce";
   return (
     <section aria-labelledby={promptId} className={styles.card}>
-      {progress ? (
+      {place.kind === "session" ? (
         <>
           <p className={styles.kicker}>{t("phrases.review.kicker", { topic: card.topic })}</p>
           <p
             role="progressbar"
-            aria-label={progress.label}
+            aria-label={place.progress.label}
             aria-valuemin={0}
-            aria-valuemax={progress.total}
-            aria-valuenow={progress.position}
-            aria-valuetext={progress.text}
+            aria-valuemax={place.progress.total}
+            aria-valuenow={place.progress.position}
+            aria-valuetext={place.progress.text}
             className={styles.count}
           >
-            {t("phrases.review.countTopic", { count: progress.text, topic: card.topic })}
+            {t("phrases.review.countTopic", { count: place.progress.text, topic: card.topic })}
           </p>
         </>
       ) : (
-        <p className={styles.queueLine}>{t("phrases.review.countTopic", { count: queueLine ?? "", topic: card.topic })}</p>
+        <p className={styles.queueLine}>{t("phrases.review.countTopic", { count: place.left, topic: card.topic })}</p>
       )}
       <div className={styles.promptBlock}>
         <p id={promptId} className={styles.promptLabel}>
@@ -67,7 +67,7 @@ export function ReviewCard({ card, progress, queueLine, promptRef, saving, above
       {revealed && <Answer card={card} />}
       <DockedAction aboveTabs={aboveTabs}>
         {revealed ? (
-          <RatingButtons intervals={card.intervals} againToday={progress !== undefined} busy={saving} onRate={onRate} />
+          <RatingButtons intervals={card.intervals} againToday={place.kind === "session"} busy={saving} onRate={onRate} />
         ) : (
           <Button block onClick={() => setRevealed(true)}>
             {t("phrases.review.reveal")}

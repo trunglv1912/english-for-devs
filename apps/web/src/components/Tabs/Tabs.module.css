@@ -1,4 +1,4 @@
-.segmented {
+.tabs {
   display: flex;
   gap: var(--space-1);
   padding: var(--space-1);
@@ -6,7 +6,7 @@
   background: var(--color-surface-muted);
 }
 
-.segment {
+.tab {
   flex: 1 1 0;
   min-height: var(--target-min);
   padding: 0 var(--space-4);
@@ -19,7 +19,7 @@
   cursor: pointer;
 }
 
-.segment[aria-selected="true"] {
+.tab[aria-selected="true"] {
   background: var(--color-surface);
   box-shadow: var(--shadow-segment);
   color: var(--color-text);
@@ -27,11 +27,11 @@
 }
 
 @media (width >= 761px) {
-  .segmented {
+  .tabs {
     display: inline-flex;
   }
 
-  .segment {
+  .tab {
     flex: 0 0 auto;
   }
 }

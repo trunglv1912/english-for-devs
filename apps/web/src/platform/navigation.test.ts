@@ -24,6 +24,15 @@ describe("X12 return after an expired session", () => {
     expect(returnTarget("/today/", rememberedReturn())).toBe("/settings/");
   });
 
+  it("returns to Learn › Phrases and Learn › Practice without their query", () => {
+    rememberReturn("/learn/phrases/", "?mode=library&topic=Meetings");
+    expect(returnTarget("/today/", rememberedReturn())).toBe("/learn/phrases/");
+    rememberReturn("/learn/practice/", "?set=A2");
+    expect(returnTarget("/today/", rememberedReturn())).toBe("/learn/practice/");
+    sessionStorage.setItem("efd.returnTo", "/learn/phrases/?mode=library");
+    expect(rememberedReturn()).toBeNull();
+  });
+
   it("does not override onboarding or a pending deletion", () => {
     rememberReturn("/today/");
     expect(returnTarget("/onboarding/", rememberedReturn())).toBe("/onboarding/");

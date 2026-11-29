@@ -6,7 +6,7 @@ import { LiveRegion } from "@/components/Status/Status";
 import { usePhraseReview, useRatePhrase, type PhraseLibrary, type Rating, type ReviewQueue as Queue } from "@/platform/api/queries";
 import { attemptFor, REVIEW_NOTICE, saveNotice, type Attempt } from "@/platform/api/retry";
 import { t, tPlural } from "@/platform/copy";
-import { useFocusOnChange } from "@/platform/effects";
+import { useFocusOnLaterChange } from "@/platform/effects";
 import { PageError } from "@/features/session/SessionGate";
 import { EmptyTopic } from "@/features/phrases/EmptyTopic";
 import { LeechNotice } from "@/features/phrases/LeechNotice";
@@ -23,7 +23,7 @@ export function ReviewQueue({ library, topic, onTopic }: ReviewQueueProps) {
   const paused = rate.data?.paused ?? null;
   const card = queue.data?.cards[0];
   const shown = paused ? `paused:${paused.card_id}` : (card?.id ?? "empty");
-  const focusRef = useFocusOnChange<HTMLParagraphElement & HTMLHeadingElement>(queue.data ? shown : null);
+  const focusRef = useFocusOnLaterChange<HTMLParagraphElement & HTMLHeadingElement>(queue.data ? shown : null);
   const notice = saveNotice(rate.error, REVIEW_NOTICE);
 
   const onRate = (rating: Rating) => {
@@ -43,7 +43,7 @@ export function ReviewQueue({ library, topic, onTopic }: ReviewQueueProps) {
         <ReviewCard
           key={card.id}
           card={card}
-          queueLine={tPlural("phrases.queue.left", queue.data.due, { count: queue.data.due })}
+          place={{ kind: "outside", left: tPlural("phrases.queue.left", queue.data.due, { count: queue.data.due }) }}
           promptRef={focusRef}
           saving={rate.isPending}
           aboveTabs
