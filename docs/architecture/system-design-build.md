@@ -3,7 +3,7 @@ title: System design (as built)
 type: architecture
 status: In progress
 owner: Tech Lead
-related: [SPEC-001, SPEC-002, SPEC-003, SPEC-004, ADR-008, ADR-009, ADR-012, ADR-015, ADR-016]
+related: [SPEC-001, SPEC-002, SPEC-003, SPEC-004, SPEC-005, ADR-008, ADR-009, ADR-012, ADR-015, ADR-016]
 updated: 2026-11-29
 ---
 
@@ -18,7 +18,7 @@ Rules: [business-rules.md](business-rules.md). Full API contract: `apps/api/open
 | Kind | Requirement |
 | --- | --- |
 | Functional (P0) | Sign up and sign in by email link, onboarding, settings, seed content (US-10, SPEC-002) |
-| Functional (P1) | Evening session with resume, spaced review of words (US-01, US-04, SPEC-003); tense path, unit steps, guided practice graded without AI, unlock, the session's tense step (US-05, SPEC-004) |
+| Functional (P1) | Evening session with resume, spaced review of words (US-01, US-04, SPEC-003); tense path, unit steps, guided practice graded without AI, unlock, the session's tense step (US-05, SPEC-004); practice sets by level, "Missed in practice" and the session's practice step (US-11, SPEC-005) |
 | Load | One learner now, a few hundred at most; reads dominate |
 | Latency | Non-AI pages p95 < 300 ms (NFR-01) |
 | Cost | Free tiers; ≤ USD 5 a month (NFR-06) |
@@ -82,6 +82,25 @@ sequenceDiagram
   A->>D: lock run, replay by id or grade by rule, insert attempt, last item → passed | failed
   B->>A: POST /api/practice/runs/{run}/answers/{id}/self-check {right}
   A->>D: rewrite only: outcome right | wrong, graded_by self
+```
+
+Practice sets (SPEC-005). A set is a `practice_runs` row of kind `set` answered through the same run
+routes; the API derives `attempt_no` from the queue, so a wrong first try comes back once after the last
+new question. The session's third step stores the id of the run it started.
+
+```mermaid
+sequenceDiagram
+  participant B as Browser (static app)
+  participant A as API
+  participant D as Postgres
+  B->>A: GET /api/practice/sets
+  A->>D: practice index, latest first tries (60 days), active set runs and their attempts
+  B->>A: POST /api/practice/sets/{set_id}/runs
+  A->>D: advisory lock (space 4), active run or a new one with the picked item ids
+  B->>A: POST /api/study/sessions/{id}/practice
+  A->>D: lock session, start or resume the set run, store its id in the step
+  B->>A: POST /api/practice/runs/{run}/answers {id, item_id, answer}
+  A->>D: lock run, attempt_no from the queue, insert, empty queue → done
 ```
 
 ## API conventions

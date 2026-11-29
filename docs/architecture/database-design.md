@@ -63,8 +63,8 @@ erDiagram
 | `srs_cards` | A learner's card for one content item, with FSRS state | `user_id`, `item_kind`, `item_id`, `introduced_on`, `due_at`, `state`, `step`, `stability`, `difficulty`, `last_review_at`, `reps`, `lapses` | `UNIQUE(user_id, item_kind, item_id)`; `(user_id, due_at)`; `(user_id, introduced_on)` |
 | `srs_reviews` | Review log, one row per rating | `user_id`, `card_id`, `session_id`, `rating`, `reviewed_at`, `due_before`, `due_after`, `state_before` | `(card_id)`, `(session_id)`, `(user_id, reviewed_at)`; `CHECK rating BETWEEN 1 AND 4` |
 | `unit_progress` | Acknowledged unit steps (AC-05.1) | `user_id`, `unit_id`, `concept_at`, `examples_at`, `use_seen_at`, `updated_at` | `UNIQUE(user_id, unit_id)`; practice passed is read from `practice_runs`, not copied |
-| `practice_runs` | One guided-practice run of a unit (SPEC-005 adds sets) | `user_id`, `kind`, `ref`, `item_ids JSONB` (ordered snapshot), `status`, `right_count`, `started_at`, `finished_at` | Unique partial index `(user_id, kind, ref)` where `status = 'active'`; `(user_id, kind, ref, status)`; `CHECK` on `kind`, `status` |
-| `practice_attempts` | One answer to one item of a run; `id` from the client | `user_id`, `run_id`, `item_id`, `item_version`, `answer varchar(300)`, `outcome`, `graded_by`, `answered_at` | `UNIQUE(run_id, item_id)`; `(user_id, answered_at)`; `CHECK` on `outcome`, `graded_by` |
+| `practice_runs` | One guided-practice run of a unit (`kind = 'unit'`, `ref` = unit id) or one practice set run (`kind = 'set'`, `ref` = `missed` or a level) | `user_id`, `kind`, `ref`, `item_ids JSONB` (ordered snapshot), `status` (`active`, `passed`, `failed`, `done`), `right_count` (right first tries), `started_at`, `finished_at` | Unique partial index `(user_id, kind, ref)` where `status = 'active'`; `(user_id, kind, ref, status)`; `CHECK` on `kind`, `status`, `right_count >= 0`, active ⇔ `finished_at IS NULL`, and `kind_status` (a unit is never `done`, a set is only `active` or `done`) |
+| `practice_attempts` | One answer to one item of a run; `id` from the client; `attempt_no` 2 is the return of a missed set question | `user_id`, `run_id`, `item_id`, `item_version`, `attempt_no`, `answer varchar(300)`, `outcome`, `graded_by`, `answered_at` | `UNIQUE(run_id, item_id, attempt_no)`; `ix_practice_attempts_user_id_answered_at` (also serves the 60-day first-try read); `CHECK` on `outcome`, `graded_by`, `attempt_no IN (1, 2)` |
 
 ## Retention
 
@@ -91,4 +91,5 @@ erDiagram
 | Session steps as JSONB on the session | A steps table | Read and written together, at most four | A step needs its own query |
 | `srs_cards.item_id` without a foreign key | One table per item kind | Content ids never change or disappear (loader refuses drops) | A second pack can be loaded |
 | One `practice_runs` table with `kind` | Unit counters now, a set-runs table later | One run mechanism (resume, scoring) for units and sets | — |
+| `attempt_no` on the attempt, queue derived from attempts | The item appended again to `item_ids` · a second run for the misses | "One attempt per item and try" stays a key; first-try scores stay simple; the return keeps the resume point | A set needs more than one return |
 | Practice passed derived from `practice_runs` | `unit_progress.practice_passed_at` | One fact in one place | The path query gets slow |

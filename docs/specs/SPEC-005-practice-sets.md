@@ -95,8 +95,8 @@ same `RunView` talking to the same run routes.
 
 | Module | Change |
 | --- | --- |
-| `content` | `service.practice_index(db, catalog)`: id, level, unit kind and type of every visible item, one query |
-| `practice` | New pure module `sets.py` (pool, `arrange`, `queue`); `service` gains `list_sets`, `start_set`, `tonight`, `set_step`; `_Run` reads the queue from `sets.queue`; `router` gains two routes; `models`, `repo`, `schemas` widened |
+| `content` | `service.practice_index(db, catalog)`: id, level, unit kind and type of every visible item whose unit is visible too, one query; `service.items` also requires a visible unit |
+| `practice` | New pure module `sets.py` (`pools`, `pick`, `arrange`, `missed`, `queue`); `service` gains `Shelf` (the index and first tries, read once per request, with `tonight` and `available`), `list_sets`, `start_set`, `open_set` (no commit, for the session) and `set_tally`; `_Run` reads the queue from `sets.queue`; `router` gains two routes; `models`, `repo`, `schemas` widened |
 | `study` | Third variant in `StoredStep`, `PlanStep`, `StudyStep`; `_plan`, `_planned_steps`, `_step_finished`, `_out`, `_summary`; one new route |
 | `account` | Export of `practice_attempts` gains `attempt_no` |
 | `tenses` | None. Direction stays `study → phrases, tenses, practice → content`; `practice` never imports `tenses` |
@@ -106,19 +106,19 @@ modules.
 
 ### Data model
 
-One migration, `…_0043_practice_set_runs.py`, on the two SPEC-004 tables. No new table, so RLS, the
+One migration, `20261129_0043_practice_set_runs.py`, on the two SPEC-004 tables. No new table, so RLS, the
 `user_id` cascade, export and purge already apply.
 
 | Table | Change | Why |
 | --- | --- | --- |
-| `practice_runs` | `kind` check becomes `IN ('unit','set')`; `status` check becomes `IN ('active','passed','failed','done')`; new check `(kind = 'unit' AND status <> 'done') OR (kind = 'set' AND status IN ('active','done'))` | A set has no pass mark |
-| `practice_attempts` | New `attempt_no SMALLINT NOT NULL DEFAULT 1`, check `attempt_no IN (1, 2)`; `UNIQUE (run_id, item_id)` is replaced by `UNIQUE (run_id, item_id, attempt_no)` | The second try of a missed question (AC-11.4) |
+| `practice_runs` | `ck_practice_runs_kind` becomes `IN ('unit','set')`; `ck_practice_runs_status` becomes `IN ('active','passed','failed','done')`; new `ck_practice_runs_kind_status` `(kind = 'unit' AND status <> 'done') OR (kind = 'set' AND status IN ('active','done'))` | A set has no pass mark |
+| `practice_attempts` | New `attempt_no SMALLINT NOT NULL DEFAULT 1`, `ck_practice_attempts_attempt_no` `attempt_no IN (1, 2)`; `uq_practice_attempts_run_id_item_id` is replaced by `uq_practice_attempts_run_id_item_id_attempt_no` | The second try of a missed question (AC-11.4) |
 
 `RUN_KINDS`, `RUN_STATUSES` and the model constraints change with it. For a set run `ref` is the set id
 (`missed`, or a level code such as `B1`), `item_ids` is the snapshot of the questions, `right_count` is
 the number of first tries that were right. The existing partial unique index on
 `(user_id, kind, ref) WHERE status = 'active'` gives "one active run per learner and set" for free. No
-new index: the two new reads use `ix_practice_attempts_user_answered_at` with a 60-day window.
+new index: the two new reads use `ix_practice_attempts_user_id_answered_at` with a 60-day window.
 
 Migration rules M1 to M9 apply: the column has a constant default (no rewrite), the checks and the
 unique key are swapped in one transaction on tables that are small in P1, and the downgrade is real: it
@@ -149,7 +149,7 @@ PracticeSetOut     { id: PracticeSetId, kind: PracticeSetKind, level: str | null
 PracticeSetsOut    { missed: PracticeSetOut, sets: PracticeSetOut[] }
 ReturnedProgress   { position: int, total: int }
 
-RunOut (changed)   kind: "unit" | "set" · status adds "done" · new field returned: ReturnedProgress | null
+RunOut (changed)   kind: "unit" | "set" · status adds "done" · new optional field returned: ReturnedProgress | null
                    total, done, right and position keep their meaning and count first tries only
 
 study (new variants of the three unions, discriminator "kind" = "practice")
@@ -158,7 +158,7 @@ PracticePlanStep   { kind, minutes, set_id, set_kind, level: str | null, questio
 PracticeStudyStep  { position, kind, status, minutes, set_id, set_kind, level: str | null,
                      total, done, run_id: uuid | null, available: bool }
 PracticeSummary    { set_id, set_kind, right, total, returned }
-Summary (changed)  new field practice: PracticeSummary | null
+Summary (changed)  new optional field practice: PracticeSummary | null
 ```
 
 `missed` is always present in `PracticeSetsOut`; with no question it has `questions = 0` and the web
@@ -323,7 +323,7 @@ already use in `en.json`; the names above are the intent, the existing naming wi
 
 | NFR | Impact and how it is met |
 | --- | --- |
-| NFR-01 latency | Fixed statement counts, as tests: `SETS_STATEMENTS ≤ 10` (index 1, first tries 1, active set runs 1, their attempts 1, plus auth and catalog), `START_SET_STATEMENTS ≤ 13`, `ANSWER_STATEMENTS` stays 10 (the key rule now reads the unit of the item, not of `ref`), `TODAY_STATEMENTS` 27 → at most 29, which keeps SPEC-004 Q6 under its limit of 30. None grows with sets, runs or attempts |
+| NFR-01 latency | Fixed statement counts, as tests: `SETS_STATEMENTS ≤ 10` (measured 7), `START_SET_STATEMENTS ≤ 13` (measured 10), `SET_ANSWER_STATEMENTS ≤ 10` (measured 9 for a returned question), `ANSWER_STATEMENTS` stays 10 (the key rule now reads the unit of the item, not of `ref`), starting the session's practice ≤ 16 (measured 15), `TODAY_STATEMENTS` stays 27 (measured 21, 22 with a running practice step; the run and its attempts load in one statement), which keeps SPEC-004 Q6 under its limit of 30. None grows with sets, runs or attempts |
 | NFR-03 responsive | Phone-first from 360 px; set rows and the docked action are at least 52 px high; two columns from the desktop breakpoint; e2e at 390 and 1280, one case at 320 |
 | NFR-04 accessibility | The set list is a list of links with the count in text; the returned-question line is text, not colour; the result heading takes focus; `RunView` behaviour is unchanged |
 | NFR-05 privacy | No new stored text. `attempt_no` is added to the export. Nothing leaves the API |
@@ -391,3 +391,4 @@ Import-notes rows to add (D59 to D66 are taken by the SPEC-004 web PR):
 | Date | Change |
 | --- | --- |
 | 2026-11-29 | Draft for the P1 build |
+| 2026-11-29 | API build: real constraint, index and migration names; `items` and the index need a visible unit; `Shelf`, `open_set`, `set_tally`; `returned` and `practice` are optional fields so the current web keeps compiling; measured statement counts |
