@@ -41,7 +41,7 @@ constant.
 | Teammate vs client pairs for `Lesson` | None on units | `Lesson` shows the pairs block only when a unit carries pairs; examples list otherwise | D25 |
 | Guided practice of ~7 items (`Phone-Tenses`: "Practise this · 7 questions") | 1 to 3 items per unit (31 units have 1) | "80%" on 1 item is pass or fail | The step uses what exists; the count on the button is real. D26 |
 | `rewrite` items graded by AI (`ai_rubric`, 28 of 79) | Reference answers only | No AI in P1 | Normalised match against `answer` + `accept`; otherwise the learner compares with the sample and marks it (the `Exercises` board's "AI unavailable" path). D27 |
-| Practice sets by work topic (AC-11.1) | Items carry `unit_id`, `level`, `type`; no topic tag | Six named sets cannot be built | P1 sets are per level and kind ("B1 · Tenses"), plus "Missed in practice". D28 |
+| Practice sets by work topic (AC-11.1) | Items carry `unit_id`, `level`, `type`; no topic tag | Six named sets cannot be built | P1 sets are one per level ("B1"), plus "Missed in practice". D28, refined by D67 |
 | Five question types (AC-11.3) | `choose`, `fill`, `rewrite` | "Say it to a client" needs AI; "Vietnamese → English" has no items | Three types in P1. D28 |
 | English definitions for learners with `explanation_lang = en` | `meaning_vi`, `explain_vi`, `rule_vi` only; `rule_en` exists | Word cards and item explanations are Vietnamese only | Show Vietnamese with `lang="vi"`; units use `rule_en`. D29 |
 | Approved content (BR-14) | Every item is `draft` | Production would serve nothing | The gate runs where drafts are allowed (local or staging) until expert review. D30 |
@@ -138,10 +138,12 @@ and the practice engine are spec-level; the reminder schedule waits for ADR-010.
 | BR-27 | Tense steps | Concept, Dev examples, Guided practice, Use it for real, in order; done units stay open | AC-05.1, AC-05.3 | `tenses.service` | 004 |
 | BR-28 | Unit unlock in P1 | Guided practice ≥ 80% opens the next unit; the real-use half is recorded as missing and enforced from P2 | AC-05.2 (D35) | `tenses.service` | 004 |
 | BR-29 | Grading without AI | `choose`, `fill`: `exact_normalised` over `answer` + `accept`. `rewrite`: the same match is right; otherwise the learner compares with the sample and marks it, stored as `graded_by = self` | Content pack, `Exercises` board | `practice.grading` | 004 |
-| BR-30 | Practice set | 7 to 10 questions, types rotate, a wrong answer returns later in the set, resumes where it stopped | AC-11.3, 11.4, 11.5 | `practice.service` | 005 |
-| BR-31 | Leech | 6 lapses pause the card and suggest a note | L7 | `phrases.service` | 006 |
-| BR-32 | Streak freeze | Up to 2 held; a freeze covers one missed day automatically; earned 1 per 5 counted sessions | AC-01.8, T2 (earning rule: D36) | `study.service` | 007 |
-| BR-33 | Reminder | Sent at the chosen time only if no session was started that study day; never more than one a day | AC-01.7, T7 | `study.service`, `cli remind` | 007 |
+| BR-30 | Practice set | One set per level when its pool has 7 or more items; 7 to 10 questions, types rotate, resumes where it stopped; a set is done, never passed or failed | AC-11.1 (D67), AC-11.3, AC-11.5 | `practice.service` | 005 |
+| BR-31 | Missed in practice | A wrong first try returns once before the set ends; questions whose latest first try was wrong form the first set | AC-11.2 (D68), AC-11.4 (D71) | `practice.service` | 005 |
+| BR-32 | Session practice step | Step 3 is a 7-question set: the missed set when it has 3 or more, else the level set of the current tense unit | AC-01.2 (D31, D73) | `study.service`, `practice.service` | 005 |
+| BR-33 | Leech | 6 lapses pause the card and suggest a note | L7 | `phrases.service` | 006 |
+| BR-34 | Streak freeze | Up to 2 held; a freeze covers one missed day automatically; earned 1 per 5 counted sessions | AC-01.8, T2 (earning rule: D36) | `study.service` | 007 |
+| BR-35 | Reminder | Sent at the chosen time only if no session was started that study day; never more than one a day | AC-01.7, T7 | `study.service`, `cli remind` | 007 |
 
 The "Planned" rows of `business-rules.md` for session resume, new phrases per day and overdue reviews move
 to "Built" with SPEC-003; streak (freezes), unit unlock and level up stay planned.

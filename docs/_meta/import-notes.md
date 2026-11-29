@@ -116,6 +116,15 @@ Written during the import from claude.ai artifacts. Not a source doc: it records
 | D64 | Wide unlock line | `Tenses` board: the unlock line sits beside Continue. P1 ships: On wide the unlock line is on its own row above Continue. Accepted in the PR #22 design review |
 | D65 | Phone path rows | `Phone-Tenses` board path rows. P1 ships: 24 px state circles with a state line under the title, each row a 44 px target. Accepted in the PR #22 design review |
 | D66 | Goal line and L5 line | `Tenses` and `Phone-Tenses` boards show no goal line. P1 ships: The English goal line under the unit title at both widths, and the L5 "another way" line shown as an overline. Accepted in the PR #22 design review |
+| D67 | Sets by topic | AC-11.1 and the boards: six work-topic sets; pack items have a level and a unit, no topic. D28 planned sets per level and unit kind, but only 6 of those 10 pools reach 7 items. P1 ships: One set per level, A1 to C1, tense and pattern items together, shown when the pool has 7 or more visible items. Topic sets wait for pack v0.2 |
+| D68 | "From your mistakes" | AC-11.2 and the boards build it from messages and the journal ("Built from your messages on …", "From your message on …"); those are P2. P1 ships: "Missed in practice": questions whose latest first try in the last 60 days was wrong. The two message lines are not shown |
+| D69 | Five question types | AC-11.3 and the board note say five; the pack has `choose`, `fill`, `rewrite`. P1 ships: The types present rotate; the note says "Question types rotate" with no number |
+| D70 | Size of the missed set | AC-11.5: 7 to 10 questions. P1 ships: The missed set has 1 to 10 and is not padded; level sets have 7 to 10 |
+| D71 | "Returns later in the set" | AC-11.4 does not say when or how often. P1 ships: Once, after the last new question; the score counts first tries; guided practice (BR-28) is unchanged |
+| D72 | Explanation language | AC-11.4: in the chosen language; the pack has only Vietnamese item explanations and an English unit rule. P1 ships: The same feedback as guided practice (SPEC-004): the Vietnamese line when the gloss is on, and the English key rule |
+| D73 | Session step 3 | D31: a practice set stands in until P2. Size and choice were open. P1 ships: 7 questions; the missed set when it has 3 or more, else the level set of the current tense unit. The step can take the plan past the session length |
+| D74 | Skills and counts on a set | Boards: "Tense · Tone · Phrases", "10 Qs" for every set. P1 ships: Skills come from the unit kinds in the pool ("Tenses · Patterns"); the count is the real one (C1 has 7) |
+| D75 | Which levels are open | AC-12.5 and D44: the tense path hides A1 and locks later units. P1 ships: Every level set is open to every learner, A1 included; nothing is locked in Practice |
 
 ## Repo reorganisation (Nov 1, 2026)
 
