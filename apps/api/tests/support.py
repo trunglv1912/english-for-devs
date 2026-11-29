@@ -128,6 +128,29 @@ def rate_all(client: TestClient, session_id: str, rating: str = "good") -> None:
         assert rate(client, session_id, card["id"], rating).status_code == 200
 
 
+def phrase_queue(client: TestClient, topic: str | None = None) -> dict[str, Any]:
+    response = client.get("/api/phrases/review", params={"topic": topic} if topic else None)
+    assert response.status_code == 200, response.text
+    return dict(response.json())
+
+
+def rate_phrase(
+    client: TestClient, card_id: str, rating: str, review_id: str | None = None, topic: str | None = None
+) -> Response:
+    body = {"id": review_id or str(uuid.uuid4()), "card_id": card_id, "rating": rating}
+    return client.post("/api/phrases/review/ratings", json=body, params={"topic": topic} if topic else None)
+
+
+def phrase_library(client: TestClient) -> dict[str, Any]:
+    response = client.get("/api/phrases/library")
+    assert response.status_code == 200, response.text
+    return dict(response.json())
+
+
+def resume_card(client: TestClient, card_id: str) -> Response:
+    return client.post(f"/api/phrases/cards/{card_id}/resume")
+
+
 def complete(client: TestClient, session_id: str, position: int = 1) -> Response:
     return client.post(f"/api/study/sessions/{session_id}/steps/{position}/complete")
 

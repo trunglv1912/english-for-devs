@@ -104,7 +104,9 @@ def _warm_up_cards(steps: list[StoredStep]) -> list[uuid.UUID]:
 
 def _load(db: Session, learner: Learner, session: StudySession) -> phrases.WarmUp:
     card_ids = _warm_up_cards(_steps(session))
-    return phrases.load_warm_up(db, learner.catalog, learner.user_id, session.id, card_ids)
+    return phrases.load_warm_up(
+        db, learner.catalog, learner.user_id, session.id, card_ids, session.started_at
+    )
 
 
 def _tense(

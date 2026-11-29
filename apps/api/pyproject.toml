@@ -108,8 +108,8 @@ allowed_importers = ["app.modules.study", "app.main", "app.models"]
 [[tool.importlinter.contracts]]
 name = "phrases is reached only through its service"
 type = "protected"
-protected_modules = ["app.modules.phrases.models", "app.modules.phrases.repo", "app.modules.phrases.scheduler"]
-allowed_importers = ["app.modules.phrases", "app.models"]
+protected_modules = ["app.modules.phrases.models", "app.modules.phrases.repo", "app.modules.phrases.scheduler", "app.modules.phrases.router"]
+allowed_importers = ["app.modules.phrases", "app.main", "app.models"]
 
 [[tool.importlinter.contracts]]
 name = "only phrases.scheduler imports fsrs"

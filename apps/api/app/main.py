@@ -13,6 +13,7 @@ from app.modules.account.router import router as account_router
 from app.modules.auth.router import router as auth_router
 from app.modules.content.router import router as content_router
 from app.modules.meta.router import router as meta_router
+from app.modules.phrases.router import router as phrases_router
 from app.modules.practice.router import router as practice_router
 from app.modules.study.router import router as study_router
 from app.modules.tenses.router import router as tenses_router
@@ -42,6 +43,7 @@ def create_app(container: Container | None = None) -> FastAPI:
         account_router,
         content_router,
         study_router,
+        phrases_router,
         tenses_router,
         practice_router,
     ):
