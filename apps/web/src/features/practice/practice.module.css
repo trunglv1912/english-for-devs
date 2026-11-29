@@ -33,7 +33,7 @@
 
 .gap {
   display: inline-block;
-  min-width: 96px;
+  min-width: 120px;
   min-height: 1.2em;
   border-bottom: 2px solid var(--color-text);
   font-weight: 700;
@@ -85,12 +85,12 @@
 }
 
 .inputRight {
-  border: 2px solid var(--color-success);
+  border: 1.5px solid var(--color-success);
   background: var(--color-success-subtle);
 }
 
 .inputWrong {
-  border: 2px solid var(--color-attention);
+  border: 1.5px solid var(--color-attention);
   background: var(--color-attention-subtle);
 }
 

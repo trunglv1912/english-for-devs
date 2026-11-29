@@ -1,10 +1,7 @@
 import { useId } from "react";
-import type { PracticeAnswer, PracticeItem } from "@/platform/api/queries";
 import { t } from "@/platform/copy";
-import { inputClass } from "@/features/practice/RewriteCard";
+import { inputClass, type CardProps } from "@/features/practice/cards";
 import styles from "./practice.module.css";
-
-type CardProps = { item: PracticeItem; value: string; answer: PracticeAnswer | null; onChange: (value: string) => void };
 
 export function FillCard({ value, answer, onChange }: CardProps) {
   const id = useId();

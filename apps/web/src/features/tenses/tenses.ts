@@ -31,13 +31,14 @@ export function stepBar(unit: TenseUnit): Step[] {
   return unit.steps.map((step) => ({
     n: step.n,
     label: t("tenses.unit.stepLabel", { n: step.n, name: stepName(step.key) }),
+    short: step.key === "practice" ? t("tenses.unit.stepLabel", { n: step.n, name: t("tenses.unit.step.practiceShort") }) : undefined,
     done: step.done,
     open: step.done || step.n <= reached,
   }));
 }
 
 export function kicker(unit: TenseUnit, view: View): string {
-  if (view === "done") return t("tenses.unit.kickerDone", { number: unit.number, level: unit.level });
+  if (view === "done" || unit.state === "done") return t("tenses.unit.kickerDone", { number: unit.number, level: unit.level });
   return t("tenses.unit.kicker", { number: unit.number, level: unit.level, step: view });
 }
 

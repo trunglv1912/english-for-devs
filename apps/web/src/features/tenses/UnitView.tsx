@@ -4,7 +4,7 @@ import { useId, type ReactNode, type Ref } from "react";
 import { Lesson, Mistake } from "@/components/Lesson/Lesson";
 import { StepBar } from "@/components/StepBar/StepBar";
 import type { PracticeRun, TenseUnit } from "@/platform/api/queries";
-import { t, tPlural } from "@/platform/copy";
+import { t, tPlural, type CopyKey } from "@/platform/copy";
 import { useFocusOnMount } from "@/platform/effects";
 import { RunView } from "@/features/practice/RunView";
 import { kicker, needsAnotherWay, stepBar, workedExamples, type View } from "@/features/tenses/tenses";
@@ -34,13 +34,21 @@ export function UnitHeader({ unit, view, headingRef, onSelect }: HeaderProps) {
   );
 }
 
-type BodyProps = { unit: TenseUnit; view: View; flow: UnitFlow; showGloss: boolean; aboveTabs: boolean; onRunFinish: (run: PracticeRun) => void };
+type BodyProps = {
+  unit: TenseUnit;
+  view: View;
+  flow: UnitFlow;
+  showGloss: boolean;
+  aboveTabs: boolean;
+  lastLabel?: CopyKey;
+  onShown?: (position: number | null) => void;
+};
 
-export function StepBody({ unit, view, flow, showGloss, aboveTabs, onRunFinish }: BodyProps) {
+export function StepBody({ unit, view, flow, showGloss, aboveTabs, lastLabel, onShown }: BodyProps) {
   if (view === 1 || view === "done") return <Lesson lesson={unit.lesson} title={unit.title} showGloss={showGloss} />;
   if (view === 2) return <Examples unit={unit} />;
   if (view === 4) return <UseIt unit={unit} />;
-  if (flow.run) return <RunView key={flow.run.id} run={flow.run} aboveTabs={aboveTabs} onFinish={onRunFinish} />;
+  if (flow.run) return <RunView key={flow.run.id} run={flow.run} aboveTabs={aboveTabs} lastLabel={lastLabel} onFinish={flow.finish} onShown={onShown} />;
   if (flow.result) return <RunResult unit={unit} run={flow.result} />;
   return needsAnotherWay(unit) ? <AnotherWay unit={unit} /> : null;
 }
@@ -107,7 +115,7 @@ function RunResult({ unit, run }: { unit: TenseUnit; run: PracticeRun }) {
         <h2 id="run-result" ref={ref} tabIndex={-1} className={styles.score}>
           {t("tenses.result.score", { right: run.right, total: run.total })}
         </h2>
-        <p className={styles.resultLine}>{passed ? passedLine : t("tenses.result.failed")}</p>
+        <p className={styles.resultLine}>{passed ? passedLine : t(unit.practice.passed ? "tenses.result.failedKept" : "tenses.result.failed")}</p>
       </section>
       {!passed && needsAnotherWay(unit) && <AnotherWay unit={unit} />}
     </>

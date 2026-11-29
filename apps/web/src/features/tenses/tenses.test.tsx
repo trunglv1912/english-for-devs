@@ -52,6 +52,8 @@ describe("S05 StepBar", () => {
     expect(within(list).getAllByRole("button").map((button) => button.textContent)).toEqual(["1 Concept, done", "2 Dev examples, done"]);
     fireEvent.click(within(list).getByRole("button", { name: "2 Dev examples, done" }));
     expect(onSelect).toHaveBeenCalledWith(2);
+    expect(within(list).getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual(["1 Concept, done", "2 Dev examples, done"]);
+    expect(items[2]?.querySelector("[data-short]")?.getAttribute("data-short")).toBe("3 Practice");
   });
 
   it("is read-only without a handler", () => {

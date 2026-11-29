@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useCompleteTenseStep, useStartTensePractice, type AckStep, type PracticeRun, type TenseUnit } from "@/platform/api/queries";
-import { t } from "@/platform/copy";
-import { isConflict } from "@/features/practice/practice";
+import { PRACTICE_NOTICE, saveNotice } from "@/platform/api/retry";
 
 export type UnitFlow = ReturnType<typeof useUnitFlow>;
 
@@ -41,8 +40,7 @@ export function useUnitFlow(unit: TenseUnit) {
     run: started,
     result,
     busy,
-    notice: error ? t(isConflict(error) ? "practice.feedback.stale" : "practice.feedback.saveError") : "",
-    noticeTone: isConflict(error) ? ("neutral" as const) : ("error" as const),
+    notice: saveNotice(error, PRACTICE_NOTICE),
     acknowledge,
     practise,
     finish,

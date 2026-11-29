@@ -1,10 +1,7 @@
-import { ApiError } from "@/platform/api/client";
 import type { PracticeAnswer, PracticeItem } from "@/platform/api/queries";
 import type { CopyKey } from "@/platform/copy";
 
-const GAP = /___(\s*\([^)]*\))?/;
-
-export type Attempt = { item: string; id: string };
+const GAP = /___(?: \([^)]*\))?/;
 
 export function gapParts(prompt: string): [string, string] | null {
   const match = GAP.exec(prompt);
@@ -13,22 +10,23 @@ export function gapParts(prompt: string): [string, string] | null {
 }
 
 export function hintOf(prompt: string): string {
-  return GAP.exec(prompt)?.[1]?.trim() ?? "";
+  return GAP.exec(prompt)?.[0].slice(3).trim() ?? "";
 }
 
 export function fillGap(prompt: string, text: string): string {
   return prompt.replace(GAP, text);
 }
 
-export function correctOption(item: PracticeItem, sentence: string): string | null {
-  return item.options.find((option) => fillGap(item.prompt, option) === sentence || option === sentence) ?? null;
+export function gapAnswer(prompt: string, sentence: string): string | null {
+  const parts = gapParts(prompt);
+  if (!parts) return null;
+  const [before, after] = parts;
+  const fits = sentence.length >= before.length + after.length && sentence.startsWith(before) && sentence.endsWith(after);
+  return fits ? sentence.slice(before.length, sentence.length - after.length) : null;
 }
 
-export const isConflict = (error: unknown) => error instanceof ApiError && error.status === 409;
-export const mayHaveSaved = (error: unknown) => error instanceof ApiError && (error.status === 0 || error.status >= 500);
-
-export function attemptFor(previous: Attempt | null, itemId: string, lastError: unknown, newId: () => string): Attempt {
-  return previous?.item === itemId && mayHaveSaved(lastError) ? previous : { item: itemId, id: newId() };
+export function correctOption(item: PracticeItem, sentence: string): string | null {
+  return item.options.find((option) => fillGap(item.prompt, option) === sentence || option === sentence) ?? null;
 }
 
 const HEADS: Record<PracticeAnswer["outcome"], CopyKey> = {

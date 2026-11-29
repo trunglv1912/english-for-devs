@@ -7,22 +7,29 @@ import { Feedback } from "@/components/Feedback/Feedback";
 import { ProgressBar } from "@/components/ProgressBar/ProgressBar";
 import { LiveRegion } from "@/components/Status/Status";
 import { useAnswer, usePracticeRun, useSelfCheck, type PracticeAnswer, type PracticeItem, type PracticeRun } from "@/platform/api/queries";
-import { t } from "@/platform/copy";
+import { attemptFor, PRACTICE_NOTICE, saveNotice, type Attempt } from "@/platform/api/retry";
+import { t, type CopyKey } from "@/platform/copy";
 import { useFocusOnChange } from "@/platform/effects";
 import { ChooseCard } from "@/features/practice/ChooseCard";
 import { FillCard } from "@/features/practice/FillCard";
 import { RewriteCard } from "@/features/practice/RewriteCard";
-import { attemptFor, feedbackHead, gapParts, hintOf, isConflict, isRight, type Attempt } from "@/features/practice/practice";
+import { feedbackHead, gapAnswer, gapParts, hintOf, isRight } from "@/features/practice/practice";
 import styles from "./practice.module.css";
 
 type Shown = { item: PracticeItem; answer: PracticeAnswer; position: number };
 type Draft = { item: string; value: string };
 
-type RunViewProps = { run: PracticeRun; aboveTabs: boolean; onFinish: (run: PracticeRun) => void };
+type RunViewProps = {
+  run: PracticeRun;
+  aboveTabs: boolean;
+  lastLabel?: CopyKey;
+  onFinish: (run: PracticeRun) => void;
+  onShown?: (position: number | null) => void;
+};
 
 const CARDS = { choose: ChooseCard, fill: FillCard, rewrite: RewriteCard };
 
-export function RunView({ run: initial, aboveTabs, onFinish }: RunViewProps) {
+export function RunView({ run: initial, aboveTabs, lastLabel = "practice.card.finish", onFinish, onShown }: RunViewProps) {
   const run = usePracticeRun(initial).data ?? initial;
   const [shown, setShown] = useState<Shown | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -32,20 +39,22 @@ export function RunView({ run: initial, aboveTabs, onFinish }: RunViewProps) {
   const position = shown?.position ?? (item ? run.position : run.total);
   const value = item && draft?.item === item.id ? draft.value : (pending?.yours ?? "");
   const show = (out: { answer: PracticeAnswer }) => {
-    if (item && out.answer.outcome !== "check") setShown({ item, answer: out.answer, position });
+    if (!item || out.answer.outcome === "check") return;
+    setShown({ item, answer: out.answer, position });
+    onShown?.(position);
   };
   const answer = useAnswer(run.id, show);
   const selfCheck = useSelfCheck(run.id, show);
-  const promptRef = useFocusOnChange<HTMLParagraphElement>(item?.id ?? "done");
+  const promptRef = useFocusOnChange<HTMLParagraphElement>(item?.id ?? "done", !initial.pending);
   const error = selfCheck.error ?? answer.error;
-  const notice = error ? t(isConflict(error) ? "practice.feedback.stale" : "practice.feedback.saveError") : "";
+  const notice = saveNotice(error, PRACTICE_NOTICE);
   const saving = answer.isPending || selfCheck.isPending;
   const finished = run.status !== "active";
 
   const check = () => {
     const text = value.trim();
     if (!item || saving || !text) return;
-    const next = attemptFor(attempt, item.id, answer.error, () => crypto.randomUUID());
+    const next = attemptFor(attempt, item.id, answer.error);
     setAttempt(next);
     selfCheck.reset();
     answer.mutate({ id: next.id, item_id: item.id, answer: text });
@@ -58,7 +67,10 @@ export function RunView({ run: initial, aboveTabs, onFinish }: RunViewProps) {
   const advance = () => {
     if (saving) return;
     if (finished && (shown || !item)) onFinish(run);
-    else setShown(null);
+    else {
+      setShown(null);
+      onShown?.(null);
+    }
   };
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -68,7 +80,7 @@ export function RunView({ run: initial, aboveTabs, onFinish }: RunViewProps) {
 
   return (
     <>
-      <LiveRegion tone={isConflict(error) ? "neutral" : "error"}>{notice}</LiveRegion>
+      <LiveRegion tone={notice.tone}>{notice.text}</LiveRegion>
       <form key={item?.id ?? "done"} onSubmit={submit} className={styles.card} noValidate>
         <Progress position={position} total={run.total} />
         {item && (
@@ -95,7 +107,7 @@ export function RunView({ run: initial, aboveTabs, onFinish }: RunViewProps) {
             </div>
           ) : (
             <Button block type="submit" disabled={saving || (!shown && !!item && !value.trim())}>
-              {t(mainLabel(shown !== null || !item, finished))}
+              {t(mainLabel(shown !== null || !item, finished, lastLabel))}
             </Button>
           )}
         </DockedAction>
@@ -104,9 +116,9 @@ export function RunView({ run: initial, aboveTabs, onFinish }: RunViewProps) {
   );
 }
 
-function mainLabel(answered: boolean, finished: boolean) {
+function mainLabel(answered: boolean, finished: boolean, lastLabel: CopyKey): CopyKey {
   if (!answered) return "practice.card.check";
-  return finished ? "practice.card.finish" : "practice.card.next";
+  return finished ? lastLabel : "practice.card.next";
 }
 
 function Progress({ position, total }: { position: number; total: number }) {
@@ -143,21 +155,26 @@ function ItemBody({ item, value, answer, promptRef, onChange }: ItemBodyProps) {
   return (
     <section aria-labelledby={promptId} className={styles.body}>
       <p id={promptId} ref={promptRef} tabIndex={-1} className={styles.prompt}>
-        <Prompt item={item} value={value} />
+        <Prompt item={item} value={value} answer={answer} />
       </p>
       <Card item={item} value={value} answer={answer} onChange={onChange} />
     </section>
   );
 }
 
-function Prompt({ item, value }: { item: PracticeItem; value: string }) {
+function gapText(item: PracticeItem, value: string, answer: PracticeAnswer | null): string {
+  if (answer && answer.outcome !== "check") return gapAnswer(item.prompt, answer.sentence) ?? value;
+  return item.type === "fill" ? value : "";
+}
+
+function Prompt({ item, value, answer }: { item: PracticeItem; value: string; answer: PracticeAnswer | null }) {
   const parts = gapParts(item.prompt);
   if (!parts) return item.prompt;
   const hint = hintOf(item.prompt);
   return (
     <>
       {parts[0]}
-      <span className={styles.gap}>{item.type === "fill" ? value : ""}</span>
+      <span className={styles.gap}>{gapText(item, value, answer)}</span>
       {hint && <span className={styles.gapHint}>{hint}</span>}
       {parts[1]}
     </>

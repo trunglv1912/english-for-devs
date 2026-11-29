@@ -13,7 +13,9 @@ test("L5 after three failed runs the unit shows the rule another way, and the ne
   await expect(page.getByText("Unit 2 opens when you score 80% or more in practice.")).toBeVisible();
   await checkScreen(page, "s05-l5");
 
+  await expect(another.getByRole("heading", { level: 2, name: "Let’s look at it another way" })).toBeVisible();
   await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.locator("form p[tabindex='-1']")).toBeFocused();
   await answer(page, "ship", "Not quite");
   await nextQuestion(page);
   await answer(page, "writed", "Not quite");

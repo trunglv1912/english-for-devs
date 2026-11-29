@@ -6,10 +6,10 @@ import { DockedAction } from "@/components/DockedAction/DockedAction";
 import { Skeleton } from "@/components/Skeleton/Skeleton";
 import { LiveRegion } from "@/components/Status/Status";
 import { useCompleteStep, useMe, useReview, useToday, useWarmUp, type Rating, type StudySession, type StudyStep } from "@/platform/api/queries";
+import { attemptFor, isConflict, REVIEW_NOTICE, saveNotice, type Attempt } from "@/platform/api/retry";
 import { t } from "@/platform/copy";
 import { useFocusOnChange, useRedirect } from "@/platform/effects";
 import { ReviewCard } from "@/features/phrases/ReviewCard";
-import { isConflict, mayHaveSaved } from "@/features/practice/practice";
 import { PageError, SessionGate } from "@/features/session/SessionGate";
 import { currentStep, finishLabel, sessionTarget, type TenseStudyStep } from "@/features/study/study";
 import { SessionFrame } from "@/features/study/SessionFrame";
@@ -35,7 +35,7 @@ function SessionContent() {
     finishError: complete.error,
     onFinish: () => complete.mutate({ sessionId: session.id, position: step.position }),
   };
-  if (step.kind === "tense") return <TenseStep key={step.position} session={session} step={step} {...finish} />;
+  if (step.kind === "tense") return <TenseStep key={step.position} session={session} step={step} onAct={complete.reset} {...finish} />;
   return <WarmUpSession key={step.position} session={session} step={step} todayFailed={today.isError} onRetryToday={retryToday} onRate={complete.reset} {...finish} />;
 }
 
@@ -61,7 +61,7 @@ function SessionError({ onRetry }: { onRetry: () => void }) {
 
 type FinishProps = { finishing: boolean; finishError: unknown; onFinish: () => void };
 
-function TenseStep({ session, step, finishing, finishError, onFinish }: FinishProps & { session: StudySession; step: TenseStudyStep }) {
+function TenseStep({ session, step, finishing, finishError, onFinish, onAct }: FinishProps & { session: StudySession; step: TenseStudyStep; onAct: () => void }) {
   const me = useMe();
   return (
     <TenseSession
@@ -71,11 +71,11 @@ function TenseStep({ session, step, finishing, finishError, onFinish }: FinishPr
       finishing={finishing}
       finishError={finishError}
       onFinish={onFinish}
+      onAct={onAct}
     />
   );
 }
 
-type Attempt = { card: string; id: string };
 type WarmUpSessionProps = FinishProps & {
   session: StudySession;
   step: StudyStep;
@@ -97,16 +97,15 @@ function WarmUpSession({ session, step, todayFailed, onRetryToday, finishing, fi
   const progress = { label: t("phrases.review.progress"), text: t("phrases.review.count", { position, total }), position, total };
   const finished = warmUp.data !== undefined && !card;
   const error = finishError ?? review.error;
-  const notice = error ? t(isConflict(error) ? "phrases.review.stale" : "phrases.review.saveError") : "";
+  const notice = saveNotice(error, REVIEW_NOTICE);
   const waitingForToday = isConflict(warmUp.error);
 
   const rate = (rating: Rating) => {
     if (!card || review.isPending) return;
-    const pending = mayHaveSaved(review.error) && attempt?.card === cardKey;
-    const id = pending ? attempt.id : crypto.randomUUID();
-    setAttempt({ card: cardKey, id });
+    const next = attemptFor(attempt, cardKey, review.error);
+    setAttempt(next);
     onRate();
-    review.mutate({ id, card_id: card.id, rating });
+    review.mutate({ id: next.id, card_id: card.id, rating });
   };
   const finish = () => {
     if (finished && !finishing) onFinish();
@@ -114,7 +113,7 @@ function WarmUpSession({ session, step, todayFailed, onRetryToday, finishing, fi
 
   return (
     <SessionFrame session={session} step={step} progress={progress} finishDisabled={!finished || finishing} onFinish={finish}>
-      <LiveRegion tone={isConflict(error) ? "neutral" : "error"}>{notice}</LiveRegion>
+      <LiveRegion tone={notice.tone}>{notice.text}</LiveRegion>
       {warmUp.isError && !warmUp.data && !waitingForToday && <PageError onRetry={() => void warmUp.refetch()} />}
       {waitingForToday && todayFailed && <PageError onRetry={onRetryToday} />}
       {!warmUp.data && (!warmUp.isError || (waitingForToday && !todayFailed)) && <Skeleton label={t("common.loading")} shape="card" />}

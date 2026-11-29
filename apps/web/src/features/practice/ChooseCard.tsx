@@ -1,11 +1,9 @@
 import { useId } from "react";
 import { OptionButton, type OptionMark } from "@/components/OptionButton/OptionButton";
-import type { PracticeAnswer, PracticeItem } from "@/platform/api/queries";
 import { t } from "@/platform/copy";
+import type { CardProps } from "@/features/practice/cards";
 import { correctOption } from "@/features/practice/practice";
 import styles from "./practice.module.css";
-
-type CardProps = { item: PracticeItem; value: string; answer: PracticeAnswer | null; onChange: (value: string) => void };
 
 function markOf(option: string, value: string, right: string | null, answered: boolean): OptionMark {
   if (!answered) return null;

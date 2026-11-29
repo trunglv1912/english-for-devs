@@ -103,4 +103,53 @@ describe("S05 guided practice run", () => {
     fireEvent.click(screen.getByRole("button", { name: "Finish" }));
     expect(onFinish).toHaveBeenCalledWith(finished);
   });
+
+  it("focuses the first prompt when the run starts, but the pending comparison when it resumes (PR #22 M1)", async () => {
+    const { unmount } = renderWithClient(<RunView run={runFixture()} aboveTabs={false} onFinish={vi.fn()} />);
+    await waitFor(() => expect(document.activeElement?.textContent).toBe("We  the fix last night."));
+    unmount();
+
+    const check = practiceAnswerFixture({ item_id: rewriteItem.id, outcome: "check", yours: "Yesterday we deployed it.", sentence: "Yesterday I deployed the new version." });
+    renderWithClient(<RunView run={runFixture({ position: 2, item: rewriteItem, pending: check })} aboveTabs={false} onFinish={vi.fn()} />);
+    await waitFor(() => expect(document.activeElement?.textContent).toContain("Compare with this answer"));
+  });
+
+  it("keeps the comparison and says so when the self-check fails to save or is stale", async () => {
+    const check = practiceAnswerFixture({ item_id: rewriteItem.id, outcome: "check", yours: "Yesterday we deployed it.", sentence: "Yesterday I deployed the new version." });
+    let calls = 0;
+    route("POST", { [SELF_CHECK]: () => (++calls === 1 ? failure(503) : failure(409, { error: { code: "conflict" } })) });
+    renderWithClient(<RunView run={runFixture({ position: 2, item: rewriteItem, pending: check })} aboveTabs={false} onFinish={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Mine matches" }));
+    expect(await screen.findByText("We couldn’t save that. Try again.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Not yet" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Not yet" }));
+    expect(await screen.findByText("Updated on another device.")).toBeTruthy();
+    expect(screen.queryByText("We couldn’t save that. Try again.")).toBeNull();
+  });
+
+  it("fills the gap with the right words after a wrong answer, and keeps the learner's text in the feedback (B5)", async () => {
+    const fill = { ...chooseItem, id: "A2-T-01-P02", type: "fill" as const, prompt: "Yesterday I ___ (write) the tests.", options: [] };
+    const wrong = practiceAnswerFixture({ item_id: fill.id, outcome: "wrong", yours: "writed", sentence: "Yesterday I wrote the tests." });
+    route("POST", { [ANSWERS]: () => reply({ answer: wrong, run: afterFirst }) });
+    const onShown = vi.fn();
+    renderWithClient(<RunView run={runFixture({ item: fill })} aboveTabs={false} onFinish={vi.fn()} onShown={onShown} />);
+    fireEvent.change(screen.getByLabelText("Type the missing words"), { target: { value: "writed" } });
+    expect(screen.getByText("writed", { selector: "span" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Check" }));
+    await waitFor(() => expect(document.activeElement?.textContent).toContain("Not quite"));
+    expect(screen.getByText("wrote", { selector: "span" })).toBeTruthy();
+    expect(screen.getByText("You wrote: writed")).toBeTruthy();
+    expect(onShown).toHaveBeenLastCalledWith(1);
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(onShown).toHaveBeenLastCalledWith(null);
+  });
+
+  it("names the last button as asked, so a session does not show two Finish buttons", async () => {
+    const last = runFixture({ total: 1 });
+    route("POST", { [ANSWERS]: () => reply({ answer: practiceAnswerFixture(), run: { ...last, status: "passed", done: 1, right: 1, item: null } }) });
+    renderWithClient(<RunView run={last} aboveTabs={false} lastLabel="practice.card.seeResult" onFinish={vi.fn()} />);
+    fireEvent.click(screen.getByRole("radio", { name: "shipped" }));
+    fireEvent.click(screen.getByRole("button", { name: "Check" }));
+    expect(await screen.findByRole("button", { name: "See result" })).toBeTruthy();
+  });
 });

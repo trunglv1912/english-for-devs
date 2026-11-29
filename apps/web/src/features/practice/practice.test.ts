@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ApiError } from "@/platform/api/client";
 import { chooseItem } from "@/platform/testing";
-import { attemptFor, correctOption, feedbackHead, fillGap, gapParts, hintOf, isConflict, isRight, mayHaveSaved } from "@/features/practice/practice";
+import { correctOption, feedbackHead, fillGap, gapAnswer, gapParts, hintOf, isRight } from "@/features/practice/practice";
 
 describe("practice prompts", () => {
   it("splits a gap prompt and reads its hint", () => {
@@ -11,34 +10,23 @@ describe("practice prompts", () => {
     expect(fillGap("We ___ the fix last night.", "shipped")).toBe("We shipped the fix last night.");
   });
 
+  it("reads the gap like the API: a hint only after one space", () => {
+    expect(gapParts("I ___(write) it.")).toEqual(["I ", "(write) it."]);
+    expect(hintOf("I ___(write) it.")).toBe("");
+    expect(fillGap("I ___(write) it.", "wrote")).toBe("I wrote(write) it.");
+  });
+
+  it("finds the words that fill the gap in the model sentence (B5)", () => {
+    expect(gapAnswer("Yesterday I ___ (write) the tests.", "Yesterday I wrote the tests.")).toBe("wrote");
+    expect(gapAnswer("We ___ the fix last night.", "We shipped the fix last night.")).toBe("shipped");
+    expect(gapAnswer("We ___ the fix last night.", "Something else.")).toBeNull();
+    expect(gapAnswer("No gap here.", "No gap here.")).toBeNull();
+  });
+
   it("finds the right option from the model sentence", () => {
     expect(correctOption(chooseItem, "We shipped the fix last night.")).toBe("shipped");
     expect(correctOption(chooseItem, "shipping")).toBe("shipping");
     expect(correctOption(chooseItem, "Something else.")).toBeNull();
-  });
-});
-
-describe("answer ids (X6)", () => {
-  const newId = () => "fresh";
-
-  it("reuses the id for the same item after no response or a 5xx", () => {
-    const previous = { item: "P1", id: "first" };
-    expect(attemptFor(previous, "P1", new ApiError(0, "network_error"), newId)).toBe(previous);
-    expect(attemptFor(previous, "P1", new ApiError(503, "network_error"), newId)).toBe(previous);
-  });
-
-  it("takes a new id for a new item, a 4xx or no error", () => {
-    const previous = { item: "P1", id: "first" };
-    expect(attemptFor(previous, "P2", new ApiError(0, "network_error"), newId)).toEqual({ item: "P2", id: "fresh" });
-    expect(attemptFor(previous, "P1", new ApiError(409, "network_error"), newId)).toEqual({ item: "P1", id: "fresh" });
-    expect(attemptFor(previous, "P1", null, newId)).toEqual({ item: "P1", id: "fresh" });
-    expect(attemptFor(null, "P1", null, newId)).toEqual({ item: "P1", id: "fresh" });
-  });
-
-  it("tells a conflict from a save that may have landed", () => {
-    expect(isConflict(new ApiError(409, "network_error"))).toBe(true);
-    expect(mayHaveSaved(new ApiError(409, "network_error"))).toBe(false);
-    expect(mayHaveSaved(new Error("boom"))).toBe(false);
   });
 });
 
