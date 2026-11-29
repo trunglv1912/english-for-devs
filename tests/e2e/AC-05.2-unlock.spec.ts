@@ -39,7 +39,7 @@ test("AC-05.3 a done unit can be reread and practised again, and a later fail ke
   const path = await openPath(page);
   await expect(path.getByText("Your path · 2 / 21 done")).toBeVisible();
   if (test.info().project.name === "desktop") {
-    const column = await path.evaluate((aside) => ({ own: aside.scrollHeight > aside.clientHeight, fits: aside.clientHeight <= window.innerHeight }));
+    const column = await path.evaluate((aside) => ({ own: aside.scrollHeight > aside.clientHeight, fits: aside.getBoundingClientRect().bottom <= window.innerHeight }));
     expect(column).toEqual({ own: true, fits: true });
     await expect(path.getByRole("link", { name: /^3\./ })).toBeInViewport();
   }

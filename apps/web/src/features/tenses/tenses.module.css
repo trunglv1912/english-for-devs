@@ -276,7 +276,7 @@ a.rowInner:hover .rowName {
     display: block;
     flex: 1 1 260px;
     min-width: 0;
-    max-height: calc(100dvh - 2 * var(--space-5));
+    max-height: calc(100dvh - var(--path-top, 152px));
     margin: -4px;
     padding: 4px;
     overflow-y: auto;
