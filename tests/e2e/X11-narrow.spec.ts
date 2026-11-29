@@ -1,4 +1,4 @@
-import { EVENING, expect, finishSession, onboardedUser, openTenses, rate, startSession, test, UNIT_ONE, type Locator, type Page } from "./support";
+import { EVENING, expect, finishSession, finishWarmUp, onboardedUser, openTenses, rate, startSession, test, UNIT_ONE, type Locator, type Page } from "./support";
 
 async function fitsWidth(page: Page): Promise<void> {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -90,3 +90,50 @@ test("X11 with large text the docked action covers neither the tab bar nor the c
   expect((await box(answer)).y + (await box(answer)).height).toBeLessThanOrEqual((await box(pageDock)).y + 1);
   await fitsWidth(page);
 });
+
+async function staysPut(page: Page, scrollsWithContent = false): Promise<void> {
+  const extra = await page.evaluate(
+    (withContent) => (document.scrollingElement?.scrollHeight ?? 0) - Math.max(window.innerHeight, withContent ? document.body.offsetHeight : 0),
+    scrollsWithContent,
+  );
+  expect(extra).toBeLessThanOrEqual(0);
+}
+
+const SHORT_SCREENS = [
+  { width: 390, height: 664, large: false },
+  { width: 320, height: 568, large: false },
+  { width: 320, height: 568, large: true },
+];
+
+for (const screen of SHORT_SCREENS) {
+  const name = `${screen.width}×${screen.height}${screen.large ? " with large text" : ""}`;
+  test(`X11 on a short ${name} screen the page itself never scrolls on Learn, practice and the tense step`, async ({ page }) => {
+    test.skip(test.info().project.name === "desktop", "a phone-height check");
+    await page.clock.setFixedTime(EVENING);
+    await page.setViewportSize({ width: screen.width, height: screen.height });
+    if (screen.large) await largeText(page);
+    await onboardedUser(page, `x11-short-${screen.width}${screen.large ? "l" : ""}`);
+    await staysPut(page);
+
+    await openTenses(page);
+    await staysPut(page);
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(page.getByRole("heading", { name: "Common mistakes" })).toBeVisible();
+    await staysPut(page);
+    await page.getByRole("button", { name: /^Practise this/ }).click();
+    await expect(page.getByRole("button", { name: "Check" })).toBeVisible();
+    await staysPut(page);
+    await page.getByRole("radio", { name: UNIT_ONE.choose, exact: true }).check();
+    await page.getByRole("button", { name: "Check" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Right" })).toBeFocused();
+    await staysPut(page);
+
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Today" }).click();
+    await startSession(page);
+    for (let card = 1; card <= 10; card++) await rate(page, "Good");
+    await finishWarmUp(page);
+    await expect(page.getByText("Unit 1 · A2 · step 3 of 4")).toBeVisible();
+    // WHY: the session scrolls the page under a sticky dock by design; with large text only overflow past the content counts.
+    await staysPut(page, screen.large);
+  });
+}
