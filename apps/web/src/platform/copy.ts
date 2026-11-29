@@ -20,6 +20,12 @@ export function t(key: CopyKey, vars: CopyVars = {}): string {
   });
 }
 
+type PluralKey = { [K in CopyKey]: K extends `${infer Base}.one` ? Base : never }[CopyKey];
+
+export function tPlural(key: PluralKey, count: number, vars: CopyVars = {}): string {
+  return t(`${key}.${count === 1 ? "one" : "other"}` as CopyKey, vars);
+}
+
 export function tOr(key: string, fallback: string): string {
   return isCopyKey(key) ? t(key) : fallback;
 }

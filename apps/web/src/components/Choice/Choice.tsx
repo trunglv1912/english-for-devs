@@ -37,11 +37,11 @@ export function RadioCards({ legend, choices, value, onChange, hideLegend = fals
   );
 }
 
-export function Segmented({ legend, choices, value, onChange }: Omit<ChoiceProps, "hideLegend" | "columns">) {
+export function Segmented({ legend, choices, value, onChange, hideLegend = false }: Omit<ChoiceProps, "columns">) {
   const name = useId();
   return (
-    <div className={styles.segmentRow}>
-      <span id={`${name}-label`} className={styles.segmentLegend}>
+    <div className={hideLegend ? styles.segmentBare : styles.segmentRow}>
+      <span id={`${name}-label`} className={hideLegend ? "visuallyHidden" : styles.segmentLegend}>
         {legend}
       </span>
       <span role="radiogroup" aria-labelledby={`${name}-label`} className={styles.segments}>

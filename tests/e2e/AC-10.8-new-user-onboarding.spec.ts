@@ -30,8 +30,8 @@ test("AC-10.8 a new email goes through onboarding to Today, and answers reach Se
   await page.getByRole("button", { name: "Start" }).click();
 
   await expect(page).toHaveURL(/\/today\/$/);
-  await expect(page.getByRole("heading", { name: "Your first session is ready" })).toBeVisible();
-  await checkScreen(page, "s01-today");
+  await expect(page.getByRole("heading", { name: "Tonight’s session" })).toBeVisible();
+  await expect(page.getByRole("radiogroup", { name: "Session length" }).getByRole("radio", { name: "20 min" })).toBeChecked();
 
   await page.goto("/");
   await expect(page).toHaveURL(/\/today\/$/);

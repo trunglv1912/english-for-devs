@@ -262,7 +262,7 @@ function Progress({ step }: { step: number }) {
   );
 }
 
-export function ReadyList() {
+function ReadyList() {
   const items: [CopyKey, CopyKey][] = [
     ["onboarding.ready.item1.title", "onboarding.ready.item1.detail"],
     ["onboarding.ready.item2.title", "onboarding.ready.item2.detail"],

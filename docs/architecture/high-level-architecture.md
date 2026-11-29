@@ -42,7 +42,7 @@ system runs on one machine with no cloud account.
 
 | Container | Tech | Responsibility | State |
 | --- | --- | --- | --- |
-| Web | Next.js static export, TypeScript | Screens S01…S18, PWA shell; no business rules | Built: S12, S13, S14, Today shell |
+| Web | Next.js static export, TypeScript | Screens S01…S18, PWA shell; no business rules | Built: S12, S13, S14, S01 (Today, session, Session done), S06 review card |
 | Edge | Cloudflare assets + Worker | Serve the export, proxy `/api`, security headers, outer rate limit | Planned (deploy) |
 | API | FastAPI, Python 3.13 | Auth, accounts, content, all rules; the only writer to the database | Built: auth, account, content, meta, emails, study, phrases, tenses, practice |
 | Database | Postgres 17 | All data; RLS deny-all backstop | Built locally |
