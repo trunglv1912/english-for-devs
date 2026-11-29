@@ -2,7 +2,7 @@
 title: Tech specs
 type: meta
 status: Active
-updated: 2026-11-01
+updated: 2026-11-29
 ---
 
 # Tech specs
@@ -13,7 +13,7 @@ One build plan per feature or module, written before code: `SPEC-0xx-<slug>.md` 
 | --- | --- | --- | --- |
 | SPEC-001 | Repo layout, local stack and CI | — | In progress |
 | SPEC-002 | Sign in, onboarding and settings, plus seed content load | F-12 | In progress |
-| SPEC-003 | Today session and warm-up review | F-01, F-04 | In progress |
+| SPEC-003 | Today session and warm-up review | F-01, F-04 | In review |
 | SPEC-004 | Tense path, lesson, guided practice and unlock | F-05, F-01 | In review |
 | SPEC-005 | Practice sets and the session practice step | F-13, F-01 | In review |
 | SPEC-006 | Phrases library, review outside the session and leeches | F-04 | In review |
