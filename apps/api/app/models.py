@@ -3,6 +3,8 @@ from app.modules.account import models as account
 from app.modules.auth import models as auth
 from app.modules.content import models as content
 from app.modules.emails import models as emails
+from app.modules.phrases import models as phrases
+from app.modules.study import models as study
 
-MODULES = (account, auth, content, emails)
+MODULES = (account, auth, content, emails, study, phrases)
 metadata = Base.metadata

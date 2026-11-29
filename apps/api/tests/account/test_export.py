@@ -10,6 +10,9 @@ EXPORT_KEY_BY_TABLE = {
     "user_settings": "settings",
     "teachers": "teachers",
     "sessions": "sessions",
+    "study_sessions": "study_sessions",
+    "srs_cards": "srs_cards",
+    "srs_reviews": "srs_reviews",
 }
 
 

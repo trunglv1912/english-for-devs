@@ -54,6 +54,7 @@ filterwarnings = ["error"]
 
 [tool.importlinter]
 root_packages = ["app"]
+include_external_packages = true
 
 [[tool.importlinter.contracts]]
 name = "core imports no module"
@@ -97,6 +98,19 @@ name = "content is reached only through its service"
 type = "protected"
 protected_modules = ["app.modules.content.models", "app.modules.content.repo", "app.modules.content.router", "app.modules.content.schemas", "app.modules.content.loader"]
 allowed_importers = ["app.modules.content", "app.main", "app.models"]
+
+[[tool.importlinter.contracts]]
+name = "phrases is reached only through its service"
+type = "protected"
+protected_modules = ["app.modules.phrases.models", "app.modules.phrases.repo", "app.modules.phrases.scheduler"]
+allowed_importers = ["app.modules.phrases", "app.models"]
+
+[[tool.importlinter.contracts]]
+name = "only phrases.scheduler imports fsrs"
+type = "forbidden"
+source_modules = ["app"]
+forbidden_modules = ["fsrs"]
+ignore_imports = ["app.modules.phrases.scheduler -> fsrs"]
 
 [[tool.importlinter.contracts]]
 name = "meta is reached only through its service"

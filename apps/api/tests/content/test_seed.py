@@ -19,11 +19,6 @@ COUNTS = {
 }
 
 
-@pytest.fixture
-def seeded(db: Session, clock: FixedClock) -> dict[str, int]:
-    return content.seed(db, content.DEFAULT_PACK_DIR, clock.now())
-
-
 def test_p0_seed_counts_match_the_manifest(seeded: dict[str, int]) -> None:
     assert seeded == COUNTS
 

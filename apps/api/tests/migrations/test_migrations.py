@@ -16,6 +16,8 @@ from app.modules.auth import models as auth_models
 from app.modules.content import models as content_models
 from app.modules.emails import models as email_models
 from app.modules.meta import service as meta
+from app.modules.phrases import models as phrase_models
+from app.modules.study import models as study_models
 from tests.support import TEST_DATABASE_URL, alembic_config, public_tables
 
 FILE_NAME = re.compile(r"^\d{8}_\d{4}_[a-z0-9_]+\.py$")
@@ -69,7 +71,12 @@ def option_columns() -> list[tuple[str, str, object]]:
     content = [(table, "status", status) for table in CONTENT_TABLES for status in content_models.STATUSES]
     outbox = [("email_outbox", "status", status) for status in email_models.STATUSES]
     tokens = [("login_tokens", "purpose", purpose) for purpose in auth_models.PURPOSES]
-    return [*settings, *content, *outbox, *tokens]
+    sessions = [
+        *(("study_sessions", "minutes", minutes) for minutes in meta.SESSION_MINUTES),
+        *(("study_sessions", "status", status) for status in study_models.STATUSES),
+    ]
+    cards = [("srs_cards", "item_kind", kind) for kind in phrase_models.ITEM_KINDS]
+    return [*settings, *content, *outbox, *tokens, *sessions, *cards]
 
 
 def one_row_per_checked_table(connection: Connection) -> None:
@@ -82,6 +89,26 @@ def one_row_per_checked_table(connection: Connection) -> None:
     item = {"pack": "software", "order": 1, "status": "draft", "version": 1, "body": {}}
     rows: list[tuple[str, dict[str, object]]] = [
         ("user_settings", {"user_id": user_id}),
+        (
+            "study_sessions",
+            {
+                "user_id": user_id,
+                "study_day": func.current_date(),
+                "minutes": 10,
+                "steps": [],
+                "started_at": func.now(),
+            },
+        ),
+        (
+            "srs_cards",
+            {
+                "user_id": user_id,
+                "item_kind": "word",
+                "item_id": "W1",
+                "introduced_on": func.current_date(),
+                "due_at": func.now(),
+            },
+        ),
         (
             "content_packs",
             {"pack": "software", "version": "0", "status": "draft", "loaded_at": func.now(), "manifest": {}},
