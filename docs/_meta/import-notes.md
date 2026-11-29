@@ -112,6 +112,10 @@ Written during the import from claude.ai artifacts. Not a source doc: it records
 | D60 | Exercise options and Check | `Exercises` board: A/B/C keys on the options and Check enabled before a choice, drawn in the muted style. P1 ships: Radio circles and Check disabled until there is an answer; the board's muted disabled style failed axe colour contrast in e2e and was reverted to the shared disabled button |
 | D61 | Rewrite without AI | `Exercises` note: when AI is unavailable the app "compares with a sample answer and continues". P1 ships: The learner compares and grades it ("Mine matches" / "Not yet", D27) |
 | D62 | Today with a tense step | `Main` board: step title and detail differ from the SPEC-004 copy; Tonight's pattern is drawn on the phone only; the board's compact lesson shows the Vietnamese gloss. P1 ships: SPEC-004 copy ("{title}", "Step {step} of 4 · {name}"); Tonight's pattern at both widths; the compact Lesson keeps the gloss for Vietnamese learners |
+| D63 | Fill card prompt and label | `Exercises` board fill card. P1 ships: The sentence with the gap is the prompt (18 px, weight 600) and "Type the missing words" is the input's label. Accepted in the PR #22 design review |
+| D64 | Wide unlock line | `Tenses` board: the unlock line sits beside Continue. P1 ships: On wide the unlock line is on its own row above Continue. Accepted in the PR #22 design review |
+| D65 | Phone path rows | `Phone-Tenses` board path rows. P1 ships: 24 px state circles with a state line under the title, each row a 44 px target. Accepted in the PR #22 design review |
+| D66 | Goal line and L5 line | `Tenses` and `Phone-Tenses` boards show no goal line. P1 ships: The English goal line under the unit title at both widths, and the L5 "another way" line shown as an overline. Accepted in the PR #22 design review |
 
 ## Repo reorganisation (Nov 1, 2026)
 
