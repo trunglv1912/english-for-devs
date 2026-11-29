@@ -37,6 +37,11 @@ the API with `APP_ORIGIN` set to that address and run `pnpm e2e` in `apps/web` w
 same value: sign-in links in Mailpit are matched against `E2E_BASE_URL`, so it must equal the API's public
 URL. Playwright reuses a server that already answers on that address.
 
+The reminder flow (`T8-reminder-link`) runs `python -m app.cli remind` and needs `REMINDER_LINK_KEY`.
+`scripts/dev/e2e.sh` exports the local example key from `apps/api/.env.example` when the variable is unset and
+`apps/api/.env` does not set it. When you run `pnpm e2e` against your own server, export the same key for
+both the server and Playwright.
+
 ## Where things are
 
 | Path | What |
