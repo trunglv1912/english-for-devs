@@ -25,6 +25,10 @@ export type StudyStep = StudySession["steps"][number];
 export type Summary = NonNullable<StudySession["summary"]>;
 export type PracticeSets = Schemas["PracticeSetsOut"];
 export type PracticeSet = Schemas["PracticeSetOut"];
+export type StartSession = Schemas["StartIn"];
+export type SessionKind = NonNullable<StartSession["kind"]>;
+export type WelcomeBack = Schemas["WelcomeBack"];
+export type ReminderLink = Schemas["ReminderLinkOut"];
 
 export const queryKeys = {
   me: ["me"],
@@ -39,6 +43,7 @@ export const queryKeys = {
   practice: ["practice"],
   practiceRun: (id: string) => ["practice", "run", id],
   practiceSets: ["practice", "sets"],
+  reminderLink: ["reminderLink"],
 } as const;
 
 export async function fetchMe(): Promise<Me> {
@@ -82,7 +87,7 @@ export function useStartSession() {
   const queryClient = useQueryClient();
   return useMutation({
     ...studyMutation,
-    mutationFn: (restart: boolean) => call(api.POST("/api/study/sessions", { body: { restart } })),
+    mutationFn: (start: StartSession) => call(api.POST("/api/study/sessions", { body: start })),
     onSuccess: (session) => queryClient.setQueryData<Today>(queryKeys.today, (today) => today && { ...today, active: session }),
   });
 }
@@ -248,4 +253,21 @@ export function useShowRunInSets(): (run: PracticeRun) => void {
       sets ? { missed: withRun(sets.missed, run), sets: sets.sets.map((set) => withRun(set, run)) } : sets,
     );
   };
+}
+
+export function useReminderLink(token: string) {
+  return useQuery({
+    queryKey: queryKeys.reminderLink,
+    queryFn: () => call(api.POST("/api/account/reminder-link/read", { body: { token } })),
+    enabled: token !== "",
+    staleTime: Infinity,
+  });
+}
+
+export function useChangeReminder(token: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (reminderTime: string | null) => call(api.POST("/api/account/reminder-link/change", { body: { token, reminder_time: reminderTime } })),
+    onSuccess: (link) => queryClient.setQueryData(queryKeys.reminderLink, link),
+  });
 }

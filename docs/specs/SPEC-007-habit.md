@@ -256,12 +256,13 @@ Email (`Emails` board, `email.reminder`): subject "Ten minutes tonight?"; headin
 ready"; up to three lines from tonight's real plan; button "Start" to `/today/`; footer "Sent at
 {time}. Change the time or stop reminders." with the two links (D91).
 
-New copy keys (`today.*`, `session.*`, `reminder.*`; email strings live in `emails/templates.py` as
-today):
+New copy keys (all under F-01's `today.*` prefix and the shared `common.title.*`, D103; email strings live in
+`emails/templates.py` as today):
 
 | Key | English |
 | --- | --- |
 | `today.habit.freezes.one` / `.other` | {count} freeze / {count} freezes |
+| `today.habit.withFreezes` | {habit} · {freezes} |
 | `today.habit.frozenDay` | Freeze used |
 | `today.welcome.title` | Welcome back |
 | `today.welcome.freezeKept` | A freeze kept your {days}-day streak. |
@@ -271,17 +272,18 @@ today):
 | `today.quick.title` | Only 5 minutes? |
 | `today.quick.body.one` / `.other` | Review {count} phrase. Counts as a light session. / Review {count} phrases. Counts as a light session. |
 | `today.quick.start` | Quick 5 |
-| `session.done.freezeEarned` | You earned a streak freeze. |
-| `reminder.title` | Your reminder |
-| `reminder.current` | You get a reminder at {time} when you have not started a session. |
-| `reminder.off` | Reminders are off. |
-| `reminder.time.label` | Remind me at |
-| `reminder.save` | Save |
-| `reminder.saved` | Saved. Your reminder is at {time}. |
-| `reminder.stop` | Stop reminders |
-| `reminder.stopped` | Reminders are off. You can turn them back on in Settings. |
-| `reminder.invalid` | This link no longer works. Sign in to change your reminder in Settings. |
-| `reminder.signIn` | Sign in |
+| `today.sessionDone.freezeEarned` | You earned a streak freeze. |
+| `today.reminder.title` | Your reminder |
+| `today.reminder.current` | You get a reminder at {time} when you have not started a session. |
+| `today.reminder.off` | Reminders are off. |
+| `today.reminder.time.label` | Remind me at |
+| `today.reminder.save` | Save |
+| `today.reminder.saved` | Saved. Your reminder is at {time}. |
+| `today.reminder.stop` | Stop reminders |
+| `today.reminder.stopped` | Reminders are off. You can turn them back on in Settings. |
+| `today.reminder.invalid` | This link no longer works. Sign in to change your reminder in Settings. |
+| `today.reminder.signIn` | Sign in |
+| `common.title.reminder` | Your reminder · {product.name} |
 
 ## Test plan
 
@@ -408,3 +410,4 @@ table and `study_reminders`.
 | --- | --- |
 | 2026-11-29 | Draft for the P1 build |
 | 2026-11-29 | API build: two migrations; address-only auth attempts for the shared limit; signing helper and key rules; optional response fields; quick allowance; measured statement counts |
+| 2026-11-29 | Web build: copy keys under `today.*` (`today.sessionDone.freezeEarned`, `today.reminder.*`) plus `today.habit.withFreezes` and `common.title.reminder` (D103); the welcome card has no button of its own, the plan's docked Start reads "Start catch-up" and the catch-up numbers stay in the plan card (D104); frozen days carry a "Freeze used" key under the strip; Start over keeps the session's kind; `/reminder/` keeps the token in memory only and reads it with one POST on open |

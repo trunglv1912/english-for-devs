@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import styles from "./Button.module.css";
 
 type Variant = "primary" | "secondary" | "tertiary" | "danger" | "link";
@@ -9,7 +9,7 @@ function classes(variant: Variant, size: Size, block: boolean): string {
   return [styles.button, styles[variant], styles[size], block ? styles.block : ""].filter(Boolean).join(" ");
 }
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: Size; block?: boolean };
+type ButtonProps = ComponentProps<"button"> & { variant?: Variant; size?: Size; block?: boolean };
 
 export function Button({ variant = "primary", size = "large", block = false, type = "button", ...props }: ButtonProps) {
   return <button type={type} className={classes(variant, size, block)} {...props} />;

@@ -57,6 +57,15 @@ describe("S01 session, warm-up step (S06 card)", () => {
     expect(answer.querySelector('[lang="vi"]')?.textContent).toBe("lỗi phần mềm");
   });
 
+  it("runs a Quick 5 session on the warm-up screens with a one-step bar (T5)", async () => {
+    serve(() => reply(warmUpFixture()), todayFixture({ active: sessionFixture({ kind: "quick" }) }));
+    renderWithClient(<SessionView />);
+    expect(await screen.findByText("bug")).toBeTruthy();
+    expect(screen.getByText("Session · 1 of 1")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Finish" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Next:/ })).toBeNull();
+  });
+
   it("labels each rating with the interval it schedules (AC-04.3)", async () => {
     serve(() => reply(warmUpFixture()));
     renderWithClient(<SessionView />);
