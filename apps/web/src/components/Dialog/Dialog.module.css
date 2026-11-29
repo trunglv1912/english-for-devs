@@ -38,7 +38,32 @@
   gap: var(--space-2);
 }
 
+.sheet {
+  height: fit-content;
+  margin: auto 0 0;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  box-shadow: var(--shadow-dialog);
+}
+
+.sheet .content {
+  gap: var(--space-3);
+  padding-bottom: calc(28px + env(safe-area-inset-bottom));
+}
+
+.sheet .title {
+  font-size: 20px;
+}
+
+.sheet .actions {
+  flex-direction: column;
+}
+
 @media (width >= 761px) {
+  .sheet .actions {
+    flex-direction: row-reverse;
+    justify-content: flex-start;
+  }
+
   .dialog {
     width: min(480px, calc(100% - var(--space-7)));
     height: fit-content;
@@ -48,7 +73,8 @@
     box-shadow: var(--shadow-dialog);
   }
 
-  .content {
+  .content,
+  .sheet .content {
     padding: var(--space-6);
   }
 }

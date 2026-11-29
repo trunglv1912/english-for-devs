@@ -1,15 +1,66 @@
+.today {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.docked {
+  padding-bottom: 72px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
 .title {
-  font-size: clamp(24px, 3vw, var(--font-size-display));
+  font-size: 26px;
   line-height: var(--line-height-display);
   font-weight: 700;
   letter-spacing: -0.02em;
 }
 
+.habit {
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.wideOnly {
+  display: none;
+}
+
+.strip {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.day,
+.dayOn {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 4px;
+}
+
+.day {
+  background: var(--color-surface-muted);
+}
+
+.dayOn {
+  background: var(--color-accent);
+}
+
+.dayToday {
+  box-shadow: 0 0 0 2px var(--color-text);
+}
+
 .card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  padding: 18px;
+  gap: var(--space-3);
+  padding: var(--space-4);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
@@ -18,20 +69,88 @@
 .cardHead {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 
 .cardTitle {
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 700;
 }
 
-.meta {
+.summary {
+  display: none;
   font-family: var(--font-mono);
   font-size: var(--font-size-mono);
   color: var(--color-text-muted);
+}
+
+.length {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 64px;
+  padding: 10px var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.stepNumber {
+  display: flex;
+  flex: 0 0 28px;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-subtle);
+  color: var(--color-accent-strong);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  font-weight: 600;
+}
+
+.stepText {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.stepTitle {
+  display: block;
+  font-weight: 600;
+}
+
+.stepDetail {
+  display: block;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.stepMinutes {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  color: var(--color-text-muted);
+}
+
+.secondary {
+  font-size: 14px;
+  color: var(--color-text-secondary);
 }
 
 .muted {
@@ -39,8 +158,92 @@
   color: var(--color-text-muted);
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: var(--target-min);
+  font-weight: 600;
+}
+
 @media (width >= 761px) {
+  .today {
+    gap: var(--space-6);
+  }
+
+  .docked {
+    padding-bottom: 0;
+  }
+
+  .header {
+    min-height: 60px;
+    padding-right: 180px;
+  }
+
+  .habit {
+    order: -1;
+    font-family: var(--font-mono);
+    font-size: var(--font-size-mono);
+  }
+
+  .wideOnly {
+    display: inline;
+  }
+
+  .strip {
+    grid-template-columns: repeat(14, 24px);
+    gap: 6px;
+  }
+
+  .title {
+    font-size: var(--font-size-display);
+  }
+
   .card {
+    gap: var(--space-4);
     padding: 28px;
+  }
+
+  .cardHead {
+    align-items: baseline;
+  }
+
+  .cardTitle {
+    font-size: 19px;
+  }
+
+  .summary {
+    display: inline;
+  }
+
+  .length {
+    position: absolute;
+    top: var(--space-3);
+    right: 0;
+  }
+
+  .steps {
+    gap: 10px;
+  }
+
+  .step {
+    gap: 14px;
+    padding: 10px 14px;
+  }
+
+  .stepNumber {
+    flex-basis: 32px;
+    height: 32px;
+    font-size: 14px;
+  }
+
+  .stepDetail {
+    font-size: var(--font-size-small);
   }
 }

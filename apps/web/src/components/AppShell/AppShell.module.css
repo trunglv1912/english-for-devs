@@ -11,6 +11,13 @@
   background: var(--color-surface);
 }
 
+.aside {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  color: var(--color-text-muted);
+}
+
 .links {
   position: fixed;
   right: 0;
@@ -93,6 +100,10 @@
 
   .brand {
     padding: 0 var(--space-3);
+  }
+
+  .aside {
+    display: none;
   }
 
   .links {

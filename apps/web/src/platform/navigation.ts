@@ -1,6 +1,6 @@
 import { readStored, STORAGE_KEYS, writeStored } from "@/platform/storage";
 
-const RETURN_ROUTES = ["/today/", "/settings/"] as const;
+const RETURN_ROUTES = ["/today/", "/session/", "/settings/"] as const;
 
 function isReturnRoute(path: string | null): path is (typeof RETURN_ROUTES)[number] {
   return RETURN_ROUTES.some((route) => route === path);

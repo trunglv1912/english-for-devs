@@ -11,15 +11,16 @@ const NAV: { key: Section; href: string; label: CopyKey; icon: string }[] = [
   { key: "settings", href: "/settings/", label: "common.nav.settings", icon: "M4 7h9 M17 7h3 M4 17h3 M11 17h9 M15 5v4 M9 15v4" },
 ];
 
-type AppShellProps = { current: Section; banner?: ReactNode; children: ReactNode };
+type AppShellProps = { current: Section; banner?: ReactNode; aside?: ReactNode; children: ReactNode };
 
-export function AppShell({ current, banner, children }: AppShellProps) {
+export function AppShell({ current, banner, aside, children }: AppShellProps) {
   return (
     <div className={styles.shell}>
       <nav aria-label={t("common.nav.label")} className={styles.nav}>
         <span className={styles.brand}>
           <Brand />
         </span>
+        {aside && <span className={styles.aside}>{aside}</span>}
         <ul className={styles.links}>
           {NAV.map((item) => (
             <li key={item.key} className={styles.item}>

@@ -5,6 +5,11 @@ describe("X12 return after an expired session", () => {
   it("remembers only known app routes", () => {
     rememberReturn("/settings/");
     expect(returnTarget("/today/", rememberedReturn())).toBe("/settings/");
+    rememberReturn("/session/");
+    expect(returnTarget("/today/", rememberedReturn())).toBe("/session/");
+    rememberReturn("/session/done/");
+    expect(returnTarget("/today/", rememberedReturn())).toBe("/session/");
+    rememberReturn("/settings/");
     rememberReturn("/evil/?next=https://example.com");
     expect(returnTarget("/today/", rememberedReturn())).toBe("/settings/");
   });

@@ -1,0 +1,138 @@
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import type * as Client from "@/platform/api/client";
+import type { Today } from "@/platform/api/queries";
+import { apiMock, failure, reply, route, settle } from "@/platform/apiMock";
+import { meFixture, optionsFixture, renderWithClient, sessionFixture, todayFixture } from "@/platform/testing";
+import { TodayView } from "@/features/today/TodayView";
+
+const replace = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace, push: vi.fn() }) }));
+vi.mock("@/platform/api/client", async (load) => ({
+  ...(await load<typeof Client>()),
+  api: (await import("@/platform/apiMock")).apiMock,
+}));
+
+const me = meFixture({ onboarding: { step: 3, done: true } });
+
+function serve(today: Today | (() => ReturnType<typeof reply>)) {
+  route("GET", {
+    "/api/me": () => reply(me),
+    "/api/meta/options": () => reply(optionsFixture),
+    "/api/study/today": typeof today === "function" ? today : () => reply(today),
+  });
+  route("PATCH", { "/api/me/settings": (_path, init) => reply({ ...me.settings, ...(init?.body as object) }) });
+}
+
+describe("S01 Today", () => {
+  it("lists tonight's plan with the habit line and the docked Start (AC-01.3, AC-01.8)", async () => {
+    serve(todayFixture());
+    renderWithClient(<TodayView />);
+    expect(await screen.findByText("Warm-up · 6 phrases")).toBeTruthy();
+    expect(screen.getByText("Bugs and testing · Meetings")).toBeTruthy();
+    expect(screen.getByText("12-day streak · 5 of 7 this week")).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Practised on 12 of the last 14 days" })).toBeTruthy();
+    expect(screen.getByText("1 step · ~2 min")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Start · about 2 min" })).toBeTruthy();
+  });
+
+  it("shows only the week count without a streak", async () => {
+    serve(todayFixture({ habit: { streak_days: 0, week_done: 0, strip: Array(14).fill(false) } }));
+    renderWithClient(<TodayView />);
+    expect(await screen.findByText("0 of 7 this week")).toBeTruthy();
+  });
+
+  it("saves the session length and shows the saved value (AC-01.1)", async () => {
+    serve(todayFixture());
+    renderWithClient(<TodayView />);
+    fireEvent.click(await screen.findByRole("radio", { name: "20 min" }));
+    await waitFor(() => expect(apiMock.PATCH).toHaveBeenCalledWith("/api/me/settings", { body: { session_minutes: 20 } }));
+    expect(screen.getByRole("radio", { name: "20 min" })).toHaveProperty("checked", true);
+  });
+
+  it("starts the session and opens it", async () => {
+    serve(todayFixture());
+    route("POST", { "/api/study/sessions": () => reply(sessionFixture(), 201) });
+    renderWithClient(<TodayView />);
+    fireEvent.click(await screen.findByRole("button", { name: "Start · about 2 min" }));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/session/"));
+    expect(apiMock.POST).toHaveBeenCalledWith("/api/study/sessions", { body: { restart: false } });
+  });
+
+  it("says when nothing is due (T4)", async () => {
+    serve(todayFixture({ plan: { minutes: 0, steps: [] } }));
+    renderWithClient(<TodayView />);
+    expect(await screen.findByRole("heading", { name: "Nothing due tonight" })).toBeTruthy();
+    expect(screen.getByText("New phrases arrive tomorrow.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Start/ })).toBeNull();
+  });
+
+  it("shows the catch-up line when more than 40 are due (T3)", async () => {
+    serve(todayFixture({ catch_up: { due_total: 200, tonight: 40, days: 4 } }));
+    renderWithClient(<TodayView />);
+    expect(await screen.findByText("40 tonight. The rest are spread over 4 days")).toBeTruthy();
+  });
+
+  it("offers Continue and Start over for a session in progress, and hides the plan (T1)", async () => {
+    serve(todayFixture({ active: sessionFixture() }));
+    route("POST", { "/api/study/sessions": () => reply(sessionFixture({ id: "00000000-0000-4000-8000-0000000000a2" }), 201) });
+    renderWithClient(<TodayView />);
+    expect(await screen.findByRole("heading", { name: "Continue tonight’s session" })).toBeTruthy();
+    expect(screen.getByText("Step 1 of 1 · Warm-up · 2 min left")).toBeTruthy();
+    expect(screen.getByText("Saved until 04:00.")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Continue" }).getAttribute("href")).toMatch(/^\/session\/?$/);
+    expect(screen.queryByText("Warm-up · 6 phrases")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Start ·/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Start over" }));
+    await waitFor(() => expect(apiMock.POST).toHaveBeenCalledWith("/api/study/sessions", { body: { restart: true } }));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/session/"));
+  });
+
+  it("says done for tonight after a finished session (AC-01.4)", async () => {
+    const summary = { minutes_spent: 3, right: 5, total: 6, topics: [], misses: [], tomorrow_due: 4 };
+    serve(todayFixture({ finished: sessionFixture({ status: "finished", current: null, summary }) }));
+    renderWithClient(<TodayView />);
+    expect(await screen.findByRole("heading", { name: "Done for tonight" })).toBeTruthy();
+    expect(screen.getByText("6 phrases reviewed.")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "See summary" }).getAttribute("href")).toMatch(/^\/session\/done\/?$/);
+  });
+
+  it("skips a step kind it does not know", async () => {
+    const tense = { kind: "tense", minutes: 4, count: 1, due: 0, fresh: 1, topics: [] } as unknown as Today["plan"]["steps"][number];
+    serve(todayFixture({ plan: { minutes: 6, steps: [...todayFixture().plan.steps, tense] } }));
+    renderWithClient(<TodayView />);
+    expect(await screen.findByText("Warm-up · 6 phrases")).toBeTruthy();
+    const steps = screen.getByRole("region", { name: "Tonight’s session" });
+    expect(within(steps).getAllByRole("listitem")).toHaveLength(1);
+  });
+
+  it("shows skeleton rows, not a spinner, while Today loads (X9)", async () => {
+    serve(async () => {
+      await settle(50);
+      return reply(todayFixture());
+    });
+    renderWithClient(<TodayView />);
+    await waitFor(() => expect(document.querySelectorAll('[role="status"] > [aria-hidden="true"]')).toHaveLength(4));
+    expect(screen.getAllByText("Loading…")).toHaveLength(1);
+    expect(await screen.findByText("Warm-up · 6 phrases")).toBeTruthy();
+  });
+
+  it("offers Retry when Today fails to load", async () => {
+    serve(() => failure(500));
+    renderWithClient(<TodayView />);
+    expect(await screen.findByText("We couldn't load this page", {}, { timeout: 5000 })).toBeTruthy();
+  });
+
+  it("sends a learner who has not finished onboarding back to it", async () => {
+    let onboarded = true;
+    route("GET", {
+      "/api/me": () => reply(meFixture({ onboarding: { step: 2, done: onboarded } })),
+      "/api/study/today": () => {
+        onboarded = false;
+        return failure(403, { error: { code: "onboarding_required" } });
+      },
+    });
+    renderWithClient(<TodayView />);
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/"));
+  });
+});

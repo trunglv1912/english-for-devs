@@ -1,9 +1,20 @@
 "use client";
 
-import { t } from "@/platform/copy";
-import { dayPart } from "@/platform/format";
-import { ReadyList } from "@/features/onboarding/OnboardingView";
+import Link from "next/link";
+import { Button, ButtonLink } from "@/components/Button/Button";
+import { Segmented } from "@/components/Choice/Choice";
+import { DockedAction } from "@/components/DockedAction/DockedAction";
+import { Skeleton } from "@/components/Skeleton/Skeleton";
+import { LiveRegion } from "@/components/Status/Status";
+import { ApiError } from "@/platform/api/client";
+import { useOptions, useStartSession, useToday, type Me, type Today } from "@/platform/api/queries";
+import { t, tPlural } from "@/platform/copy";
+import { useRedirect } from "@/platform/effects";
+import { dayLabel, dayPart } from "@/platform/format";
 import { AppPage } from "@/features/session/AppPage";
+import { PageError } from "@/features/session/SessionGate";
+import { useSettingsSave, useStatus } from "@/features/settings/useSettingsSave";
+import { currentStep, isWarmUp, reviewedCount, stepName, todayState } from "@/features/study/study";
 import styles from "./today.module.css";
 
 const GREETING = {
@@ -13,23 +24,167 @@ const GREETING = {
 } as const;
 
 export function TodayView() {
+  const today = useToday();
   return (
-    <AppPage section="today">
-      {(me) => (
-        <>
-          <h1 className={styles.title}>{t(GREETING[dayPart()])}</h1>
-          <section className={styles.card} aria-labelledby="ready-title">
-            <div className={styles.cardHead}>
-              <h2 id="ready-title" className={styles.cardTitle}>
-                {t("today.ready.title")}
-              </h2>
-              <span className={styles.meta}>{t("today.ready.summary", { minutes: me.settings.session_minutes })}</span>
-            </div>
-            <ReadyList />
-            <p className={styles.muted}>{t("today.ready.soon")}</p>
-          </section>
-        </>
-      )}
+    <AppPage section="today" aside={today.data && dayLabel(today.data.study_day)}>
+      {(me) => <TodayContent me={me} />}
     </AppPage>
+  );
+}
+
+function TodayContent({ me }: { me: Me }) {
+  const today = useToday();
+  const start = useStartSession();
+  useRedirect(start.isSuccess ? "/session/" : null);
+  const onboardingRequired = today.error instanceof ApiError && today.error.code === "onboarding_required";
+  if (today.isError && !onboardingRequired) return <PageError onRetry={() => void today.refetch()} />;
+  if (!today.data) return <Skeleton label={t("common.loading")} shape="page" />;
+  const state = todayState(today.data);
+  return (
+    <div className={state === "ready" ? `${styles.today} ${styles.docked}` : styles.today}>
+      <Header today={today.data} />
+      {state === "ready" && <ReadySession me={me} today={today.data} starting={start.isPending} onStart={() => start.mutate(false)} />}
+      {state === "active" && <ResumeSession today={today.data} starting={start.isPending} onStartOver={() => start.mutate(true)} />}
+      {state === "done" && <DoneSession today={today.data} />}
+      {state === "empty" && <EmptySession />}
+      <LiveRegion tone="error">{start.isError && !(start.error instanceof ApiError && start.error.status === 409) ? t("common.saveError") : ""}</LiveRegion>
+    </div>
+  );
+}
+
+function Header({ today }: { today: Today }) {
+  const { streak_days: streak, week_done: done, strip } = today.habit;
+  const habit = streak > 0 ? t("today.habit.streak", { days: streak, done }) : t("today.habit.week", { done });
+  return (
+    <>
+      <header className={styles.header}>
+        <h1 className={styles.title}>{t(GREETING[dayPart()])}</h1>
+        <p className={styles.habit}>
+          <span className={styles.wideOnly}>{t("today.habit.date", { date: dayLabel(today.study_day) })}</span>
+          {habit}
+        </p>
+      </header>
+      <div role="img" aria-label={t("today.habit.strip", { days: strip.filter(Boolean).length })} className={styles.strip}>
+        {strip.map((practised, index) => (
+          <i key={index} className={`${practised ? styles.dayOn : styles.day} ${index === strip.length - 1 ? styles.dayToday : ""}`} />
+        ))}
+      </div>
+    </>
+  );
+}
+
+function SessionLength({ me }: { me: Me }) {
+  const options = useOptions();
+  const { status, say } = useStatus();
+  const save = useSettingsSave(say);
+  const minutes = options.data?.session_minutes ?? [10, 20];
+  return (
+    <div className={styles.length}>
+      <Segmented
+        hideLegend
+        legend={t("today.session.length")}
+        choices={minutes.map((value) => ({ value: String(value), label: t("today.session.minutes", { minutes: value }) }))}
+        value={String(me.settings.session_minutes)}
+        onChange={(value) => save("session", { session_minutes: Number(value) })}
+      />
+      <LiveRegion tone="error">{status?.tone === "error" ? status.text : ""}</LiveRegion>
+    </div>
+  );
+}
+
+type ReadyProps = { me: Me; today: Today; starting: boolean; onStart: () => void };
+
+function ReadySession({ me, today, starting, onStart }: ReadyProps) {
+  const steps = today.plan.steps.filter((step) => isWarmUp(step.kind));
+  return (
+    <section aria-labelledby="session-title" className={styles.card}>
+      <div className={styles.cardHead}>
+        <h2 id="session-title" className={styles.cardTitle}>
+          {t("today.session.title")}
+        </h2>
+        <span className={styles.summary}>{tPlural("today.session.summary", steps.length, { steps: steps.length, minutes: today.plan.minutes })}</span>
+        <SessionLength me={me} />
+      </div>
+      <ol className={styles.steps}>
+        {steps.map((step, index) => (
+          <li key={step.kind} className={styles.step}>
+            <span className={styles.stepNumber} aria-hidden="true">
+              {index + 1}
+            </span>
+            <span className={styles.stepText}>
+              <span className={styles.stepTitle}>{tPlural("today.step.warmUp.title", step.count, { count: step.count })}</span>
+              <span className={styles.stepDetail}>{step.topics.join(" · ")}</span>
+            </span>
+            <span className={styles.stepMinutes}>{t("today.step.warmUp.minutes", { minutes: step.minutes })}</span>
+          </li>
+        ))}
+      </ol>
+      {today.catch_up && (
+        <p className={styles.muted}>
+          {tPlural("today.catchUp.line", today.catch_up.days, { tonight: today.catch_up.tonight, days: today.catch_up.days })}
+        </p>
+      )}
+      <DockedAction aboveTabs>
+        <Button block disabled={starting} onClick={onStart}>
+          {t("today.session.start", { minutes: today.plan.minutes })}
+        </Button>
+      </DockedAction>
+    </section>
+  );
+}
+
+function ResumeSession({ today, starting, onStartOver }: { today: Today; starting: boolean; onStartOver: () => void }) {
+  const session = today.active;
+  if (!session) return null;
+  const step = currentStep(session);
+  return (
+    <section aria-labelledby="resume-title" className={styles.card}>
+      <h2 id="resume-title" className={styles.cardTitle}>
+        {t("today.resume.title")}
+      </h2>
+      <p className={styles.secondary}>
+        {t("today.resume.detail", {
+          step: step?.position ?? session.steps.length,
+          total: session.steps.length,
+          name: t(stepName(step?.kind ?? "")),
+          minutes: session.minutes_left,
+        })}
+      </p>
+      <div className={styles.actions}>
+        <ButtonLink href="/session/" size="medium">
+          {t("today.resume.continue")}
+        </ButtonLink>
+        <Button variant="secondary" size="medium" disabled={starting} onClick={onStartOver}>
+          {t("today.resume.startOver")}
+        </Button>
+      </div>
+      <p className={styles.muted}>{t("today.resume.saved")}</p>
+    </section>
+  );
+}
+
+function DoneSession({ today }: { today: Today }) {
+  const reviewed = today.finished ? reviewedCount(today.finished) : 0;
+  return (
+    <section aria-labelledby="done-title" className={styles.card}>
+      <h2 id="done-title" className={styles.cardTitle}>
+        {t("today.done.title")}
+      </h2>
+      <p className={styles.secondary}>{tPlural("today.done.line", reviewed, { reviewed })}</p>
+      <Link href="/session/done/" className={styles.link}>
+        {t("today.done.summary")}
+      </Link>
+    </section>
+  );
+}
+
+function EmptySession() {
+  return (
+    <section aria-labelledby="empty-title" className={styles.card}>
+      <h2 id="empty-title" className={styles.cardTitle}>
+        {t("today.empty.title")}
+      </h2>
+      <p className={styles.secondary}>{t("today.empty.body")}</p>
+    </section>
   );
 }
