@@ -91,3 +91,32 @@ def visible_unit(db: Session, pack: str, unit_id: str, statuses: Collection[str]
         ContentUnit.pack == pack, ContentUnit.id == unit_id, ContentUnit.status.in_(statuses)
     )
     return db.scalar(query)
+
+
+def tense_units_from_level(
+    db: Session, pack: str, statuses: Collection[str], start_level: str
+) -> list[ContentUnit]:
+    start = select(ContentLevel.order).where(ContentLevel.pack == pack, ContentLevel.id == start_level)
+    query = (
+        select(ContentUnit)
+        .join(ContentLevel, ContentLevel.id == ContentUnit.level)
+        .where(
+            ContentUnit.pack == pack,
+            ContentUnit.kind == "tense",
+            ContentUnit.status.in_(statuses),
+            ContentLevel.order >= start.scalar_subquery(),
+        )
+        .order_by(ContentLevel.order, ContentUnit.order, ContentUnit.id)
+    )
+    return list(db.scalars(query))
+
+
+def visible_practice_items(
+    db: Session, pack: str, statuses: Collection[str], ids: Collection[str]
+) -> list[ContentPracticeItem]:
+    query = select(ContentPracticeItem).where(
+        ContentPracticeItem.pack == pack,
+        ContentPracticeItem.status.in_(statuses),
+        ContentPracticeItem.id.in_(ids),
+    )
+    return list(db.scalars(query))

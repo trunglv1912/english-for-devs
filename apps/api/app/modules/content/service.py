@@ -1,4 +1,4 @@
-from collections.abc import Collection
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError, ErrorCode
 from app.modules.content import loader, repo
-from app.modules.content.models import STATUSES, ContentPack, ContentWord
+from app.modules.content.models import STATUSES, ContentPack, ContentPracticeItem, ContentUnit, ContentWord
 from app.modules.content.schemas import ContentCounts, LevelOut, LevelUnits, SummaryOut, UnitOut
 
 DEFAULT_PACK_DIR = Path(__file__).resolve().parents[5] / "content" / "content"
@@ -26,6 +26,50 @@ class Word:
     example: str
     collocations: tuple[str, ...]
     register: str
+
+
+@dataclass(frozen=True)
+class Mistake:
+    wrong: str
+    right: str
+    why_vi: str
+
+
+@dataclass(frozen=True)
+class Pair:
+    teammate: str
+    client: str
+
+
+@dataclass(frozen=True)
+class Unit:
+    id: str
+    level: str
+    title: str
+    goal: str
+    rule_en: str
+    rule_vi: str
+    form: tuple[str, ...]
+    examples: tuple[str, ...]
+    mistakes: tuple[Mistake, ...]
+    pairs: tuple[Pair, ...]
+    use: str
+    practice_ids: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class Item:
+    id: str
+    unit_id: str
+    version: int
+    type: str
+    prompt: str
+    source: str | None
+    options: tuple[str, ...]
+    audience: str | None
+    answer: str
+    accept: tuple[str, ...]
+    explain_vi: str
 
 
 def visible_statuses(is_production: bool) -> tuple[str, ...]:
@@ -116,3 +160,60 @@ def new_words(db: Session, catalog: Catalog, exclude_ids: Collection[str], limit
         return []
     rows = repo.words_from_level(db, catalog.pack, catalog.statuses, START_LEVEL, exclude_ids, limit)
     return [_word(row) for row in rows]
+
+
+def _unit(row: ContentUnit) -> Unit:
+    body = row.body
+    return Unit(
+        id=row.id,
+        level=row.level,
+        title=body["title"],
+        goal=body["goal"],
+        rule_en=body["rule_en"],
+        rule_vi=body["rule_vi"],
+        form=tuple(body["form"]),
+        examples=tuple(body["examples"]),
+        mistakes=tuple(Mistake(**mistake) for mistake in body["common_mistakes"]),
+        pairs=tuple(Pair(**pair) for pair in body.get("pairs", [])),
+        use=body["use_in_real_writing"],
+        practice_ids=tuple(body["practice_ids"]),
+    )
+
+
+def _item(row: ContentPracticeItem) -> Item:
+    body = row.body
+    return Item(
+        id=row.id,
+        unit_id=row.unit_id,
+        version=row.version,
+        type=row.type,
+        prompt=body["prompt"],
+        source=body.get("source"),
+        options=tuple(body.get("options", [])),
+        audience=body.get("audience"),
+        answer=body["answer"],
+        accept=tuple(body["accept"]),
+        explain_vi=body["explain_vi"],
+    )
+
+
+def tense_units(db: Session, catalog: Catalog) -> list[Unit]:
+    if catalog.pack is None:
+        return []
+    return [
+        _unit(row) for row in repo.tense_units_from_level(db, catalog.pack, catalog.statuses, START_LEVEL)
+    ]
+
+
+def unit_of(db: Session, catalog: Catalog, unit_id: str) -> Unit | None:
+    row = repo.visible_unit(db, catalog.pack, unit_id, catalog.statuses) if catalog.pack else None
+    return _unit(row) if row else None
+
+
+def items(db: Session, catalog: Catalog, ids: Sequence[str]) -> list[Item]:
+    if catalog.pack is None or not ids:
+        return []
+    found = {
+        row.id: _item(row) for row in repo.visible_practice_items(db, catalog.pack, catalog.statuses, ids)
+    }
+    return [found[item_id] for item_id in ids if item_id in found]
