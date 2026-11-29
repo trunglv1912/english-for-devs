@@ -144,9 +144,16 @@ def start_practice(client: TestClient, unit_id: str, status: int = 201) -> dict[
 
 
 def answer(
-    client: TestClient, run_id: str, item_id: str, text: str, answer_id: str | None = None
+    client: TestClient,
+    run_id: str,
+    item_id: str,
+    text: str,
+    answer_id: str | None = None,
+    attempt_no: int | None = None,
 ) -> Response:
-    body = {"id": answer_id or str(uuid.uuid4()), "item_id": item_id, "answer": text}
+    body: dict[str, Any] = {"id": answer_id or str(uuid.uuid4()), "item_id": item_id, "answer": text}
+    if attempt_no is not None:
+        body["attempt_no"] = attempt_no
     return client.post(f"/api/practice/runs/{run_id}/answers", json=body)
 
 

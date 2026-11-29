@@ -6,7 +6,16 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.adapters.memory.fakes import MemorySender
-from tests.support import OTHER_EMAIL, all_answers, answer, onboard, play_set, self_check, start_set
+from tests.support import (
+    OTHER_EMAIL,
+    all_answers,
+    answer,
+    onboard,
+    play_set,
+    run_practice,
+    self_check,
+    start_set,
+)
 
 LEVELS = ["A1", "A2", "B1", "B2", "C1"]
 
@@ -216,3 +225,40 @@ def test_set_routes_need_a_session(client: TestClient) -> None:
     responses = [client.get("/api/practice/sets"), client.post("/api/practice/sets/B1/runs")]
 
     assert [response.status_code for response in responses] == [401, 401]
+
+
+def miss(client: TestClient, run: dict[str, Any], item_id: str) -> dict[str, Any]:
+    result = answer(client, run["id"], item_id, "no idea", attempt_no=1).json()
+    if result["answer"]["outcome"] == "check":
+        result = self_check(client, run["id"], result["answer"]["id"], False).json()
+    return dict(result["run"])
+
+
+def test_x6_a_stale_first_try_on_the_last_question_is_409(learner: TestClient, db: Session) -> None:
+    run = start_set(learner, "C1")
+    answers = all_answers(db)
+    for _ in range(6):
+        run = answer(learner, run["id"], run["item"]["id"], answers[run["item"]["id"]]).json()["run"]
+    last = run["item"]["id"]
+
+    returned = miss(learner, run, last)
+    stale = answer(learner, run["id"], last, answers[last], attempt_no=1)
+    second = answer(learner, run["id"], last, answers[last], attempt_no=2)
+
+    assert (returned["item"]["id"], returned["returned"]) == (last, {"position": 1, "total": 1})
+    assert error(stale) == (409, "answer_conflict")
+    assert second.json()["run"]["status"] == "done"
+    assert [row for row in tries(db, run["id"]) if row[0] == last] == [(last, 1, "wrong"), (last, 2, "right")]
+
+
+def test_x6_a_stale_first_try_in_a_one_question_missed_set_is_409(learner: TestClient, db: Session) -> None:
+    run_practice(learner, db, "A2-T-01", right=2)
+    run = start_set(learner, "missed")
+    item_id = run["item"]["id"]
+
+    returned = miss(learner, run, item_id)
+    stale = answer(learner, run["id"], item_id, "Yesterday I deployed the new version.", attempt_no=1)
+
+    assert (returned["status"], returned["returned"]) == ("active", {"position": 1, "total": 1})
+    assert error(stale) == (409, "answer_conflict")
+    assert learner.get(f"/api/practice/runs/{run['id']}").json()["status"] == "active"

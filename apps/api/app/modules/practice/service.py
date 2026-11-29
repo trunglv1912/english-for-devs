@@ -303,6 +303,8 @@ def answer(
     if current is None or not is_current:
         raise ApiError(409, ErrorCode.ITEM_NOT_IN_RUN, "this item is not the current one")
     item, attempt_no = current
+    if body.attempt_no is not None and body.attempt_no != attempt_no:
+        raise _conflict()
     outcome = grading.grade(item, body.answer)
     attempt = repo.insert_attempt(
         db,
