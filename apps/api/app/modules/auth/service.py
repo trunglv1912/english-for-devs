@@ -143,6 +143,15 @@ def current_principal(
 CurrentPrincipal = Annotated[Principal, Depends(current_principal)]
 
 
+def onboarded_principal(principal: CurrentPrincipal, db: DbDep) -> Principal:
+    if not account.identity(db, principal.user_id).onboarded:
+        raise ApiError(403, ErrorCode.ONBOARDING_REQUIRED, "finish onboarding first")
+    return principal
+
+
+OnboardedPrincipal = Annotated[Principal, Depends(onboarded_principal)]
+
+
 def sign_out(db: Session, principal: Principal) -> None:
     repo.delete_session(db, principal.user_id, principal.session_id)
     db.commit()
