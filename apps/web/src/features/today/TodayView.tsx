@@ -24,30 +24,38 @@ const GREETING = {
 } as const;
 
 export function TodayView() {
-  const today = useToday();
   return (
-    <AppPage section="today" aside={today.data && dayLabel(today.data.study_day)}>
+    <AppPage section="today" aside={<StudyDay />}>
       {(me) => <TodayContent me={me} />}
     </AppPage>
   );
 }
 
+function StudyDay() {
+  const today = useToday();
+  return today.data ? dayLabel(today.data.study_day) : null;
+}
+
+function startError(error: unknown): string {
+  return error && !(error instanceof ApiError && error.status === 409) ? t("common.saveError") : "";
+}
+
 function TodayContent({ me }: { me: Me }) {
   const today = useToday();
   const start = useStartSession();
-  useRedirect(start.isSuccess ? "/session/" : null);
+  useRedirect(start.isSuccess ? "/session/" : null, "push");
   const onboardingRequired = today.error instanceof ApiError && today.error.code === "onboarding_required";
-  if (today.isError && !onboardingRequired) return <PageError onRetry={() => void today.refetch()} />;
+  if (today.isError && !today.data && !onboardingRequired) return <PageError onRetry={() => void today.refetch()} />;
   if (!today.data) return <Skeleton label={t("common.loading")} shape="page" />;
   const state = todayState(today.data);
   return (
-    <div className={state === "ready" ? `${styles.today} ${styles.docked}` : styles.today}>
+    <div className={styles.today}>
       <Header today={today.data} />
       {state === "ready" && <ReadySession me={me} today={today.data} starting={start.isPending} onStart={() => start.mutate(false)} />}
       {state === "active" && <ResumeSession today={today.data} starting={start.isPending} onStartOver={() => start.mutate(true)} />}
       {state === "done" && <DoneSession today={today.data} />}
       {state === "empty" && <EmptySession />}
-      <LiveRegion tone="error">{start.isError && !(start.error instanceof ApiError && start.error.status === 409) ? t("common.saveError") : ""}</LiveRegion>
+      <LiveRegion tone="error">{startError(start.error)}</LiveRegion>
     </div>
   );
 }
@@ -97,39 +105,41 @@ type ReadyProps = { me: Me; today: Today; starting: boolean; onStart: () => void
 function ReadySession({ me, today, starting, onStart }: ReadyProps) {
   const steps = today.plan.steps.filter((step) => isWarmUp(step.kind));
   return (
-    <section aria-labelledby="session-title" className={styles.card}>
-      <div className={styles.cardHead}>
-        <h2 id="session-title" className={styles.cardTitle}>
-          {t("today.session.title")}
-        </h2>
-        <span className={styles.summary}>{tPlural("today.session.summary", steps.length, { steps: steps.length, minutes: today.plan.minutes })}</span>
-        <SessionLength me={me} />
-      </div>
-      <ol className={styles.steps}>
-        {steps.map((step, index) => (
-          <li key={step.kind} className={styles.step}>
-            <span className={styles.stepNumber} aria-hidden="true">
-              {index + 1}
-            </span>
-            <span className={styles.stepText}>
-              <span className={styles.stepTitle}>{tPlural("today.step.warmUp.title", step.count, { count: step.count })}</span>
-              <span className={styles.stepDetail}>{step.topics.join(" · ")}</span>
-            </span>
-            <span className={styles.stepMinutes}>{t("today.step.warmUp.minutes", { minutes: step.minutes })}</span>
-          </li>
-        ))}
-      </ol>
-      {today.catch_up && (
-        <p className={styles.muted}>
-          {tPlural("today.catchUp.line", today.catch_up.days, { tonight: today.catch_up.tonight, days: today.catch_up.days })}
-        </p>
-      )}
+    <div className={styles.sessionArea}>
+      <section aria-labelledby="session-title" className={styles.sessionCard}>
+        <div className={styles.cardHead}>
+          <h2 id="session-title" className={styles.cardTitle}>
+            {t("today.session.title")}
+          </h2>
+          <span className={styles.summary}>{tPlural("today.session.summary", steps.length, { steps: steps.length, minutes: today.plan.minutes })}</span>
+          <SessionLength me={me} />
+        </div>
+        <ol className={styles.steps}>
+          {steps.map((step, index) => (
+            <li key={step.kind} className={styles.step}>
+              <span className={styles.stepNumber} aria-hidden="true">
+                {index + 1}
+              </span>
+              <span className={styles.stepText}>
+                <span className={styles.stepTitle}>{tPlural("today.step.warmUp.title", step.count, { count: step.count })}</span>
+                <span className={styles.stepDetail}>{step.topics.join(" · ")}</span>
+              </span>
+              <span className={styles.stepMinutes}>{t("today.session.minutes", { minutes: step.minutes })}</span>
+            </li>
+          ))}
+        </ol>
+        {today.catch_up && (
+          <p className={styles.muted}>
+            {tPlural("today.catchUp.line", today.catch_up.days, { tonight: today.catch_up.tonight, days: today.catch_up.days })}
+          </p>
+        )}
+      </section>
       <DockedAction aboveTabs>
         <Button block disabled={starting} onClick={onStart}>
           {t("today.session.start", { minutes: today.plan.minutes })}
         </Button>
       </DockedAction>
-    </section>
+    </div>
   );
 }
 

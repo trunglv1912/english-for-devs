@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, ApiError, call, type Schemas } from "@/platform/api/client";
+import { api, call, type Schemas } from "@/platform/api/client";
 import { rememberEmail } from "@/platform/navigation";
 
 export type Me = Schemas["MeOut"];
@@ -53,83 +53,50 @@ export function useTeachers() {
   return useQuery({ queryKey: queryKeys.teachers, queryFn: () => call(api.GET("/api/me/teachers")) });
 }
 
-function useStudyErrors() {
-  const queryClient = useQueryClient();
-  return (error: unknown, refresh: readonly string[] = queryKeys.study) => {
-    if (!(error instanceof ApiError)) return;
-    if (error.code === "onboarding_required") void queryClient.invalidateQueries({ queryKey: queryKeys.me });
-    if (error.status === 409) void queryClient.invalidateQueries({ queryKey: refresh });
-  };
-}
-
-function rethrowing<T>(request: Promise<T>, handle: (error: unknown) => void): Promise<T> {
-  return request.catch((error: unknown) => {
-    handle(error);
-    throw error;
-  });
-}
-
 export function useToday() {
-  const handle = useStudyErrors();
-  return useQuery({
-    queryKey: queryKeys.today,
-    queryFn: () => rethrowing(call(api.GET("/api/study/today")), handle),
-    refetchOnWindowFocus: true,
-  });
+  return useQuery({ queryKey: queryKeys.today, queryFn: () => call(api.GET("/api/study/today")), refetchOnWindowFocus: true });
 }
 
-function useSetToday() {
-  const queryClient = useQueryClient();
-  return (update: (today: Today) => Today) => queryClient.setQueryData<Today>(queryKeys.today, (today) => (today ? update(today) : today));
-}
+const studyMutation = { scope: { id: "study" }, networkMode: "always" } as const;
 
 export function useStartSession() {
-  const setToday = useSetToday();
-  const handle = useStudyErrors();
+  const queryClient = useQueryClient();
   return useMutation({
-    scope: { id: "study" },
+    ...studyMutation,
     mutationFn: (restart: boolean) => call(api.POST("/api/study/sessions", { body: { restart } })),
-    onSuccess: (session) => setToday((today) => ({ ...today, active: session })),
-    onError: (error) => handle(error),
+    onSuccess: (session) => queryClient.setQueryData<Today>(queryKeys.today, (today) => today && { ...today, active: session }),
   });
 }
 
 export function useWarmUp(sessionId: string) {
-  const handle = useStudyErrors();
   return useQuery({
     queryKey: queryKeys.warmUp(sessionId),
-    queryFn: () =>
-      rethrowing(
-        call(api.GET("/api/study/sessions/{session_id}/warm-up", { params: { path: { session_id: sessionId } } })),
-        (error) => handle(error, queryKeys.today),
-      ),
+    queryFn: () => call(api.GET("/api/study/sessions/{session_id}/warm-up", { params: { path: { session_id: sessionId } } })),
   });
 }
 
 export function useReview(sessionId: string) {
   const queryClient = useQueryClient();
-  const handle = useStudyErrors();
   return useMutation({
-    scope: { id: "study" },
+    ...studyMutation,
     mutationFn: (review: Review) =>
       call(api.POST("/api/study/sessions/{session_id}/warm-up/reviews", { params: { path: { session_id: sessionId } }, body: review })),
     onSuccess: (warmUp) => queryClient.setQueryData(queryKeys.warmUp(sessionId), warmUp),
-    onError: (error) => handle(error),
   });
 }
 
 export function useCompleteStep() {
   const queryClient = useQueryClient();
-  const setToday = useSetToday();
-  const handle = useStudyErrors();
   return useMutation({
-    scope: { id: "study" },
+    ...studyMutation,
     mutationFn: ({ sessionId, position }: { sessionId: string; position: number }) =>
       call(api.POST("/api/study/sessions/{session_id}/steps/{position}/complete", { params: { path: { session_id: sessionId, position } } })),
-    onSuccess: (session) => {
-      setToday((today) => (session.status === "finished" ? { ...today, active: null, finished: session } : { ...today, active: session }));
-      void queryClient.invalidateQueries({ queryKey: queryKeys.today });
+    onSuccess: async (session) => {
+      queryClient.setQueryData<Today>(
+        queryKeys.today,
+        (today) => today && (session.status === "finished" ? { ...today, active: null, finished: session } : { ...today, active: session }),
+      );
+      await queryClient.invalidateQueries({ queryKey: queryKeys.today });
     },
-    onError: (error) => handle(error),
   });
 }

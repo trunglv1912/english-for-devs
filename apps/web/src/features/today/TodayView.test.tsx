@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as Client from "@/platform/api/client";
 import type { Today } from "@/platform/api/queries";
 import { apiMock, failure, reply, route, settle } from "@/platform/apiMock";
@@ -7,7 +7,8 @@ import { meFixture, optionsFixture, renderWithClient, sessionFixture, todayFixtu
 import { TodayView } from "@/features/today/TodayView";
 
 const replace = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace, push: vi.fn() }) }));
+const push = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace, push }) }));
 vi.mock("@/platform/api/client", async (load) => ({
   ...(await load<typeof Client>()),
   api: (await import("@/platform/apiMock")).apiMock,
@@ -23,6 +24,11 @@ function serve(today: Today | (() => ReturnType<typeof reply>)) {
   });
   route("PATCH", { "/api/me/settings": (_path, init) => reply({ ...me.settings, ...(init?.body as object) }) });
 }
+
+beforeEach(() => {
+  replace.mockClear();
+  push.mockClear();
+});
 
 describe("S01 Today", () => {
   it("lists tonight's plan with the habit line and the docked Start (AC-01.3, AC-01.8)", async () => {
@@ -55,7 +61,8 @@ describe("S01 Today", () => {
     route("POST", { "/api/study/sessions": () => reply(sessionFixture(), 201) });
     renderWithClient(<TodayView />);
     fireEvent.click(await screen.findByRole("button", { name: "Start · about 2 min" }));
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/session/"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/session/"));
+    expect(replace).not.toHaveBeenCalledWith("/session/");
     expect(apiMock.POST).toHaveBeenCalledWith("/api/study/sessions", { body: { restart: false } });
   });
 
@@ -63,7 +70,7 @@ describe("S01 Today", () => {
     serve(todayFixture({ plan: { minutes: 0, steps: [] } }));
     renderWithClient(<TodayView />);
     expect(await screen.findByRole("heading", { name: "Nothing due tonight" })).toBeTruthy();
-    expect(screen.getByText("New phrases arrive tomorrow.")).toBeTruthy();
+    expect(screen.getByText("You’re all caught up.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Start/ })).toBeNull();
   });
 
@@ -85,7 +92,7 @@ describe("S01 Today", () => {
     expect(screen.queryByRole("button", { name: /Start ·/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Start over" }));
     await waitFor(() => expect(apiMock.POST).toHaveBeenCalledWith("/api/study/sessions", { body: { restart: true } }));
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/session/"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/session/"));
   });
 
   it("says done for tonight after a finished session (AC-01.4)", async () => {
@@ -115,6 +122,42 @@ describe("S01 Today", () => {
     await waitFor(() => expect(document.querySelectorAll('[role="status"] > [aria-hidden="true"]')).toHaveLength(4));
     expect(screen.getAllByText("Loading…")).toHaveLength(1);
     expect(await screen.findByText("Warm-up · 6 phrases")).toBeTruthy();
+  });
+
+  it("refetches Today when there is nothing left to start, without an error (T4)", async () => {
+    let today = todayFixture();
+    serve(() => reply(today));
+    route("POST", {
+      "/api/study/sessions": () => {
+        today = todayFixture({ plan: { minutes: 0, steps: [] } });
+        return failure(409, { error: { code: "nothing_to_study" } });
+      },
+    });
+    renderWithClient(<TodayView />);
+    fireEvent.click(await screen.findByRole("button", { name: "Start · about 2 min" }));
+    expect(await screen.findByRole("heading", { name: "Nothing due tonight" })).toBeTruthy();
+    expect(screen.queryByText("We couldn't save that. Try again in a minute.")).toBeNull();
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("says so when starting fails on the server", async () => {
+    serve(todayFixture());
+    route("POST", { "/api/study/sessions": () => failure(500) });
+    renderWithClient(<TodayView />);
+    fireEvent.click(await screen.findByRole("button", { name: "Start · about 2 min" }));
+    expect(await screen.findByText("We couldn't save that. Try again in a minute.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Start · about 2 min" })).toHaveProperty("disabled", false);
+  });
+
+  it("keeps the loaded Today when a background refetch fails", async () => {
+    let calls = 0;
+    serve(() => (++calls === 1 ? reply(todayFixture()) : failure(400)));
+    const { client } = renderWithClient(<TodayView />);
+    expect(await screen.findByText("Warm-up · 6 phrases")).toBeTruthy();
+    await client.refetchQueries({ queryKey: ["study", "today"] });
+    await settle(10);
+    expect(screen.getByText("Warm-up · 6 phrases")).toBeTruthy();
+    expect(screen.queryByText("We couldn't load this page")).toBeNull();
   });
 
   it("offers Retry when Today fails to load", async () => {

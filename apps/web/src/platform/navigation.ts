@@ -10,8 +10,11 @@ export function signInPath(): string {
   return readStored("session", STORAGE_KEYS.lastEmail) ? "/signin/?expired=1" : "/signin/";
 }
 
+const RETURN_ALIASES: Record<string, string> = { "/session/done/": "/today/" };
+
 export function rememberReturn(pathname: string): void {
-  if (isReturnRoute(pathname)) writeStored("session", STORAGE_KEYS.returnTo, pathname);
+  const route = RETURN_ALIASES[pathname] ?? pathname;
+  if (isReturnRoute(route)) writeStored("session", STORAGE_KEYS.returnTo, route);
 }
 
 export function rememberedReturn(): string | null {

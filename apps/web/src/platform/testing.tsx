@@ -5,7 +5,8 @@ import type { Me, Options, ReviewCard, StudySession, Today, WarmUp } from "@/pla
 import { createQueryClient } from "@/platform/query";
 
 export function renderWithClient(ui: ReactElement) {
-  return render(<QueryClientProvider client={createQueryClient()}>{ui}</QueryClientProvider>);
+  const client = createQueryClient();
+  return { ...render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>), client };
 }
 
 export const optionsFixture: Options = {
