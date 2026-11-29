@@ -86,3 +86,26 @@ def test_d70_the_missed_set_holds_at_most_ten(learner: TestClient, db: Session) 
 
     assert (card["questions"], card["minutes"]) == (10, 5)
     assert start_set(learner, "missed")["total"] == 10
+
+
+def test_br31_an_active_missed_run_resumes_after_its_misses_clear(learner: TestClient, db: Session) -> None:
+    run_practice(learner, db, UNIT, right=2)
+    run = start_set(learner, "missed")
+    run_practice(learner, db, UNIT)
+
+    card = missed(learner)
+    again = start_set(learner, "missed", status=200)
+
+    assert (card["questions"], card["run"]) == (1, {"id": run["id"], "position": 1, "total": 1})
+    assert (again["id"], again["status"], again["total"]) == (run["id"], "active", 1)
+
+
+def test_br31_the_missed_card_counts_its_active_run(learner: TestClient, db: Session) -> None:
+    run_practice(learner, db, UNIT, right=1)
+    run = start_set(learner, "missed")
+    run_practice(learner, db, UNIT, right=2)
+
+    card = missed(learner)
+
+    assert (run["total"], card["questions"], card["minutes"]) == (2, 2, 2)
+    assert card["run"] == {"id": run["id"], "position": 1, "total": 2}

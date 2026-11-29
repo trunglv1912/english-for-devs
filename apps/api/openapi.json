@@ -106,6 +106,21 @@
             "title": "Answer",
             "type": "string"
           },
+          "attempt_no": {
+            "anyOf": [
+              {
+                "enum": [
+                  1,
+                  2
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attempt No"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",

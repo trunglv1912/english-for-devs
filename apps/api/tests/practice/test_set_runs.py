@@ -6,7 +6,16 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.adapters.memory.fakes import MemorySender
-from tests.support import OTHER_EMAIL, all_answers, answer, onboard, play_set, self_check, start_set
+from tests.support import (
+    OTHER_EMAIL,
+    all_answers,
+    answer,
+    onboard,
+    play_set,
+    run_practice,
+    self_check,
+    start_set,
+)
 
 LEVELS = ["A1", "A2", "B1", "B2", "C1"]
 
@@ -186,6 +195,7 @@ def test_404_unknown_sets_and_422_bad_ids(learner: TestClient, db: Session) -> N
 def test_br30_a_run_left_with_no_visible_item_gets_a_fresh_pick(learner: TestClient, db: Session) -> None:
     run = start_set(learner, "B1")
     old = run_ids(db, run["id"])
+    answer(learner, run["id"], old[0], all_answers(db)[old[0]])
     db.execute(
         text("UPDATE content_practice_items SET status = 'retired' WHERE id = ANY(:ids)"), {"ids": old}
     )
@@ -195,6 +205,7 @@ def test_br30_a_run_left_with_no_visible_item_gets_a_fresh_pick(learner: TestCli
 
     assert (again["id"], again["total"], again["position"]) == (run["id"], 10, 1)
     assert set(run_ids(db, run["id"])).isdisjoint(old)
+    assert tries(db, run["id"]) == []
 
 
 def test_nfr08_another_learner_s_set_run_is_theirs(
@@ -216,3 +227,55 @@ def test_set_routes_need_a_session(client: TestClient) -> None:
     responses = [client.get("/api/practice/sets"), client.post("/api/practice/sets/B1/runs")]
 
     assert [response.status_code for response in responses] == [401, 401]
+
+
+def miss(client: TestClient, run: dict[str, Any], item_id: str) -> dict[str, Any]:
+    result = answer(client, run["id"], item_id, "no idea", attempt_no=1).json()
+    if result["answer"]["outcome"] == "check":
+        result = self_check(client, run["id"], result["answer"]["id"], False).json()
+    return dict(result["run"])
+
+
+def test_x6_a_stale_first_try_on_the_last_question_is_409(learner: TestClient, db: Session) -> None:
+    run = start_set(learner, "C1")
+    answers = all_answers(db)
+    for _ in range(6):
+        run = answer(learner, run["id"], run["item"]["id"], answers[run["item"]["id"]]).json()["run"]
+    last = run["item"]["id"]
+
+    returned = miss(learner, run, last)
+    stale = answer(learner, run["id"], last, answers[last], attempt_no=1)
+    second = answer(learner, run["id"], last, answers[last], attempt_no=2)
+
+    assert (returned["item"]["id"], returned["returned"]) == (last, {"position": 1, "total": 1})
+    assert error(stale) == (409, "answer_conflict")
+    assert second.json()["run"]["status"] == "done"
+    assert [row for row in tries(db, run["id"]) if row[0] == last] == [(last, 1, "wrong"), (last, 2, "right")]
+
+
+def test_x6_a_stale_first_try_in_a_one_question_missed_set_is_409(learner: TestClient, db: Session) -> None:
+    run_practice(learner, db, "A2-T-01", right=2)
+    run = start_set(learner, "missed")
+    item_id = run["item"]["id"]
+
+    returned = miss(learner, run, item_id)
+    stale = answer(learner, run["id"], item_id, "Yesterday I deployed the new version.", attempt_no=1)
+
+    assert (returned["status"], returned["returned"]) == ("active", {"position": 1, "total": 1})
+    assert error(stale) == (409, "answer_conflict")
+    assert learner.get(f"/api/practice/runs/{run['id']}").json()["status"] == "active"
+
+
+def test_br30_an_active_run_resumes_after_its_level_drops_below_seven(
+    learner: TestClient, db: Session
+) -> None:
+    run = start_set(learner, "C1")
+    db.execute(text("UPDATE content_practice_items SET status = 'retired' WHERE id = 'C1-T-01-P01'"))
+    db.commit()
+
+    card = learner.get("/api/practice/sets").json()["sets"][-1]
+    again = start_set(learner, "C1", status=200)
+
+    assert (card["id"], card["questions"], card["minutes"]) == ("C1", 6, 3)
+    assert card["run"] == {"id": run["id"], "position": 1, "total": 6}
+    assert (again["id"], again["total"]) == (run["id"], 6)

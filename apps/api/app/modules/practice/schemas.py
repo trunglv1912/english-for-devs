@@ -60,6 +60,7 @@ class AnswerIn(Input):
     id: uuid.UUID
     item_id: ItemId
     answer: AnswerText
+    attempt_no: Literal[1, 2] | None = None
 
 
 class AnswerOut(BaseModel):
