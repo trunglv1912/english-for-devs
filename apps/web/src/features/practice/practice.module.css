@@ -1,0 +1,122 @@
+.card {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.count {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  color: var(--color-text-muted);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.prompt {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.gap {
+  display: inline-block;
+  min-width: 96px;
+  min-height: 1.2em;
+  border-bottom: 2px solid var(--color-text);
+  font-weight: 700;
+  text-align: center;
+  vertical-align: bottom;
+}
+
+.gapHint {
+  margin-left: 0.3em;
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fieldLabel {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.source {
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: 400 17px var(--font-sans);
+  resize: vertical;
+}
+
+.inputRight {
+  border: 2px solid var(--color-success);
+  background: var(--color-success-subtle);
+}
+
+.inputWrong {
+  border: 2px solid var(--color-attention);
+  background: var(--color-attention-subtle);
+}
+
+.hint {
+  font-size: var(--font-size-mono);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+@media (width >= 761px) {
+  .card {
+    flex: none;
+  }
+
+  .pair {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .hint {
+    text-align: left;
+  }
+}
