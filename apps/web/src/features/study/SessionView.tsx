@@ -25,14 +25,17 @@ export function SessionView() {
 function SessionContent() {
   const today = useToday();
   const complete = useCompleteStep();
-  const target = sessionTarget(today.data, complete.isSuccess);
+  const target = complete.isPending ? null : sessionTarget(today.data, complete.isSuccess);
   useRedirect(target);
   const session = today.data?.active;
-  if (today.isError && !today.data) return <SessionError onRetry={() => void today.refetch()} />;
+  const retryToday = () => void today.refetch();
+  if (today.isError && !today.data) return <SessionError onRetry={retryToday} />;
   if (target || !session) return <SessionLoading />;
   return (
     <WarmUpSession
       session={session}
+      todayFailed={today.isError}
+      onRetryToday={retryToday}
       finishing={complete.isPending}
       finishError={complete.error}
       onFinish={(position) => complete.mutate({ sessionId: session.id, position })}
@@ -60,15 +63,20 @@ function SessionError({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-type Attempt = { card: string; rating: Rating; id: string };
-type WarmUpSessionProps = { session: StudySession; finishing: boolean; finishError: unknown; onFinish: (position: number) => void };
+type Attempt = { card: string; id: string };
+type WarmUpSessionProps = {
+  session: StudySession;
+  todayFailed: boolean;
+  onRetryToday: () => void;
+  finishing: boolean;
+  finishError: unknown;
+  onFinish: (position: number) => void;
+};
 
-function errorNotice(error: unknown): string {
-  if (!error) return "";
-  return t(error instanceof ApiError && error.status === 409 ? "phrases.review.stale" : "phrases.review.saveError");
-}
+const isConflict = (error: unknown) => error instanceof ApiError && error.status === 409;
+const isUnanswered = (error: unknown) => error instanceof ApiError && error.status === 0;
 
-function WarmUpSession({ session, finishing, finishError, onFinish }: WarmUpSessionProps) {
+function WarmUpSession({ session, todayFailed, onRetryToday, finishing, finishError, onFinish }: WarmUpSessionProps) {
   const warmUp = useWarmUp(session.id);
   const review = useReview(session.id);
   const leave = useDialog();
@@ -80,19 +88,22 @@ function WarmUpSession({ session, finishing, finishError, onFinish }: WarmUpSess
   const total = warmUp.data?.total ?? step?.total ?? 0;
   const done = warmUp.data?.done ?? step?.done ?? 0;
   const position = Math.min(done + 1, total);
+  const progress = { label: t("phrases.review.progress"), text: t("phrases.review.count", { position, total }), position, total };
   const finished = warmUp.data !== undefined && !card;
+  const error = finishError ?? review.error;
+  const notice = error ? t(isConflict(error) ? "phrases.review.stale" : "phrases.review.saveError") : "";
+  const waitingForToday = isConflict(warmUp.error);
 
   const rate = (rating: Rating) => {
     if (!card || review.isPending) return;
-    const retry = review.isError && attempt?.card === cardKey && attempt.rating === rating;
-    const id = retry ? attempt.id : crypto.randomUUID();
-    setAttempt({ card: cardKey, rating, id });
+    const pending = isUnanswered(review.error) && attempt?.card === cardKey;
+    const id = pending ? attempt.id : crypto.randomUUID();
+    setAttempt({ card: cardKey, id });
     review.mutate({ id, card_id: card.id, rating });
   };
   const finish = () => {
     if (finished && !finishing) onFinish(step?.position ?? session.current ?? 1);
   };
-  const stale = review.error instanceof ApiError && review.error.status === 409;
 
   return (
     <main className={styles.session}>
@@ -100,7 +111,7 @@ function WarmUpSession({ session, finishing, finishError, onFinish }: WarmUpSess
         <SessionHeader
           leaveLabel={t("today.bar.leave")}
           progressLabel={t("phrases.review.progress")}
-          countText={t("phrases.review.count", { position, total })}
+          countText={progress.text}
           position={position}
           total={total}
           onLeave={leave.open}
@@ -120,25 +131,16 @@ function WarmUpSession({ session, finishing, finishError, onFinish }: WarmUpSess
             onFinish={finish}
           />
         </div>
-        {warmUp.isError && !(warmUp.error instanceof ApiError && warmUp.error.status === 409) && <PageError onRetry={() => void warmUp.refetch()} />}
-        {!warmUp.data && !warmUp.isError && <Skeleton label={t("common.loading")} shape="card" />}
-        {card && (
-          <ReviewCard
-            key={cardKey}
-            card={card}
-            progress={{ label: t("phrases.review.progress"), text: t("phrases.review.count", { position, total }), position, total }}
-            promptRef={focusRef}
-            saving={review.isPending}
-            status={<LiveRegion tone={stale ? "neutral" : "error"}>{errorNotice(review.error)}</LiveRegion>}
-            onRate={rate}
-          />
-        )}
+        <LiveRegion tone={isConflict(error) ? "neutral" : "error"}>{notice}</LiveRegion>
+        {warmUp.isError && !warmUp.data && !waitingForToday && <PageError onRetry={() => void warmUp.refetch()} />}
+        {waitingForToday && todayFailed && <PageError onRetry={onRetryToday} />}
+        {!warmUp.data && (!warmUp.isError || (waitingForToday && !todayFailed)) && <Skeleton label={t("common.loading")} shape="card" />}
+        {card && <ReviewCard key={cardKey} card={card} progress={progress} promptRef={focusRef} saving={review.isPending} onRate={rate} />}
         {finished && (
           <section aria-labelledby="warm-up-done" className={styles.done}>
             <h2 id="warm-up-done" ref={focusRef} tabIndex={-1} className={styles.doneTitle}>
               {t("phrases.review.done")}
             </h2>
-            <LiveRegion tone="error">{errorNotice(finishError)}</LiveRegion>
             <DockedAction phoneOnly>
               <Button block disabled={finishing} onClick={finish}>
                 {t("today.bar.finish")}

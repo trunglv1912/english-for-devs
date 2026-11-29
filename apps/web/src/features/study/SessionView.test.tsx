@@ -1,8 +1,9 @@
+import { onlineManager } from "@tanstack/react-query";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as Client from "@/platform/api/client";
 import type { Review, StudySession, Today, WarmUp } from "@/platform/api/queries";
-import { apiMock, failure, offline, reply, route } from "@/platform/apiMock";
+import { apiMock, failure, offline, reply, route, settle } from "@/platform/apiMock";
 import { cardFixture, meFixture, renderWithClient, secondCard, sessionFixture, todayFixture, warmUpFixture } from "@/platform/testing";
 import { SessionView } from "@/features/study/SessionView";
 
@@ -79,6 +80,8 @@ describe("S01 session, warm-up step (S06 card)", () => {
     await waitFor(() => expect(document.activeElement).toBe(prompt));
     expect(prompt.getAttribute("lang")).toBe("vi");
     expect(screen.getByText("Say it in English")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Reveal" }));
+    expect(screen.getByText("Starter · seen 1 time")).toBeTruthy();
     expect(progressTexts()).toEqual(["2 / 2", "2 / 2"]);
     const [sent] = reviewsSent();
     expect(sent).toMatchObject({ card_id: cardFixture().id, rating: "good" });
@@ -97,18 +100,69 @@ describe("S01 session, warm-up step (S06 card)", () => {
     expect(apiMock.POST.mock.calls.flatMap(([, init]) => JSON.stringify(init))).not.toContain("screen shot");
   });
 
-  it("keeps the rating buttons after a failed save and reuses the review id on retry", async () => {
+  it("keeps the rating buttons and focus after a failed save, and reuses the review id on retry", async () => {
     serve(() => reply(warmUpFixture()));
     let calls = 0;
     route("POST", { [REVIEWS]: () => (++calls === 1 ? offline() : reply(warmUpFixture([secondCard]))) });
     renderWithClient(<SessionView />);
     fireEvent.click(await screen.findByRole("button", { name: "Reveal" }));
-    fireEvent.click(screen.getByRole("button", { name: /^Hard\s*·\s*1 day$/ }));
+    const hard = screen.getByRole("button", { name: /^Hard\s*·\s*1 day$/ });
+    hard.focus();
+    fireEvent.click(hard);
+    expect(hard).toHaveProperty("disabled", false);
     expect(await screen.findByText("We couldn’t save that. Try again.")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /^Hard\s*·\s*1 day$/ }));
+    expect(document.activeElement).toBe(hard);
+    fireEvent.click(hard);
     await screen.findByText("ảnh chụp màn hình");
     const [first, second] = reviewsSent();
     expect(second?.id).toBe(first?.id);
+  });
+
+  it("saves a rating made offline once the learner retries online", async () => {
+    serve(() => reply(warmUpFixture()));
+    const saved = new Set<string>();
+    route("POST", {
+      [REVIEWS]: (_path, init) => {
+        if (!onlineManager.isOnline()) return offline();
+        saved.add((init?.body as Review).id);
+        return reply(warmUpFixture([secondCard]));
+      },
+    });
+    renderWithClient(<SessionView />);
+    fireEvent.click(await screen.findByRole("button", { name: "Reveal" }));
+    onlineManager.setOnline(false);
+    try {
+      fireEvent.click(screen.getByRole("button", { name: /^Good\s*·\s*2 days$/ }));
+      expect(await screen.findByText("We couldn’t save that. Try again.")).toBeTruthy();
+    } finally {
+      onlineManager.setOnline(true);
+    }
+    fireEvent.click(screen.getByRole("button", { name: /^Good\s*·\s*2 days$/ }));
+    await screen.findByText("ảnh chụp màn hình");
+    expect(saved.size).toBe(1);
+    expect(new Set(reviewsSent().map((review) => review.id)).size).toBe(1);
+  });
+
+  it("keeps the id after a lost response even for another rating, and treats the conflict as stale", async () => {
+    let warmUp: WarmUp = warmUpFixture();
+    serve(() => reply(warmUp));
+    let calls = 0;
+    route("POST", {
+      [REVIEWS]: () => {
+        if (++calls === 1) return offline();
+        warmUp = warmUpFixture([secondCard]);
+        return failure(409, { error: { code: "review_conflict" } });
+      },
+    });
+    renderWithClient(<SessionView />);
+    fireEvent.click(await screen.findByRole("button", { name: "Reveal" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Hard\s*·\s*1 day$/ }));
+    expect(await screen.findByText("We couldn’t save that. Try again.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /^Good\s*·\s*2 days$/ }));
+    expect(await screen.findByText("ảnh chụp màn hình")).toBeTruthy();
+    expect(screen.getByText("Updated on another device.")).toBeTruthy();
+    const [first, second] = reviewsSent();
+    expect(second).toMatchObject({ id: first?.id, rating: "good" });
   });
 
   it("refetches and says so when another device moved the session on (X6)", async () => {
@@ -124,21 +178,63 @@ describe("S01 session, warm-up step (S06 card)", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Reveal" }));
     fireEvent.click(screen.getByRole("button", { name: /^Again\s*·\s*today$/ }));
     expect(await screen.findByText("ảnh chụp màn hình")).toBeTruthy();
-    expect(screen.getByText("Updated on another device.")).toBeTruthy();
+    expect(screen.getByRole("status", { name: "" }).textContent).toBe("Updated on another device.");
   });
 
-  it("finishes the warm-up and opens Session done", async () => {
-    serve(() => reply(warmUpFixture([])));
+  it("finishes the warm-up and opens Session done without passing through Today", async () => {
     const finished = sessionFixture({ status: "finished", current: null, summary: { minutes_spent: 3, right: 2, total: 2, topics: [], misses: [], tomorrow_due: 0 } });
-    route("POST", { [COMPLETE]: () => reply(finished) });
+    let today = todayFixture({ active: sessionFixture() });
+    route("GET", { "/api/me": () => reply(me), "/api/study/today": () => reply(today), [WARM_UP]: () => reply(warmUpFixture([])) });
+    route("POST", {
+      [COMPLETE]: () => {
+        today = todayFixture({ finished });
+        return reply(finished);
+      },
+    });
     renderWithClient(<SessionView />);
     const heading = await screen.findByRole("heading", { name: "Warm-up done" });
     await waitFor(() => expect(document.activeElement).toBe(heading));
-    const [bar, docked] = screen.getAllByRole("button", { name: "Finish" });
-    expect(bar).toHaveProperty("disabled", false);
-    fireEvent.click(docked ?? heading);
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/session/done/"));
+    const finishButtons = screen.getAllByRole("button", { name: "Finish" });
+    expect(finishButtons.map((button) => (button as HTMLButtonElement).disabled)).toEqual([false, false]);
+    fireEvent.click(finishButtons[1] as HTMLElement);
+    await waitFor(() => expect(replace).toHaveBeenCalled());
+    await settle(20);
+    expect(replace.mock.calls).toEqual([["/session/done/"]]);
     expect(apiMock.POST).toHaveBeenCalledWith(COMPLETE, { params: { path: { session_id: sessionFixture().id, position: 1 } } });
+  });
+
+  it("says so when Finish meets a step another device changed", async () => {
+    let warmUp = warmUpFixture([]);
+    serve(() => reply(warmUp));
+    route("POST", {
+      [COMPLETE]: () => {
+        warmUp = warmUpFixture([secondCard]);
+        return failure(409, { error: { code: "step_not_finished" } });
+      },
+    });
+    renderWithClient(<SessionView />);
+    await screen.findByRole("heading", { name: "Warm-up done" });
+    fireEvent.click(screen.getAllByRole("button", { name: "Finish" })[0] as HTMLElement);
+    expect(await screen.findByText("ảnh chụp màn hình")).toBeTruthy();
+    expect(screen.getByText("Updated on another device.")).toBeTruthy();
+  });
+
+  it("offers Retry when the queue fails to load", async () => {
+    serve(() => failure(422));
+    renderWithClient(<SessionView />);
+    expect(await screen.findByText("We couldn't load this page")).toBeTruthy();
+  });
+
+  it("waits on a skeleton when the session ended elsewhere, and offers Retry if Today cannot reload", async () => {
+    let todayCalls = 0;
+    route("GET", {
+      "/api/me": () => reply(me),
+      "/api/study/today": () => (++todayCalls === 1 ? reply(todayFixture({ active: sessionFixture() })) : failure(422)),
+      [WARM_UP]: () => failure(409, { error: { code: "session_not_active" } }),
+    });
+    renderWithClient(<SessionView />);
+    expect(await screen.findByText("We couldn't load this page")).toBeTruthy();
+    expect(replace).not.toHaveBeenCalled();
   });
 
   it("asks before leaving and keeps the session (T1)", async () => {

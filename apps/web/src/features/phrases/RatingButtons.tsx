@@ -16,9 +16,9 @@ export function intervalLabel(rating: Rating, intervals: ReviewCard["intervals"]
   return tPlural("phrases.review.days", days, { days });
 }
 
-type RatingButtonsProps = { intervals: ReviewCard["intervals"]; disabled: boolean; onRate: (rating: Rating) => void };
+type RatingButtonsProps = { intervals: ReviewCard["intervals"]; busy: boolean; onRate: (rating: Rating) => void };
 
-export function RatingButtons({ intervals, disabled, onRate }: RatingButtonsProps) {
+export function RatingButtons({ intervals, busy, onRate }: RatingButtonsProps) {
   const labelId = useId();
   return (
     <div className={styles.rating}>
@@ -27,7 +27,7 @@ export function RatingButtons({ intervals, disabled, onRate }: RatingButtonsProp
       </span>
       <div role="group" aria-labelledby={labelId} className={styles.rates}>
         {RATINGS.map(({ rating, label, tone }) => (
-          <button key={rating} type="button" className={`${styles.rate} ${styles[tone]}`} disabled={disabled} onClick={() => onRate(rating)}>
+          <button key={rating} type="button" className={`${styles.rate} ${styles[tone]}`} aria-disabled={busy} onClick={() => onRate(rating)}>
             <span className={styles.rateName}>{t(label)}</span>
             <span className="visuallyHidden">{t("phrases.review.rateSeparator")}</span>
             <span className={styles.rateWhen}>{intervalLabel(rating, intervals)}</span>

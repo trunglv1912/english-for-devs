@@ -1,8 +1,8 @@
-import { useId, useState, type ReactNode, type Ref } from "react";
+import { useId, useState, type Ref } from "react";
 import { Button } from "@/components/Button/Button";
 import { DockedAction } from "@/components/DockedAction/DockedAction";
 import type { Rating, ReviewCard as Card } from "@/platform/api/queries";
-import { t } from "@/platform/copy";
+import { t, tPlural } from "@/platform/copy";
 import { useFocusOnMount } from "@/platform/effects";
 import { RatingButtons } from "@/features/phrases/RatingButtons";
 import styles from "./phrases.module.css";
@@ -14,11 +14,10 @@ type ReviewCardProps = {
   progress: Progress;
   promptRef: Ref<HTMLParagraphElement>;
   saving: boolean;
-  status: ReactNode;
   onRate: (rating: Rating) => void;
 };
 
-export function ReviewCard({ card, progress, promptRef, saving, status, onRate }: ReviewCardProps) {
+export function ReviewCard({ card, progress, promptRef, saving, onRate }: ReviewCardProps) {
   const [revealed, setRevealed] = useState(false);
   const [typed, setTyped] = useState("");
   const promptId = useId();
@@ -58,10 +57,9 @@ export function ReviewCard({ card, progress, promptRef, saving, status, onRate }
         </label>
       )}
       {revealed && <Answer card={card} />}
-      {status}
       <DockedAction>
         {revealed ? (
-          <RatingButtons intervals={card.intervals} disabled={saving} onRate={onRate} />
+          <RatingButtons intervals={card.intervals} busy={saving} onRate={onRate} />
         ) : (
           <Button block onClick={() => setRevealed(true)}>
             {t("phrases.review.reveal")}
@@ -95,7 +93,7 @@ function Answer({ card }: { card: Card }) {
         <span>{card.example}</span>
         {card.collocations.length > 0 && <span className={styles.collocations}>{card.collocations.join(" · ")}</span>}
       </div>
-      <p className={styles.source}>{t("phrases.review.source.starter", { seen: card.seen })}</p>
+      <p className={styles.source}>{tPlural("phrases.review.source.starter", card.seen, { seen: card.seen })}</p>
     </section>
   );
 }

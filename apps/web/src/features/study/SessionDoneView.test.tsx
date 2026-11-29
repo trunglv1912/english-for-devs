@@ -2,7 +2,7 @@ import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type * as Client from "@/platform/api/client";
 import type { StudySession, Today } from "@/platform/api/queries";
-import { reply, route } from "@/platform/apiMock";
+import { failure, reply, route } from "@/platform/apiMock";
 import { meFixture, renderWithClient, sessionFixture, todayFixture } from "@/platform/testing";
 import { SessionDoneView } from "@/features/study/SessionDoneView";
 
@@ -61,6 +61,13 @@ describe("S01 Session done", () => {
     expect(screen.getByText("Session done")).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Look at these again" })).toBeNull();
     expect(screen.getByText("Tomorrow: 1 phrase due. Your progress is saved.")).toBeTruthy();
+  });
+
+  it("offers Retry when the summary fails to load", async () => {
+    route("GET", { "/api/me": () => reply(meFixture({ onboarding: { step: 3, done: true } })), "/api/study/today": () => failure(422) });
+    renderWithClient(<SessionDoneView />);
+    expect(await screen.findByText("We couldn't load this page")).toBeTruthy();
+    expect(replace).not.toHaveBeenCalled();
   });
 
   it("goes to Today when nothing was finished today", async () => {
