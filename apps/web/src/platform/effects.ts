@@ -28,15 +28,23 @@ export function useCountdown(seconds: number, restartKey: number): number {
   return count.key === restartKey ? count.left : seconds;
 }
 
-export function useFocusOnChange<T extends HTMLElement>(key: unknown): RefObject<T | null> {
+export function useFocusOnChange<T extends HTMLElement>(key: unknown, onMount = false): RefObject<T | null> {
   const ref = useRef<T>(null);
-  const first = useRef(true);
+  const first = useRef(!onMount);
   useEffect(() => {
     if (first.current) {
       first.current = false;
       return;
     }
     ref.current?.focus();
+  }, [key]);
+  return ref;
+}
+
+export function useScrollIntoView<T extends HTMLElement>(key: unknown): RefObject<T | null> {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    ref.current?.scrollIntoView({ block: "nearest" });
   }, [key]);
   return ref;
 }

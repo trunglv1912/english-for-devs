@@ -1,7 +1,20 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { render } from "@testing-library/react";
 import type { ReactElement } from "react";
-import type { Me, Options, ReviewCard, StudySession, Today, WarmUp } from "@/platform/api/queries";
+import type {
+  Lesson,
+  Me,
+  Options,
+  PracticeAnswer,
+  PracticeItem,
+  PracticeRun,
+  ReviewCard,
+  StudySession,
+  TensePath,
+  TenseUnit,
+  Today,
+  WarmUp,
+} from "@/platform/api/queries";
 import { createQueryClient } from "@/platform/query";
 
 export function renderWithClient(ui: ReactElement) {
@@ -120,6 +133,105 @@ export function todayFixture(overrides: Partial<Today> = {}): Today {
     catch_up: null,
     active: null,
     finished: null,
+    ...overrides,
+  };
+}
+
+export function lessonFixture(overrides: Partial<Lesson> = {}): Lesson {
+  return {
+    rule_en: "Use the past simple for finished actions at a stated past time.",
+    rule_vi: "Dùng cho việc đã xong tại thời điểm xác định.",
+    form: ["verb-ed / irregular past", "didn't + verb"],
+    examples: ["I fixed the login bug yesterday.", "We shipped the release last week."],
+    mistakes: [
+      { wrong: "I fix the bug yesterday.", right: "I fixed the bug yesterday.", why_vi: "Có yesterday → dùng quá khứ." },
+      { wrong: "I didn't fixed it.", right: "I didn't fix it.", why_vi: "Sau didn't dùng nguyên mẫu." },
+    ],
+    pairs: [{ teammate: "Fixed the bug, deployed.", client: "We fixed the issue and deployed the update." }],
+    ...overrides,
+  };
+}
+
+export function tenseUnitFixture(overrides: Partial<TenseUnit> = {}): TenseUnit {
+  return {
+    id: "A2-T-01",
+    level: "A2",
+    number: 1,
+    title: "Past Simple",
+    goal: "Say what you did yesterday.",
+    state: "current",
+    step: 1,
+    steps: [
+      { n: 1, key: "concept", done: false },
+      { n: 2, key: "examples", done: false },
+      { n: 3, key: "practice", done: false },
+      { n: 4, key: "use", done: false },
+    ],
+    lesson: lessonFixture(),
+    practice: { count: 3, passed: false, fails: 0, best: null, run: null },
+    use: { prompt: "Tell a teammate what you shipped yesterday.", seen: false },
+    unlock: { practice_ok: false, real_use_ok: false, next: { id: "A2-T-02", title: "Past Continuous" } },
+    ...overrides,
+  };
+}
+
+export function pathFixture(overrides: Partial<TensePath> = {}): TensePath {
+  return {
+    done: 0,
+    total: 3,
+    current: "A2-T-01",
+    units: [
+      { id: "A2-T-01", level: "A2", number: 1, title: "Past Simple", state: "current", step: 1 },
+      { id: "A2-T-02", level: "A2", number: 2, title: "Past Continuous", state: "locked", step: null },
+      { id: "A2-T-03", level: "A2", number: 3, title: "Future", state: "locked", step: null },
+    ],
+    ...overrides,
+  };
+}
+
+export const chooseItem: PracticeItem = {
+  id: "A2-T-01-P1",
+  type: "choose",
+  prompt: "We ___ the fix last night.",
+  source: null,
+  options: ["ship", "shipped", "shipping"],
+  audience: null,
+};
+
+export const rewriteItem: PracticeItem = {
+  id: "A2-T-01-P3",
+  type: "rewrite",
+  prompt: "Yesterday I deploy the new version.",
+  source: null,
+  options: [],
+  audience: null,
+};
+
+export function runFixture(overrides: Partial<PracticeRun> = {}): PracticeRun {
+  return {
+    id: "00000000-0000-4000-8000-0000000000d1",
+    kind: "unit",
+    ref: "A2-T-01",
+    status: "active",
+    total: 2,
+    done: 0,
+    right: 0,
+    position: 1,
+    item: chooseItem,
+    pending: null,
+    ...overrides,
+  };
+}
+
+export function practiceAnswerFixture(overrides: Partial<PracticeAnswer> = {}): PracticeAnswer {
+  return {
+    id: "00000000-0000-4000-8000-0000000000b1",
+    item_id: chooseItem.id,
+    outcome: "right",
+    yours: "shipped",
+    sentence: "We shipped the fix last night.",
+    why_vi: "Có last night → dùng quá khứ.",
+    rule_en: "Use the past simple for finished actions.",
     ...overrides,
   };
 }

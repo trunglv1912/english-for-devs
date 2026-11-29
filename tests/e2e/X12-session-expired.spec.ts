@@ -1,4 +1,4 @@
-import { checkScreen, expect, linkFrom, linkCount, onboardedUser, rate, startSession, test } from "./support";
+import { checkScreen, expect, linkFrom, mailIds, onboardedUser, rate, startSession, test } from "./support";
 
 test("X12 an expired session routes to Sign in with the email prefilled, then back to the same screen", async ({ page }) => {
   const email = await onboardedUser(page, "x12");
@@ -14,10 +14,10 @@ test("X12 an expired session routes to Sign in with the email prefilled, then ba
   await expect(page.getByLabel("Email")).toHaveValue(email);
   await checkScreen(page, "s12-session-expired");
 
-  const before = await linkCount(email, "/auth/confirm/");
+  const seen = await mailIds(email);
   await page.getByRole("button", { name: "Send sign-in link" }).click();
   await expect(page.getByRole("heading", { name: "Check your inbox" })).toBeFocused();
-  await page.goto(await linkFrom(email, "/auth/confirm/", before + 1));
+  await page.goto(await linkFrom(email, "/auth/confirm/", seen));
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page).toHaveURL(/\/settings\/$/);
 });
@@ -38,9 +38,9 @@ test("X12 an expired session in the middle of a warm-up returns to the session a
   await page.reload();
   await expect(page).toHaveURL(/\/signin\/\?expired=1$/);
 
-  const before = await linkCount(email, "/auth/confirm/");
+  const seen = await mailIds(email);
   await page.getByRole("button", { name: "Send sign-in link" }).click();
-  await page.goto(await linkFrom(email, "/auth/confirm/", before + 1));
+  await page.goto(await linkFrom(email, "/auth/confirm/", seen));
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page).toHaveURL(/\/session\/$/);
   await expect(page.getByRole("progressbar", { name: "Warm-up" })).toHaveAttribute("aria-valuetext", "2 / 10");

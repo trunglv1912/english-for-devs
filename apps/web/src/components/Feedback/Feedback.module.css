@@ -1,0 +1,47 @@
+.feedback {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px var(--space-4);
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  overflow-wrap: anywhere;
+}
+
+.good {
+  border-color: var(--color-success);
+  background: var(--color-success-subtle);
+}
+
+.bad {
+  border-color: var(--color-attention);
+  background: var(--color-attention-subtle);
+}
+
+.head {
+  font-size: 16px;
+}
+
+.good .head {
+  color: var(--color-success-strong);
+}
+
+.bad .head {
+  color: var(--color-attention-strong);
+}
+
+.sentence {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.small {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.why {
+  font-size: 15px;
+  color: var(--color-text-secondary);
+}

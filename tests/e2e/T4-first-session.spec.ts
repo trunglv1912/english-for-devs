@@ -1,4 +1,4 @@
-import { checkScreen, EVENING, expect, finishWarmUp, onboardedUser, rate, test } from "./support";
+import { checkScreen, EVENING, expect, finishSession, onboardedUser, rate, test } from "./support";
 
 test("T4 a new learner gets 10 new phrases, rates them all, and an Again card returns once (AC-01.3, AC-04.3, BR-23)", async ({ page }) => {
   await page.clock.setFixedTime(EVENING);
@@ -6,6 +6,8 @@ test("T4 a new learner gets 10 new phrases, rates them all, and an Again card re
 
   await expect(page.getByRole("heading", { name: "Tonight’s session" })).toBeVisible();
   await expect(page.getByText("Warm-up · 10 phrases")).toBeVisible();
+  await expect(page.getByText("Past Simple: regular and irregular", { exact: true })).toBeVisible();
+  await expect(page.getByText("Step 1 of 4 · Concept")).toBeVisible();
   await expect(page.getByText("0 of 7 this week")).toBeVisible();
   await checkScreen(page, "s01-today-ready");
 
@@ -32,6 +34,6 @@ test("T4 a new learner gets 10 new phrases, rates them all, and an Again card re
 
   await expect(page.getByRole("heading", { name: "Warm-up done" })).toBeFocused();
   await checkScreen(page, "s06-warm-up-done");
-  await finishWarmUp(page);
+  await finishSession(page);
   await expect(page.getByRole("heading", { level: 1, name: "9 of 10 correct" })).toBeVisible();
 });

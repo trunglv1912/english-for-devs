@@ -18,6 +18,19 @@
   display: none;
 }
 
+.unit {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.guidance {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
 .done {
   display: flex;
   flex: 1 0 auto;
@@ -58,6 +71,25 @@
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.1;
+}
+
+.tenseTitle {
+  font-size: var(--font-size-h1);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.tenseLines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 14px var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  list-style: none;
+  font-weight: 600;
 }
 
 .cheer {
@@ -184,6 +216,21 @@
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
     background: var(--color-surface);
+  }
+
+  .unit {
+    flex: none;
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .unit [data-dock] {
+    align-items: flex-end;
+  }
+
+  .unit [data-dock] > :is(button, a) {
+    width: auto;
   }
 
   .summary {

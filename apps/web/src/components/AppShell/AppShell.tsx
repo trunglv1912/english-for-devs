@@ -4,16 +4,17 @@ import { Brand } from "@/components/Brand/Brand";
 import { t, type CopyKey } from "@/platform/copy";
 import styles from "./AppShell.module.css";
 
-export type Section = "today" | "settings";
+export type Section = "today" | "learn" | "settings";
 
 const NAV: { key: Section; href: string; label: CopyKey; icon: string }[] = [
   { key: "today", href: "/today/", label: "common.nav.today", icon: "M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5 M9 15l2 2 4-4" },
+  { key: "learn", href: "/learn/tenses/", label: "common.nav.learn", icon: "M4 5a2 2 0 012-2h13v15H6a2 2 0 00-2 2z M4 5v15 M19 18v3H6" },
   { key: "settings", href: "/settings/", label: "common.nav.settings", icon: "M4 7h9 M17 7h3 M4 17h3 M11 17h9 M15 5v4 M9 15v4" },
 ];
 
-type AppShellProps = { current: Section; banner?: ReactNode; aside?: ReactNode; children: ReactNode };
+type AppShellProps = { current: Section; banner?: ReactNode; aside?: ReactNode; wide?: boolean; children: ReactNode };
 
-export function AppShell({ current, banner, aside, children }: AppShellProps) {
+export function AppShell({ current, banner, aside, wide = false, children }: AppShellProps) {
   return (
     <div className={styles.shell}>
       <div className={styles.side}>
@@ -48,7 +49,7 @@ export function AppShell({ current, banner, aside, children }: AppShellProps) {
         </nav>
       </div>
       <main className={styles.main}>
-        <div className={styles.content}>
+        <div className={wide ? `${styles.content} ${styles.wide}` : styles.content}>
           {banner}
           {children}
         </div>

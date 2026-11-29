@@ -29,49 +29,69 @@ function SessionDoneContent() {
 }
 
 type SummaryData = NonNullable<NonNullable<Today["finished"]>["summary"]>;
+type TenseSummary = NonNullable<SummaryData["tense"]>;
+
+export function tenseLines(tense: TenseSummary): string[] {
+  const { title, practice, opened } = tense;
+  if (!practice) return [t("today.sessionDone.tense", { title, step: tense.unit_step })];
+  if (!practice.passed) return [t("today.sessionDone.tenseScore", { title, right: practice.right, total: practice.total })];
+  return [t("today.sessionDone.tensePassed", { title }), ...(opened ? [t("today.sessionDone.unitOpened", { title: opened.title })] : [])];
+}
 
 function Summary({ today, summary }: { today: Today; summary: SummaryData }) {
   const headingRef = useFocusOnMount<HTMLHeadingElement>();
   const { streak_days: streak, week_done: week } = today.habit;
+  const lines = summary.tense ? tenseLines(summary.tense) : [];
+  const warmedUp = summary.total > 0;
+  const listed = warmedUp ? lines : lines.slice(1);
   return (
     <div className={styles.summary}>
       <p className={styles.kicker}>
         {summary.minutes_spent === null ? t("today.sessionDone.kickerPlain") : t("today.sessionDone.kicker", { minutes: summary.minutes_spent })}
       </p>
       <div className={styles.scoreBlock}>
-        <h1 ref={headingRef} tabIndex={-1} className={styles.score}>
-          {t("today.sessionDone.score", { right: summary.right, total: summary.total })}
+        <h1 ref={headingRef} tabIndex={-1} className={warmedUp ? styles.score : styles.tenseTitle}>
+          {warmedUp ? t("today.sessionDone.score", { right: summary.right, total: summary.total }) : lines[0]}
         </h1>
-        <p className={styles.cheer}>{t(summary.misses.length > 0 ? "today.sessionDone.cheer.misses" : "today.sessionDone.cheer.clean")}</p>
+        {warmedUp && <p className={styles.cheer}>{t(summary.misses.length > 0 ? "today.sessionDone.cheer.misses" : "today.sessionDone.cheer.clean")}</p>}
       </div>
+      {listed.length > 0 && (
+        <ul className={styles.tenseLines}>
+          {listed.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      )}
       <div className={styles.tiles}>
         <StatTile label={t("today.sessionDone.streak")} value={tPlural("today.sessionDone.days", streak, { days: streak })} />
         <StatTile label={t("today.sessionDone.week")} value={t("today.sessionDone.weekValue", { done: week })} />
       </div>
-      <section aria-labelledby="by-topic" className={styles.panel}>
-        <h2 id="by-topic" className={styles.sectionTitle}>
-          {t("today.sessionDone.byTopic")}
-        </h2>
-        <ul className={styles.topics}>
-          {summary.topics.map((topic) => (
-            <li key={topic.name} className={styles.topic}>
-              <span className={styles.topicName}>{topic.name}</span>
-              <span role="img" aria-label={t("today.sessionDone.strength", { strength: topic.strength })} className={styles.pips}>
-                {[1, 2, 3, 4, 5].map((pip) => (
-                  <i key={pip} className={pip <= topic.strength ? styles.pipOn : styles.pip} />
-                ))}
-              </span>
-              <span className={styles.topicLine}>
-                {tPlural("today.sessionDone.topicLine", topic.next_review_days, {
-                  right: topic.right,
-                  total: topic.total,
-                  days: topic.next_review_days,
-                })}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {summary.topics.length > 0 && (
+        <section aria-labelledby="by-topic" className={styles.panel}>
+          <h2 id="by-topic" className={styles.sectionTitle}>
+            {t("today.sessionDone.byTopic")}
+          </h2>
+          <ul className={styles.topics}>
+            {summary.topics.map((topic) => (
+              <li key={topic.name} className={styles.topic}>
+                <span className={styles.topicName}>{topic.name}</span>
+                <span role="img" aria-label={t("today.sessionDone.strength", { strength: topic.strength })} className={styles.pips}>
+                  {[1, 2, 3, 4, 5].map((pip) => (
+                    <i key={pip} className={pip <= topic.strength ? styles.pipOn : styles.pip} />
+                  ))}
+                </span>
+                <span className={styles.topicLine}>
+                  {tPlural("today.sessionDone.topicLine", topic.next_review_days, {
+                    right: topic.right,
+                    total: topic.total,
+                    days: topic.next_review_days,
+                  })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {summary.misses.length > 0 && (
         <section aria-labelledby="misses" className={styles.misses}>
           <h2 id="misses" className={styles.sectionTitle}>
