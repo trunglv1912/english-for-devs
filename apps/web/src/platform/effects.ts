@@ -119,6 +119,16 @@ export function useStartOnce(start: () => void, enabled = true): void {
   }, [start, enabled]);
 }
 
+export function useForgetParam(name: string, when: boolean): void {
+  useEffect(() => {
+    if (!when) return;
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has(name)) return;
+    url.searchParams.delete(name);
+    window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+  }, [name, when]);
+}
+
 export function useFocusOnMount<T extends HTMLElement>(): RefObject<T | null> {
   const ref = useRef<T>(null);
   useEffect(() => {

@@ -8,7 +8,7 @@ import { DockedAction } from "@/components/DockedAction/DockedAction";
 import { Skeleton } from "@/components/Skeleton/Skeleton";
 import { LiveRegion } from "@/components/Status/Status";
 import { ApiError } from "@/platform/api/client";
-import { useOptions, useStartSession, useTenseUnit, useToday, type Me, type PlanStep, type Today } from "@/platform/api/queries";
+import { useOptions, useStartSession, useTenseUnit, useToday, type Me, type PlanStep, type SessionKind, type Today, type WelcomeBack } from "@/platform/api/queries";
 import { t, tPlural } from "@/platform/copy";
 import { useRedirect } from "@/platform/effects";
 import { dayLabel, dayPart } from "@/platform/format";
@@ -55,8 +55,11 @@ function TodayContent({ me }: { me: Me }) {
   return (
     <div className={styles.today}>
       <Header today={today.data} />
-      {state === "ready" && <ReadySession me={me} today={today.data} starting={start.isPending} onStart={() => start.mutate(false)} />}
-      {state === "active" && <ResumeSession today={today.data} starting={start.isPending} onStartOver={() => start.mutate(true)} />}
+      {today.data.welcome && (state === "ready" || state === "active") && <WelcomeCard welcome={today.data.welcome} catchUp={today.data.catch_up !== null} />}
+      {state === "ready" && <ReadySession me={me} today={today.data} starting={start.isPending} onStart={(kind) => start.mutate({ restart: false, kind })} />}
+      {state === "active" && (
+        <ResumeSession today={today.data} starting={start.isPending} onStartOver={() => start.mutate({ restart: true, kind: today.data.active?.kind ?? "full" })} />
+      )}
       {state === "done" && <DoneSession today={today.data} />}
       {state === "empty" && <EmptySession />}
       <LiveRegion tone="error">{startError(start.error)}</LiveRegion>
@@ -64,22 +67,52 @@ function TodayContent({ me }: { me: Me }) {
   );
 }
 
-function Header({ today }: { today: Today }) {
-  const { streak_days: streak, week_done: done, strip } = today.habit;
+function habitLine({ streak_days: streak, week_done: done, freezes }: Today["habit"]): string {
   const habit = streak > 0 ? t("today.habit.streak", { days: streak, done }) : t("today.habit.week", { done });
+  if (freezes === null || freezes === undefined) return habit;
+  return t("today.habit.withFreezes", { habit, freezes: tPlural("today.habit.freezes", freezes, { count: freezes }) });
+}
+
+function dayStyle(practised: boolean, frozen: boolean): string | undefined {
+  if (practised) return styles.dayOn;
+  return frozen ? styles.dayFrozen : styles.day;
+}
+
+function dayClass(practised: boolean, frozen: boolean, isToday: boolean): string {
+  const base = dayStyle(practised, frozen) ?? "";
+  return isToday ? `${base} ${styles.dayToday}` : base;
+}
+
+function stripLabel(practised: number, frozen: number): string {
+  if (frozen === 0) return t("today.habit.strip", { days: practised });
+  return tPlural("today.habit.stripFrozen", frozen, { days: practised, count: frozen });
+}
+
+function Header({ today }: { today: Today }) {
+  const { strip } = today.habit;
+  const frozen = today.habit.frozen ?? [];
+  const frozenCount = frozen.filter(Boolean).length;
   return (
     <>
       <header className={styles.header}>
         <h1 className={styles.title}>{t(GREETING[dayPart()])}</h1>
         <p className={styles.habit}>
           <span className={styles.wideOnly}>{t("today.habit.date", { date: dayLabel(today.study_day) })}</span>
-          {habit}
+          {habitLine(today.habit)}
         </p>
       </header>
-      <div role="img" aria-label={t("today.habit.strip", { days: strip.filter(Boolean).length })} className={styles.strip}>
-        {strip.map((practised, index) => (
-          <i key={index} className={`${practised ? styles.dayOn : styles.day} ${index === strip.length - 1 ? styles.dayToday : ""}`} />
-        ))}
+      <div className={styles.stripRow}>
+        <div role="img" aria-label={stripLabel(strip.filter(Boolean).length, frozenCount)} className={styles.strip}>
+          {strip.map((practised, index) => (
+            <i key={index} className={dayClass(practised, frozen[index] === true, index === strip.length - 1)} />
+          ))}
+        </div>
+        {frozenCount > 0 && (
+          <p className={styles.frozenKey}>
+            <i className={styles.dayFrozen} aria-hidden="true" />
+            {tPlural("today.habit.frozenDays", frozenCount, { count: frozenCount })}
+          </p>
+        )}
       </div>
     </>
   );
@@ -104,11 +137,12 @@ function SessionLength({ me }: { me: Me }) {
   );
 }
 
-type ReadyProps = { me: Me; today: Today; starting: boolean; onStart: () => void };
+type ReadyProps = { me: Me; today: Today; starting: boolean; onStart: (kind: SessionKind) => void };
 
 function ReadySession({ me, today, starting, onStart }: ReadyProps) {
   const steps = knownSteps(today);
   const tense = tensePlanStep(today);
+  const catchUp = today.welcome && today.catch_up;
   return (
     <>
       <div className={styles.sessionArea}>
@@ -138,13 +172,44 @@ function ReadySession({ me, today, starting, onStart }: ReadyProps) {
           )}
         </section>
         <DockedAction aboveTabs>
-          <Button block disabled={starting} onClick={onStart}>
-            {t("today.session.start", { minutes: today.plan.minutes })}
+          <Button block disabled={starting} onClick={() => onStart("full")}>
+            {catchUp ? t("today.welcome.start") : t("today.session.start", { minutes: today.plan.minutes })}
           </Button>
         </DockedAction>
       </div>
+      {today.quick && <QuickCard cards={today.quick.cards} starting={starting} onStart={() => onStart("quick")} />}
       {tense && <TonightPattern unitId={tense.unit_id} showGloss={me.settings.explanation_lang === "vi"} />}
     </>
+  );
+}
+
+function WelcomeCard({ welcome, catchUp }: { welcome: WelcomeBack; catchUp: boolean }) {
+  return (
+    <section aria-labelledby="welcome-title" className={styles.card}>
+      <h2 id="welcome-title" className={styles.cardTitle}>
+        {t("today.welcome.title")}
+      </h2>
+      <p className={styles.secondary}>
+        {welcome.kind === "freeze_kept" ? t("today.welcome.freezeKept", { days: welcome.streak_days }) : t("today.welcome.newStreak")}
+      </p>
+      {catchUp && <p className={styles.secondary}>{t("today.welcome.catchUp")}</p>}
+    </section>
+  );
+}
+
+function QuickCard({ cards, starting, onStart }: { cards: number; starting: boolean; onStart: () => void }) {
+  return (
+    <section aria-labelledby="quick-title" className={styles.card}>
+      <h2 id="quick-title" className={styles.cardTitle}>
+        {t("today.quick.title")}
+      </h2>
+      <p className={styles.secondary}>{tPlural("today.quick.body", cards, { count: cards })}</p>
+      <span>
+        <Button variant="secondary" size="medium" disabled={starting} onClick={onStart}>
+          {t("today.quick.start")}
+        </Button>
+      </span>
+    </section>
   );
 }
 

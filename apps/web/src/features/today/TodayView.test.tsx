@@ -63,7 +63,93 @@ describe("S01 Today", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Start · about 2 min" }));
     await waitFor(() => expect(push).toHaveBeenCalledWith("/session/"));
     expect(replace).not.toHaveBeenCalledWith("/session/");
-    expect(apiMock.POST).toHaveBeenCalledWith("/api/study/sessions", { body: { restart: false } });
+    expect(apiMock.POST).toHaveBeenCalledWith("/api/study/sessions", { body: { restart: false, kind: "full" } });
+  });
+
+  it("adds the freeze count to the habit line and names the frozen days (AC-01.8, D94)", async () => {
+    const frozen = Array.from({ length: 14 }, (_, index) => index === 12);
+    const strip = Array.from({ length: 14 }, (_, index) => index < 12);
+    serve(todayFixture({ habit: { streak_days: 12, week_done: 4, strip, freezes: 1, next_freeze_in: 3, frozen } }));
+    const { container } = renderWithClient(<TodayView />);
+    expect(await screen.findByText("12-day streak · 4 of 7 this week · 1 freeze")).toBeTruthy();
+    expect(screen.getByText("1 freeze used")).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Practised on 12 of the last 14 days, 1 freeze used" })).toBeTruthy();
+    expect(container.querySelectorAll('[role="img"] i')).toHaveLength(14);
+  });
+
+  it("counts several frozen days in the key and the strip label", async () => {
+    const frozen = Array.from({ length: 14 }, (_, index) => index === 4 || index === 9);
+    const strip = Array.from({ length: 14 }, (_, index) => index > 9);
+    serve(todayFixture({ habit: { streak_days: 4, week_done: 4, strip, freezes: 0, next_freeze_in: 3, frozen } }));
+    renderWithClient(<TodayView />);
+    expect(await screen.findByText("2 freezes used")).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Practised on 4 of the last 14 days, 2 freezes used" })).toBeTruthy();
+  });
+
+  it("leaves the frozen-day key out when no day was frozen", async () => {
+    serve(todayFixture({ habit: { streak_days: 0, week_done: 0, strip: Array(14).fill(false), freezes: 0, next_freeze_in: 5, frozen: Array(14).fill(false) } }));
+    renderWithClient(<TodayView />);
+    expect(await screen.findByText("0 of 7 this week · 0 freezes")).toBeTruthy();
+    expect(screen.queryByText(/freezes? used/)).toBeNull();
+    expect(screen.getByRole("img", { name: "Practised on 0 of the last 14 days" })).toBeTruthy();
+  });
+
+  it("welcomes the learner back when a freeze kept the streak, with the catch-up and Start catch-up (T2, T3)", async () => {
+    const catchUp = { tonight: 40, due_total: 200, days: 5 };
+    serve(todayFixture({ welcome: { kind: "freeze_kept", streak_days: 12, missed_days: 1 }, catch_up: catchUp }));
+    route("POST", { "/api/study/sessions": () => reply(sessionFixture(), 201) });
+    renderWithClient(<TodayView />);
+    const card = await screen.findByRole("region", { name: "Welcome back" });
+    expect(card.textContent).toContain("A freeze kept your 12-day streak.");
+    expect(card.textContent).toContain("Tonight is a short catch-up.");
+    expect(card.textContent).not.toMatch(/\bmissed\b|\b1 day/);
+    fireEvent.click(screen.getByRole("button", { name: "Start catch-up" }));
+    await waitFor(() => expect(apiMock.POST).toHaveBeenCalledWith("/api/study/sessions", { body: { restart: false, kind: "full" } }));
+  });
+
+  it("offers a new streak after a break, with the usual Start (T2)", async () => {
+    serve(todayFixture({ welcome: { kind: "new_streak", streak_days: 0, missed_days: 9 } }));
+    renderWithClient(<TodayView />);
+    const card = await screen.findByRole("region", { name: "Welcome back" });
+    expect(card.textContent).toContain("Start a new streak tonight.");
+    expect(card.textContent).not.toContain("catch-up");
+    expect(screen.getByRole("button", { name: "Start · about 2 min" })).toBeTruthy();
+  });
+
+  it("keeps the welcome above a session in progress until tonight's session is finished (BR-34)", async () => {
+    serve(todayFixture({ welcome: { kind: "freeze_kept", streak_days: 12, missed_days: 1 }, active: sessionFixture() }));
+    renderWithClient(<TodayView />);
+    const card = await screen.findByRole("region", { name: "Welcome back" });
+    expect(card.textContent).toContain("A freeze kept your 12-day streak.");
+    expect(screen.getByRole("heading", { name: "Continue tonight’s session" })).toBeTruthy();
+    expect(card.compareDocumentPosition(screen.getByRole("heading", { name: "Continue tonight’s session" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("offers Quick 5 under the plan and starts a quick session (T5)", async () => {
+    serve(todayFixture({ quick: { cards: 6, minutes: 2 } }));
+    route("POST", { "/api/study/sessions": () => reply(sessionFixture({ kind: "quick" }), 201) });
+    renderWithClient(<TodayView />);
+    const card = await screen.findByRole("region", { name: "Only 5 minutes?" });
+    expect(card.textContent).toContain("Review 6 phrases. Counts as a light session.");
+    fireEvent.click(within(card).getByRole("button", { name: "Quick 5" }));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/session/"));
+    expect(apiMock.POST).toHaveBeenCalledWith("/api/study/sessions", { body: { restart: false, kind: "quick" } });
+  });
+
+  it("shows no welcome or Quick 5 card when the API sends none", async () => {
+    serve(todayFixture({ welcome: null, quick: null }));
+    renderWithClient(<TodayView />);
+    await screen.findByText("Warm-up · 6 phrases");
+    expect(screen.queryByRole("region", { name: "Welcome back" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Only 5 minutes?" })).toBeNull();
+  });
+
+  it("starts a quick session over as a quick session (T1, T5)", async () => {
+    serve(todayFixture({ active: sessionFixture({ kind: "quick" }) }));
+    route("POST", { "/api/study/sessions": () => reply(sessionFixture({ kind: "quick" }), 201) });
+    renderWithClient(<TodayView />);
+    fireEvent.click(await screen.findByRole("button", { name: "Start over" }));
+    await waitFor(() => expect(apiMock.POST).toHaveBeenCalledWith("/api/study/sessions", { body: { restart: true, kind: "quick" } }));
   });
 
   it("says when nothing is due (T4)", async () => {
@@ -91,7 +177,7 @@ describe("S01 Today", () => {
     expect(screen.queryByText("Warm-up · 6 phrases")).toBeNull();
     expect(screen.queryByRole("button", { name: /Start ·/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Start over" }));
-    await waitFor(() => expect(apiMock.POST).toHaveBeenCalledWith("/api/study/sessions", { body: { restart: true } }));
+    await waitFor(() => expect(apiMock.POST).toHaveBeenCalledWith("/api/study/sessions", { body: { restart: true, kind: "full" } }));
     await waitFor(() => expect(push).toHaveBeenCalledWith("/session/"));
   });
 
