@@ -3,7 +3,7 @@ title: Business rules
 type: architecture
 status: In progress
 owner: Tech Lead
-related: [US-10, AC-10.1, AC-10.2, AC-10.4, AC-10.9, AC-10.10, AC-10.13, NFR-05, NFR-06, SPEC-002]
+related: [US-01, US-04, US-10, AC-01.8, AC-04.3, AC-04.5, AC-10.1, AC-10.2, AC-10.4, AC-10.9, AC-10.10, AC-10.13, NFR-05, NFR-06, SPEC-002, SPEC-003]
 updated: 2026-11-28
 ---
 
@@ -32,14 +32,27 @@ tests, so a change starts there (change request), never here. A rule without a t
 | BR-14 | Content visibility | Only `approved` items in production; drafts allowed in dev and staging; `retired` hidden | Content pack README | `content.service` | `tests/content` |
 | BR-15 | Built-in behaviour has no settings | Masking, security, retention | AC-10.3, NFR-05 | No such column or route exists | Review |
 
+## Built (P1)
+
+| # | Rule | Value | Source | Enforced in | Test |
+| --- | --- | --- | --- | --- | --- |
+| BR-16 | Study day | Learner zone, day ends at 04:00 local; fixed on the session at creation | AC-01.8, X7 | `study.service.study_day` | `tests/study/test_rules.py` |
+| BR-17 | One active session | At most one per learner; resumable while its study day is today; older ones expire | AC-01.8, T1 | `study.service`, partial unique index | `tests/study/test_session.py` |
+| BR-18 | Session plan | Fixed order warm-up → tense → practice (P2: messages or journal); a step with nothing to do is left out; the estimate is the sum of the steps | AC-01.2, AC-01.3, deep-dive F-01 | `study.service.plan` | `tests/study/test_session.py` |
+| BR-19 | A session counts | Finished with at least one step done; all steps skipped does not count; one count per study day | AC-01.8, deep-dive F-01 (differs: D33) | `study.service` | `tests/study/test_session.py` |
+| BR-20 | Spaced review | FSRS, ratings Again, Hard, Good, Easy; desired retention 0.9; whole-day intervals; no fuzz | AC-04.3 | `phrases.scheduler` | `tests/phrases/test_scheduler.py` |
+| BR-21 | New cards a day | `user_settings.new_phrases_per_day` (default 10) per study day; none while more than 40 are due | AC-04.3, T3 | `phrases.service.build_queue` | `tests/study/test_session.py` |
+| BR-22 | Overdue cap | 40 reviews a night, oldest due first, then weakest (lowest stability); the rest stay due | AC-04.5, T3 | `phrases.service.build_queue` | `tests/study/test_review.py` |
+| BR-23 | Again in a warm-up | The card comes back once at the end of the same warm-up; its second rating ends it for tonight | `Phone-Phrases` ("Again · today") | `phrases.service.remaining` | `tests/study/test_review.py` |
+| BR-24 | Card direction | First sight: English → meaning; after that: meaning → English | Deep-dive F-04 Decision 2 | `phrases.service` | `tests/study/test_review.py` |
+| BR-25 | New-card order | Start level (A2) first, then higher levels; levels below are not introduced | AC-12.3, L11 | `phrases.service.build_queue` | `tests/content/test_words.py` |
+| BR-26 | Streak and weekly count | Streak = consecutive counted study days ending today or yesterday; week = Monday to Sunday in the learner zone | AC-01.8 (week shape: D34) | `study.service.habit` | `tests/study/test_rules.py` |
+
 ## Planned (rule decided in Phase 1, built later)
 
 | Rule | Value | Source | Phase |
 | --- | --- | --- | --- |
-| Session resume | Until 04:00 local | AC-01.8 | P1 |
-| Streak | Counts finished sessions; up to 2 freezes cover missed days | AC-01.8 | P1 |
-| New phrases per day | Default 10 | AC-04.3 | P1 |
-| Overdue reviews | Capped at 40 a night; rest spread, oldest and weakest first | AC-04.5 | P1 |
+| Streak freezes | Up to 2 freezes cover missed days | AC-01.8 | P1 |
 | Unit unlock | ≥ 80% on guided practice and ≥ 1 correct real use | AC-05.2 | P1 |
 | Level up | Core units done, practice accuracy ≥ 0.8, ≥ 5 real uses | `content/levels.json` | P1 |
 | Masking before every AI call | Rule sets in order, fail closed, versioned | NFR-05 | P2 |

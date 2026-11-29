@@ -3,7 +3,7 @@ title: System design (as built)
 type: architecture
 status: In progress
 owner: Tech Lead
-related: [SPEC-001, SPEC-002, ADR-008, ADR-009, ADR-012, ADR-015]
+related: [SPEC-001, SPEC-002, SPEC-003, ADR-008, ADR-009, ADR-012, ADR-015, ADR-016]
 updated: 2026-11-28
 ---
 
@@ -18,6 +18,7 @@ Rules: [business-rules.md](business-rules.md). Full API contract: `apps/api/open
 | Kind | Requirement |
 | --- | --- |
 | Functional (P0) | Sign up and sign in by email link, onboarding, settings, seed content (US-10, SPEC-002) |
+| Functional (P1) | Evening session with resume, spaced review of words (US-01, US-04, SPEC-003) |
 | Load | One learner now, a few hundred at most; reads dominate |
 | Latency | Non-AI pages p95 < 300 ms (NFR-01) |
 | Cost | Free tiers; ≤ USD 5 a month (NFR-06) |
@@ -44,6 +45,25 @@ sequenceDiagram
   A->>D: session by hash → user, settings
 ```
 
+The evening session (SPEC-003, ADR-016):
+
+```mermaid
+sequenceDiagram
+  participant B as Browser (static app)
+  participant A as API
+  participant D as Postgres
+  B->>A: GET /api/study/today
+  A->>D: settings, sessions of today, counted days, due cards, new words (read only)
+  B->>A: POST /api/study/sessions {restart}
+  A->>D: expire stale, build the queue (new cards), insert the session with its steps
+  B->>A: GET /api/study/sessions/{id}/warm-up
+  A->>D: remaining cards and reviews of the session
+  B->>A: POST /api/study/sessions/{id}/warm-up/reviews {id, card_id, rating}
+  A->>D: lock session, insert review once, lock card, FSRS, update card
+  B->>A: POST /api/study/sessions/{id}/steps/1/complete
+  A->>D: step done; last step finishes the session
+```
+
 ## API conventions
 
 | Topic | Rule |
@@ -53,6 +73,7 @@ sequenceDiagram
 | Unsafe methods | Rejected unless same-origin (ADR-015 D3) |
 | Ownership | A resource that is not the caller's is `404`, never `403` |
 | Caching | `Cache-Control: no-store` on `/api/*` |
+| Idempotency | A write that schedules something takes a client-generated `id`; a repeat returns the first result. State conflicts are `409` with a stable code; the web refetches |
 
 ## Web conventions
 
@@ -79,12 +100,14 @@ same commands later (ADR-010).
 | Supabase pause after 7 idle days | Daily keep-alive (planned with ADR-010) | Deploy |
 | Email delivery failure | Outbox retries with backoff at each drain (a request, `drain-outbox`, `cleanup` or `purge`); token mail is dropped after 15 minutes; a drain runs until nothing is due and a bad row fails alone; "Resend" in the UI after 30 s | SES bounce handling (P3) |
 | Growth to 10x users | Stateless API scales out; rate-limit and session tables are indexed by hash | 400 MB database (ADR-009) |
+| Two tabs or devices in one session | Row lock on the session and the card; stale writes get `409` | — |
+| 10x users of review | The queue is one indexed range scan per learner | FSRS parameter optimisation at 1,000 reviews per learner |
 
 ## Verification
 
 | Layer | Tool |
 | --- | --- |
 | Static | ruff, mypy strict, import-linter, ESLint, stylelint, tsc strict, comment and product-name checks |
-| Unit | pytest (+ hypothesis for token, email and rate-limit properties), Vitest |
+| Unit | pytest (+ hypothesis for token, email, rate-limit, study-day, streak and FSRS preview properties), Vitest |
 | Contract | OpenAPI and TS schema regenerated in CI with an empty diff |
 | End to end | Playwright by scenario ID at 390 and 1280 px with axe; screenshots are the review artifact |
