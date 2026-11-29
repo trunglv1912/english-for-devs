@@ -6,7 +6,7 @@ import { DockedAction } from "@/components/DockedAction/DockedAction";
 import { Feedback } from "@/components/Feedback/Feedback";
 import { ProgressBar } from "@/components/ProgressBar/ProgressBar";
 import { LiveRegion } from "@/components/Status/Status";
-import { useAnswer, usePracticeRun, useSelfCheck, type PracticeAnswer, type PracticeItem, type PracticeRun } from "@/platform/api/queries";
+import { useAnswer, usePracticeRun, useSelfCheck, type Answer, type PracticeAnswer, type PracticeItem, type PracticeRun } from "@/platform/api/queries";
 import { attemptFor, isConflict, PRACTICE_NOTICE, saveNotice, type Attempt } from "@/platform/api/retry";
 import { t, type CopyKey } from "@/platform/copy";
 import { useFocusOnChange } from "@/platform/effects";
@@ -63,7 +63,8 @@ export function RunView({ run: initial, aboveTabs, lastLabel = "practice.card.fi
     const next = attemptFor(attempt, item.id, answer.error);
     setAttempt(next);
     selfCheck.reset();
-    answer.mutate({ id: next.id, item_id: item.id, answer: text }, { onError: (failure) => void (isConflict(failure) && runQuery.refetch()) });
+    const shownTry: Pick<Answer, "attempt_no"> = run.kind === "set" ? { attempt_no: returned ? 2 : 1 } : {};
+    answer.mutate({ id: next.id, item_id: item.id, answer: text, ...shownTry }, { onError: (failure) => void (isConflict(failure) && runQuery.refetch()) });
   };
   const mark = (right: boolean) => {
     if (!item || !pending || saving) return;

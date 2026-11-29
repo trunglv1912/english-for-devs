@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as Client from "@/platform/api/client";
-import type { PracticeRun, PracticeSets } from "@/platform/api/queries";
+import type { Answer, PracticeRun, PracticeSets } from "@/platform/api/queries";
 import { apiMock, failure, reply, route } from "@/platform/apiMock";
 import { meFixture, practiceAnswerFixture, practiceSetFixture, practiceSetsFixture, renderWithClient, runFixture } from "@/platform/testing";
 import { PracticeView } from "@/features/practice/PracticeView";
@@ -111,6 +111,7 @@ describe("S15 running a set", () => {
     const heading = await screen.findByRole("heading", { name: "Set done" });
     await waitFor(() => expect(document.activeElement).toBe(heading));
     expect(screen.getByText("5 of 7 right first time")).toBeTruthy();
+    expect(apiMock.POST.mock.calls.filter(([path]) => path === ANSWERS).map(([, init]) => (init as { body: Answer }).body.attempt_no)).toEqual([2]);
     expect(screen.getByText("2 came back")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Practise the 3 misses now" }).getAttribute("href")).toMatch(/\/learn\/practice\/?\?set=missed$/);
     expect(screen.getByRole("link", { name: "Back to sets" }).getAttribute("href")).toMatch(/^\/learn\/practice\/?$/);
@@ -149,6 +150,7 @@ describe("S15 running a set", () => {
     fireEvent.click(await screen.findByRole("radio", { name: "shipped" }));
     fireEvent.click(screen.getByRole("button", { name: "Check" }));
     expect(await screen.findByText("Updated on another device.")).toBeTruthy();
+    expect(apiMock.POST.mock.calls.filter(([path]) => path === ANSWERS).map(([, init]) => (init as { body: Answer }).body.attempt_no)).toEqual([1]);
     await waitFor(() => expect(screen.getByRole("progressbar", { name: "Set progress" }).getAttribute("aria-valuetext")).toBe("A2 set · 2 / 7"));
   });
 });

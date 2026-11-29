@@ -318,7 +318,6 @@
   "practice.set.count.other": "{count} Qs",
   "practice.set.resume": "Resume · {position} / {total}",
   "practice.set.header": "{set} · {position} / {total}",
-  "practice.set.minutes": "About {minutes} min.",
   "practice.skill.tense": "Tenses",
   "practice.skill.pattern": "Patterns",
   "practice.start.missed.one": "Start · {count} from your misses",
