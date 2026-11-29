@@ -39,6 +39,7 @@ function SessionContent() {
       finishing={complete.isPending}
       finishError={complete.error}
       onFinish={(position) => complete.mutate({ sessionId: session.id, position })}
+      onRate={complete.reset}
     />
   );
 }
@@ -71,12 +72,13 @@ type WarmUpSessionProps = {
   finishing: boolean;
   finishError: unknown;
   onFinish: (position: number) => void;
+  onRate: () => void;
 };
 
 const isConflict = (error: unknown) => error instanceof ApiError && error.status === 409;
-const isUnanswered = (error: unknown) => error instanceof ApiError && error.status === 0;
+const mayHaveSaved = (error: unknown) => error instanceof ApiError && (error.status === 0 || error.status >= 500);
 
-function WarmUpSession({ session, todayFailed, onRetryToday, finishing, finishError, onFinish }: WarmUpSessionProps) {
+function WarmUpSession({ session, todayFailed, onRetryToday, finishing, finishError, onFinish, onRate }: WarmUpSessionProps) {
   const warmUp = useWarmUp(session.id);
   const review = useReview(session.id);
   const leave = useDialog();
@@ -96,9 +98,10 @@ function WarmUpSession({ session, todayFailed, onRetryToday, finishing, finishEr
 
   const rate = (rating: Rating) => {
     if (!card || review.isPending) return;
-    const pending = isUnanswered(review.error) && attempt?.card === cardKey;
+    const pending = mayHaveSaved(review.error) && attempt?.card === cardKey;
     const id = pending ? attempt.id : crypto.randomUUID();
     setAttempt({ card: cardKey, id });
+    onRate();
     review.mutate({ id, card_id: card.id, rating });
   };
   const finish = () => {

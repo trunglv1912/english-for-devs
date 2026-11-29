@@ -219,6 +219,40 @@ describe("S01 session, warm-up step (S06 card)", () => {
     expect(screen.getByText("Updated on another device.")).toBeTruthy();
   });
 
+  it("shows the newest error after a Finish conflict", async () => {
+    let warmUp = warmUpFixture([]);
+    serve(() => reply(warmUp));
+    route("POST", {
+      [COMPLETE]: () => {
+        warmUp = warmUpFixture([secondCard]);
+        return failure(409, { error: { code: "step_not_finished" } });
+      },
+      [REVIEWS]: () => offline(),
+    });
+    renderWithClient(<SessionView />);
+    await screen.findByRole("heading", { name: "Warm-up done" });
+    fireEvent.click(screen.getAllByRole("button", { name: "Finish" })[0] as HTMLElement);
+    expect(await screen.findByText("Updated on another device.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Reveal" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Good\s*·/ }));
+    expect(await screen.findByText("We couldn’t save that. Try again.")).toBeTruthy();
+    expect(screen.queryByText("Updated on another device.")).toBeNull();
+  });
+
+  it.each([502, 504])("reuses the review id after a %i, which may have saved", async (status) => {
+    serve(() => reply(warmUpFixture()));
+    let calls = 0;
+    route("POST", { [REVIEWS]: () => (++calls === 1 ? failure(status) : reply(warmUpFixture([secondCard]))) });
+    renderWithClient(<SessionView />);
+    fireEvent.click(await screen.findByRole("button", { name: "Reveal" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Hard\s*·\s*1 day$/ }));
+    expect(await screen.findByText("We couldn’t save that. Try again.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /^Good\s*·\s*2 days$/ }));
+    await screen.findByText("ảnh chụp màn hình");
+    const [first, second] = reviewsSent();
+    expect(second).toMatchObject({ id: first?.id, rating: "good" });
+  });
+
   it("offers Retry when the queue fails to load", async () => {
     serve(() => failure(422));
     renderWithClient(<SessionView />);
