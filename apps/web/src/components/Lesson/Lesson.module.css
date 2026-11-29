@@ -135,8 +135,3 @@
   color: var(--color-text-muted);
 }
 
-@media (width < 761px) {
-  .lesson {
-    padding: var(--space-4);
-  }
-}

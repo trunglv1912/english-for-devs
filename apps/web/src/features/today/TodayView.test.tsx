@@ -95,6 +95,31 @@ describe("S01 Today", () => {
     await waitFor(() => expect(push).toHaveBeenCalledWith("/session/"));
   });
 
+  it("names the tense step when tonight had no warm-up, not 0 phrases (D25)", async () => {
+    const tense = { unit_id: "A2-T-01", title: "Past Simple", unit_step: 1, step_key: "concept", practice: null, unit_done: false, opened: null } as const;
+    const summary = { minutes_spent: 2, right: 0, total: 0, topics: [], misses: [], tomorrow_due: 0, tense };
+    serve(todayFixture({ plan: { minutes: 0, steps: [] }, finished: sessionFixture({ status: "finished", current: null, summary }) }));
+    renderWithClient(<TodayView />);
+    expect(await screen.findByText("Past Simple · step 1 of 4 done")).toBeTruthy();
+    expect(screen.queryByText("0 phrases reviewed.")).toBeNull();
+  });
+
+  it("holds tonight's pattern on a skeleton, and leaves it out when the unit fails", async () => {
+    const tense = { kind: "tense", minutes: 2, unit_id: "A2-T-01", title: "Past Simple", level: "A2", number: 1, unit_step: 1, step_key: "concept" } as const;
+    const today = todayFixture({ plan: { minutes: 4, steps: [...todayFixture().plan.steps, tense] } });
+    route("GET", { "/api/me": () => reply(me), "/api/meta/options": () => reply(optionsFixture), "/api/study/today": () => reply(today), "/api/tenses/units/{unit_id}": () => new Promise(() => undefined) });
+    const { unmount } = renderWithClient(<TodayView />);
+    const pattern = await screen.findByRole("region", { name: "Tonight’s pattern" });
+    expect(within(pattern).getByRole("status")).toBeTruthy();
+    unmount();
+
+    route("GET", { "/api/me": () => reply(me), "/api/meta/options": () => reply(optionsFixture), "/api/study/today": () => reply(today), "/api/tenses/units/{unit_id}": () => failure(422) });
+    renderWithClient(<TodayView />);
+    await screen.findByRole("region", { name: "Tonight’s session" });
+    await waitFor(() => expect(screen.queryByRole("region", { name: "Tonight’s pattern" })).toBeNull());
+    expect(screen.getByRole("button", { name: "Start · about 4 min" })).toBeTruthy();
+  });
+
   it("says done for tonight after a finished session (AC-01.4)", async () => {
     const summary = { minutes_spent: 3, right: 5, total: 6, topics: [], misses: [], tomorrow_due: 4, tense: null };
     serve(todayFixture({ plan: { minutes: 0, steps: [] }, finished: sessionFixture({ status: "finished", current: null, summary }) }));

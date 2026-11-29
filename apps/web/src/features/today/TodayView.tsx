@@ -15,6 +15,7 @@ import { dayLabel, dayPart } from "@/platform/format";
 import { AppPage } from "@/features/session/AppPage";
 import { PageError } from "@/features/session/SessionGate";
 import { useSettingsSave, useStatus } from "@/features/settings/useSettingsSave";
+import { tenseLines } from "@/features/study/SessionDoneView";
 import { currentStep, knownSteps, reviewedCount, stepName, tensePlanStep, todayState } from "@/features/study/study";
 import { stepName as stepLabel } from "@/features/tenses/tenses";
 import styles from "./today.module.css";
@@ -161,13 +162,17 @@ function PlanStepText({ step }: { step: PlanStep }) {
 
 function TonightPattern({ unitId, showGloss }: { unitId: string; showGloss: boolean }) {
   const unit = useTenseUnit(unitId);
-  if (!unit.data) return null;
+  if (unit.isError && !unit.data) return null;
   return (
     <section aria-labelledby="pattern-title" className={styles.pattern}>
       <h2 id="pattern-title" className={styles.patternTitle}>
         {t("today.pattern.title")}
       </h2>
-      <Lesson lesson={unit.data.lesson} title={unit.data.title} showGloss={showGloss} compact />
+      {unit.data ? (
+        <Lesson lesson={unit.data.lesson} title={unit.data.title} showGloss={showGloss} compact />
+      ) : (
+        <Skeleton label={t("common.loading")} shape="card" />
+      )}
     </section>
   );
 }
@@ -202,14 +207,20 @@ function ResumeSession({ today, starting, onStartOver }: { today: Today; startin
   );
 }
 
-function DoneSession({ today }: { today: Today }) {
+function doneLine(today: Today): string {
   const reviewed = today.finished ? reviewedCount(today.finished) : 0;
+  const tense = today.finished?.summary?.tense;
+  if (reviewed === 0 && tense) return tenseLines(tense)[0] ?? "";
+  return tPlural("today.done.line", reviewed, { reviewed });
+}
+
+function DoneSession({ today }: { today: Today }) {
   return (
     <section aria-labelledby="done-title" className={styles.card}>
       <h2 id="done-title" className={styles.cardTitle}>
         {t("today.done.title")}
       </h2>
-      <p className={styles.secondary}>{tPlural("today.done.line", reviewed, { reviewed })}</p>
+      <p className={styles.secondary}>{doneLine(today)}</p>
       <Link href="/session/done/" className={styles.link}>
         {t("today.done.summary")}
       </Link>

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { rememberedReturn, rememberReturn, returnTarget, signInPath } from "@/platform/navigation";
 
 describe("X12 return after an expired session", () => {
-  it("remembers only known app routes", () => {
+  it("remembers only known app routes, and a unit on Learn (B6)", () => {
     rememberReturn("/settings/");
     expect(returnTarget("/today/", rememberedReturn())).toBe("/settings/");
     rememberReturn("/session/");
@@ -11,8 +11,14 @@ describe("X12 return after an expired session", () => {
     expect(returnTarget("/today/", rememberedReturn())).toBe("/today/");
     rememberReturn("/learn/tenses/");
     expect(returnTarget("/today/", rememberedReturn())).toBe("/learn/tenses/");
-    rememberReturn("/learn/");
+    rememberReturn("/learn/tenses/", "?unit=A2-T-02");
+    expect(returnTarget("/today/", rememberedReturn())).toBe("/learn/tenses/?unit=A2-T-02");
+    rememberReturn("/learn/tenses/", "?unit=https://example.com");
     expect(returnTarget("/today/", rememberedReturn())).toBe("/learn/tenses/");
+    rememberReturn("/settings/", "?unit=A2-T-02");
+    expect(returnTarget("/today/", rememberedReturn())).toBe("/settings/");
+    sessionStorage.setItem("efd.returnTo", "/settings/?unit=A2-T-02");
+    expect(rememberedReturn()).toBeNull();
     rememberReturn("/settings/");
     rememberReturn("/evil/?next=https://example.com");
     expect(returnTarget("/today/", rememberedReturn())).toBe("/settings/");

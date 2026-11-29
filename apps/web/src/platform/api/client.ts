@@ -23,7 +23,7 @@ export const routeToSignIn: Middleware = {
   onResponse({ response }) {
     const onGuestPage = GUEST_PATHS.some((path) => window.location.pathname.startsWith(path));
     if (response.status === 401 && !onGuestPage) {
-      rememberReturn(window.location.pathname);
+      rememberReturn(window.location.pathname, window.location.search);
       window.location.replace(signInPath());
     }
     return undefined;
