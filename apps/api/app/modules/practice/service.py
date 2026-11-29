@@ -241,6 +241,7 @@ def _open_run(
     run = _run_of(db, catalog, active) if active else None
     if run is not None and not run.items:
         run.row.item_ids, run.row.started_at = fresh(), now
+        repo.delete_attempts(db, user_id, run.row.id)
     elif run is not None and _finish_if_done(run, now):
         run = None
     row = run.row if run else repo.add_run(db, user_id, kind, ref, fresh(), now)
@@ -455,32 +456,51 @@ def list_sets(db: Session, catalog: content.Catalog, user_id: uuid.UUID, now: da
     shelf = Shelf(db, catalog, user_id, now)
     runs = repo.active_runs(db, user_id, SET)
     attempts = repo.attempts_of(db, user_id, [row.id for row in runs])
-    active: dict[str, ActiveSetRun] = {}
+    active: dict[str, tuple[ActiveSetRun, list[content.IndexEntry]]] = {}
     for row in runs:
         ids = [item_id for item_id in row.item_ids if item_id in shelf.visible]
         tries = _Tries.of(ids, [attempt for attempt in attempts if attempt.run_id == row.id], returns=True)
         turn = tries.turn()
         if turn is not None:
-            active[row.ref] = ActiveSetRun(id=row.id, position=tries.position(turn), total=len(ids))
-    missed = shelf.missed()
+            run = ActiveSetRun(id=row.id, position=tries.position(turn), total=len(ids))
+            active[row.ref] = run, [shelf.visible[item_id] for item_id in ids]
+    levels = dict.fromkeys(entry.level for entry in shelf.index)
     return PracticeSetsOut(
-        missed=_set_out(sets.MISSED, len(missed), missed, active.get(sets.MISSED)),
+        missed=_card(sets.MISSED, shelf.missed(), sets.MISSED_SIZE, active),
         sets=[
-            _set_out(level, min(sets.SET_SIZE, len(pool)), pool, active.get(level))
-            for level, pool in shelf.pools.items()
+            _card(level, shelf.pools.get(level, []), sets.SET_SIZE, active)
+            for level in levels
+            if level in shelf.pools or level in active
         ],
     )
+
+
+def _card(
+    set_id: str,
+    entries: list[content.IndexEntry],
+    size: int,
+    active: dict[str, tuple[ActiveSetRun, list[content.IndexEntry]]],
+) -> PracticeSetOut:
+    if set_id in active:
+        run, picked = active[set_id]
+        return _set_out(set_id, run.total, picked, run)
+    return _set_out(set_id, min(size, len(entries)), entries, None)
 
 
 def open_set(
     db: Session, catalog: content.Catalog, user_id: uuid.UUID, set_id: str, size: int, now: datetime
 ) -> tuple[RunOut, bool]:
-    questions = Shelf(db, catalog, user_id, now).questions(set_id, size)
-    if questions is None:
-        raise ApiError(404, ErrorCode.NOT_FOUND, "practice set not found")
-    if not questions:
-        raise ApiError(409, ErrorCode.NOTHING_TO_PRACTISE, "this set has no question to practise")
-    return _open_run(db, catalog, user_id, SET, set_id, lambda: [entry.id for entry in questions], now)
+    shelf = Shelf(db, catalog, user_id, now)
+
+    def fresh() -> list[str]:
+        questions = shelf.questions(set_id, size)
+        if questions is None:
+            raise ApiError(404, ErrorCode.NOT_FOUND, "practice set not found")
+        if not questions:
+            raise ApiError(409, ErrorCode.NOTHING_TO_PRACTISE, "this set has no question to practise")
+        return [entry.id for entry in questions]
+
+    return _open_run(db, catalog, user_id, SET, set_id, fresh, now)
 
 
 def start_set(

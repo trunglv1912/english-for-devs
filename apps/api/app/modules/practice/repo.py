@@ -3,7 +3,7 @@ from collections.abc import Collection
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Float, and_, cast, func, or_, select
+from sqlalchemy import Float, and_, cast, delete, func, or_, select
 from sqlalchemy.dialects.postgresql import aggregate_order_by, distinct_on, insert
 from sqlalchemy.orm import Session
 
@@ -51,6 +51,12 @@ def run_attempts(db: Session, user_id: uuid.UUID, run_id: uuid.UUID) -> list[Pra
         PracticeAttempt.user_id == user_id, PracticeAttempt.run_id == run_id
     )
     return list(db.scalars(query.order_by(PracticeAttempt.answered_at, PracticeAttempt.id)))
+
+
+def delete_attempts(db: Session, user_id: uuid.UUID, run_id: uuid.UUID) -> None:
+    db.execute(
+        delete(PracticeAttempt).where(PracticeAttempt.user_id == user_id, PracticeAttempt.run_id == run_id)
+    )
 
 
 def run_with_attempts(
