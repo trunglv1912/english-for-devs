@@ -44,6 +44,7 @@ class SrsCard(IdMixin, CreatedAtMixin, Base):
     last_review_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     reps: Mapped[int] = mapped_column(Integer, server_default="0")
     lapses: Mapped[int] = mapped_column(Integer, server_default="0")
+    suspended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class SrsReview(IdMixin, CreatedAtMixin, Base):

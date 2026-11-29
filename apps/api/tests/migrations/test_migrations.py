@@ -23,7 +23,7 @@ from tests.support import TEST_DATABASE_URL, alembic_config, public_tables
 
 FILE_NAME = re.compile(r"^\d{8}_\d{4}_[a-z0-9_]+\.py$")
 NAME_PREFIXES = ("pk_", "uq_", "ix_", "fk_", "ck_")
-SCRATCH_DB = "efd_migrations_test"
+SCRATCH_DB = f"{make_url(TEST_DATABASE_URL).database}_migrations"
 
 
 def scripts() -> ScriptDirectory:
@@ -227,5 +227,27 @@ def test_m4_upgrade_downgrade_upgrade_on_an_empty_database(scratch_url: str) -> 
         assert public_tables(scratch) == ["alembic_version"]
         command.upgrade(config, "head")
         assert "users" in public_tables(scratch)
+    finally:
+        scratch.dispose()
+
+
+SUSPENDED_AT = "e4a7c2d9b6f1"
+
+
+def test_m4_l7_downgrade_keeps_paused_cards_as_active_ones(scratch_url: str) -> None:
+    config = alembic_config(scratch_url)
+    scratch = create_engine(scratch_url)
+    try:
+        command.upgrade(config, "head")
+        with scratch.begin() as connection:
+            one_row_per_checked_table(connection)
+            connection.execute(text("UPDATE srs_cards SET suspended_at = now(), lapses = 6, reps = 7"))
+
+        command.downgrade(config, str(scripts().get_revision(SUSPENDED_AT).down_revision))
+
+        with scratch.connect() as connection:
+            cards = connection.execute(text("SELECT item_id, lapses, reps FROM srs_cards")).all()
+        assert [tuple(card) for card in cards] == [("W1", 6, 7)]
+        command.upgrade(config, "head")
     finally:
         scratch.dispose()
