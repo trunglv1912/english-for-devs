@@ -23,7 +23,7 @@ from tests.support import TEST_DATABASE_URL, alembic_config, public_tables
 
 FILE_NAME = re.compile(r"^\d{8}_\d{4}_[a-z0-9_]+\.py$")
 NAME_PREFIXES = ("pk_", "uq_", "ix_", "fk_", "ck_")
-SCRATCH_DB = "efd_migrations_test"
+SCRATCH_DB = f"{make_url(TEST_DATABASE_URL).database}_migrations"
 
 
 def scripts() -> ScriptDirectory:
