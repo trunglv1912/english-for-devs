@@ -1,12 +1,17 @@
 .session {
+  display: flex;
+  flex-direction: column;
   min-height: 100dvh;
 }
 
 .body {
+  --dock-bleed: var(--space-4);
+
   display: flex;
+  flex: 1 0 auto;
   flex-direction: column;
   gap: 18px;
-  padding: var(--space-1) var(--space-4) var(--space-4);
+  padding: var(--space-1) var(--space-4) 0;
 }
 
 .wideOnly {
@@ -15,6 +20,7 @@
 
 .done {
   display: flex;
+  flex: 1 0 auto;
   flex-direction: column;
   gap: var(--space-3);
   padding-top: var(--space-6);
@@ -27,9 +33,10 @@
 
 .summary {
   display: flex;
+  flex: 1 0 auto;
   flex-direction: column;
   gap: 18px;
-  padding: var(--space-5) 0 96px;
+  padding-top: var(--space-5);
 }
 
 .kicker {
@@ -54,7 +61,7 @@
 }
 
 .cheer {
-  font-size: 17px;
+  font-size: var(--font-size-h2);
 }
 
 .tiles {
@@ -168,6 +175,7 @@
   }
 
   .done {
+    flex: none;
     align-items: center;
     width: 100%;
     max-width: 720px;
@@ -179,6 +187,7 @@
   }
 
   .summary {
+    flex: none;
     width: 100%;
     max-width: 560px;
     margin: 0 auto;

@@ -1,8 +1,8 @@
 .card {
   display: flex;
+  flex: 1 0 auto;
   flex-direction: column;
   gap: 14px;
-  padding-bottom: 168px;
 }
 
 .kicker {
@@ -89,7 +89,7 @@
 
 .answerMain {
   border: 2px solid var(--color-accent);
-  font-size: 17px;
+  font-size: var(--font-size-h2);
   font-weight: 600;
 }
 
@@ -144,7 +144,7 @@
   cursor: pointer;
 }
 
-.rate:disabled {
+.rate[aria-disabled="true"] {
   cursor: not-allowed;
   opacity: 0.6;
 }
@@ -178,6 +178,7 @@
 
 @media (width >= 761px) {
   .card {
+    flex: none;
     align-items: center;
     gap: var(--space-4);
     width: 100%;

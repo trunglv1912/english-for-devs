@@ -1,4 +1,8 @@
 .shell {
+  --tab-bar-height: calc(56px + 2 * 6px + 1px);
+
+  display: flex;
+  flex-direction: column;
   min-height: 100dvh;
 }
 
@@ -26,6 +30,7 @@
   z-index: 30;
   display: flex;
   justify-content: space-around;
+  min-height: calc(var(--tab-bar-height) + env(safe-area-inset-bottom));
   margin: 0;
   padding: 6px var(--space-1) calc(6px + env(safe-area-inset-bottom));
   list-style: none;
@@ -68,21 +73,32 @@
 }
 
 .main {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
   min-width: 0;
   padding: var(--space-5) var(--space-5) calc(104px + env(safe-area-inset-bottom));
 }
 
 .content {
   display: flex;
+  flex: 1 0 auto;
   flex-direction: column;
   gap: var(--space-5);
+  width: 100%;
   max-width: 760px;
   margin: 0 auto;
 }
 
+@media (width < 761px) {
+  .main:has([data-dock="tabs"]) {
+    padding-bottom: calc(var(--tab-bar-height) + env(safe-area-inset-bottom));
+  }
+}
+
 @media (width >= 761px) {
   .shell {
-    display: flex;
+    flex-direction: row;
   }
 
   .nav {

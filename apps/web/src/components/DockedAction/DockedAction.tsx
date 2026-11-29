@@ -5,5 +5,9 @@ type DockedActionProps = { children: ReactNode; aboveTabs?: boolean; phoneOnly?:
 
 export function DockedAction({ children, aboveTabs = false, phoneOnly = false }: DockedActionProps) {
   const classes = [styles.dock, aboveTabs ? styles.aboveTabs : "", phoneOnly ? styles.phoneOnly : ""].filter(Boolean).join(" ");
-  return <div className={classes}>{children}</div>;
+  return (
+    <div className={classes} data-dock={aboveTabs ? "tabs" : "page"}>
+      {children}
+    </div>
+  );
 }
