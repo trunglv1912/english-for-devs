@@ -1,6 +1,6 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Button, ButtonLink } from "@/components/Button/Button";
 import { DockedAction } from "@/components/DockedAction/DockedAction";
@@ -40,18 +40,18 @@ type Pin = { wanted: string | null; id: string | null };
 
 function useShownUnit(path: TensePath | undefined, wanted: string | null) {
   const [pin, setPin] = useState<Pin | null>(null);
-  const kept = pin?.wanted === wanted ? pin : null;
+  const fallback = path ? pickUnit(path, null) : null;
+  const kept = pin?.wanted === wanted && (pin.id !== null || fallback === null) ? pin : null;
   const unitId = kept ? kept.id : path ? pickUnit(path, wanted) : null;
   const unit = useTenseUnit(unitId);
-  const fallback = path ? pickUnit(path, null) : null;
   const gone = !unit.data && isGone(unit.error) && fallback !== unitId;
   if (path && (!kept || gone)) setPin({ wanted, id: gone ? fallback : unitId });
-  return { unitId, unit };
+  return { unitId, unit, gone };
 }
 
 function TensesContent({ me, wanted }: { me: Me; wanted: string | null }) {
   const path = useTensePath();
-  const { unitId, unit } = useShownUnit(path.data, wanted);
+  const { unitId, unit, gone } = useShownUnit(path.data, wanted);
   return (
     <div className={styles.tenses}>
       <SubNav label={t("common.nav.learnLabel")} items={[{ key: "tenses", label: t("common.nav.tenses"), href: "/learn/tenses/" }]} current="tenses" />
@@ -61,7 +61,7 @@ function TensesContent({ me, wanted }: { me: Me; wanted: string | null }) {
         unitId={unitId}
         unit={unit.data}
         pathFailed={path.isError && !path.data}
-        unitFailed={unit.isError && !unit.data && !isGone(unit.error)}
+        unitFailed={unit.isError && !unit.data && !gone}
         onRetry={() => void (path.data ? unit.refetch() : path.refetch())}
       />
     </div>
@@ -110,6 +110,7 @@ function TensesBody({ me, path, unitId, unit, pathFailed, unitFailed, onRetry }:
 function LearnUnit({ unit, path, showGloss }: { unit: TenseUnit; path: TensePath; showGloss: boolean }) {
   const [view, setView] = useState<View>(() => firstView(unit));
   const flow = useUnitFlow(unit);
+  const router = useRouter();
   const headingRef = useFocusOnChange<HTMLHeadingElement>(view);
   const running = view === 3 && flow.run !== null;
   const select = (next: View) => {
@@ -128,14 +129,14 @@ function LearnUnit({ unit, path, showGloss }: { unit: TenseUnit; path: TensePath
           <PathList path={path} viewing={unit.id} />
         </details>
       )}
-      {!running && <LearnAction unit={unit} view={view} flow={flow} onView={select} />}
+      {!running && <LearnAction unit={unit} view={view} flow={flow} onView={select} onDone={() => router.replace(`/learn/tenses/?unit=${unit.id}`, { scroll: false })} />}
     </section>
   );
 }
 
-type ActionProps = { unit: TenseUnit; view: View; flow: UnitFlow; onView: (view: View) => void };
+type ActionProps = { unit: TenseUnit; view: View; flow: UnitFlow; onView: (view: View) => void; onDone: () => void };
 
-function actionFor({ unit, view, flow, onView }: ActionProps & { view: StepNumber }): [string, () => void] | null {
+function actionFor({ unit, view, flow, onView, onDone }: ActionProps & { view: StepNumber }): [string, () => void] | null {
   const toPractice = () => flow.practise(() => onView(3));
   switch (view) {
     case 1:
@@ -147,7 +148,14 @@ function actionFor({ unit, view, flow, onView }: ActionProps & { view: StepNumbe
       if (flow.result?.status === "passed") return [t("tenses.unit.continue"), () => onView(4)];
       return [flow.result ? t("tenses.result.again") : practiseLabel(unit), toPractice];
     case 4:
-      return [t("tenses.unit.done"), () => flow.acknowledge(4, () => onView("done"))];
+      return [
+        t("tenses.unit.done"),
+        () =>
+          flow.acknowledge(4, () => {
+            onView("done");
+            onDone();
+          }),
+      ];
   }
 }
 

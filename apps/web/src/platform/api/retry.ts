@@ -3,7 +3,7 @@ import { t, type CopyKey } from "@/platform/copy";
 
 export const isConflict = (error: unknown) => error instanceof ApiError && error.status === 409;
 export const mayHaveSaved = (error: unknown) => error instanceof ApiError && (error.status === 0 || error.status >= 500);
-export const isGone = (error: unknown) => error instanceof ApiError && (error.status === 404 || error.status === 409);
+export const isGone = (error: unknown) => error instanceof ApiError && (error.status === 404 || (error.status === 409 && error.code === "unit_locked"));
 
 export type Attempt = { key: string; id: string };
 

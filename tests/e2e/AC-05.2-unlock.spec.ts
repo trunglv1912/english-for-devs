@@ -28,6 +28,9 @@ test("AC-05.2 a pass opens unit 2 in the path and says real use is still missing
   await second.click();
   await expect(page).toHaveURL(/\?unit=A2-T-02$/);
   await expect(page.getByText("Unit 2 · A2 · step 1 of 4")).toBeVisible();
+  if (test.info().project.name === "desktop") {
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(0);
+  }
 });
 
 test("AC-05.3 a done unit can be reread and practised again, and a later fail keeps unit 2 open", async ({ page }) => {

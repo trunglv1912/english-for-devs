@@ -300,6 +300,7 @@ describe("S05 Learn › Tenses keeps the unit the learner is on (PR #22 H1, M2)"
     await waitFor(() => expect(screen.getByRole("complementary", { name: "Your path · 1 / 3 done" })).toBeTruthy());
     expect(screen.getByText("Unit 1 · A2 · done")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Continue" }).getAttribute("href")).toMatch(/\?unit=A2-T-02$/);
+    expect(replace).toHaveBeenCalledWith("/learn/tenses/?unit=A2-T-01", { scroll: false });
   });
 
   it("falls back to the current unit when the pinned unit is gone or locked", async () => {
@@ -309,6 +310,22 @@ describe("S05 Learn › Tenses keeps the unit the learner is on (PR #22 H1, M2)"
     renderWithClient(<TensesView />);
     expect(await screen.findByRole("heading", { level: 1, name: "Past Simple" })).toBeTruthy();
     expect(screen.queryByText("We couldn't load this page")).toBeNull();
+  });
+
+  it("offers Retry when the current unit itself is not found (PR #22 round 2)", async () => {
+    serveWorld({ path: pathWith("current", 1, "open"), units: {} });
+    renderWithClient(<TensesView />);
+    expect(await screen.findByRole("button", { name: "Try again" })).toBeTruthy();
+  });
+
+  it("opens the first unit once an empty path gains units (PR #22 round 2)", async () => {
+    const world: World = { path: pathFixture({ current: null, done: 0, units: [] }), units: { "A2-T-01": tenseUnitFixture() } };
+    serveWorld(world);
+    const { client } = renderWithClient(<TensesView />);
+    await screen.findByRole("heading", { level: 1, name: "No tense units yet" });
+    world.path = pathWith("current", 1, "open");
+    await client.invalidateQueries();
+    expect(await screen.findByRole("heading", { level: 1, name: "Past Simple" })).toBeTruthy();
   });
 
   it("falls back when the unit query answers 409 unit_locked", async () => {

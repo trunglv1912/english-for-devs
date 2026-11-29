@@ -66,4 +66,10 @@ test("AC-05.1 a new learner walks unit 1 through concept, examples, guided pract
   await page.getByRole("button", { name: "Done", exact: true }).click();
   await expect(page.getByText("Unit 1 · A2 · done")).toBeVisible();
   await expect(page.getByRole("link", { name: "Continue" })).toHaveAttribute("href", /\?unit=A2-T-02$/);
+  await expect(page).toHaveURL(/\?unit=A2-T-01$/);
+
+  await page.getByRole("link", { name: "Continue" }).click();
+  await expect(page.getByText("Unit 2 · A2 · step 1 of 4")).toBeVisible();
+  await page.goBack();
+  await expect(page.getByText("Unit 1 · A2 · done")).toBeVisible();
 });

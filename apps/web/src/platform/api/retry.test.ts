@@ -23,7 +23,8 @@ describe("write ids (X6)", () => {
     expect(isConflict(new ApiError(409, "network_error"))).toBe(true);
     expect(mayHaveSaved(new ApiError(409, "network_error"))).toBe(false);
     expect(mayHaveSaved(new Error("boom"))).toBe(false);
-    expect([404, 409, 422].map((status) => isGone(new ApiError(status, "network_error")))).toEqual([true, true, false]);
+    expect([404, 422].map((status) => isGone(new ApiError(status, "not_found")))).toEqual([true, false]);
+    expect([isGone(new ApiError(409, "unit_locked")), isGone(new ApiError(409, "answer_conflict"))]).toEqual([true, false]);
   });
 
   it("words the notice by error", () => {

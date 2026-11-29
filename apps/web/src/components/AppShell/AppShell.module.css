@@ -202,4 +202,8 @@
   .main {
     padding: var(--space-8);
   }
+
+  .main:has(.wide) {
+    padding-bottom: var(--space-4);
+  }
 }
