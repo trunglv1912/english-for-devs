@@ -59,7 +59,7 @@ and then adds one step per slice. The session plan lists only the steps whose mo
 | **AC** | AC-01.1, 01.3, 01.4, 01.5, 01.8 (resume, weekly count, plain streak), AC-04.3, 04.5, 04.4 (words), 04.2 (source) | AC-05.1, 05.2 (practice half), 05.3, AC-01.2 (step 2) | AC-11.1 (P1 sets), 11.3 (3 types), 11.4, 11.5, 11.2 (practice misses) | AC-04.4 (topic filter), 04.2, 04.3 (setting used) | AC-01.7, 01.8 (freezes) |
 | **Scenarios** | T1, T3 (P0); T4, X6, X7, X9, X11 (P1); X10, X12 | L4 (P0, missing-part line), L5 (P1), X10 | L10 (P0, listed variants), X6 | L7, L8 (P1) | T2, T7 (P0); T5, T8 (P1) |
 | **API modules** | new `study`, new `phrases`; `account` (export), `content` (word reads) | new `tenses`, new `practice` (grading, attempts); `study` (step kind `tense`) | `practice` (sets, set runs); `study` (step kind `practice`) | `phrases` (library, standalone review, leech) | `study` (freezes, quick session); `emails` (template); `cli remind` |
-| **Tables** | `study_sessions`, `srs_cards`, `srs_reviews` | `unit_progress`, `practice_attempts` | `practice_set_runs` | `srs_cards.suspended_at` | `streak_freezes`; `study_sessions.kind`; `users.reminder_unsubscribed_at` or a signed link (decide in the spec) |
+| **Tables** | `study_sessions`, `srs_cards`, `srs_reviews` | `unit_progress`, `practice_attempts` | `practice_set_runs` | `srs_cards.suspended_at` | `study_reminders`; `study_sessions.kind` (freezes are derived, D86); `users.reminder_unsubscribed_at` or a signed link (decide in the spec) |
 | **Web routes** | `/today/`, `/session/`, `/session/done/` | `/learn/tenses/`, session step 2; Learn tab and section chips appear | `/learn/practice/`, session step 3 | `/learn/phrases/` | `/today/` states, `/reminder/` (change or stop, no sign-in) |
 | **Boards** | `Phone-Today`, `Main`, `Phone-Phrases`, `Phrases` (review card), `SessionBar`, `SessionDone`, `TabBar`, `Edge-Account` T1, T3 (all on `main`, v49) | `Phone-Tenses`, `Tenses`, `Lesson`, `Exercises`, `SubNav` (v50, PR #16) | `Phone-Practice`, `Practice`, `Exercises` (v50, PR #16) | `Phrases` (library), `Phone-Phrases` | `Edge-Account` T2, T3, T5; `Emails` (reminder) |
 | **Depends on** | P0 only | SPEC-003; **web: PR #16 merged** | SPEC-004 (grading); **web: PR #16 merged** | SPEC-003; web: section chips from SPEC-004 | SPEC-003; ADR-010 or a manual schedule for the reminder |
@@ -142,8 +142,10 @@ and the practice engine are spec-level; the reminder schedule waits for ADR-010.
 | BR-31 | Missed in practice | A wrong first try returns once before the set ends; questions whose latest first try was wrong form the first set | AC-11.2 (D68), AC-11.4 (D71) | `practice.service` | 005 |
 | BR-32 | Session practice step | Step 3 is a 7-question set: the missed set when it has 3 or more, else the level set of the current tense unit | AC-01.2 (D31, D73) | `study.service`, `practice.service` | 005 |
 | BR-33 | Leech | Every 6th lapse pauses the card; "Bring it back" makes it due today and keeps its history; no note prompt in P1 (D78) | L7 | `phrases.service` | 006 |
-| BR-34 | Streak freeze | Up to 2 held; a freeze covers one missed day automatically; earned 1 per 5 counted sessions | AC-01.8, T2 (earning rule: D36) | `study.service` | 007 |
+| BR-34 | Streak freeze | Up to 2 held; a freeze covers one missed day automatically; earned 1 per 5 full sessions; derived by replaying counted days, not stored (D86) | AC-01.8, T2 (earning rule: D36) | `study.service` | 007 |
 | BR-35 | Reminder | Sent at the chosen time only if no session was started that study day; never more than one a day | AC-01.7, T7 | `study.service`, `cli remind` | 007 |
+| BR-36 | Quick 5 | One warm-up step of up to 10 cards; a light day keeps the streak and the weekly count, earns no freeze progress | T5 (D87, D88) | `study.service` | 007 |
+| BR-37 | Reminder link | A signed 30-day link opens a page where one button changes the time or stops reminders, no sign-in | T8 (D90, D93) | `account.service` | 007 |
 
 The "Planned" rows of `business-rules.md` for session resume, new phrases per day and overdue reviews move
 to "Built" with SPEC-003; streak (freezes), unit unlock and level up stay planned.

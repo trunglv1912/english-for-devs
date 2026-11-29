@@ -135,6 +135,15 @@ Written during the import from claude.ai artifacts. Not a source doc: it records
 | D83 | Library on a phone | Only the desktop `Phrases` board has the library; `Phone-Phrases` is the review card (G7). P1 ships: One column of the desktop cards, chips in a scrolling row, a full-width switch |
 | D84 | Words below the start level | BR-25: levels below A2 are never introduced; D44 hides A1 tense units. P1 ships: A1 words are listed in the library and stay "Not started" |
 | D85 | Outside ratings and tonight's warm-up | D43 covers cards rated before a restart. P1 ships: A session card rated outside after the session started counts as rated in the warm-up |
+| D86 | Freeze storage and earning | The plan sketched a `streak_freezes` table; D36 says 1 per 5 counted sessions. P1 ships: Freezes are derived from counted days; 1 per 5 full sessions, the counter restarts at 5 even when 2 are held; light days do not earn |
+| D87 | What counts for the habit | T5: Quick 5 "counts as a light session"; SPEC-006 left the outside review open. P1 ships: Full and quick sessions count the day; a review outside the session, a practice set or a unit from Learn do not |
+| D88 | Quick 5 and one session a day | T5 does not say what happens later that evening; D56: one planned session per study day. P1 ships: A finished quick session is the day's session; the board's "Review 10 phrases" becomes the real count, at most 10 |
+| D89 | Welcome back | `Edge-Account` shows the freeze line and the catch-up in one card and "after a long break" without a number. P1 ships: One card: "freeze kept" when every missed day was frozen, else "new streak"; the catch-up line when there is one; no missed-day count |
+| D90 | One-click change or stop | T8: one click from the footer; AC-10.12: scanners follow links. P1 ships: The link opens a page; one button acts. The page has no board (G8) |
+| D91 | Reminder email text | `Emails` board: third line "Your messages from today" (P2); footer "Change or turn off reminders in Settings". P1 ships: Lines from tonight's real plan; the footer links to the no-sign-in page |
+| D92 | When the reminder is sent | AC-01.7: "at my chosen time" and "no session was started". P1 ships: Within 90 minutes after the chosen time, with a 15-minute schedule; any session row of the study day blocks it; no email when the plan is empty |
+| D93 | Reminder link lifetime | Not specified. P1 ships: 30 days; it only reads and sets the reminder time |
+| D94 | Freeze count on Today | Boards show "12-day streak · 5 of 7 this week" with no freeze count. P1 ships: The count is added to the habit line; frozen days are marked in the 14-day strip |
 
 ## Repo reorganisation (Nov 1, 2026)
 
