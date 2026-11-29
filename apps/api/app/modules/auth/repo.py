@@ -31,8 +31,11 @@ def count_attempts(
     column: InstrumentedAttribute[bytes] | InstrumentedAttribute[bytes | None],
     value: bytes,
     since: datetime,
+    *,
+    address_only: bool = False,
 ) -> int:
-    query = select(func.count()).where(column == value, AuthAttempt.created_at > since)
+    kind = AuthAttempt.email_hash.is_(None) if address_only else AuthAttempt.email_hash.is_not(None)
+    query = select(func.count()).where(column == value, AuthAttempt.created_at > since, kind)
     return db.scalars(query).one()
 
 

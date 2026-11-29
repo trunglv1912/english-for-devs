@@ -137,6 +137,21 @@ def test_br37_a_deleted_learner_s_link_stops_working(anonymous: TestClient, db: 
     assert (response.status_code, response.json()) == (400, INVALID)
 
 
+def test_br37_a_link_stops_working_once_deletion_is_requested(
+    anonymous: TestClient, db: Session, token: str
+) -> None:
+    db.execute(
+        text("UPDATE users SET deletion_requested_at = now(), deletion_due_at = now() + interval '30 days'")
+    )
+    db.commit()
+
+    read = anonymous.post(READ, json={"token": token})
+    change = anonymous.post(CHANGE, json={"token": token, "reminder_time": None})
+
+    assert [(response.status_code, response.json()) for response in (read, change)] == [(400, INVALID)] * 2
+    assert reminder_time(db) == "21:00"
+
+
 def test_nfr08_a_link_changes_only_its_own_learner(
     anonymous: TestClient,
     other_client: TestClient,
@@ -152,24 +167,45 @@ def test_nfr08_a_link_changes_only_its_own_learner(
     assert (reminder_time(db), reminder_time(db, OTHER_EMAIL)) == ("21:00", None)
 
 
-def test_nfr08_failed_links_share_the_sign_in_address_limit(
+def outbox_count(db: Session) -> int:
+    found = db.scalar(text("SELECT count(*) FROM email_outbox"))
+    db.rollback()
+    return int(found or 0)
+
+
+def test_nfr08_failed_links_have_their_own_address_limit(anonymous: TestClient, token: str) -> None:
+    failures = [anonymous.post(READ, json={"token": token + "x"}) for _ in range(auth.RATE_LIMIT)]
+    limited = anonymous.post(READ, json={"token": token})
+
+    assert [response.status_code for response in failures] == [400] * auth.RATE_LIMIT
+    assert (limited.status_code, limited.json()) == (400, INVALID)
+
+
+def test_nfr08_failed_links_do_not_block_sign_in(
     anonymous: TestClient, client: TestClient, db: Session, token: str
 ) -> None:
-    signed_in_attempts = 1
-    failures = [anonymous.post(READ, json={"token": token + "x"}) for _ in range(5)]
-    limited = anonymous.post(READ, json={"token": token})
-    rows = db.scalar(text("SELECT count(*) FROM auth_attempts WHERE email_hash IS NULL"))
-    db.rollback()
-    sent_before = db.scalar(text("SELECT count(*) FROM email_outbox"))
-    db.rollback()
-    request_link(client, OTHER_EMAIL)
-    sent_after = db.scalar(text("SELECT count(*) FROM email_outbox"))
-    db.rollback()
+    for _ in range(auth.RATE_LIMIT):
+        anonymous.post(READ, json={"token": token + "x"})
+    sent_before = outbox_count(db)
 
-    assert [response.status_code for response in failures] == [400] * 5
-    assert (limited.status_code, limited.json()) == (400, INVALID)
-    assert rows == auth.RATE_LIMIT - signed_in_attempts
-    assert sent_after == sent_before
+    request_link(client, OTHER_EMAIL)
+
+    assert outbox_count(db) == sent_before + 1
+
+
+def test_nfr08_sign_in_requests_do_not_block_a_valid_link(
+    anonymous: TestClient, client: TestClient, db: Session, token: str
+) -> None:
+    for n in range(auth.RATE_LIMIT):
+        request_link(client, f"dev{n}@example.com")
+    sent_before = outbox_count(db)
+    request_link(client, OTHER_EMAIL)
+    sign_in_limited = outbox_count(db) == sent_before
+
+    response = anonymous.post(READ, json={"token": token})
+
+    assert sign_in_limited
+    assert (response.status_code, response.json()["reminder_time"]) == (200, "21:00")
 
 
 def test_nfr08_valid_links_do_not_use_the_limit(anonymous: TestClient, db: Session, token: str) -> None:
