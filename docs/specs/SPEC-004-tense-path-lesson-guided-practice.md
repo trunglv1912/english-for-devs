@@ -386,3 +386,4 @@ Import-notes rows to add (next free D44):
 | 2026-11-29 | Draft for the P1 build |
 | 2026-11-29 | API build: `content.unit_of`, `tonight` takes the loaded path, answer replay before the active check, self-check repeat and change, `item` while a check is pending, path budget ≤ 6; schema names `TenseUnitOut`, `PracticeItem`, `PracticeAnswer` |
 | 2026-11-29 | Review fixes: retired content (runs finish on load, never with zero items, visible `pending`, `NULLIF`), no practice step without items, the session's practice step reads only a run since `started_at`, one session per study day, Start over keeps the session, NUL is `422`, run checks; D56 to D58 |
+| 2026-11-29 | Web build: Learn › Tenses with the path, `Lesson`, guided practice with self-check, the session's tense step and Today's pattern; the session step 2 action is Continue; unit 2 shows Open while unit 1 is current at step 4 |

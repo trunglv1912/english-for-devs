@@ -103,7 +103,8 @@ sequenceDiagram
 | Data | TanStack Query over the generated client; no `useEffect` outside `platform` (ESLint) |
 | Style | Tokens in `tokens.css`; CSS Modules; no colour literals elsewhere (stylelint) |
 | Copy | Keys in `copy/en.json`; no string literals in JSX (ESLint); plurals as `.one` / `.other` keys read through `tPlural` |
-| Writes | Mutations replace the cache from their response; a `409` refetches the affected queries; ids for idempotent writes come from `crypto.randomUUID()` |
+| Writes | Mutations replace the cache from their response; a `409` refetches the affected queries; ids for idempotent writes come from `crypto.randomUUID()`; writes in one area (`study`, `tenses`, `practice`) share a mutation scope and run in order |
+| Shared lesson | One `Lesson` renders a unit's rule on Learn › Tenses, in the session's tense step and, compact, as Today's pattern |
 | Layout | Phone-first from 360 px; breakpoints 761 and 1024 |
 
 ## Background work
