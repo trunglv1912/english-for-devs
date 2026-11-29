@@ -39,8 +39,8 @@ export const queryKeys = {
   practice: ["practice"],
   practiceRun: (id: string) => ["practice", "run", id],
   practiceSets: ["practice", "sets"],
-  setRun: (setId: string) => ["practice", "start", setId],
-  sessionPractice: (sessionId: string) => ["practice", "session", sessionId],
+  setRun: (setId: string) => ["started", "set", setId],
+  sessionPractice: (sessionId: string) => ["started", "session", sessionId],
 } as const;
 
 export async function fetchMe(): Promise<Me> {
@@ -183,7 +183,7 @@ function useSaveRun(onAnswered: (answered: Answered) => void) {
     onAnswered(answered);
     queryClient.setQueryData(queryKeys.practiceRun(run.id), run);
     if (run.status === "active") {
-      if (run.kind === "set") await queryClient.invalidateQueries({ queryKey: queryKeys.practiceSets });
+      if (run.kind === "set") void queryClient.invalidateQueries({ queryKey: queryKeys.practiceSets });
       return;
     }
     await Promise.all([

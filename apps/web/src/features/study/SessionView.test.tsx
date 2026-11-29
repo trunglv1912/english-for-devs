@@ -470,6 +470,18 @@ describe("S01 session, practice step (S15 set)", () => {
     expect(await screen.findByRole("heading", { name: "Nothing left to practise tonight." })).toBeTruthy();
     expect(screen.getAllByRole("button", { name: "Finish" }).every((button) => !(button as HTMLButtonElement).disabled)).toBe(true);
     expect(apiMock.POST.mock.calls.filter(([path]) => path === PRACTICE)).toEqual([]);
+    expect(screen.getAllByRole("progressbar", { name: "Practice" }).map((bar) => bar.getAttribute("aria-valuetext"))).toContain("1 / 1");
+  });
+
+  it("reloads Today instead of offering Retry when the step moved on (409)", async () => {
+    const session = sessionFixture({ current: 3, steps: [warmUpStep, doneTense, practiceStep] });
+    let todays = 0;
+    route("GET", { "/api/me": () => reply(me), "/api/study/today": () => (++todays, reply(todayFixture({ active: session }))) });
+    route("POST", { [PRACTICE]: () => failure(409, { error: { code: "step_not_finished" } }) });
+    renderWithClient(<SessionView />);
+    expect(await screen.findByText("Session · 3 of 3")).toBeTruthy();
+    await waitFor(() => expect(todays).toBeGreaterThan(1));
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
   });
 
   it("lets Finish through when the set has nothing left to practise (409)", async () => {

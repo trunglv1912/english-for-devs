@@ -324,6 +324,7 @@
   "practice.start.missed.other": "Start · {count} from your misses",
   "practice.start.set": "Start · {level} set",
   "practice.start.error": "We couldn’t start that set. Try again.",
+  "practice.start.unknown": "That set isn’t available. Pick another one.",
   "practice.card.again": "You missed this one earlier. Try it again.",
   "practice.card.againCount": "Again {position} / {total}",
   "practice.result.title": "Set done",

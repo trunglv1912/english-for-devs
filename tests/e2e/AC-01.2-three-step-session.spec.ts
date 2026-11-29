@@ -12,6 +12,7 @@ test("AC-01.2 tonight's session runs the warm-up, the tense step and a practice 
   await expect(session.getByText("A2 set", { exact: true })).toBeVisible();
   const pattern = page.getByRole("region", { name: "Tonight’s pattern" });
   await expect(pattern.getByText("Key rule", { exact: true })).toBeVisible();
+  await expect(pattern.locator('[lang="vi"]').first()).toBeVisible();
   await checkScreen(page, "s01-today-three-steps");
 
   await startSession(page);
@@ -25,6 +26,8 @@ test("AC-01.2 tonight's session runs the warm-up, the tense step and a practice 
   if (wide) {
     await expect(bar.getByText("Session · 2 of 3")).toBeVisible();
     await expect(bar.getByRole("button", { name: "Next: Practice set" })).toBeDisabled();
+  } else {
+    await expect(page.getByRole("progressbar", { name: "Tense path" })).toHaveAttribute("aria-valuetext", "0 / 1");
   }
   await checkScreen(page, "s01-session-tense");
   await page.getByRole("button", { name: "Continue" }).click();
@@ -53,4 +56,5 @@ test("AC-01.2 tonight's session runs the warm-up, the tense step and a practice 
 
   await page.getByRole("link", { name: "Back to Today" }).click();
   await expect(page.getByRole("heading", { name: "Done for tonight" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Start/ })).toHaveCount(0);
 });

@@ -150,7 +150,7 @@ function SetRun({ setId, sets }: { setId: string; sets: PracticeSets }) {
   if (!start.data) return <Skeleton label={t("common.loading")} shape="card" />;
   return (
     <section aria-label={title} className={styles.panel}>
-      <RunView run={start.data} aboveTabs title={title} onFinish={(run, cameBack) => setFinished({ run, cameBack })} />
+      <RunView key={start.data.id} run={start.data} aboveTabs title={title} onFinish={(run, cameBack) => setFinished({ run, cameBack })} />
     </section>
   );
 }
@@ -158,18 +158,19 @@ function SetRun({ setId, sets }: { setId: string; sets: PracticeSets }) {
 function StartFailed({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   const ref = useFocusOnMount<HTMLParagraphElement>();
   const nothing = error instanceof ApiError && error.code === "nothing_to_practise";
+  const unknown = error instanceof ApiError && error.status === 404;
   return (
     <section className={styles.panel}>
-      <p ref={ref} tabIndex={-1} role={nothing ? undefined : "alert"} className={styles.message}>
-        {t(nothing ? "practice.missed.empty" : "practice.start.error")}
+      <p ref={ref} tabIndex={-1} role={nothing || unknown ? undefined : "alert"} className={styles.message}>
+        {t(nothing ? "practice.missed.empty" : unknown ? "practice.start.unknown" : "practice.start.error")}
       </p>
       <DockedAction aboveTabs>
-        {!nothing && (
+        {!nothing && !unknown && (
           <Button block onClick={onRetry}>
             {t("common.retry")}
           </Button>
         )}
-        <ButtonLink href="/learn/practice/" variant={nothing ? "primary" : "secondary"} block>
+        <ButtonLink href="/learn/practice/" variant={nothing || unknown ? "primary" : "secondary"} block>
           {t("practice.result.back")}
         </ButtonLink>
       </DockedAction>

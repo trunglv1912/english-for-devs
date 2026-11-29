@@ -18,7 +18,7 @@ import styles from "./practice.module.css";
 
 type Returned = PracticeRun["returned"];
 type Shown = { item: PracticeItem; answer: PracticeAnswer; position: number; returned: Returned };
-type Draft = { item: string; value: string };
+type Draft = { key: string; value: string };
 
 type RunViewProps = {
   run: PracticeRun;
@@ -43,7 +43,8 @@ export function RunView({ run: initial, aboveTabs, lastLabel = "practice.card.fi
   const pending = shown ? null : run.pending;
   const position = shown?.position ?? (item ? run.position : run.total);
   const returned = shown ? shown.returned : item ? (run.returned ?? null) : null;
-  const value = item && draft?.item === item.id ? draft.value : (pending?.yours ?? "");
+  const tryKey = item ? `${item.id}:${returned ? 2 : 1}` : "done";
+  const value = item && draft?.key === tryKey ? draft.value : (pending?.yours ?? "");
   const show = (out: { answer: PracticeAnswer }) => {
     if (!item || out.answer.outcome === "check") return;
     setShown({ item, answer: out.answer, position, returned });
@@ -51,7 +52,7 @@ export function RunView({ run: initial, aboveTabs, lastLabel = "practice.card.fi
   };
   const answer = useAnswer(run.id, show);
   const selfCheck = useSelfCheck(run.id, show);
-  const promptRef = useFocusOnChange<HTMLParagraphElement>(item?.id ?? "done", !initial.pending);
+  const promptRef = useFocusOnChange<HTMLParagraphElement>(tryKey, !initial.pending);
   const error = selfCheck.error ?? answer.error;
   const notice = saveNotice(error, PRACTICE_NOTICE);
   const saving = answer.isPending || selfCheck.isPending;
@@ -60,7 +61,7 @@ export function RunView({ run: initial, aboveTabs, lastLabel = "practice.card.fi
   const check = () => {
     const text = value.trim();
     if (!item || saving || !text) return;
-    const next = attemptFor(attempt, item.id, answer.error);
+    const next = attemptFor(attempt, tryKey, answer.error);
     setAttempt(next);
     selfCheck.reset();
     const shownTry: Pick<Answer, "attempt_no"> = run.kind === "set" ? { attempt_no: returned ? 2 : 1 } : {};
@@ -88,7 +89,7 @@ export function RunView({ run: initial, aboveTabs, lastLabel = "practice.card.fi
   return (
     <>
       <LiveRegion tone={notice.tone}>{notice.text}</LiveRegion>
-      <form key={item?.id ?? "done"} onSubmit={submit} className={styles.card} noValidate>
+      <form key={tryKey} onSubmit={submit} className={styles.card} noValidate>
         <Progress position={position} total={run.total} returned={returned} title={title} />
         {item && returned && <p className={styles.again}>{t("practice.card.again")}</p>}
         {item && (
@@ -97,7 +98,7 @@ export function RunView({ run: initial, aboveTabs, lastLabel = "practice.card.fi
             value={value}
             answer={shown?.answer ?? pending}
             promptRef={promptRef}
-            onChange={(text) => setDraft({ item: item.id, value: text })}
+            onChange={(text) => setDraft({ key: tryKey, value: text })}
           />
         )}
         {shown && <AnswerFeedback key={`${shown.answer.id}:${shown.answer.outcome}`} answer={shown.answer} />}

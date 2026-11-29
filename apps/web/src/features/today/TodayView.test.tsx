@@ -104,6 +104,15 @@ describe("S01 Today", () => {
     expect(screen.queryByText("0 phrases reviewed.")).toBeNull();
   });
 
+  it("names the practice set when tonight had only practice, not 0 phrases", async () => {
+    const practice = { set_id: "A2", set_kind: "level", right: 5, total: 7, returned: 2 } as const;
+    const summary = { minutes_spent: 4, right: 0, total: 0, topics: [], misses: [], tomorrow_due: 0, tense: null, practice };
+    serve(todayFixture({ plan: { minutes: 0, steps: [] }, finished: sessionFixture({ status: "finished", current: null, summary }) }));
+    renderWithClient(<TodayView />);
+    expect(await screen.findByText("Practice: 5 of 7 right first time")).toBeTruthy();
+    expect(screen.queryByText("0 phrases reviewed.")).toBeNull();
+  });
+
   it("holds tonight's pattern on a skeleton, and leaves it out when the unit fails", async () => {
     const tense = { kind: "tense", minutes: 2, unit_id: "A2-T-01", title: "Past Simple", level: "A2", number: 1, unit_step: 1, step_key: "concept" } as const;
     const today = todayFixture({ plan: { minutes: 4, steps: [...todayFixture().plan.steps, tense] } });

@@ -130,11 +130,58 @@ describe("S15 running a set", () => {
     search = new URLSearchParams("set=A2");
     serve();
     let calls = 0;
-    route("POST", { [START]: () => (++calls === 1 ? failure(404, { error: { code: "not_found" } }) : reply(setRun())) });
+    route("POST", { [START]: () => (++calls === 1 ? failure(422) : reply(setRun())) });
     renderWithClient(<PracticeView />);
     expect(await screen.findByText("We couldn’t start that set. Try again.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByRole("radio", { name: "shipped" })).toBeTruthy();
+  });
+
+  it("treats an unknown set like nothing to practise, with no Retry", async () => {
+    search = new URLSearchParams("set=Z9");
+    serve();
+    route("POST", { [START]: () => failure(404, { error: { code: "not_found" } }) });
+    renderWithClient(<PracticeView />);
+    expect(await screen.findByText("That set isn’t available. Pick another one.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByRole("link", { name: "Back to sets" }).getAttribute("href")).toMatch(/^\/learn\/practice\/?$/);
+  });
+
+  it("clears the answer and moves focus when the one question comes back (AC-11.4)", async () => {
+    search = new URLSearchParams("set=A2");
+    serve();
+    const back = setRun({ total: 1, done: 1, returned: { position: 1, total: 1 } });
+    const wrong = practiceAnswerFixture({ outcome: "wrong", yours: "ship" });
+    route("POST", { [START]: () => reply(setRun({ total: 1 })), [ANSWERS]: () => reply({ answer: wrong, run: back }) });
+    renderWithClient(<PracticeView />);
+    fireEvent.click(await screen.findByRole("radio", { name: "ship" }));
+    fireEvent.click(screen.getByRole("button", { name: "Check" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Next" }));
+    expect(await screen.findByText("You missed this one earlier. Try it again.")).toBeTruthy();
+    expect(screen.getAllByRole("radio").map((radio) => (radio as HTMLInputElement).checked)).toEqual([false, false, false]);
+    expect((screen.getByRole("button", { name: "Check" }) as HTMLButtonElement).disabled).toBe(true);
+    await waitFor(() => expect(document.activeElement?.textContent).toContain("the fix last night."));
+    fireEvent.click(screen.getByRole("radio", { name: "shipped" }));
+    fireEvent.click(screen.getByRole("button", { name: "Check" }));
+    await waitFor(() => expect(apiMock.POST.mock.calls.filter(([path]) => path === ANSWERS).map(([, init]) => (init as { body: Answer }).body.attempt_no)).toEqual([1, 2]));
+  });
+
+  it("does not start a new run when the run ended in another tab (X6)", async () => {
+    search = new URLSearchParams("set=A2");
+    serve();
+    route("GET", {
+      "/api/me": () => reply(me),
+      "/api/practice/sets": () => reply(practiceSetsFixture()),
+      "/api/practice/runs/{run_id}": () => reply(setRun({ status: "done", position: 7, done: 7, right: 6, item: null })),
+    });
+    route("POST", { [START]: () => reply(setRun()), [ANSWERS]: () => failure(409, { error: { code: "run_not_active" } }) });
+    renderWithClient(<PracticeView />);
+    fireEvent.click(await screen.findByRole("radio", { name: "shipped" }));
+    fireEvent.click(screen.getByRole("button", { name: "Check" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Finish" }));
+    expect(await screen.findByRole("heading", { name: "Set done" })).toBeTruthy();
+    expect(startedSets()).toEqual(["A2"]);
   });
 
   it("refetches the run when another device answered first (X6)", async () => {

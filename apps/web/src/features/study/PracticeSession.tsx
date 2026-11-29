@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/Skeleton/Skeleton";
 import { LiveRegion } from "@/components/Status/Status";
 import { ApiError } from "@/platform/api/client";
 import { usePracticeRun, useSessionPractice, type PracticeRun, type StudySession } from "@/platform/api/queries";
-import { PRACTICE_NOTICE, saveNotice } from "@/platform/api/retry";
+import { isConflict, PRACTICE_NOTICE, saveNotice } from "@/platform/api/retry";
 import { t, tPlural } from "@/platform/copy";
 import { useFocusOnMount } from "@/platform/effects";
 import { RunView } from "@/features/practice/RunView";
@@ -40,8 +40,9 @@ export function PracticeSession({ session, step, finishing, finishError, onFinis
   const resumedDone = start.data && start.data.status !== "active" ? { run: start.data, cameBack: 0 } : null;
   const result = finished ?? resumedDone;
   const done = nothing || result !== null || step.status === "done";
-  const total = run?.total ?? step.total;
+  const total = nothing ? 1 : (run?.total ?? step.total);
   const position = run ? (shownAt ?? Math.min(run.position, run.total)) : Number(done);
+  const moved = isConflict(start.error) && !nothing;
   const progress = { label: t("practice.title"), text: t("practice.card.count", { position, total: Math.max(total, 1) }), position, total: Math.max(total, 1) };
   const notice = saveNotice(finishError, PRACTICE_NOTICE);
   const finish = () => {
@@ -71,10 +72,11 @@ export function PracticeSession({ session, step, finishing, finishError, onFinis
           {finishButton}
         </section>
       )}
-      {!nothing && !result && start.isError && <PageError onRetry={() => void start.refetch()} />}
-      {!nothing && !result && !start.isError && !start.data && <Skeleton label={t("common.loading")} shape="card" />}
+      {!nothing && !result && start.isError && !moved && <PageError onRetry={() => void start.refetch()} />}
+      {!nothing && !result && (moved || (!start.isError && !start.data)) && <Skeleton label={t("common.loading")} shape="card" />}
       {!nothing && !result && start.data && (
         <RunView
+          key={start.data.id}
           run={start.data}
           aboveTabs={false}
           title={setName(step)}

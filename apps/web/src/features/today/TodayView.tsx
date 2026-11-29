@@ -217,7 +217,9 @@ function ResumeSession({ today, starting, onStartOver }: { today: Today; startin
 function doneLine(today: Today): string {
   const reviewed = today.finished ? reviewedCount(today.finished) : 0;
   const tense = today.finished?.summary?.tense;
+  const practice = today.finished?.summary?.practice;
   if (reviewed === 0 && tense) return tenseLines(tense)[0] ?? "";
+  if (reviewed === 0 && practice) return t("today.sessionDone.practice", { right: practice.right, total: practice.total });
   return tPlural("today.done.line", reviewed, { reviewed });
 }
 

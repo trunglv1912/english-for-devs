@@ -17,7 +17,7 @@ function retryable(failures: number, error: unknown): boolean {
 type Keys = readonly (readonly string[])[];
 
 function queryConflicts(area: unknown): Keys {
-  if (area === "study") return [queryKeys.today];
+  if (area === "study" || area === "started") return [queryKeys.today];
   return area === "tenses" ? [queryKeys.tensePath] : [];
 }
 
