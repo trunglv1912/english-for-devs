@@ -1,12 +1,13 @@
 import dataclasses
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from typing import Any
 
 import pytest
 from alembic import command
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, create_engine, make_url, text
+from sqlalchemy import Engine, create_engine, event, make_url, text
 from sqlalchemy.orm import Session
 
 from app.adapters.memory.fakes import FixedClock, InlineJobQueue, MemorySender
@@ -107,3 +108,24 @@ def db(container: Container) -> Iterator[Session]:
 @pytest.fixture
 def seeded(db: Session, clock: FixedClock) -> dict[str, int]:
     return content.seed(db, content.DEFAULT_PACK_DIR, clock.now())
+
+
+Counter = Callable[[], Any]
+
+
+@pytest.fixture
+def statements(container: Container) -> Callable[[], Any]:
+    @contextmanager
+    def count() -> Iterator[list[str]]:
+        seen: list[str] = []
+
+        def record(*args: Any) -> None:
+            seen.append(args[2])
+
+        event.listen(container.engine, "before_cursor_execute", record)
+        try:
+            yield seen
+        finally:
+            event.remove(container.engine, "before_cursor_execute", record)
+
+    return count

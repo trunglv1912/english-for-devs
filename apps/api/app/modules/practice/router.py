@@ -1,0 +1,49 @@
+import uuid
+
+from fastapi import APIRouter
+
+from app.core.deps import ClockDep, DbDep, SettingsDep
+from app.core.errors import error_responses
+from app.modules.auth.service import OnboardedPrincipal
+from app.modules.content import service as content
+from app.modules.practice import service
+from app.modules.practice.schemas import AnswerIn, AnswerOut, RunOut, SelfCheckIn
+
+router = APIRouter(prefix="/api/practice", tags=["practice"], responses=error_responses(401, 403, 404))
+CONFLICT = error_responses(409)
+
+
+@router.get("/runs/{run_id}", operation_id="getPracticeRun")
+def get_run(principal: OnboardedPrincipal, run_id: uuid.UUID, db: DbDep, settings: SettingsDep) -> RunOut:
+    return service.run_out(db, content.catalog(db, settings.is_production), principal.user_id, run_id)
+
+
+@router.post("/runs/{run_id}/answers", operation_id="answerPracticeItem", responses=CONFLICT)
+def answer(
+    principal: OnboardedPrincipal,
+    run_id: uuid.UUID,
+    body: AnswerIn,
+    db: DbDep,
+    settings: SettingsDep,
+    clock: ClockDep,
+) -> AnswerOut:
+    catalog = content.catalog(db, settings.is_production)
+    return service.answer(db, catalog, principal.user_id, run_id, body, clock.now())
+
+
+@router.post(
+    "/runs/{run_id}/answers/{answer_id}/self-check",
+    operation_id="selfCheckPracticeAnswer",
+    responses=CONFLICT,
+)
+def self_check(
+    principal: OnboardedPrincipal,
+    run_id: uuid.UUID,
+    answer_id: uuid.UUID,
+    body: SelfCheckIn,
+    db: DbDep,
+    settings: SettingsDep,
+    clock: ClockDep,
+) -> AnswerOut:
+    catalog = content.catalog(db, settings.is_production)
+    return service.self_check(db, catalog, principal.user_id, run_id, answer_id, body.right, clock.now())

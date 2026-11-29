@@ -127,11 +127,11 @@ allowed_importers = ["app.modules.meta", "app.main"]
 [[tool.importlinter.contracts]]
 name = "practice is reached only through its service"
 type = "protected"
-protected_modules = ["app.modules.practice.models", "app.modules.practice.repo", "app.modules.practice.grading"]
+protected_modules = ["app.modules.practice.models", "app.modules.practice.repo", "app.modules.practice.grading", "app.modules.practice.router"]
 allowed_importers = ["app.modules.practice", "app.main", "app.models"]
 
 [[tool.importlinter.contracts]]
 name = "tenses is reached only through its service"
 type = "protected"
-protected_modules = ["app.modules.tenses.models", "app.modules.tenses.repo"]
+protected_modules = ["app.modules.tenses.models", "app.modules.tenses.repo", "app.modules.tenses.router"]
 allowed_importers = ["app.modules.tenses", "app.main", "app.models"]

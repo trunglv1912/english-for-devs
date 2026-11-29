@@ -23,6 +23,7 @@ from tests.support import (
     last_token,
     rate_all,
     request_link,
+    run_practice,
     sign_in,
     start_session,
 )
@@ -154,12 +155,16 @@ def test_a12_purge_deletes_everything_and_same_email_is_a_new_user(
     finish_onboarding(learner)
     session = start_session(learner)
     rate_all(learner, session["id"])
+    run_practice(learner, db, "A2-T-01", right=2)
     old_id = user_id(db)
     confirm_deletion(learner, request_deletion(learner, sender))
     clock.advance(timedelta(days=30))
 
     assert purge()["purged"] == 1
-    owned = ("users", "user_settings", "teachers", "sessions", "study_sessions", "srs_cards", "srs_reviews")
+    owned = (
+        *("users", "user_settings", "teachers", "sessions", "study_sessions", "srs_cards", "srs_reviews"),
+        *("unit_progress", "practice_runs", "practice_attempts"),
+    )
     for name in (*owned, "login_tokens", "email_outbox"):
         assert db.scalar(select(func.count()).select_from(sa_table(name))) == 0
 

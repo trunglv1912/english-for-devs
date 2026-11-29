@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from app.adapters.memory.fakes import MemorySender
 from app.core.config import Settings
 from app.core.ports import Email
+from app.modules.content import service as content
 
 TEST_DATABASE_URL = os.environ.get(
     "TEST_DATABASE_URL", "postgresql+psycopg://efd:efd@127.0.0.1:5432/efd_test"
@@ -129,6 +130,57 @@ def rate_all(client: TestClient, session_id: str, rating: str = "good") -> None:
 
 def complete(client: TestClient, session_id: str, position: int = 1) -> Response:
     return client.post(f"/api/study/sessions/{session_id}/steps/{position}/complete")
+
+
+def ack(client: TestClient, unit_id: str, step: int) -> Response:
+    return client.post(f"/api/tenses/units/{unit_id}/steps/{step}/complete")
+
+
+def start_practice(client: TestClient, unit_id: str, status: int = 201) -> dict[str, Any]:
+    response = client.post(f"/api/tenses/units/{unit_id}/practice")
+    assert response.status_code == status, response.text
+    return dict(response.json())
+
+
+def answer(
+    client: TestClient, run_id: str, item_id: str, text: str, answer_id: str | None = None
+) -> Response:
+    body = {"id": answer_id or str(uuid.uuid4()), "item_id": item_id, "answer": text}
+    return client.post(f"/api/practice/runs/{run_id}/answers", json=body)
+
+
+def self_check(client: TestClient, run_id: str, answer_id: str, right: bool) -> Response:
+    return client.post(f"/api/practice/runs/{run_id}/answers/{answer_id}/self-check", json={"right": right})
+
+
+def right_answers(db: Session, unit_id: str) -> dict[str, str]:
+    preview = content.catalog(db, False)
+    unit = content.unit_of(db, preview, unit_id)
+    assert unit is not None
+    found = {item.id: item.answer for item in content.items(db, preview, unit.practice_ids)}
+    db.rollback()
+    return found
+
+
+def run_practice(client: TestClient, db: Session, unit_id: str, right: int | None = None) -> dict[str, Any]:
+    ack(client, unit_id, 1)
+    ack(client, unit_id, 2)
+    run = start_practice(client, unit_id, status=201)
+    answers = right_answers(db, unit_id)
+    for index, (item_id, expected) in enumerate(answers.items()):
+        correct = right is None or index < right
+        response = answer(client, run["id"], item_id, expected if correct else "no idea")
+        assert response.status_code == 200, response.text
+        result = response.json()
+        if result["answer"]["outcome"] == "check":
+            result = self_check(client, run["id"], result["answer"]["id"], False).json()
+        run = result["run"]
+    return run
+
+
+def pass_unit(client: TestClient, db: Session, unit_id: str) -> None:
+    assert run_practice(client, db, unit_id)["status"] == "passed"
+    assert ack(client, unit_id, 4).status_code == 200
 
 
 def finish_session(client: TestClient, rating: str = "good") -> dict[str, Any]:
