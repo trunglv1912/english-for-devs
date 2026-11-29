@@ -22,8 +22,8 @@ from app.modules.study.schemas import (
     Plan,
     PlanStep,
     SessionOut,
-    SessionStep,
     StoredStep,
+    StudyStep,
     Summary,
     TodayOut,
 )
@@ -127,7 +127,7 @@ def _out(db: Session, learner: Learner, session: StudySession) -> SessionOut:
         current=pending[0] if pending else None,
         minutes_left=sum(step_minutes(progress[position - 1].remaining) for position in pending),
         steps=[
-            SessionStep(
+            StudyStep(
                 position=position,
                 kind=step.kind,
                 status=step.status,

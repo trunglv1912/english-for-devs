@@ -1411,7 +1411,7 @@
           },
           "steps": {
             "items": {
-              "$ref": "#/components/schemas/SessionStep-Output"
+              "$ref": "#/components/schemas/StudyStep"
             },
             "title": "Steps",
             "type": "array"
@@ -1447,7 +1447,7 @@
         "title": "SessionOut",
         "type": "object"
       },
-      "SessionStep-Input": {
+      "SessionStep": {
         "additionalProperties": false,
         "properties": {
           "data": {
@@ -1473,49 +1473,6 @@
         },
         "required": [
           "step"
-        ],
-        "title": "SessionStep",
-        "type": "object"
-      },
-      "SessionStep-Output": {
-        "properties": {
-          "done": {
-            "title": "Done",
-            "type": "integer"
-          },
-          "kind": {
-            "const": "warm_up",
-            "title": "Kind",
-            "type": "string"
-          },
-          "minutes": {
-            "title": "Minutes",
-            "type": "integer"
-          },
-          "position": {
-            "title": "Position",
-            "type": "integer"
-          },
-          "status": {
-            "enum": [
-              "pending",
-              "done"
-            ],
-            "title": "Status",
-            "type": "string"
-          },
-          "total": {
-            "title": "Total",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "position",
-          "kind",
-          "status",
-          "minutes",
-          "total",
-          "done"
         ],
         "title": "SessionStep",
         "type": "object"
@@ -1738,6 +1695,49 @@
           }
         },
         "title": "StartIn",
+        "type": "object"
+      },
+      "StudyStep": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "kind": {
+            "const": "warm_up",
+            "title": "Kind",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "done"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "position",
+          "kind",
+          "status",
+          "minutes",
+          "total",
+          "done"
+        ],
+        "title": "StudyStep",
         "type": "object"
       },
       "Summary": {
@@ -2889,7 +2889,7 @@
                   "mapping": {
                     "1": "#/components/schemas/AboutYouStep",
                     "2": "#/components/schemas/GoalStep",
-                    "3": "#/components/schemas/SessionStep-Input"
+                    "3": "#/components/schemas/SessionStep"
                   },
                   "propertyName": "step"
                 },
@@ -2901,7 +2901,7 @@
                     "$ref": "#/components/schemas/GoalStep"
                   },
                   {
-                    "$ref": "#/components/schemas/SessionStep-Input"
+                    "$ref": "#/components/schemas/SessionStep"
                   }
                 ],
                 "title": "Body"

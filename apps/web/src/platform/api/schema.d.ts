@@ -330,6 +330,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/study/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Session */
+        post: operations["startStudySession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/study/sessions/{session_id}/steps/{position}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Complete Step */
+        post: operations["completeStudyStep"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/study/sessions/{session_id}/warm-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Warm Up */
+        get: operations["getWarmUp"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/study/sessions/{session_id}/warm-up/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Review Card */
+        post: operations["reviewWarmUpCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/study/today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Today */
+        get: operations["getToday"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -356,6 +441,54 @@ export interface components {
              * @enum {string}
              */
             step: "1";
+        };
+        /** Card */
+        Card: {
+            /** Collocations */
+            collocations: string[];
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "recognise" | "produce";
+            /** Example */
+            example: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            intervals: components["schemas"]["Intervals"];
+            /** Item Id */
+            item_id: string;
+            /** Meaning Vi */
+            meaning_vi: string;
+            /** Pos */
+            pos: string;
+            /** Register */
+            register: string;
+            /** Returns */
+            returns: boolean;
+            /** Seen */
+            seen: number;
+            /**
+             * Source
+             * @constant
+             */
+            source: "starter";
+            /** Term */
+            term: string;
+            /** Topic */
+            topic: string;
+        };
+        /** CatchUp */
+        CatchUp: {
+            /** Days */
+            days: number;
+            /** Due Total */
+            due_total: number;
+            /** Tonight */
+            tonight: number;
         };
         /** ConfirmOut */
         ConfirmOut: {
@@ -431,7 +564,7 @@ export interface components {
          * ErrorCode
          * @enum {string}
          */
-        ErrorCode: "invalid_request" | "not_authenticated" | "csrf_rejected" | "not_found" | "method_not_allowed" | "link_invalid" | "teacher_exists" | "onboarding_step_locked" | "http_error" | "internal_error";
+        ErrorCode: "invalid_request" | "not_authenticated" | "csrf_rejected" | "not_found" | "method_not_allowed" | "link_invalid" | "teacher_exists" | "onboarding_step_locked" | "nothing_to_study" | "session_not_active" | "step_not_finished" | "step_out_of_order" | "card_not_in_queue" | "review_conflict" | "http_error" | "internal_error";
         /** ErrorDetail */
         ErrorDetail: {
             code: components["schemas"]["ErrorCode"];
@@ -452,9 +585,95 @@ export interface components {
             /** Sessions */
             sessions: components["schemas"]["ExportedSession"][];
             settings: components["schemas"]["SettingsOut"];
+            /** Srs Cards */
+            srs_cards: components["schemas"]["ExportedCard"][];
+            /** Srs Reviews */
+            srs_reviews: components["schemas"]["ExportedReview"][];
+            /** Study Sessions */
+            study_sessions: components["schemas"]["ExportedStudySession"][];
             /** Teachers */
             teachers: components["schemas"]["TeacherOut"][];
             user: components["schemas"]["ExportedUser"];
+        };
+        /** ExportedCard */
+        ExportedCard: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Difficulty */
+            difficulty: number | null;
+            /**
+             * Due At
+             * Format: date-time
+             */
+            due_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Introduced On
+             * Format: date
+             */
+            introduced_on: string;
+            /** Item Id */
+            item_id: string;
+            /** Item Kind */
+            item_kind: string;
+            /** Lapses */
+            lapses: number;
+            /** Last Review At */
+            last_review_at: string | null;
+            /** Reps */
+            reps: number;
+            /** Stability */
+            stability: number | null;
+            /** State */
+            state: number;
+            /** Step */
+            step: number | null;
+        };
+        /** ExportedReview */
+        ExportedReview: {
+            /**
+             * Card Id
+             * Format: uuid
+             */
+            card_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Due After
+             * Format: date-time
+             */
+            due_after: string;
+            /**
+             * Due Before
+             * Format: date-time
+             */
+            due_before: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Rating */
+            rating: number;
+            /**
+             * Reviewed At
+             * Format: date-time
+             */
+            reviewed_at: string;
+            /** Session Id */
+            session_id: string | null;
+            /** State Before */
+            state_before: number;
         };
         /** ExportedSession */
         ExportedSession: {
@@ -480,6 +699,39 @@ export interface components {
             last_seen_at: string;
             /** User Agent */
             user_agent: string | null;
+        };
+        /** ExportedStudySession */
+        ExportedStudySession: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Minutes */
+            minutes: number;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Status */
+            status: string;
+            /** Steps */
+            steps: {
+                [key: string]: components["schemas"]["JsonValue"];
+            }[];
+            /**
+             * Study Day
+             * Format: date
+             */
+            study_day: string;
         };
         /** ExportedUser */
         ExportedUser: {
@@ -530,6 +782,15 @@ export interface components {
              */
             step: "2";
         };
+        /** Habit */
+        Habit: {
+            /** Streak Days */
+            streak_days: number;
+            /** Strip */
+            strip: boolean[];
+            /** Week Done */
+            week_done: number;
+        };
         /** HealthOut */
         HealthOut: {
             /**
@@ -537,6 +798,17 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /** Intervals */
+        Intervals: {
+            /** Again */
+            again: number;
+            /** Easy */
+            easy: number;
+            /** Good */
+            good: number;
+            /** Hard */
+            hard: number;
         };
         JsonValue: unknown;
         /** KeyedOption */
@@ -639,6 +911,31 @@ export interface components {
             /** Session Minutes */
             session_minutes: number[];
         };
+        /** Plan */
+        Plan: {
+            /** Minutes */
+            minutes: number;
+            /** Steps */
+            steps: components["schemas"]["PlanStep"][];
+        };
+        /** PlanStep */
+        PlanStep: {
+            /** Count */
+            count: number;
+            /** Due */
+            due: number;
+            /** Fresh */
+            fresh: number;
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "warm_up";
+            /** Minutes */
+            minutes: number;
+            /** Topics */
+            topics: string[];
+        };
         /** PreviewOut */
         PreviewOut: {
             /** Email */
@@ -650,12 +947,64 @@ export interface components {
              */
             state: "valid";
         };
+        /** ReviewIn */
+        ReviewIn: {
+            /**
+             * Card Id
+             * Format: uuid
+             */
+            card_id: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Rating
+             * @enum {string}
+             */
+            rating: "again" | "hard" | "good" | "easy";
+        };
         /** SessionData */
         SessionData: {
             /** Reminder Time */
             reminder_time: string | null;
             /** Session Minutes */
             session_minutes: number;
+        };
+        /** SessionOut */
+        SessionOut: {
+            /** Current */
+            current: number | null;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Minutes */
+            minutes: number;
+            /** Minutes Left */
+            minutes_left: number;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "finished" | "expired" | "discarded";
+            /** Steps */
+            steps: components["schemas"]["StudyStep"][];
+            /**
+             * Study Day
+             * Format: date
+             */
+            study_day: string;
+            summary: components["schemas"]["Summary"] | null;
         };
         /** SessionStep */
         SessionStep: {
@@ -721,6 +1070,59 @@ export interface components {
             /** Timezone */
             timezone?: string | null;
         };
+        /** StartIn */
+        StartIn: {
+            /**
+             * Restart
+             * @default false
+             */
+            restart: boolean;
+        };
+        /** StudyStep */
+        StudyStep: {
+            /** Done */
+            done: number;
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "warm_up";
+            /** Minutes */
+            minutes: number;
+            /** Position */
+            position: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "done";
+            /** Total */
+            total: number;
+        };
+        /** Summary */
+        Summary: {
+            /** Minutes Spent */
+            minutes_spent: number | null;
+            /** Misses */
+            misses: components["schemas"]["SummaryMiss"][];
+            /** Right */
+            right: number;
+            /** Tomorrow Due */
+            tomorrow_due: number;
+            /** Topics */
+            topics: components["schemas"]["SummaryTopic"][];
+            /** Total */
+            total: number;
+        };
+        /** SummaryMiss */
+        SummaryMiss: {
+            /** Example */
+            example: string;
+            /** Meaning Vi */
+            meaning_vi: string;
+            /** Term */
+            term: string;
+        };
         /** SummaryOut */
         SummaryOut: {
             counts: components["schemas"]["ContentCounts"];
@@ -730,6 +1132,19 @@ export interface components {
             status: string;
             /** Version */
             version: string;
+        };
+        /** SummaryTopic */
+        SummaryTopic: {
+            /** Name */
+            name: string;
+            /** Next Review Days */
+            next_review_days: number;
+            /** Right */
+            right: number;
+            /** Strength */
+            strength: number;
+            /** Total */
+            total: number;
         };
         /** TeacherIn */
         TeacherIn: {
@@ -765,6 +1180,19 @@ export interface components {
             /** Name */
             name?: string | null;
         };
+        /** TodayOut */
+        TodayOut: {
+            active: components["schemas"]["SessionOut"] | null;
+            catch_up: components["schemas"]["CatchUp"] | null;
+            finished: components["schemas"]["SessionOut"] | null;
+            habit: components["schemas"]["Habit"];
+            plan: components["schemas"]["Plan"];
+            /**
+             * Study Day
+             * Format: date
+             */
+            study_day: string;
+        };
         /** TokenIn */
         TokenIn: {
             /** Token */
@@ -788,6 +1216,15 @@ export interface components {
             status: string;
             /** Version */
             version: number;
+        };
+        /** WarmUpOut */
+        WarmUpOut: {
+            /** Cards */
+            cards: components["schemas"]["Card"][];
+            /** Done */
+            done: number;
+            /** Total */
+            total: number;
         };
     };
     responses: never;
@@ -1844,6 +2281,328 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OptionsOut"];
+                };
+            };
+        };
+    };
+    startStudySession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOut"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    completeStudyStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                position: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getWarmUp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WarmUpOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    reviewWarmUpCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WarmUpOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getToday: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TodayOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

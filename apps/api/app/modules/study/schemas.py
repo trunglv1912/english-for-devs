@@ -45,7 +45,7 @@ class CatchUp(BaseModel):
     days: int
 
 
-class SessionStep(BaseModel):
+class StudyStep(BaseModel):
     position: int
     kind: StepKind
     status: StepStatus
@@ -68,7 +68,7 @@ class SessionOut(BaseModel):
     finished_at: datetime | None
     current: int | None
     minutes_left: int
-    steps: list[SessionStep]
+    steps: list[StudyStep]
     summary: Summary | None
 
 
