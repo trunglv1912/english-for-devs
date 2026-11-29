@@ -8,6 +8,8 @@ import type {
   PracticeAnswer,
   PracticeItem,
   PracticeRun,
+  PracticeSet,
+  PracticeSets,
   ReviewCard,
   StudySession,
   TensePath,
@@ -232,6 +234,18 @@ export function practiceAnswerFixture(overrides: Partial<PracticeAnswer> = {}): 
     sentence: "We shipped the fix last night.",
     why_vi: "Có last night → dùng quá khứ.",
     rule_en: "Use the past simple for finished actions.",
+    ...overrides,
+  };
+}
+
+export function practiceSetFixture(overrides: Partial<PracticeSet> = {}): PracticeSet {
+  return { id: "A2", kind: "level", level: "A2", skills: ["tense", "pattern"], questions: 10, minutes: 5, run: null, ...overrides };
+}
+
+export function practiceSetsFixture(overrides: Partial<PracticeSets> = {}): PracticeSets {
+  return {
+    missed: practiceSetFixture({ id: "missed", kind: "missed", level: null, skills: ["tense"], questions: 3, minutes: 2 }),
+    sets: [practiceSetFixture({ id: "A1", level: "A1" }), practiceSetFixture(), practiceSetFixture({ id: "C1", level: "C1", questions: 7, minutes: 4 })],
     ...overrides,
   };
 }

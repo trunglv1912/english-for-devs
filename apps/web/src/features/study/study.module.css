@@ -241,3 +241,10 @@
     padding: 0;
   }
 }
+
+.practiceScore {
+  font-size: var(--font-size-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type * as Client from "@/platform/api/client";
 import type { StudySession, Today } from "@/platform/api/queries";
 import { failure, reply, route } from "@/platform/apiMock";
-import { meFixture, renderWithClient, sessionFixture, todayFixture } from "@/platform/testing";
+import { meFixture, practiceSetsFixture, renderWithClient, sessionFixture, todayFixture } from "@/platform/testing";
 import { SessionDoneView, tenseLines } from "@/features/study/SessionDoneView";
 
 const replace = vi.fn();
@@ -109,5 +109,17 @@ describe("S01 Session done", () => {
     serve(todayFixture());
     renderWithClient(<SessionDoneView />);
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/today/"));
+  });
+
+  it("adds the practice line and offers the misses (AC-01.4, AC-11.2)", async () => {
+    const practice = { set_id: "A2", set_kind: "level", right: 5, total: 7, returned: 2 } as const;
+    route("GET", {
+      "/api/me": () => reply(meFixture({ onboarding: { step: 3, done: true } })),
+      "/api/study/today": () => reply(finishedWith({ practice })),
+      "/api/practice/sets": () => reply(practiceSetsFixture()),
+    });
+    renderWithClient(<SessionDoneView />);
+    expect((await screen.findByText("Practice: 5 of 7 right first time")).tagName).toBe("LI");
+    expect((await screen.findByRole("link", { name: "Practise the 3 misses now" })).getAttribute("href")).toMatch(/\/learn\/practice\/?\?set=missed$/);
   });
 });

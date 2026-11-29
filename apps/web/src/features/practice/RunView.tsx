@@ -6,8 +6,8 @@ import { DockedAction } from "@/components/DockedAction/DockedAction";
 import { Feedback } from "@/components/Feedback/Feedback";
 import { ProgressBar } from "@/components/ProgressBar/ProgressBar";
 import { LiveRegion } from "@/components/Status/Status";
-import { useAnswer, usePracticeRun, useSelfCheck, type PracticeAnswer, type PracticeItem, type PracticeRun } from "@/platform/api/queries";
-import { attemptFor, PRACTICE_NOTICE, saveNotice, type Attempt } from "@/platform/api/retry";
+import { useAnswer, usePracticeRun, useSelfCheck, type Answer, type PracticeAnswer, type PracticeItem, type PracticeRun } from "@/platform/api/queries";
+import { attemptFor, isConflict, PRACTICE_NOTICE, saveNotice, type Attempt } from "@/platform/api/retry";
 import { t, type CopyKey } from "@/platform/copy";
 import { useFocusOnChange } from "@/platform/effects";
 import { ChooseCard } from "@/features/practice/ChooseCard";
@@ -16,31 +16,37 @@ import { RewriteCard } from "@/features/practice/RewriteCard";
 import { feedbackHead, gapAnswer, gapParts, hintOf, isRight } from "@/features/practice/practice";
 import styles from "./practice.module.css";
 
-type Shown = { item: PracticeItem; answer: PracticeAnswer; position: number };
+type Returned = PracticeRun["returned"];
+type Shown = { item: PracticeItem; answer: PracticeAnswer; position: number; returned: Returned };
 type Draft = { item: string; value: string };
 
 type RunViewProps = {
   run: PracticeRun;
   aboveTabs: boolean;
   lastLabel?: CopyKey;
-  onFinish: (run: PracticeRun) => void;
+  title?: string;
+  onFinish: (run: PracticeRun, cameBack: number) => void;
   onShown?: (position: number | null) => void;
 };
 
 const CARDS = { choose: ChooseCard, fill: FillCard, rewrite: RewriteCard };
 
-export function RunView({ run: initial, aboveTabs, lastLabel = "practice.card.finish", onFinish, onShown }: RunViewProps) {
-  const run = usePracticeRun(initial).data ?? initial;
+export function RunView({ run: initial, aboveTabs, lastLabel = "practice.card.finish", title, onFinish, onShown }: RunViewProps) {
+  const runQuery = usePracticeRun(initial);
+  const run = runQuery.data ?? initial;
   const [shown, setShown] = useState<Shown | null>(null);
+  const [cameBack, setCameBack] = useState(0);
+  if ((run.returned?.total ?? 0) > cameBack) setCameBack(run.returned?.total ?? 0);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const item = shown?.item ?? run.item;
   const pending = shown ? null : run.pending;
   const position = shown?.position ?? (item ? run.position : run.total);
+  const returned = shown ? shown.returned : item ? (run.returned ?? null) : null;
   const value = item && draft?.item === item.id ? draft.value : (pending?.yours ?? "");
   const show = (out: { answer: PracticeAnswer }) => {
     if (!item || out.answer.outcome === "check") return;
-    setShown({ item, answer: out.answer, position });
+    setShown({ item, answer: out.answer, position, returned });
     onShown?.(position);
   };
   const answer = useAnswer(run.id, show);
@@ -57,7 +63,8 @@ export function RunView({ run: initial, aboveTabs, lastLabel = "practice.card.fi
     const next = attemptFor(attempt, item.id, answer.error);
     setAttempt(next);
     selfCheck.reset();
-    answer.mutate({ id: next.id, item_id: item.id, answer: text });
+    const shownTry: Pick<Answer, "attempt_no"> = run.kind === "set" ? { attempt_no: returned ? 2 : 1 } : {};
+    answer.mutate({ id: next.id, item_id: item.id, answer: text, ...shownTry }, { onError: (failure) => void (isConflict(failure) && runQuery.refetch()) });
   };
   const mark = (right: boolean) => {
     if (!item || !pending || saving) return;
@@ -66,7 +73,7 @@ export function RunView({ run: initial, aboveTabs, lastLabel = "practice.card.fi
   };
   const advance = () => {
     if (saving) return;
-    if (finished && (shown || !item)) onFinish(run);
+    if (finished && (shown || !item)) onFinish(run, cameBack);
     else {
       setShown(null);
       onShown?.(null);
@@ -82,7 +89,8 @@ export function RunView({ run: initial, aboveTabs, lastLabel = "practice.card.fi
     <>
       <LiveRegion tone={notice.tone}>{notice.text}</LiveRegion>
       <form key={item?.id ?? "done"} onSubmit={submit} className={styles.card} noValidate>
-        <Progress position={position} total={run.total} />
+        <Progress position={position} total={run.total} returned={returned} title={title} />
+        {item && returned && <p className={styles.again}>{t("practice.card.again")}</p>}
         {item && (
           <ItemBody
             item={item}
@@ -121,17 +129,25 @@ function mainLabel(answered: boolean, finished: boolean, lastLabel: CopyKey): Co
   return finished ? lastLabel : "practice.card.next";
 }
 
-function Progress({ position, total }: { position: number; total: number }) {
-  const text = t("practice.card.count", { position, total });
+function progressText(position: number, total: number, returned: Returned, title: string | undefined): string {
+  if (returned) return t("practice.card.againCount", { position: returned.position, total: returned.total });
+  return title ? t("practice.set.header", { set: title, position, total }) : t("practice.card.count", { position, total });
+}
+
+type ProgressProps = { position: number; total: number; returned: Returned; title: string | undefined };
+
+function Progress({ position, total, returned, title }: ProgressProps) {
+  const text = progressText(position, total, returned, title);
+  const value = returned ? total : position;
   return (
     <div className={styles.progress}>
-      <ProgressBar value={position} max={total} />
+      <ProgressBar value={value} max={total} />
       <span
         role="progressbar"
         aria-label={t("practice.card.progress")}
         aria-valuemin={0}
         aria-valuemax={total}
-        aria-valuenow={position}
+        aria-valuenow={value}
         aria-valuetext={text}
         className={styles.count}
       >

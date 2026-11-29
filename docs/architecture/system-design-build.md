@@ -124,6 +124,8 @@ sequenceDiagram
 | Copy | Keys in `copy/en.json`; no string literals in JSX (ESLint); plurals as `.one` / `.other` keys read through `tPlural` |
 | Writes | Mutations replace the cache from their response; a `409` refetches the affected queries; ids for idempotent writes come from `crypto.randomUUID()`; writes in one area (`study`, `tenses`, `practice`) share a mutation scope and run in order |
 | Shared lesson | One `Lesson` renders a unit's rule on Learn › Tenses, in the session's tense step and, compact, as Today's pattern |
+| Shared run | One `RunView` runs guided practice on Learn › Tenses, a set on Learn › Practice and the session's tense and practice steps; on a set run it sends `attempt_no` (2 while `run.returned` is set) and shows the returned line and count |
+| Start on entry | Opening `/learn/practice/?set=<id>` or the session's practice step starts the run through a query keyed by the set id or the session (`gcTime: 0`, never refetched in place); start is idempotent on the API, so a retry returns the same run |
 | Layout | Phone-first from 360 px; breakpoints 761 and 1024 |
 | Navigation | After a `401` the app returns to the page it was on (a known route; Learn keeps a valid `?unit=`); Learn resolves the shown unit once per address, so refetches never move the learner, falls back to the current unit when the shown one is missing or locked, and on Done replaces the address with the unit id so Back returns to it |
 
