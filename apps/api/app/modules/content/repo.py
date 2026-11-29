@@ -120,3 +120,18 @@ def visible_practice_items(
         ContentPracticeItem.id.in_(ids),
     )
     return list(db.scalars(query))
+
+
+def practice_index(db: Session, pack: str, statuses: Collection[str]) -> list[tuple[str, str, str, str]]:
+    query = (
+        select(ContentPracticeItem.id, ContentPracticeItem.level, ContentUnit.kind, ContentPracticeItem.type)
+        .join(ContentUnit, ContentUnit.id == ContentPracticeItem.unit_id)
+        .join(ContentLevel, ContentLevel.id == ContentPracticeItem.level)
+        .where(
+            ContentPracticeItem.pack == pack,
+            ContentPracticeItem.status.in_(statuses),
+            ContentUnit.status.in_(statuses),
+        )
+        .order_by(ContentLevel.order, ContentPracticeItem.order, ContentPracticeItem.id)
+    )
+    return [(row.id, row.level, row.kind, row.type) for row in db.execute(query)]

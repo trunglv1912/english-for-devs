@@ -91,3 +91,26 @@ def test_without_a_pack_there_are_no_units_or_items(db: Session) -> None:
     assert content.tense_units(db, empty) == []
     assert content.unit_of(db, empty, "A2-T-01") is None
     assert content.items(db, empty, ["A2-T-01-P01"]) == []
+
+
+def test_br30_the_practice_index_lists_visible_items_in_level_order(db: Session) -> None:
+    preview = content.catalog(db, False)
+    db.execute(text("UPDATE content_practice_items SET status = 'retired' WHERE id = 'A2-T-01-P01'"))
+    db.execute(text("UPDATE content_units SET status = 'retired' WHERE id = 'A2-T-02'"))
+    db.commit()
+
+    index = content.practice_index(db, preview)
+
+    levels = [entry.level for entry in index]
+    assert levels == sorted(levels, key=["A1", "A2", "B1", "B2", "C1"].index)
+    assert {entry.unit_kind for entry in index} == {"tense", "pattern"}
+    assert {entry.type for entry in index} == {"choose", "fill", "rewrite"}
+    ids = {entry.id for entry in index}
+    assert "A2-T-01-P02" in ids
+    assert "A2-T-01-P01" not in ids
+    assert not any(entry.id.startswith("A2-T-02-") for entry in index)
+    assert len(index) == 79 - 1 - 2
+
+
+def test_br14_production_indexes_only_approved_items(db: Session) -> None:
+    assert content.practice_index(db, content.catalog(db, True)) == []

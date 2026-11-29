@@ -72,6 +72,14 @@ class Item:
     explain_vi: str
 
 
+@dataclass(frozen=True)
+class IndexEntry:
+    id: str
+    level: str
+    unit_kind: str
+    type: str
+
+
 def visible_statuses(is_production: bool) -> tuple[str, ...]:
     return SHIPPABLE if is_production else PREVIEWABLE
 
@@ -217,3 +225,9 @@ def items(db: Session, catalog: Catalog, ids: Sequence[str]) -> list[Item]:
         row.id: _item(row) for row in repo.visible_practice_items(db, catalog.pack, catalog.statuses, ids)
     }
     return [found[item_id] for item_id in ids if item_id in found]
+
+
+def practice_index(db: Session, catalog: Catalog) -> list[IndexEntry]:
+    if catalog.pack is None:
+        return []
+    return [IndexEntry(*row) for row in repo.practice_index(db, catalog.pack, catalog.statuses)]
