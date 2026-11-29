@@ -293,24 +293,24 @@ After the warm-up the bar's action reads "Next: Tense path".
   step completion invalidates the path, the unit and `["study","today"]`; a `409` invalidates the run and
   the unit and shows "Updated on another device." Answer ids from `crypto.randomUUID()` per Check press.
 - The typed answer is kept in component state until Check; nothing is stored in the browser.
-- `/learn/tenses/` joins the return routes (X12).
+- `/learn/tenses/` joins the return routes (X12), with its `?unit=` when it is a valid unit id.
 - Copy keys (flat keys, `.one` / `.other` for plurals):
 
 | Prefix | Keys |
 | --- | --- |
-| `common.nav.*`, `common.title.*` | `learn` "Learn" · `learnLabel` "Learn" · `tenses` "Tenses" |
-| `tenses.unit.*` | `kicker` "Unit {number} · {level} · step {step} of 4" · `kickerDone` "Unit {number} · {level} · done" · `steps` "Unit steps" · `step.concept` "Concept" · `step.examples` "Dev examples" · `step.practice` "Guided practice" · `step.use` "Use it for real" · `continue` "Continue" · `practise.one/.other` "Practise this · {count} question(s)" · `done` "Done" · `examples` "Examples" · `mistakes` "Common mistakes" · `empty` "No tense units yet" |
-| `tenses.path.*` | `title` "Your path · {done} / {total} done" · `state.done` "Done" · `state.current` "In progress · step {step} of 4" · `state.open` "Open" · `state.locked` "Locked" |
+| `common.nav.*`, `common.title.*` | `nav.learn` "Learn" · `nav.learnLabel` "Learn" · `nav.tenses` "Tenses" · `title.tenses` "Tenses · {product.name}" |
+| `tenses.unit.*` | `kicker` "Unit {number} · {level} · step {step} of 4" · `kickerDone` "Unit {number} · {level} · done" · `steps` "Unit steps" · `step.concept` "Concept" · `step.examples` "Dev examples" · `step.practice` "Guided practice" · `step.use` "Use it for real" · `continue` "Continue" · `practise.one/.other` "Practise this · {count} question(s)" · `done` "Done" · `examples` "Examples" · `mistakes` "Common mistakes" · `empty` "No tense units yet" · `step.practiceShort` "Practice" (phone step bar) · `stepLabel` "{n} {name}" · `stepDone` ", done" · `progress` "Tense path" · `stepFinished` "Step done" |
+| `tenses.path.*` | `title` "Your path · {done} / {total} done" · `state.done` "Done" · `state.current` "In progress · step {step} of 4" · `state.open` "Open" · `state.locked` "Locked" · `unit` "{number}. {title}" |
 | `tenses.unlock.*` | `rule` "Unit {number} opens when you score 80% or more in practice." · `missing` "Practice passed. Real use: not yet. Try it in a real message." · `last` "This is the last unit." |
 | `tenses.use.*` | `title` "Use it for real" · `hint` "Try it in a real message today." |
-| `tenses.result.*` | `score` "{right} of {total} right" · `passed` "Unit {number} is open." · `passedLast` "Practice passed." · `failed` "You need 80% to open the next unit." · `again` "Try again" · `another` "Let’s look at it another way" |
-| `tenses.lesson.*` | `rule` "Key rule" · `watch` "Watch out" · `pattern` "Pattern" · `pairs` "Same news, two audiences" · `teammate` "Teammate" · `client` "Client" |
-| `practice.card.*` | `progress` "Set progress" · `check` "Check" · `next` "Next" · `finish` "Finish" · `choose` "Tap the right answer." · `fill` "Type the missing words" · `rewrite` "Your sentence" · `rewritePlaceholder` "Type the whole sentence" · `message` "Your message to the {audience}" · `audience.teammate/.manager/.client` |
+| `tenses.result.*` | `score` "{right} of {total} right" · `passed` "Unit {number} is open." · `passedLast` "Practice passed." · `failed` "You need 80% to open the next unit." · `again` "Try again" · `another` "Let’s look at it another way" · `failedKept` "Your earlier pass still counts." |
+| `tenses.lesson.*` | `rule` "Key rule" · `watch` "Watch out" · `pattern` "Pattern" · `pairs` "Same news, two audiences" · `teammate` "Teammate" · `client` "Client" · `label` "Lesson: {title}" · `wrong` "Not:" · `right` "Say:" (hidden labels) |
+| `practice.card.*` | `progress` "Set progress" · `check` "Check" · `next` "Next" · `finish` "Finish" · `choose` "Tap the right answer." · `fill` "Type the missing words" · `rewrite` "Your sentence" · `rewritePlaceholder` "Type the whole sentence" · `message` "Your message to the {audience}" · `audience.teammate/.manager/.client` · `count` "{position} / {total}" · `seeResult` "See result" (the run's last button inside a session) |
 | `practice.feedback.*` | `right` "Right" · `also` "Also correct" · `wrong` "Not quite" · `yours` "You wrote: {answer}" · `rule` "Key rule:" · `compare` "Compare with this answer" · `matches` "Mine matches" · `notYet` "Not yet" · `saveError` "We couldn’t save that. Try again." · `stale` "Updated on another device." |
 | `today.step.tense.*` | `title` "{title}" · `detail` "Step {step} of 4 · {name}" |
 | `today.pattern.*` | `title` "Tonight’s pattern" |
 | `today.bar.*` | `next.tense` "Next: Tense path" |
-| `today.sessionDone.*` | `tense` "{title} · step {step} of 4 done" · `tensePassed` "{title} · practice passed" · `unitOpened` "{title} is open." |
+| `today.sessionDone.*` | `tense` "{title} · step {step} of 4 done" · `tensePassed` "{title} · practice passed" · `tenseScore` "{title} · {right} of {total} right" · `unitOpened` "{title} is open." |
 
 ## Non-functional
 
@@ -387,3 +387,4 @@ Import-notes rows to add (next free D44):
 | 2026-11-29 | API build: `content.unit_of`, `tonight` takes the loaded path, answer replay before the active check, self-check repeat and change, `item` while a check is pending, path budget ≤ 6; schema names `TenseUnitOut`, `PracticeItem`, `PracticeAnswer` |
 | 2026-11-29 | Review fixes: retired content (runs finish on load, never with zero items, visible `pending`, `NULLIF`), no practice step without items, the session's practice step reads only a run since `started_at`, one session per study day, Start over keeps the session, NUL is `422`, run checks; D56 to D58 |
 | 2026-11-29 | Web build: Learn › Tenses with the path, `Lesson`, guided practice with self-check, the session's tense step and Today's pattern; the session step 2 action is Continue; unit 2 shows Open while unit 1 is current at step 4 |
+| 2026-11-29 | PR #22 fixes: Learn keeps the viewed unit per address; capped scrolling path column on wide (D59); the session's run ends on "See result"; copy keys added for the step bar, hidden lesson labels and results |
