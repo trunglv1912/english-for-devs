@@ -34,7 +34,7 @@ export function fixtureEmail(info: TestInfo, tag: string): string {
 function runApiScript(script: string, ...args: string[]): void {
   execFileSync("uv", ["run", "python", join(__dirname, script), ...args], {
     cwd: API_DIR,
-    env: { ...process.env, PYTHONPATH: API_DIR },
+    env: { ...process.env, PYTHONPATH: API_DIR, APP_ORIGIN: BASE_URL },
     stdio: "pipe",
   });
 }
@@ -45,6 +45,10 @@ export function seedCards(email: string, count: number, dueInDays: number, lapse
 
 export function seedProgress(email: string, done: number, fails = 0): void {
   runApiScript("seed_progress.py", email, String(done), String(fails));
+}
+
+export function seedHistory(email: string, daysAgo: string[]): void {
+  runApiScript("seed_history.py", email, daysAgo.join(","));
 }
 
 export async function freshAccount(email: string): Promise<void> {
@@ -93,6 +97,20 @@ export async function linkFrom(email: string, path: LinkPath, seen: Set<string> 
   const match = pattern.exec((await newMail(email, pattern, seen)).Text);
   if (!match) throw new Error(`no ${path} link for ${email}`);
   return match[0];
+}
+
+export type ReminderLinks = { change: string; stop: string };
+
+export async function remindTonight(email: string): Promise<ReminderLinks> {
+  const seen = await mailIds(email);
+  runApiScript("remind_tonight.py", email);
+  const pattern = new RegExp(`${BASE_URL.replace(/[.]/g, "\\.")}\\/reminder\\/\\?t=[\\w.-]+(&stop=1)?`, "g");
+  const text = (await newMail(email, /\/reminder\/\?t=/, seen)).Text;
+  const links = [...text.matchAll(pattern)].map((match) => match[0]);
+  const change = links.find((link) => !link.endsWith("&stop=1"));
+  const stop = links.find((link) => link.endsWith("&stop=1"));
+  if (!change || !stop) throw new Error(`no reminder links for ${email}`);
+  return { change, stop };
 }
 
 export async function requestLink(page: Page, email: string): Promise<void> {

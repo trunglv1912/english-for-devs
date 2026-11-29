@@ -43,7 +43,7 @@ D36) · SPEC-003 as built (`study.service.habit`, catch-up, the email outbox).
 | AC / scenario | How this spec satisfies it | Test |
 | --- | --- | --- |
 | AC-01.8, T2 (P0) | `habit` replays counted days: up to 2 freezes held, one earned per 5 full sessions, a missed day is covered automatically; Today says which happened without blame | `tests/study/test_rules.py` (unit and property), e2e `T2-freeze-kept`, `T2-new-streak` |
-| T3 (built) | Unchanged catch-up; the Welcome back card shows the catch-up line when there is one | `tests/study/test_start.py` (exists), e2e `T2-freeze-kept` |
+| T3 (built) | Unchanged catch-up; the Welcome back card shows the catch-up line when there is one | `tests/study/test_start.py` (exists), e2e `T2-new-streak` |
 | T5 (P1) | `kind = 'quick'`: one warm-up step of up to 10 cards; counts as a light session (BR-36) | `tests/study/test_quick.py`, e2e `T5-quick-5` |
 | AC-01.7, T7 (P0) | `remind` checks, in the same transaction as the claim, that no session row exists for the study day; at most one reminder per learner and study day (BR-35) | `tests/study/test_remind.py` |
 | T8 (P1) | Footer links open `/reminder/` with a signed link; one button changes the time or stops reminders, no sign-in (BR-37) | `tests/account/test_reminder_link.py`, e2e `T8-reminder-link` |
@@ -246,8 +246,10 @@ Routes: `/today/` (new states), `/session/` and `/session/done/` (quick session,
 Today, 390 then 1280 (`Phone-Today`, `Main`, cards from `Edge-Account`):
 
 - Habit line: "{days}-day streak · {done} of 7 this week · {count} freezes". The 14-day strip marks
-  frozen days with their own token colour and the text "Freeze used".
-- Welcome back card (T2 + T3) above tonight's plan: title "Welcome back", one line for the variant,
+  frozen days as an outlined square (not by colour alone), a key under it counts them ("1 freeze used"),
+  and the strip's label adds the same count.
+- Welcome back card (T2 + T3) above tonight's plan or the session in progress, until tonight's session
+  is finished (BR-34): title "Welcome back", one line for the variant,
   the catch-up line when present, and the plan's own Start button (labelled "Start catch-up" when
   there is a catch-up). No count of missed days is shown.
 - Quick 5 card (T5) under the plan: "Only 5 minutes?", "Review {count} phrases. Counts as a light
@@ -266,15 +268,17 @@ ready"; up to three lines from tonight's real plan, worded as Today's plan steps
 phrases", "{unit} · step {n}", "7 practice questions"); button "Start" to `/today/`; footer "You asked
 for a reminder at {time}. Change the time or stop reminders." with the two links (D91). The `Emails`
 board says "Sent at 21:00."; the email can go out up to 90 minutes after the chosen time, so the
-footer names the chosen time instead (conflict to log in import-notes).
+footer names the chosen time instead (D106).
 
-New copy keys (`today.*`, `session.*`, `reminder.*`; email strings live in `emails/templates.py` as
-today):
+New copy keys (all under F-01's `today.*` prefix and the shared `common.title.*`, D104; email strings live in
+`emails/templates.py` as today):
 
 | Key | English |
 | --- | --- |
 | `today.habit.freezes.one` / `.other` | {count} freeze / {count} freezes |
-| `today.habit.frozenDay` | Freeze used |
+| `today.habit.withFreezes` | {habit} · {freezes} |
+| `today.habit.frozenDays.one` / `.other` | {count} freeze used / {count} freezes used |
+| `today.habit.stripFrozen.one` / `.other` | Practised on {days} of the last 14 days, {count} freeze used / Practised on {days} of the last 14 days, {count} freezes used |
 | `today.welcome.title` | Welcome back |
 | `today.welcome.freezeKept` | A freeze kept your {days}-day streak. |
 | `today.welcome.newStreak` | Start a new streak tonight. |
@@ -283,17 +287,18 @@ today):
 | `today.quick.title` | Only 5 minutes? |
 | `today.quick.body.one` / `.other` | Review {count} phrase. Counts as a light session. / Review {count} phrases. Counts as a light session. |
 | `today.quick.start` | Quick 5 |
-| `session.done.freezeEarned` | You earned a streak freeze. |
-| `reminder.title` | Your reminder |
-| `reminder.current` | You get a reminder at {time} when you have not started a session. |
-| `reminder.off` | Reminders are off. |
-| `reminder.time.label` | Remind me at |
-| `reminder.save` | Save |
-| `reminder.saved` | Saved. Your reminder is at {time}. |
-| `reminder.stop` | Stop reminders |
-| `reminder.stopped` | Reminders are off. You can turn them back on in Settings. |
-| `reminder.invalid` | This link no longer works. Sign in to change your reminder in Settings. |
-| `reminder.signIn` | Sign in |
+| `today.sessionDone.freezeEarned` | You earned a streak freeze. |
+| `today.reminder.title` | Your reminder |
+| `today.reminder.current` | You get a reminder at {time} when you have not started a session. |
+| `today.reminder.off` | Reminders are off. |
+| `today.reminder.time.label` | Remind me at |
+| `today.reminder.save` | Save |
+| `today.reminder.saved` | Saved. Your reminder is at {time}. |
+| `today.reminder.stop` | Stop reminders |
+| `today.reminder.stopped` | Reminders are off. You can turn them back on in Settings. |
+| `today.reminder.invalid` | This link no longer works. Sign in to change your reminder in Settings. |
+| `today.reminder.signIn` | Sign in |
+| `common.title.reminder` | Your reminder · {product.name} |
 
 ## Test plan
 
@@ -422,3 +427,5 @@ table and `study_reminders`.
 | 2026-11-29 | Draft for the P1 build |
 | 2026-11-29 | Review fixes: the link routes have their own failed-link budget; stale reminders are failed and scrubbed after 90 minutes; one failing learner no longer stops `remind`; deletion-pending links refused; footer and line wording; replay consequences and the 730-day window (Q9) stated |
 | 2026-11-29 | API build: two migrations; address-only auth attempts for the shared limit; signing helper and key rules; optional response fields; quick allowance; measured statement counts |
+| 2026-11-29 | Web build: copy keys under `today.*` (`today.sessionDone.freezeEarned`, `today.reminder.*`) plus `today.habit.withFreezes` and `common.title.reminder` (D104); the welcome card has no button of its own, the plan's docked Start reads "Start catch-up" and the catch-up numbers stay in the plan card (D105); frozen days carry a "Freeze used" key under the strip; Start over keeps the session's kind; `/reminder/` keeps the token in memory only and reads it with one POST on open |
+| 2026-11-29 | Web review fixes: frozen days are an outlined square with a counted key ("{count} freeze used") and the count in the strip label; the welcome card also stays above a session in progress; `/reminder/` drops `t` from the address after the first read, never retries or refetches the read, treats 400 and 422 on the read as a dead link, and announces a link that dies on Save or Stop; with reminders off no time is preselected, Save waits for a pick and Stop is not offered; Save and Stop keep focus while pending and the confirmation sits under the current-time line; T3 welcome catch-up covered by e2e `T2-new-streak` |

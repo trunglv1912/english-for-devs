@@ -100,6 +100,19 @@ describe("S01 Session done", () => {
     expect(screen.getByText("Past Simple · step 1 of 4 done").tagName).toBe("LI");
   });
 
+  it("says when the session earned a streak freeze (AC-01.8)", async () => {
+    serve(finishedWith({ freeze_earned: true }));
+    renderWithClient(<SessionDoneView />);
+    expect(await screen.findByText("You earned a streak freeze.")).toBeTruthy();
+  });
+
+  it("says nothing about freezes when none was earned", async () => {
+    serve(finishedWith({ freeze_earned: false }));
+    renderWithClient(<SessionDoneView />);
+    await screen.findByRole("heading", { level: 1 });
+    expect(screen.queryByText("You earned a streak freeze.")).toBeNull();
+  });
+
   it("gives the score of a failed practice run", () => {
     const practice = { right: 1, total: 3, passed: false };
     const tense: Tense = { unit_id: "A2-T-01", title: "Past Simple", unit_step: 3, step_key: "practice", practice, unit_done: false, opened: null };
