@@ -36,7 +36,7 @@ class AuthAttempt(IdMixin, CreatedAtMixin, Base):
     __tablename__ = "auth_attempts"
     __table_args__ = (Index(None, "email_hash", "created_at"), Index(None, "ip_hash", "created_at"))
 
-    email_hash: Mapped[bytes] = mapped_column(LargeBinary)
+    email_hash: Mapped[bytes | None] = mapped_column(LargeBinary)
     ip_hash: Mapped[bytes] = mapped_column(LargeBinary)
 
 

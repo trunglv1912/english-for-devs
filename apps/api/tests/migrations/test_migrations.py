@@ -75,6 +75,7 @@ def option_columns() -> list[tuple[str, str, object]]:
     sessions = [
         *(("study_sessions", "minutes", minutes) for minutes in meta.SESSION_MINUTES),
         *(("study_sessions", "status", status) for status in study_models.STATUSES),
+        *(("study_sessions", "kind", kind) for kind in study_models.KINDS),
     ]
     cards = [("srs_cards", "item_kind", kind) for kind in phrase_models.ITEM_KINDS]
     runs = [
@@ -258,12 +259,56 @@ def test_m4_downgrade_removes_set_runs_and_second_tries(scratch_url: str) -> Non
                     {"user": user_id, "run": run_id, "no": attempt_no},
                 )
 
-        command.downgrade(config, "-1")
+        command.downgrade(config, "5c1e0f7a9d24")
 
         with scratch.connect() as connection:
             kinds = list(connection.scalars(text("SELECT kind FROM practice_runs")))
             attempts = connection.scalar(text("SELECT count(*) FROM practice_attempts"))
         assert (kinds, attempts) == (["unit"], 1)
         command.upgrade(config, "head")
+    finally:
+        scratch.dispose()
+
+
+def test_m4_habit_revisions_go_down_and_up_with_quick_sessions_and_address_attempts(scratch_url: str) -> None:
+    config = alembic_config(scratch_url)
+    scratch = create_engine(scratch_url)
+    try:
+        command.upgrade(config, "head")
+        with scratch.begin() as connection:
+            one_row_per_checked_table(connection)
+            user_id = connection.scalar(text("SELECT id FROM users"))
+            connection.execute(
+                text(
+                    "INSERT INTO study_sessions (user_id, study_day, minutes, steps, started_at, kind,"
+                    " status) VALUES (:user, current_date - 1, 10, '[]', now(), 'quick', 'finished')"
+                ),
+                {"user": user_id},
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO study_reminders (user_id, study_day, sent_at)"
+                    " VALUES (:user, current_date, now())"
+                ),
+                {"user": user_id},
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO auth_attempts (email_hash, ip_hash)"
+                    " VALUES (NULL, '\\x01'), ('\\x02', '\\x03')"
+                )
+            )
+
+        command.downgrade(config, "b3d5a8e1c7f2")
+
+        with scratch.connect() as connection:
+            attempts = connection.scalar(text("SELECT count(*) FROM auth_attempts"))
+            sessions = connection.scalar(text("SELECT count(*) FROM study_sessions"))
+        assert (attempts, sessions) == (1, 2)
+        assert "study_reminders" not in public_tables(scratch)
+        command.upgrade(config, "head")
+        with scratch.connect() as connection:
+            kinds = list(connection.scalars(text("SELECT kind FROM study_sessions ORDER BY kind")))
+        assert kinds == ["full", "full"]
     finally:
         scratch.dispose()
