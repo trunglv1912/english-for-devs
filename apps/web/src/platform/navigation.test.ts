@@ -9,6 +9,10 @@ describe("X12 return after an expired session", () => {
     expect(returnTarget("/today/", rememberedReturn())).toBe("/session/");
     rememberReturn("/session/done/");
     expect(returnTarget("/today/", rememberedReturn())).toBe("/today/");
+    rememberReturn("/learn/tenses/");
+    expect(returnTarget("/today/", rememberedReturn())).toBe("/learn/tenses/");
+    rememberReturn("/learn/");
+    expect(returnTarget("/today/", rememberedReturn())).toBe("/learn/tenses/");
     rememberReturn("/settings/");
     rememberReturn("/evil/?next=https://example.com");
     expect(returnTarget("/today/", rememberedReturn())).toBe("/settings/");
