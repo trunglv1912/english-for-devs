@@ -85,6 +85,41 @@ def test_adr015_d4_cleanup_scrubs_stale_token_payloads_only(db: Session, clock: 
     assert emails.cleanup(db, clock.now() + timedelta(minutes=16))["outbox_scrubbed"] == 1
 
 
+REMINDER = {
+    "time": "21:00",
+    "lines": "10 phrases to review",
+    "link": "http://x.example.com/today/",
+    "change_link": "http://x.example.com/reminder/?t=a",
+    "stop_link": "http://x.example.com/reminder/?t=a&stop=1",
+}
+
+
+@pytest.mark.parametrize(
+    ("late", "sent"), [(timedelta(minutes=89), 1), (timedelta(minutes=90, seconds=1), 0)]
+)
+def test_br35_a_reminder_is_sent_only_inside_its_90_minute_window(
+    container: Container, db: Session, clock: FixedClock, late: timedelta, sent: int
+) -> None:
+    emails.queue(db, "email.reminder", EMAIL, REMINDER, clock.now())
+    db.commit()
+    clock.advance(late)
+    memory = MemorySender()
+
+    assert emails.drain(container.session_factory, memory, clock, PRODUCT) == sent
+    assert len(memory.sent) == sent
+    assert [row.payload for row in outbox(db)] == [None]
+
+
+def test_br37_cleanup_scrubs_a_stale_reminder_and_its_link(db: Session, clock: FixedClock) -> None:
+    emails.queue(db, "email.reminder", EMAIL, REMINDER, clock.now())
+    db.commit()
+
+    assert emails.cleanup(db, clock.now() + timedelta(minutes=89))["outbox_scrubbed"] == 0
+    assert emails.cleanup(db, clock.now() + timedelta(minutes=91))["outbox_scrubbed"] == 1
+    db.commit()
+    assert [(row.status, row.payload) for row in outbox(db)] == [("failed", None)]
+
+
 def test_ac10_13_mail_without_a_token_is_still_sent_after_15_minutes(
     container: Container, db: Session, clock: FixedClock
 ) -> None:

@@ -75,7 +75,7 @@ def _content(template: str, payload: dict[str, str], product: str) -> Content:
                 lines=lines,
                 button="Start",
                 link=payload["link"],
-                footer=f"Sent at {payload['time']}. Change the time or stop reminders.",
+                footer=f"You asked for a reminder at {payload['time']}. Change the time or stop reminders.",
                 footer_links=(
                     ("Change the time", payload["change_link"]),
                     ("Stop reminders", payload["stop_link"]),
