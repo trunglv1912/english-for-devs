@@ -94,6 +94,10 @@
   margin: 0 auto;
 }
 
+.wide {
+  max-width: 1040px;
+}
+
 @media (width < 761px) {
   .shell:has([data-dock="tabs"]) {
     height: 100dvh;

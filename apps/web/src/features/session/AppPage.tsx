@@ -6,11 +6,13 @@ import type { Me } from "@/platform/api/queries";
 import { DeletionBanner } from "@/features/deletion/DeletionBanner";
 import { SessionGate } from "@/features/session/SessionGate";
 
-export function AppPage({ section, aside, children }: { section: Section; aside?: ReactNode; children: (me: Me) => ReactNode }) {
+type AppPageProps = { section: Section; aside?: ReactNode; wide?: boolean; children: (me: Me) => ReactNode };
+
+export function AppPage({ section, aside, wide, children }: AppPageProps) {
   return (
     <SessionGate page="app">
       {(me) => (
-        <AppShell current={section} aside={aside} banner={<DeletionBanner me={me} />}>
+        <AppShell current={section} aside={aside} wide={wide} banner={<DeletionBanner me={me} />}>
           {children(me)}
         </AppShell>
       )}
