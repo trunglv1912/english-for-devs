@@ -29,6 +29,7 @@ class ErrorCode(StrEnum):
     ITEM_NOT_IN_RUN = "item_not_in_run"
     ANSWER_CONFLICT = "answer_conflict"
     NOTHING_TO_PRACTISE = "nothing_to_practise"
+    REMINDER_LINK_INVALID = "reminder_link_invalid"
     HTTP_ERROR = "http_error"
     INTERNAL_ERROR = "internal_error"
 

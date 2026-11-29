@@ -12,6 +12,7 @@ from app.modules.account import service as account
 from app.modules.auth import service as auth
 from app.modules.content import service as content
 from app.modules.emails import service as emails
+from app.modules.study import service as study
 
 OPENAPI_PATH = Path(__file__).resolve().parents[1] / "openapi.json"
 
@@ -55,6 +56,16 @@ def purge(container: Container, _: argparse.Namespace) -> dict[str, int]:
     return {"reminded": result.reminded, "purged": len(result.emails), "outbox_sent": _drain(container)}
 
 
+def remind(container: Container, _: argparse.Namespace) -> dict[str, int]:
+    settings = container.settings
+    key = settings.reminder_link_key.get_secret_value()
+    if not key:
+        raise SystemExit("REMINDER_LINK_KEY is not set; reminders are off")
+    with container.session_factory() as db:
+        result = study.remind(db, settings.is_production, settings.origin, key, container.clock.now())
+    return {"reminded": result.reminded, "skipped": result.skipped, "outbox_sent": _drain(container)}
+
+
 def allowlist_add(container: Container, args: argparse.Namespace) -> object:
     with container.session_factory() as db:
         auth.allow(db, normalize_email(args.email), container.clock.now())
@@ -76,6 +87,9 @@ def parser() -> argparse.ArgumentParser:
     commands.add_parser("drain-outbox", help="send pending email").set_defaults(run=drain_outbox)
     commands.add_parser("cleanup", help="delete expired auth rows and old email").set_defaults(run=cleanup)
     commands.add_parser("purge", help="send deletion reminders, delete due accounts").set_defaults(run=purge)
+    commands.add_parser("remind", help="email tonight's reminders (run every 15 minutes)").set_defaults(
+        run=remind
+    )
     allowlist = commands.add_parser("allowlist", help="manage invited emails").add_subparsers(required=True)
     allowlist_cmd = allowlist.add_parser("add", help="invite an email")
     allowlist_cmd.add_argument("email")

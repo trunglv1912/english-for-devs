@@ -17,12 +17,21 @@ def lock_attempts(db: Session, email_hash: bytes, ip_hash: bytes) -> None:
         db.execute(select(func.pg_advisory_xact_lock(space, int.from_bytes(value[:4], signed=True))))
 
 
-def add_attempt(db: Session, email_hash: bytes, ip_hash: bytes, now: datetime) -> None:
+def lock_address(db: Session, ip_hash: bytes) -> None:
+    db.execute(select(func.pg_advisory_xact_lock(IP_LOCK_SPACE, int.from_bytes(ip_hash[:4], signed=True))))
+
+
+def add_attempt(db: Session, email_hash: bytes | None, ip_hash: bytes, now: datetime) -> None:
     db.add(AuthAttempt(email_hash=email_hash, ip_hash=ip_hash, created_at=now))
     db.flush()
 
 
-def count_attempts(db: Session, column: InstrumentedAttribute[bytes], value: bytes, since: datetime) -> int:
+def count_attempts(
+    db: Session,
+    column: InstrumentedAttribute[bytes] | InstrumentedAttribute[bytes | None],
+    value: bytes,
+    since: datetime,
+) -> int:
     query = select(func.count()).where(column == value, AuthAttempt.created_at > since)
     return db.scalars(query).one()
 

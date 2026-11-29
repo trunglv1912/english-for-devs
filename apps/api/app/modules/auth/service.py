@@ -1,5 +1,5 @@
 import uuid
-from collections.abc import Collection
+from collections.abc import Callable, Collection
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Annotated, Literal
@@ -62,6 +62,29 @@ def is_limited(db: Session, email_hash: bytes, ip_hash: bytes, now: datetime) ->
         repo.count_attempts(db, column, value, since) >= RATE_LIMIT
         for column, value in ((AuthAttempt.email_hash, email_hash), (AuthAttempt.ip_hash, ip_hash))
     )
+
+
+def by_address[T](
+    db: Session,
+    hash_key: str,
+    ip: str,
+    now: datetime,
+    action: Callable[[], T],
+    refused: Callable[[], ApiError],
+) -> T:
+    ip_hash = keyed_hash(hash_key, ip)
+    repo.lock_address(db, ip_hash)
+    if repo.count_attempts(db, AuthAttempt.ip_hash, ip_hash, now - RATE_WINDOW) >= RATE_LIMIT:
+        db.rollback()
+        raise refused()
+    try:
+        return action()
+    except ApiError as error:
+        if error.code != refused().code:
+            raise
+        repo.add_attempt(db, None, ip_hash, now)
+        db.commit()
+        raise
 
 
 def _issue_link(db: Session, email: str, purpose: Purpose, ip_hash: bytes | None, now: datetime) -> str:

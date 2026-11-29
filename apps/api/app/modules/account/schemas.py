@@ -212,6 +212,7 @@ class ExportedStudySession(BaseModel):
     id: uuid.UUID
     created_at: datetime
     study_day: date
+    kind: str
     minutes: int
     status: str
     steps: list[dict[str, JsonValue]]
@@ -292,6 +293,13 @@ class ExportedPracticeAttempt(BaseModel):
     answered_at: datetime
 
 
+class ExportedStudyReminder(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    study_day: date
+    sent_at: datetime
+
+
 class ExportOut(BaseModel):
     exported_at: datetime
     user: ExportedUser
@@ -304,3 +312,21 @@ class ExportOut(BaseModel):
     unit_progress: list[ExportedUnitProgress]
     practice_runs: list[ExportedPracticeRun]
     practice_attempts: list[ExportedPracticeAttempt]
+    study_reminders: list[ExportedStudyReminder] = Field(default_factory=list)
+
+
+LinkToken = Annotated[str, StringConstraints(min_length=1, max_length=200)]
+
+
+class ReminderLinkIn(Input):
+    token: LinkToken
+
+
+class ReminderChangeIn(Input):
+    token: LinkToken
+    reminder_time: meta.ReminderTime
+
+
+class ReminderLinkOut(BaseModel):
+    reminder_time: str | None
+    options: list[str]

@@ -4,7 +4,9 @@ from typing import Literal
 
 from app.core.ports import Email
 
-TemplateName = Literal["email.signIn", "email.waitlist", "email.deleteConfirm", "email.deletionReminder"]
+TemplateName = Literal[
+    "email.signIn", "email.waitlist", "email.deleteConfirm", "email.deletionReminder", "email.reminder"
+]
 TOKEN_TEMPLATES: tuple[TemplateName, ...] = ("email.signIn", "email.deleteConfirm")
 
 
@@ -17,6 +19,8 @@ class Content:
     body: str = ""
     button: str | None = None
     link: str | None = None
+    lines: tuple[str, ...] = ()
+    footer_links: tuple[tuple[str, str], ...] = ()
 
 
 def _content(template: str, payload: dict[str, str], product: str) -> Content:
@@ -62,6 +66,21 @@ def _content(template: str, payload: dict[str, str], product: str) -> Content:
                 link=payload["link"],
                 footer=f"Want a copy first? Download your data in Settings before {due}.",
             )
+        case "email.reminder":
+            lines = tuple(line for line in payload["lines"].split("\n") if line)
+            return Content(
+                subject="Ten minutes tonight?",
+                preview=lines[0] if lines else "Tonight's session is ready.",
+                heading="Tonight's session is ready",
+                lines=lines,
+                button="Start",
+                link=payload["link"],
+                footer=f"Sent at {payload['time']}. Change the time or stop reminders.",
+                footer_links=(
+                    ("Change the time", payload["change_link"]),
+                    ("Stop reminders", payload["stop_link"]),
+                ),
+            )
         case _:
             raise ValueError(f"unknown email template {template}")
 
@@ -69,7 +88,9 @@ def _content(template: str, payload: dict[str, str], product: str) -> Content:
 def _text(content: Content, product: str) -> str:
     action = f"{content.button}: {content.link}\n\n" if content.button and content.link else ""
     body = f"{content.body}\n\n" if content.body else ""
-    return f"{product}\n\n{content.heading}\n\n{body}{action}{content.footer}\n"
+    lines = "".join(f"{line}\n" for line in content.lines) + "\n" if content.lines else ""
+    links = "".join(f"\n{label}: {link}" for label, link in content.footer_links)
+    return f"{product}\n\n{content.heading}\n\n{body}{lines}{action}{content.footer}{links}\n"
 
 
 def _button(content: Content) -> str:
@@ -80,6 +101,22 @@ def _button(content: Content) -> str:
         + escape(content.link)
         + '" style="display:inline-block;padding:12px 24px;border-radius:999px;background:#1F5AE6;'
         'color:#FFFFFF;font-weight:600;text-decoration:none">' + escape(content.button) + "</a></td></tr>"
+    )
+
+
+def _lines(content: Content) -> str:
+    rows = "".join(f'<tr><td style="padding-bottom:4px">{escape(line)}</td></tr>' for line in content.lines)
+    return (
+        f'<tr><td style="padding-bottom:16px"><table role="presentation">{rows}</table></td></tr>'
+        if rows
+        else ""
+    )
+
+
+def _footer_links(content: Content) -> str:
+    return "".join(
+        f' <a href="{escape(link)}" style="color:#1F5AE6">{escape(label)}</a>'
+        for label, link in content.footer_links
     )
 
 
@@ -101,9 +138,11 @@ def _html(content: Content, product: str) -> str:
         + escape(content.heading)
         + "</td></tr>"
         + (f'<tr><td style="padding-bottom:16px">{escape(content.body)}</td></tr>' if content.body else "")
+        + _lines(content)
         + _button(content)
         + '<tr><td style="font-size:13px;color:#5B6380">'
         + escape(content.footer)
+        + _footer_links(content)
         + "</td></tr>"
         "</table></td></tr></table></body></html>"
     )

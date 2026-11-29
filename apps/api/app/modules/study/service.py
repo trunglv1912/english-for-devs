@@ -1,8 +1,9 @@
 import math
 import uuid
-from collections.abc import Collection
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
+from typing import Final
 from zoneinfo import ZoneInfo
 
 from psycopg.errors import UniqueViolation
@@ -13,12 +14,13 @@ from sqlalchemy.orm import Session
 from app.core.errors import ApiError, ErrorCode
 from app.modules.account import service as account
 from app.modules.content import service as content
+from app.modules.emails import service as emails
 from app.modules.phrases import service as phrases
 from app.modules.phrases.schemas import ReviewIn, WarmUpOut
 from app.modules.practice import service as practice
 from app.modules.practice.schemas import RunOut
 from app.modules.study import repo
-from app.modules.study.models import StudySession
+from app.modules.study.models import StudyReminder, StudySession
 from app.modules.study.schemas import (
     CatchUp,
     Habit,
@@ -27,6 +29,8 @@ from app.modules.study.schemas import (
     PracticePlanStep,
     PracticeStudyStep,
     PracticeSummary,
+    QuickOffer,
+    SessionKind,
     SessionOut,
     StoredPractice,
     StoredStep,
@@ -41,6 +45,7 @@ from app.modules.study.schemas import (
     TodayOut,
     WarmUpPlanStep,
     WarmUpStudyStep,
+    WelcomeBack,
 )
 from app.modules.tenses import service as tenses
 
@@ -48,6 +53,15 @@ DAY_STARTS_AT = time(4)
 ONE_DAY = timedelta(days=1)
 SECONDS_PER_CARD = 20
 STRIP_DAYS = 14
+MAX_FREEZES = 2
+FREEZE_EVERY = 5
+HISTORY_DAYS = 730
+HISTORY = timedelta(days=HISTORY_DAYS)
+QUICK_CARDS = 10
+REMIND_WINDOW = timedelta(minutes=90)
+REMIND_BATCH = 200
+FULL: Final = "full"
+QUICK: Final = "quick"
 LONGEST_TIMED_SESSION = 60
 ACTIVE_KEY = "ix_study_sessions_user_id"
 STEPS = TypeAdapter(list[StoredStep])
@@ -65,17 +79,62 @@ def step_minutes(cards: int) -> int:
     return math.ceil(cards * SECONDS_PER_CARD / 60)
 
 
-def habit(days: Collection[date], today: date) -> Habit:
-    end = today if today in days else today - ONE_DAY
-    streak = 0
-    while end - timedelta(days=streak) in days:
-        streak += 1
+@dataclass(frozen=True)
+class Replay:
+    streak: int
+    freezes: int
+    counter: int
+    frozen: frozenset[date]
+    earned: frozenset[date]
+
+
+def replay(days: Mapping[date, bool], today: date) -> Replay:
+    streak = freezes = counter = 0
+    frozen: set[date] = set()
+    earned: set[date] = set()
+    since = today - HISTORY
+    day = min((day for day in days if since < day <= today), default=today + ONE_DAY)
+    while day <= today:
+        if day in days:
+            streak += 1
+            counter += 1 if days[day] else 0
+            if counter == FREEZE_EVERY:
+                counter = 0
+                if freezes < MAX_FREEZES:
+                    freezes += 1
+                    earned.add(day)
+        elif day < today and streak:
+            if freezes:
+                freezes -= 1
+                frozen.add(day)
+            else:
+                streak = 0
+        day += ONE_DAY
+    return Replay(streak, freezes, counter, frozenset(frozen), frozenset(earned))
+
+
+def habit(days: Mapping[date, bool], today: date, played: Replay | None = None) -> Habit:
+    played = played or replay(days, today)
     monday = today - timedelta(days=today.weekday())
+    strip = [today - timedelta(days=back) for back in reversed(range(STRIP_DAYS))]
     return Habit(
-        streak_days=streak,
+        streak_days=played.streak,
         week_done=sum(monday <= day <= today for day in days),
-        strip=[today - timedelta(days=back) in days for back in reversed(range(STRIP_DAYS))],
+        strip=[day in days for day in strip],
+        freezes=played.freezes,
+        next_freeze_in=FREEZE_EVERY - played.counter,
+        frozen=[day in played.frozen for day in strip],
     )
+
+
+def welcome(days: Mapping[date, bool], today: date, played: Replay) -> WelcomeBack | None:
+    past = [day for day in days if day < today]
+    if today in days or today - ONE_DAY in days or not past:
+        return None
+    missed = (today - max(past)).days - 1
+    if played.streak:
+        return WelcomeBack(kind="freeze_kept", streak_days=played.streak, missed_days=missed)
+    return WelcomeBack(kind="new_streak", streak_days=0, missed_days=missed)
 
 
 @dataclass(frozen=True)
@@ -90,6 +149,10 @@ class Learner:
     @property
     def tonight_ends(self) -> datetime:
         return day_end(self.today, self.zone)
+
+
+def _counted(db: Session, user_id: uuid.UUID, today: date) -> dict[date, bool]:
+    return repo.counted_days(db, user_id, today - HISTORY)
 
 
 def _learner(db: Session, user_id: uuid.UUID, is_production: bool, now: datetime) -> Learner:
@@ -182,9 +245,11 @@ def _summary(
     warm_up: phrases.WarmUp,
     tense: tuple[StoredTense, tenses.SessionStep] | None,
     practice_run: tuple[StoredPractice, practice.SetTally] | None,
+    days: Mapping[date, bool] | None,
 ) -> Summary | None:
     if session.finished_at is None:
         return None
+    days = _counted(db, learner.user_id, session.study_day) if days is None else days
     spent = math.ceil((session.finished_at - session.started_at) / timedelta(minutes=1))
     tomorrow = day_end(session.study_day + ONE_DAY, learner.zone)
     return Summary(
@@ -193,6 +258,7 @@ def _summary(
         tomorrow_due=phrases.due_count(db, learner.catalog, learner.user_id, tomorrow),
         tense=_tense_summary(*tense) if tense else None,
         practice=_practice_summary(*practice_run) if practice_run else None,
+        freeze_earned=session.study_day in replay(days, session.study_day).earned,
     )
 
 
@@ -261,6 +327,7 @@ def _out(
     path: tenses.LearnerPath,
     shelf: practice.Shelf,
     warm_up: phrases.WarmUp | None = None,
+    days: Mapping[date, bool] | None = None,
 ) -> SessionOut:
     warm_up = warm_up or _load(db, learner, session)
     progress = warm_up.progress()
@@ -288,6 +355,7 @@ def _out(
     return SessionOut(
         id=session.id,
         study_day=session.study_day,
+        kind=session.kind,
         minutes=session.minutes,
         status=session.status,
         started_at=session.started_at,
@@ -295,7 +363,7 @@ def _out(
         current=pending[0] if pending else None,
         minutes_left=sum(_minutes_left(step, progress) for step in steps),
         steps=out_steps,
-        summary=_summary(db, learner, session, warm_up, next(iter(tense.values()), None), practice_run),
+        summary=_summary(db, learner, session, warm_up, next(iter(tense.values()), None), practice_run, days),
     )
 
 
@@ -350,25 +418,51 @@ def _catch_up(preview: phrases.QueuePreview) -> CatchUp | None:
     )
 
 
+def _quick_offer(preview: phrases.QueuePreview, plan: Plan) -> QuickOffer | None:
+    if not preview.count or (len(plan.steps) == 1 and preview.count <= QUICK_CARDS):
+        return None
+    cards = min(preview.count, QUICK_CARDS)
+    return QuickOffer(cards=cards, minutes=step_minutes(cards))
+
+
+@dataclass(frozen=True)
+class Tonight:
+    preview: phrases.QueuePreview
+    path: tenses.LearnerPath
+    shelf: practice.Shelf
+
+    def plan(self, db: Session, learner: Learner) -> Plan:
+        return _plan(
+            self.preview, tenses.tonight(db, learner.catalog, self.path), _tonight_set(self.shelf, self.path)
+        )
+
+
+def _tonight(db: Session, learner: Learner, now: datetime) -> Tonight:
+    preview = phrases.preview_queue(
+        db, learner.catalog, learner.user_id, learner.today, learner.tonight_ends, learner.new_per_day
+    )
+    return Tonight(preview=preview, path=_path(db, learner), shelf=_shelf(db, learner, now))
+
+
 def today(db: Session, user_id: uuid.UUID, is_production: bool, now: datetime) -> TodayOut:
     learner = _learner(db, user_id, is_production, now)
-    preview = phrases.preview_queue(
-        db, learner.catalog, user_id, learner.today, learner.tonight_ends, learner.new_per_day
-    )
-    path = _path(db, learner)
-    shelf = _shelf(db, learner, now)
+    tonight = _tonight(db, learner, now)
+    path, shelf = tonight.path, tonight.shelf
     active = repo.find_active(db, user_id, learner.today)
     finished = repo.latest_finished(db, user_id, learner.today)
     planned = finished is None
+    plan = tonight.plan(db, learner) if planned else Plan(minutes=0, steps=[])
+    days = _counted(db, user_id, learner.today)
+    played = replay(days, learner.today)
     return TodayOut(
         study_day=learner.today,
-        habit=habit(repo.counted_days(db, user_id), learner.today),
-        plan=_plan(preview, tenses.tonight(db, learner.catalog, path), _tonight_set(shelf, path))
-        if planned
-        else Plan(minutes=0, steps=[]),
-        catch_up=_catch_up(preview) if planned else None,
+        habit=habit(days, learner.today, played),
+        plan=plan,
+        catch_up=_catch_up(tonight.preview) if planned else None,
         active=_out(db, learner, active, path, shelf) if active else None,
-        finished=_out(db, learner, finished, path, shelf) if finished else None,
+        finished=_out(db, learner, finished, path, shelf, days=days) if finished else None,
+        welcome=welcome(days, learner.today, played),
+        quick=_quick_offer(tonight.preview, plan) if planned and active is None else None,
     )
 
 
@@ -428,16 +522,61 @@ def _insert_session(
     steps: list[StoredStep],
     path: tenses.LearnerPath,
     shelf: practice.Shelf,
+    kind: SessionKind,
     now: datetime,
 ) -> SessionOut:
     stored = STEPS.dump_python(steps, mode="json")
-    session = repo.add_session(db, learner.user_id, learner.today, learner.minutes, stored, now)
+    session = repo.add_session(db, learner.user_id, learner.today, kind, learner.minutes, stored, now)
     db.commit()
     return _out(db, learner, session, path, shelf)
 
 
+def _quick_cards(db: Session, learner: Learner, now: datetime) -> list[uuid.UUID]:
+    known = phrases.preview_queue(
+        db, learner.catalog, learner.user_id, learner.today, learner.tonight_ends, 0
+    )
+    room = max(QUICK_CARDS - known.due - known.fresh, 0)
+    cards = phrases.build_queue(
+        db,
+        learner.catalog,
+        learner.user_id,
+        learner.today,
+        learner.tonight_ends,
+        min(learner.new_per_day, room),
+        now,
+    )
+    return cards[:QUICK_CARDS]
+
+
+def _plan_steps(
+    db: Session,
+    learner: Learner,
+    path: tenses.LearnerPath,
+    shelf: practice.Shelf,
+    active: StudySession | None,
+    kind: SessionKind,
+    now: datetime,
+) -> list[StoredStep] | None:
+    if kind == QUICK:
+        card_ids = _quick_cards(db, learner, now)
+        return _planned_steps(card_ids, None, None) if card_ids or active is None else None
+    card_ids = phrases.build_queue(
+        db, learner.catalog, learner.user_id, learner.today, learner.tonight_ends, learner.new_per_day, now
+    )
+    tonight = tenses.tonight(db, learner.catalog, path)
+    if active is not None and not card_ids and _same_tense(active, tonight):
+        return None
+    carried = _carried(active)
+    return _planned_steps(card_ids, tonight, None if carried else _tonight_set(shelf, path), carried)
+
+
 def start(
-    db: Session, user_id: uuid.UUID, is_production: bool, restart: bool, now: datetime
+    db: Session,
+    user_id: uuid.UUID,
+    is_production: bool,
+    restart: bool,
+    now: datetime,
+    kind: SessionKind = FULL,
 ) -> tuple[SessionOut, bool]:
     repo.lock_learner(db, user_id)
     learner = _learner(db, user_id, is_production, now)
@@ -450,21 +589,16 @@ def start(
         return _out(db, learner, active, path, shelf), False
     if repo.latest_finished(db, user_id, learner.today) is not None:
         raise ApiError(409, ErrorCode.NOTHING_TO_STUDY, "tonight's session is finished")
-    card_ids = phrases.build_queue(
-        db, learner.catalog, user_id, learner.today, learner.tonight_ends, learner.new_per_day, now
-    )
-    tonight = tenses.tonight(db, learner.catalog, path)
-    if active is not None and not card_ids and _same_tense(active, tonight):
+    steps = _plan_steps(db, learner, path, shelf, active, kind, now)
+    if steps is None and active is not None:
         db.commit()
         return _out(db, learner, active, path, shelf), False
-    carried = _carried(active)
-    steps = _planned_steps(card_ids, tonight, None if carried else _tonight_set(shelf, path), carried)
     if not steps:
         raise ApiError(409, ErrorCode.NOTHING_TO_STUDY, "nothing to study tonight")
     if active is not None:
         active.status = "discarded"
     try:
-        return _insert_session(db, learner, steps, path, shelf, now), True
+        return _insert_session(db, learner, steps, path, shelf, kind, now), True
     except IntegrityError as error:
         db.rollback()
         winner = repo.find_active(db, user_id, learner.today)
@@ -597,3 +731,99 @@ def start_practice(
 
 def export_rows(db: Session, user_id: uuid.UUID) -> list[StudySession]:
     return repo.list_sessions(db, user_id)
+
+
+def export_reminders(db: Session, user_id: uuid.UUID) -> list[StudyReminder]:
+    return repo.reminders_of(db, user_id)
+
+
+def _plural(count: int, one: str, other: str) -> str:
+    return f"{count} {one if count == 1 else other}"
+
+
+def reminder_lines(plan: Plan) -> list[str]:
+    lines: list[str] = []
+    for step in plan.steps:
+        if isinstance(step, WarmUpPlanStep):
+            lines.append(_plural(step.count, "phrase to review", "phrases to review"))
+        elif isinstance(step, TensePlanStep):
+            lines.append(f"{step.title} · step {step.unit_step}")
+        else:
+            lines.append(_plural(step.questions, "practice question", "practice questions"))
+    return lines
+
+
+def in_window(reminder_time: str, zone: ZoneInfo, now: datetime) -> bool:
+    hour, minute = (int(part) for part in reminder_time.split(":"))
+    starts = datetime.combine(now.astimezone(zone).date(), time(hour, minute), tzinfo=zone).astimezone(UTC)
+    return starts <= now < starts + REMIND_WINDOW
+
+
+@dataclass(frozen=True)
+class Reminded:
+    reminded: int
+    skipped: int
+
+
+def _candidate_learner(
+    candidate: account.ReminderCandidate, catalog: content.Catalog, now: datetime
+) -> Learner:
+    zone = ZoneInfo(candidate.timezone)
+    return Learner(
+        user_id=candidate.user_id,
+        zone=zone,
+        minutes=candidate.session_minutes,
+        new_per_day=candidate.new_phrases_per_day,
+        catalog=catalog,
+        today=study_day(now, zone),
+    )
+
+
+def _remind_one(
+    db: Session,
+    candidate: account.ReminderCandidate,
+    catalog: content.Catalog,
+    origin: str,
+    key: str,
+    now: datetime,
+) -> bool:
+    learner = _candidate_learner(candidate, catalog, now)
+    if not in_window(candidate.reminder_time, learner.zone, now):
+        return False
+    repo.lock_learner(db, learner.user_id)
+    if repo.has_session(db, learner.user_id, learner.today):
+        db.rollback()
+        return False
+    plan = _tonight(db, learner, now).plan(db, learner)
+    if not plan.steps or not repo.claim_reminder(db, learner.user_id, learner.today, now):
+        db.rollback()
+        return False
+    links = account.reminder_links(key, origin, learner.user_id, now)
+    payload = {
+        "time": candidate.reminder_time,
+        "lines": "\n".join(reminder_lines(plan)[:3]),
+        "link": f"{origin}/today/",
+        "change_link": links.change,
+        "stop_link": links.stop,
+    }
+    emails.queue(db, "email.reminder", candidate.email, payload, now)
+    db.commit()
+    return True
+
+
+def remind(db: Session, is_production: bool, origin: str, key: str, now: datetime) -> Reminded:
+    catalog = content.catalog(db, is_production)
+    db.commit()
+    reminded = skipped = 0
+    after: uuid.UUID | None = None
+    while True:
+        batch = account.reminder_candidates(db, after, REMIND_BATCH)
+        db.commit()
+        for candidate in batch:
+            if _remind_one(db, candidate, catalog, origin, key, now):
+                reminded += 1
+            else:
+                skipped += 1
+        if len(batch) < REMIND_BATCH:
+            return Reminded(reminded=reminded, skipped=skipped)
+        after = batch[-1].user_id

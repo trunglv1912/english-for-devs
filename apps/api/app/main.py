@@ -9,6 +9,7 @@ from app.core.container import Container, build_container
 from app.core.errors import install_error_handlers
 from app.core.middleware import install_middleware
 from app.core.web_export import WebExport
+from app.modules.account.router import public as account_public_router
 from app.modules.account.router import router as account_router
 from app.modules.auth.router import router as auth_router
 from app.modules.content.router import router as content_router
@@ -40,6 +41,7 @@ def create_app(container: Container | None = None) -> FastAPI:
         meta_router,
         auth_router,
         account_router,
+        account_public_router,
         content_router,
         study_router,
         tenses_router,

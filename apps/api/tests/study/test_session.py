@@ -14,7 +14,7 @@ from app.adapters.memory.fakes import FixedClock, MemorySender
 from app.core.container import Container
 from app.modules.practice import service as practice
 from app.modules.study import service as study
-from app.modules.study.schemas import SessionOut, StoredStep
+from app.modules.study.schemas import SessionKind, SessionOut, StoredStep
 from app.modules.tenses import service as tenses
 from tests.conftest import client_with
 from tests.support import (
@@ -110,7 +110,14 @@ def test_t4_ac01_2_ac01_3_first_night_plans_10_new_a2_words_then_the_first_unit(
     assert data["study_day"] == "2026-11-28"
     assert data["plan"] == {"minutes": 10, "steps": [WARM_UP_PLAN, TENSE_PLAN, PRACTICE_PLAN]}
     assert (data["active"], data["finished"], data["catch_up"]) == (None, None, None)
-    assert data["habit"] == {"streak_days": 0, "week_done": 0, "strip": [False] * 14}
+    assert data["habit"] == {
+        "streak_days": 0,
+        "week_done": 0,
+        "strip": [False] * 14,
+        "freezes": 0,
+        "next_freeze_in": 5,
+        "frozen": [False] * 14,
+    }
 
 
 def test_ac01_3_today_never_writes(learner: TestClient, db: Session) -> None:
@@ -237,11 +244,12 @@ def test_br17_a_start_that_loses_the_race_returns_the_winner(
         steps: list[StoredStep],
         path: tenses.LearnerPath,
         shelf: practice.Shelf,
+        kind: SessionKind,
         now: datetime,
     ) -> SessionOut:
         with container.session_factory() as other:
-            winners.append(real_insert(other, learner_, steps, path, shelf, now))
-        return real_insert(db, learner_, steps, path, shelf, now)
+            winners.append(real_insert(other, learner_, steps, path, shelf, kind, now))
+        return real_insert(db, learner_, steps, path, shelf, kind, now)
 
     monkeypatch.setattr(study, "_insert_session", racing_insert)
 
@@ -500,6 +508,7 @@ def test_ac01_4_summary_counts_right_topics_misses_and_tomorrow(
             "opened": None,
         },
         "practice": None,
+        "freeze_earned": False,
     }
 
 
@@ -523,7 +532,14 @@ def test_ac01_8_br19_a_finished_session_counts_for_the_habit(learner: TestClient
     assert data["active"] is None
     assert data["plan"] == {"minutes": 0, "steps": []}
     assert data["catch_up"] is None
-    assert data["habit"] == {"streak_days": 1, "week_done": 1, "strip": [False] * 13 + [True]}
+    assert data["habit"] == {
+        "streak_days": 1,
+        "week_done": 1,
+        "strip": [False] * 13 + [True],
+        "freezes": 0,
+        "next_freeze_in": 4,
+        "frozen": [False] * 14,
+    }
 
 
 def test_br17_one_planned_session_per_study_day(learner: TestClient) -> None:

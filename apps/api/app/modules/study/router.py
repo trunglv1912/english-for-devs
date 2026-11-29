@@ -37,7 +37,9 @@ def start_session(
     settings: SettingsDep,
     clock: ClockDep,
 ) -> SessionOut:
-    session, created = service.start(db, principal.user_id, settings.is_production, body.restart, clock.now())
+    session, created = service.start(
+        db, principal.user_id, settings.is_production, body.restart, clock.now(), body.kind or service.FULL
+    )
     if not created:
         response.status_code = 200
     return session

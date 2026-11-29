@@ -16,7 +16,7 @@ from app.core.container import Container, build_container
 from app.core.deps import get_clock, get_jobs, get_sender
 from app.main import create_app
 from app.modules.content import service as content
-from tests.support import ORIGIN, TEST_DATABASE_URL, alembic_config, public_tables, sign_in
+from tests.support import ORIGIN, REMINDER_LINK_KEY, TEST_DATABASE_URL, alembic_config, public_tables, sign_in
 
 
 @pytest.fixture(scope="session")
@@ -35,7 +35,13 @@ def engine() -> Iterator[Engine]:
 
 @pytest.fixture(scope="session")
 def settings() -> Settings:
-    return Settings(_env_file=None, app_env="test", database_url=TEST_DATABASE_URL, app_origin=ORIGIN)
+    return Settings(
+        _env_file=None,
+        app_env="test",
+        database_url=TEST_DATABASE_URL,
+        app_origin=ORIGIN,
+        reminder_link_key=REMINDER_LINK_KEY,
+    )
 
 
 @pytest.fixture(scope="session")

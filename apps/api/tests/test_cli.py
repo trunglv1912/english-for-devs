@@ -58,6 +58,25 @@ def test_cli_purge_drain_and_cleanup_run(capsys: pytest.CaptureFixture[str]) -> 
 
 
 @pytest.mark.usefixtures("cli_env")
+def test_br35_cli_remind_prints_one_json_line(
+    capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("REMINDER_LINK_KEY", "cli-test-reminder-link-key-not-secret")
+
+    assert run(capsys, "remind") == {"outbox_sent": 0, "reminded": 0, "skipped": 0}
+
+
+@pytest.mark.usefixtures("cli_env")
+def test_br35_cli_remind_refuses_to_run_without_a_link_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("REMINDER_LINK_KEY", "")
+
+    with pytest.raises(SystemExit) as stopped:
+        cli.main(["remind"])
+
+    assert stopped.value.code == "REMINDER_LINK_KEY is not set; reminders are off"
+
+
+@pytest.mark.usefixtures("cli_env")
 def test_adr008_committed_openapi_matches_the_app(capsys: pytest.CaptureFixture[str], tmp_path: Path) -> None:
     out = tmp_path / "openapi.json"
     run(capsys, "export-openapi", "--out", str(out))

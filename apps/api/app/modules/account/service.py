@@ -1,3 +1,4 @@
+import logging
 import math
 import uuid
 from collections.abc import Iterator, Sequence
@@ -12,6 +13,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError, ErrorCode
+from app.core.security import sign_link, verify_link
 from app.modules.account import repo
 from app.modules.account.models import User
 from app.modules.account.schemas import (
@@ -21,6 +23,7 @@ from app.modules.account.schemas import (
     ExportedPracticeRun,
     ExportedReview,
     ExportedSession,
+    ExportedStudyReminder,
     ExportedStudySession,
     ExportedUnitProgress,
     ExportedUser,
@@ -28,6 +31,8 @@ from app.modules.account.schemas import (
     MeOut,
     OnboardingOut,
     OnboardingUpdate,
+    ReminderChangeIn,
+    ReminderLinkOut,
     SettingsOut,
     SettingsUpdate,
     TeacherIn,
@@ -37,9 +42,14 @@ from app.modules.account.schemas import (
 from app.modules.emails import service as emails
 from app.modules.meta import service as meta
 
+log = logging.getLogger("app.account")
+
 CONSENT_VERSION = "draft-0"
 DELETION_GRACE = timedelta(days=30)
 REMINDER_LEAD = timedelta(days=7)
+REMINDER_LINK_LIFETIME = timedelta(days=30)
+REMINDER_PURPOSE = "reminder"
+REMINDER_OPTIONS = [time for time in meta.REMINDER_TIMES if time is not None]
 LAST_STEP = 3
 TEACHER_EMAIL_KEY = "uq_teachers_user_id_email"
 OTHER_ROLE = "other"
@@ -183,6 +193,7 @@ class OwnedRows:
     unit_progress: Sequence[object]
     practice_runs: Sequence[object]
     practice_attempts: Sequence[object]
+    study_reminders: Sequence[object] = ()
 
 
 def export(db: Session, user_id: uuid.UUID, rows: OwnedRows, now: datetime) -> ExportOut:
@@ -198,6 +209,7 @@ def export(db: Session, user_id: uuid.UUID, rows: OwnedRows, now: datetime) -> E
         unit_progress=[ExportedUnitProgress.model_validate(row) for row in rows.unit_progress],
         practice_runs=[ExportedPracticeRun.model_validate(row) for row in rows.practice_runs],
         practice_attempts=[ExportedPracticeAttempt.model_validate(row) for row in rows.practice_attempts],
+        study_reminders=[ExportedStudyReminder.model_validate(row) for row in rows.study_reminders],
     )
 
 
@@ -248,3 +260,69 @@ def purge(db: Session, origin: str, now: datetime) -> Purged:
         _remind(db, user, origin, now) for user in repo.users_to_remind(db, now + REMINDER_LEAD, now)
     )
     return Purged(reminded=reminded, emails=repo.delete_users_due(db, now))
+
+
+@dataclass(frozen=True)
+class ReminderCandidate:
+    user_id: uuid.UUID
+    email: str
+    timezone: str
+    reminder_time: str
+    session_minutes: int
+    new_phrases_per_day: int
+
+
+def reminder_candidates(db: Session, after: uuid.UUID | None, limit: int) -> list[ReminderCandidate]:
+    return [
+        ReminderCandidate(
+            user_id=user.id,
+            email=user.email,
+            timezone=settings.timezone,
+            reminder_time=settings.reminder_time or "",
+            session_minutes=settings.session_minutes,
+            new_phrases_per_day=settings.new_phrases_per_day,
+        )
+        for user, settings in repo.reminder_candidates(db, after, limit)
+    ]
+
+
+@dataclass(frozen=True)
+class ReminderLinks:
+    change: str
+    stop: str
+
+
+def reminder_links(key: str, origin: str, user_id: uuid.UUID, now: datetime) -> ReminderLinks:
+    token = sign_link(key, user_id, REMINDER_PURPOSE, now + REMINDER_LINK_LIFETIME)
+    page = f"{origin}/reminder/?t={token}"
+    return ReminderLinks(change=page, stop=f"{page}&stop=1")
+
+
+def reminder_link_invalid() -> ApiError:
+    return ApiError(400, ErrorCode.REMINDER_LINK_INVALID, "this reminder link no longer works")
+
+
+def _linked_learner(db: Session, key: str, token: str, now: datetime) -> uuid.UUID:
+    if not key:
+        log.warning("reminder link refused: REMINDER_LINK_KEY is not set")
+    user_id = verify_link(key, token, REMINDER_PURPOSE, now)
+    if user_id is None or repo.find_settings(db, user_id) is None:
+        raise reminder_link_invalid()
+    return user_id
+
+
+def _reminder_out(db: Session, user_id: uuid.UUID) -> ReminderLinkOut:
+    return ReminderLinkOut(
+        reminder_time=repo.get_settings(db, user_id).reminder_time, options=REMINDER_OPTIONS
+    )
+
+
+def read_reminder_link(db: Session, key: str, token: str, now: datetime) -> ReminderLinkOut:
+    return _reminder_out(db, _linked_learner(db, key, token, now))
+
+
+def change_by_link(db: Session, key: str, body: ReminderChangeIn, now: datetime) -> ReminderLinkOut:
+    user_id = _linked_learner(db, key, body.token, now)
+    repo.update_settings(db, user_id, {"reminder_time": body.reminder_time, "updated_at": now})
+    db.commit()
+    return _reminder_out(db, user_id)
