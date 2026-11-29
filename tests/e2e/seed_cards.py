@@ -1,10 +1,9 @@
-import os
 import sys
 from datetime import timedelta
 
+from local_guard import local_settings
 from sqlalchemy import select
 
-from app.core.config import Settings
 from app.core.container import build_container
 from app.core.security import normalize_email
 from app.modules.account.models import User
@@ -13,7 +12,7 @@ from app.modules.phrases.models import SrsCard
 
 
 def seed(email: str, count: int, due_in_days: int) -> None:
-    container = build_container(Settings())
+    container = build_container(local_settings())
     try:
         with container.session_factory() as db:
             now = container.clock.now()
@@ -40,6 +39,4 @@ def seed(email: str, count: int, due_in_days: int) -> None:
 
 
 if __name__ == "__main__":
-    if os.environ.get("APP_ENV") not in ("local", "test"):
-        sys.exit("seed_cards.py runs only with APP_ENV=local or APP_ENV=test")
     seed(normalize_email(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]))

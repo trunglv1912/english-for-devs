@@ -4,6 +4,10 @@ test("T1 a learner leaves mid-session, continues where they left, then starts ov
   await page.clock.setFixedTime(EVENING);
   await onboardedUser(page, "t1");
   await startSession(page);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/today\/$/);
+  await page.getByRole("link", { name: "Continue" }).click();
+  await expect(page).toHaveURL(/\/session\/$/);
   await rate(page, "Good");
   await rate(page, "Easy");
   await expect(page.getByRole("button", { name: "Reveal" })).toBeVisible();
