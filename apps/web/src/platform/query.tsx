@@ -25,6 +25,7 @@ function mutationConflicts(scope: string | undefined): Keys {
   if (scope === "study") return [queryKeys.study];
   if (scope === "started") return [queryKeys.today];
   if (scope === "tenses") return [queryKeys.tenses];
+  if (scope === "phrases") return [queryKeys.phrases];
   return scope === "practice" ? [queryKeys.practice, queryKeys.tenses] : [];
 }
 

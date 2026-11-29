@@ -1,6 +1,6 @@
 import { readStored, STORAGE_KEYS, writeStored } from "@/platform/storage";
 
-const RETURN_ROUTES = ["/today/", "/session/", "/learn/tenses/", "/settings/"] as const;
+const RETURN_ROUTES = ["/today/", "/session/", "/learn/tenses/", "/learn/phrases/", "/learn/practice/", "/settings/"] as const;
 
 const UNIT_QUERY = /^\?unit=[ABC][12]-T-\d{2}$/;
 

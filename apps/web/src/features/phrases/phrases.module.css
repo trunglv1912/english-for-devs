@@ -20,6 +20,12 @@
   color: var(--color-text-muted);
 }
 
+.queueLine {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  color: var(--color-text-muted);
+}
+
 .promptBlock {
   display: flex;
   flex-direction: column;
@@ -75,6 +81,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  scroll-margin-bottom: 140px;
 }
 
 .answerMain,
@@ -243,5 +250,43 @@
     align-self: center;
     width: 100%;
     max-width: 560px;
+  }
+}
+
+.leech {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.leechTitle {
+  font-size: var(--font-size-h2);
+  font-weight: 700;
+}
+
+.leechBody {
+  color: var(--color-text-secondary);
+}
+
+@media (width >= 761px) {
+  .leech {
+    flex: none;
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 40px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+  }
+
+  .leech [data-dock] {
+    flex-direction: row;
+    margin-top: var(--space-3);
+  }
+
+  .leech [data-dock] > :is(button, a) {
+    width: auto;
   }
 }

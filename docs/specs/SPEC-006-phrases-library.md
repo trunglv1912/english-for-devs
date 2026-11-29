@@ -233,8 +233,11 @@ Existing keys reused unchanged: `phrases.review.*`. New keys:
 
 | Key | English |
 | --- | --- |
+| `common.nav.phrases` | Phrases |
+| `common.title.phrases` | Phrases · {product.name} |
 | `phrases.title` | Phrases |
 | `phrases.count.one` / `.other` | {total} word · {started} started / {total} words · {started} started |
+| `phrases.mode.label` | Mode |
 | `phrases.mode.review` | Review {count} |
 | `phrases.mode.library` | Library |
 | `phrases.topic.label` | Topic |
@@ -260,7 +263,8 @@ Existing keys reused unchanged: `phrases.review.*`. New keys:
 | `phrases.leech.continue` | Continue |
 | `phrases.leech.library` | See it in the library |
 
-The chip label key follows the existing `SubNav` chip keys in `en.json`.
+The chip label key follows the existing `SubNav` chip keys in `en.json` (`common.nav.phrases`); the page
+title and the switch's accessible name have their own keys.
 
 ## Test plan
 
@@ -351,3 +355,5 @@ Import-notes rows to add (next free D76):
 | 2026-11-29 | Draft for the P1 build |
 | 2026-11-29 | API build: real names (`all_words(db, catalog, limit)`, no topic argument on `word_ids`; migration `0044` after `0043`; `WordState` inline); `WarmUpOut.paused` optional so the current web compiles; resume sets `due_at` to now; library fields of an unrated card; an Again outside during an open session returns once in its warm-up; `RESUME_STATEMENTS` and the measured statement counts |
 | 2026-11-29 | Review fixes: a warm-up rating re-checks the card after its lock (a rating outside meanwhile is `409 card_not_in_queue`); an outside rating finds its review id after the lock (two posts of one id both succeed); a card paused in tonight's warm-up stays out of it after resume; strength comes from the kept stability; Q10 and Q11 |
+| 2026-11-29 | Web build: keys `common.nav.phrases`, `common.title.phrases`, `phrases.mode.label`; shared `Chips` and `Tabs` components; `ReviewCard` shows "{count} left · {topic}" outside the session and Again with its real interval (D101); the default mode is decided once per page open; an empty Review offers "Browse the library" docked on a phone; the e2e seed helper takes a lapse count; D98 to D102 |
+| 2026-11-29 | Review fixes (web): the mode switch is the shared `Tabs` component; focus stays on the tab or chip when a queue first loads; "Bring it back" waits while any resume is pending; in the warm-up "See it in the library" goes through the leave dialog; on a phone the switch and chips stay pinned; the revealed answer clears the docked ratings; `/learn/phrases/` and `/learn/practice/` are return routes after sign-in; D103 |

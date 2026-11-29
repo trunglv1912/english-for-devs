@@ -3,14 +3,17 @@ import { render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import type {
   Lesson,
+  LibraryWord,
   Me,
   Options,
   PracticeAnswer,
   PracticeItem,
   PracticeRun,
+  PhraseLibrary,
   PracticeSet,
   PracticeSets,
   ReviewCard,
+  ReviewQueue,
   StudySession,
   TensePath,
   TenseUnit,
@@ -238,6 +241,73 @@ export function practiceAnswerFixture(overrides: Partial<PracticeAnswer> = {}): 
   };
 }
 
+export function libraryWordFixture(overrides: Partial<LibraryWord> = {}): LibraryWord {
+  return {
+    item_id: "A2-W-T1-01",
+    topic: "Bugs and testing",
+    level: "A2",
+    term: "bug",
+    pos: "noun",
+    meaning_vi: "lỗi phần mềm",
+    example: "I found a bug in the login form.",
+    collocations: ["find a bug", "fix a bug"],
+    register: "neutral",
+    source: "starter",
+    state: "due",
+    card_id: "00000000-0000-4000-8000-0000000000c1",
+    strength: 2,
+    next_review_days: 0,
+    seen: 3,
+    lapses: 1,
+    ...overrides,
+  };
+}
+
+export const pausedWord = libraryWordFixture({
+  item_id: "A2-W-T1-05",
+  term: "screenshot",
+  meaning_vi: "ảnh chụp màn hình",
+  example: "Can you attach a screenshot?",
+  state: "paused",
+  card_id: "00000000-0000-4000-8000-0000000000c2",
+  strength: 1,
+  next_review_days: null,
+  lapses: 6,
+});
+
+export const newWord = libraryWordFixture({
+  item_id: "A2-W-T2-01",
+  topic: "Meetings",
+  term: "agenda",
+  meaning_vi: "chương trình họp",
+  example: "I'll share the agenda.",
+  state: "new",
+  card_id: null,
+  strength: null,
+  next_review_days: null,
+  seen: 0,
+  lapses: 0,
+});
+
+export function libraryFixture(overrides: Partial<PhraseLibrary> = {}): PhraseLibrary {
+  return {
+    total: 3,
+    started: 2,
+    due: 1,
+    paused: 1,
+    topics: [
+      { name: "Bugs and testing", words: 2, due: 1 },
+      { name: "Meetings", words: 1, due: 0 },
+    ],
+    words: [libraryWordFixture(), pausedWord, newWord],
+    more: false,
+    ...overrides,
+  };
+}
+
+export function queueFixture(overrides: Partial<ReviewQueue> = {}): ReviewQueue {
+  return { topic: null, due: 1, due_total: 1, cards: [cardFixture({ seen: 3 })], suggestion: null, next_due_days: null, paused: null, ...overrides };
+}
 export function practiceSetFixture(overrides: Partial<PracticeSet> = {}): PracticeSet {
   return { id: "A2", kind: "level", level: "A2", skills: ["tense", "pattern"], questions: 10, minutes: 5, run: null, ...overrides };
 }

@@ -10,15 +10,15 @@ const RATINGS: { rating: Rating; label: CopyKey; tone: "again" | "neutral" | "go
   { rating: "easy", label: "phrases.review.easy", tone: "neutral" },
 ];
 
-export function intervalLabel(rating: Rating, intervals: ReviewCard["intervals"]): string {
-  if (rating === "again") return t("phrases.review.today");
+export function intervalLabel(rating: Rating, intervals: ReviewCard["intervals"], againToday: boolean): string {
+  if (rating === "again" && againToday) return t("phrases.review.today");
   const days = intervals[rating];
   return tPlural("phrases.review.days", days, { days });
 }
 
-type RatingButtonsProps = { intervals: ReviewCard["intervals"]; busy: boolean; onRate: (rating: Rating) => void };
+type RatingButtonsProps = { intervals: ReviewCard["intervals"]; againToday: boolean; busy: boolean; onRate: (rating: Rating) => void };
 
-export function RatingButtons({ intervals, busy, onRate }: RatingButtonsProps) {
+export function RatingButtons({ intervals, againToday, busy, onRate }: RatingButtonsProps) {
   const labelId = useId();
   return (
     <div className={styles.rating}>
@@ -30,7 +30,7 @@ export function RatingButtons({ intervals, busy, onRate }: RatingButtonsProps) {
           <button key={rating} type="button" className={`${styles.rate} ${styles[tone]}`} aria-disabled={busy} onClick={() => onRate(rating)}>
             <span className={styles.rateName}>{t(label)}</span>
             <span className="visuallyHidden">{t("phrases.review.rateSeparator")}</span>
-            <span className={styles.rateWhen}>{intervalLabel(rating, intervals)}</span>
+            <span className={styles.rateWhen}>{intervalLabel(rating, intervals, againToday)}</span>
           </button>
         ))}
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Button, ButtonLink } from "@/components/Button/Button";
 import { Dialog } from "@/components/Dialog/Dialog";
 import { SessionBar } from "@/components/SessionBar/SessionBar";
@@ -19,11 +19,19 @@ type FrameProps = {
   progress: Progress;
   finishDisabled: boolean;
   onFinish: () => void;
-  children: ReactNode;
+  children: ReactNode | ((leaveTo: (href: string) => void) => ReactNode);
 };
+
+const HOME = "/today/";
 
 export function SessionFrame({ session, step, progress, finishDisabled, onFinish, children }: FrameProps) {
   const leave = useDialog();
+  const [target, setTarget] = useState(HOME);
+  const leaveTo = (href: string) => {
+    setTarget(href);
+    leave.open();
+  };
+  const leaveHome = () => leaveTo(HOME);
   return (
     <main className={styles.session}>
       <div className={styles.phoneOnly}>
@@ -33,7 +41,7 @@ export function SessionFrame({ session, step, progress, finishDisabled, onFinish
           countText={progress.text}
           position={progress.position}
           total={progress.total}
-          onLeave={leave.open}
+          onLeave={leaveHome}
         />
       </div>
       <div className={styles.body}>
@@ -46,11 +54,11 @@ export function SessionFrame({ session, step, progress, finishDisabled, onFinish
             exitLabel={t("today.bar.exit")}
             finishLabel={t(finishLabel(session, step))}
             finishDisabled={finishDisabled}
-            onExit={leave.open}
+            onExit={leaveHome}
             onFinish={onFinish}
           />
         </div>
-        {children}
+        {typeof children === "function" ? children(leaveTo) : children}
       </div>
       <Dialog
         dialogRef={leave.ref}
@@ -60,7 +68,7 @@ export function SessionFrame({ session, step, progress, finishDisabled, onFinish
         actions={
           <>
             <Button onClick={leave.close}>{t("today.leave.keep")}</Button>
-            <ButtonLink href="/today/" variant="secondary">
+            <ButtonLink href={target} variant="secondary">
               {t("today.leave.leave")}
             </ButtonLink>
           </>
