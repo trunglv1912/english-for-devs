@@ -24,6 +24,10 @@ class ErrorCode(StrEnum):
     STEP_OUT_OF_ORDER = "step_out_of_order"
     CARD_NOT_IN_QUEUE = "card_not_in_queue"
     REVIEW_CONFLICT = "review_conflict"
+    UNIT_LOCKED = "unit_locked"
+    RUN_NOT_ACTIVE = "run_not_active"
+    ITEM_NOT_IN_RUN = "item_not_in_run"
+    ANSWER_CONFLICT = "answer_conflict"
     HTTP_ERROR = "http_error"
     INTERNAL_ERROR = "internal_error"
 

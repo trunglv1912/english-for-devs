@@ -96,8 +96,8 @@ describe("S01 Today", () => {
   });
 
   it("says done for tonight after a finished session (AC-01.4)", async () => {
-    const summary = { minutes_spent: 3, right: 5, total: 6, topics: [], misses: [], tomorrow_due: 4 };
-    serve(todayFixture({ finished: sessionFixture({ status: "finished", current: null, summary }) }));
+    const summary = { minutes_spent: 3, right: 5, total: 6, topics: [], misses: [], tomorrow_due: 4, tense: null };
+    serve(todayFixture({ plan: { minutes: 0, steps: [] }, finished: sessionFixture({ status: "finished", current: null, summary }) }));
     renderWithClient(<TodayView />);
     expect(await screen.findByRole("heading", { name: "Done for tonight" })).toBeTruthy();
     expect(screen.getByText("6 phrases reviewed.")).toBeTruthy();

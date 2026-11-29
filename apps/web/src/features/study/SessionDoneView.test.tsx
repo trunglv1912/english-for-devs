@@ -22,6 +22,7 @@ const summary: Summary = {
   topics: [{ name: "Bugs and testing", right: 5, total: 6, next_review_days: 1, strength: 1 }],
   misses: [{ term: "crash", meaning_vi: "bị sập, văng app", example: "The app crashes on startup." }],
   tomorrow_due: 4,
+  tense: null,
 };
 
 function serve(today: Today) {

@@ -6,7 +6,7 @@ from sqlalchemy import Engine, text
 from sqlalchemy.orm import Session
 
 from app.adapters.memory.fakes import FixedClock, MemorySender
-from tests.support import EMAIL, OTHER_EMAIL, finish_onboarding, sign_in
+from tests.support import EMAIL, OTHER_EMAIL, finish_onboarding, run_practice, sign_in
 
 EXPORT_KEY_BY_TABLE = {
     "users": "user",
@@ -16,6 +16,9 @@ EXPORT_KEY_BY_TABLE = {
     "study_sessions": "study_sessions",
     "srs_cards": "srs_cards",
     "srs_reviews": "srs_reviews",
+    "unit_progress": "unit_progress",
+    "practice_runs": "practice_runs",
+    "practice_attempts": "practice_attempts",
 }
 
 
@@ -78,6 +81,30 @@ def test_ac10_4_export_contains_the_study_rows(learner: TestClient) -> None:
         (review["id"], card["id"], 3)
     ]
     assert all("user_id" not in data[key][0] for key in ("study_sessions", "srs_cards", "srs_reviews"))
+
+
+@pytest.mark.usefixtures("seeded")
+def test_ac10_4_export_contains_the_practice_rows(learner: TestClient, db: Session) -> None:
+    finish_onboarding(learner)
+    run = run_practice(learner, db, "A2-T-01", right=2)
+
+    data = learner.get("/api/me/export").json()
+
+    assert [row["unit_id"] for row in data["unit_progress"]] == ["A2-T-01"]
+    assert data["unit_progress"][0]["concept_at"] is not None
+    assert [(row["id"], row["status"], row["right_count"]) for row in data["practice_runs"]] == [
+        (run["id"], "failed", 2)
+    ]
+    assert sorted(
+        (row["item_id"], row["outcome"], row["graded_by"], row["answer"]) for row in data["practice_attempts"]
+    ) == [
+        ("A2-T-01-P01", "right", "rule", "shipped"),
+        ("A2-T-01-P02", "right", "rule", "wrote"),
+        ("A2-T-01-P03", "wrong", "self", "no idea"),
+    ]
+    assert all(
+        "user_id" not in data[key][0] for key in ("unit_progress", "practice_runs", "practice_attempts")
+    )
 
 
 def test_nfr08_export_holds_no_secret(client: TestClient, db: Session, sender: MemorySender) -> None:

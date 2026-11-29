@@ -3,8 +3,8 @@ title: Business rules
 type: architecture
 status: In progress
 owner: Tech Lead
-related: [US-01, US-04, US-10, AC-01.8, AC-04.3, AC-04.5, AC-10.1, AC-10.2, AC-10.4, AC-10.9, AC-10.10, AC-10.13, NFR-05, NFR-06, SPEC-002, SPEC-003]
-updated: 2026-11-28
+related: [US-01, US-04, US-05, US-10, AC-01.8, AC-04.3, AC-04.5, AC-10.1, AC-10.2, AC-10.4, AC-10.9, AC-10.10, AC-10.13, NFR-05, NFR-06, SPEC-002, SPEC-003, SPEC-004]
+updated: 2026-11-29
 ---
 
 # Business rules
@@ -37,8 +37,8 @@ tests, so a change starts there (change request), never here. A rule without a t
 | # | Rule | Value | Source | Enforced in | Test |
 | --- | --- | --- | --- | --- | --- |
 | BR-16 | Study day | Learner zone, day ends at 04:00 local; fixed on the session at creation | AC-01.8, X7 | `study.service.study_day` | `tests/study/test_rules.py` |
-| BR-17 | One active session | At most one per learner; resumable while its study day is today; sessions of any other study day expire; starts are serialised per learner; Start over with nothing left keeps the active session | AC-01.8, T1 | `study.service`, partial unique index | `tests/study/test_session.py` |
-| BR-18 | Session plan | Fixed order warm-up → tense → practice (P2: messages or journal); a step with nothing to do is left out; the estimate is the sum of the steps | AC-01.2, AC-01.3, deep-dive F-01 | `study.service.plan` | `tests/study/test_session.py` |
+| BR-17 | One active session | At most one per learner; resumable while its study day is today; sessions of any other study day expire; starts are serialised per learner; Start over keeps the active session when the re-plan adds no cards and has the same tense step; one planned session per study day: once a session of today's study day is finished, Today's plan is empty and a start is `409 nothing_to_study` (expired and discarded sessions do not count, D56) | AC-01.8, T1 | `study.service`, partial unique index | `tests/study/test_session.py` |
+| BR-18 | Session plan | Fixed order warm-up → tense → practice (P2: messages or journal); a step with nothing to do is left out (a practice step without visible items too); the estimate is the sum of the steps; the session's practice step is done by a run of the unit finished since the session started, or by an earlier pass | AC-01.2, AC-01.3, deep-dive F-01 | `study.service.plan` | `tests/study/test_session.py` |
 | BR-19 | A session counts | Finished with at least one step done; all steps skipped does not count; one count per study day | AC-01.8, deep-dive F-01 (differs: D33) | `study.service` | `tests/study/test_session.py` |
 | BR-20 | Spaced review | FSRS, ratings Again, Hard, Good, Easy; desired retention 0.9; whole-day intervals; no fuzz | AC-04.3 | `phrases.scheduler` | `tests/phrases/test_scheduler.py` |
 | BR-21 | New cards a day | `user_settings.new_phrases_per_day` (default 10) per study day, counting cards introduced on or after it; none while more than 40 are due; never-rated cards from an earlier session are carried over as new and fill the room first | AC-04.3, T3 | `phrases.service.build_queue` | `tests/study/test_session.py` |
@@ -47,13 +47,16 @@ tests, so a change starts there (change request), never here. A rule without a t
 | BR-24 | Card direction | First sight: English → meaning; after that: meaning → English | Deep-dive F-04 Decision 2 | `phrases.service` | `tests/study/test_review.py` |
 | BR-25 | New-card order | Start level (A2) first, then higher levels; levels below are not introduced; carried-over and new cards in level order, then pack order | AC-12.3, L11 | `phrases.service.build_queue` | `tests/content/test_words.py`, `tests/study/test_start.py` |
 | BR-26 | Streak and weekly count | Streak = consecutive counted study days ending today or yesterday; week = Monday to Sunday in the learner zone | AC-01.8 (week shape: D34) | `study.service.habit` | `tests/study/test_rules.py` |
+| BR-27 | Tense path and unit steps | Visible tense units from the start level (A2) up, by level order then unit order; the first unit is open, a unit opens when the one before has a passed run and never locks again; steps Concept → Dev examples → Guided practice → Use it for real in order, step 3 done by a passed run | AC-05.1, AC-05.3, D44 | `content.service.tense_units`, `tenses.service` | `tests/tenses/test_path.py`, `tests/content/test_units.py` |
+| BR-28 | Practice pass (practice half of the unlock) | A run asks each visible item of the unit once; passed when right / total ≥ 0.8 (1 to 3 items: all right); a pass opens the next unit; real use is reported missing and never blocks in P1 | AC-05.2, D26, D35 | `practice.grading.passed`, `practice.service` | `tests/practice/test_grading.py`, `tests/tenses/test_path.py` |
+| BR-29 | Grading without AI | Normalise (NFKC, case, spaces, quote style, final `.` `!` `?`); equal to `answer` is right, to an `accept` entry also correct (counts as right); other `choose` / `fill` wrong; other `rewrite` is checked by the learner against the sample (`graded_by = 'self'`) | L10, D27, D47 | `practice.grading` | `tests/practice/test_grading.py`, `tests/practice/test_runs.py` |
 
 ## Planned (rule decided in Phase 1, built later)
 
 | Rule | Value | Source | Phase |
 | --- | --- | --- | --- |
 | Streak freezes | Up to 2 freezes cover missed days | AC-01.8 | P1 |
-| Unit unlock | ≥ 80% on guided practice and ≥ 1 correct real use | AC-05.2 | P1 |
+| Unit unlock (real-use half) | ≥ 1 correct real use besides the practice pass (BR-28) | AC-05.2, D35 | P2 |
 | Level up | Core units done, practice accuracy ≥ 0.8, ≥ 5 real uses | `content/levels.json` | P1 |
 | Masking before every AI call | Rule sets in order, fail closed, versioned | NFR-05 | P2 |
 | AI budget | Hard monthly cap per user; ≤ USD 5 a month in total | NFR-06 | P2 |

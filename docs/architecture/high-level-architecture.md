@@ -4,7 +4,7 @@ type: architecture
 status: In progress
 owner: Tech Lead
 related: [ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-015, NFR-01, NFR-05, NFR-06]
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # High-level architecture
@@ -44,7 +44,7 @@ system runs on one machine with no cloud account.
 | --- | --- | --- | --- |
 | Web | Next.js static export, TypeScript | Screens S01…S18, PWA shell; no business rules | Built: S12, S13, S14, S01 (Today, session, Session done), S06 review card |
 | Edge | Cloudflare assets + Worker | Serve the export, proxy `/api`, security headers, outer rate limit | Planned (deploy) |
-| API | FastAPI, Python 3.13 | Auth, accounts, content, all rules; the only writer to the database | Built: auth, account, content, meta, emails |
+| API | FastAPI, Python 3.13 | Auth, accounts, content, all rules; the only writer to the database | Built: auth, account, content, meta, emails, study, phrases, tenses, practice |
 | Database | Postgres 17 | All data; RLS deny-all backstop | Built locally |
 | Jobs | Outbox + CLI now; SQS + worker Lambda + EventBridge later | Email, clean-up, purge; AI checks from P2 | Built: outbox, CLI |
 | Email | Mailpit locally; SES later | Sign-in links and notices | Built locally |
@@ -62,9 +62,11 @@ Modules live in `apps/api/app/modules/<name>/` and call each other only through 
 | `emails` | `email_outbox`, templates | Built |
 | `content` | `content_*` | Built (load + read) |
 | `meta` | Option lists (code, no table) | Built |
-| `study` (planned as `session`) | `study_sessions` | Built (SPEC-003) |
-| `phrases` | `srs_cards`, `srs_reviews` | Built (SPEC-003) |
-| `tenses`, `practice`, `levels`, `notebook` | Study loop | Planned (P1) |
+| `study` | `study_sessions`, Today plan, session steps | Built (SPEC-003, SPEC-004) |
+| `phrases` | `srs_cards`, `srs_reviews`, FSRS warm-up | Built (SPEC-003) |
+| `tenses` | `unit_progress`, tense path, unit steps, unlock, tonight's tense step | Built (SPEC-004) |
+| `practice` | `practice_runs`, `practice_attempts`, grading without AI | Built (SPEC-004) |
+| `levels`, `notebook` | Study loop | Planned (P1) |
 | `review`, `masking`, `ai`, `journal`, `progress` | AI writing loop | Planned (P2) |
 | `teacher`, `report` | Teacher loop | Planned (P3) |
 

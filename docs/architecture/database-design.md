@@ -3,8 +3,8 @@ title: Database design
 type: architecture
 status: In progress
 owner: Tech Lead
-related: [ADR-009, ADR-012, ADR-015, ADR-016, SPEC-002, SPEC-003, NFR-05, NFR-08]
-updated: 2026-11-28
+related: [ADR-009, ADR-012, ADR-015, ADR-016, SPEC-002, SPEC-003, SPEC-004, NFR-05, NFR-08]
+updated: 2026-11-29
 ---
 
 # Database design
@@ -42,6 +42,9 @@ erDiagram
   users ||--o{ srs_cards : reviews
   srs_cards ||--o{ srs_reviews : "rated in"
   study_sessions ||--o{ srs_reviews : records
+  users ||--o{ unit_progress : "steps of"
+  users ||--o{ practice_runs : practises
+  practice_runs ||--o{ practice_attempts : answers
 ```
 
 | Table | Purpose | Key columns | Indexes and constraints |
@@ -59,6 +62,9 @@ erDiagram
 | `study_sessions` | One evening session (AC-01.8) | `user_id`, `study_day`, `minutes`, `status`, `steps JSONB`, `started_at`, `finished_at` | Unique partial index on `user_id` where `status = 'active'`; `(user_id, study_day)`; `CHECK` on `status`, `minutes` |
 | `srs_cards` | A learner's card for one content item, with FSRS state | `user_id`, `item_kind`, `item_id`, `introduced_on`, `due_at`, `state`, `step`, `stability`, `difficulty`, `last_review_at`, `reps`, `lapses` | `UNIQUE(user_id, item_kind, item_id)`; `(user_id, due_at)`; `(user_id, introduced_on)` |
 | `srs_reviews` | Review log, one row per rating | `user_id`, `card_id`, `session_id`, `rating`, `reviewed_at`, `due_before`, `due_after`, `state_before` | `(card_id)`, `(session_id)`, `(user_id, reviewed_at)`; `CHECK rating BETWEEN 1 AND 4` |
+| `unit_progress` | Acknowledged unit steps (AC-05.1) | `user_id`, `unit_id`, `concept_at`, `examples_at`, `use_seen_at`, `updated_at` | `UNIQUE(user_id, unit_id)`; practice passed is read from `practice_runs`, not copied |
+| `practice_runs` | One guided-practice run of a unit (SPEC-005 adds sets) | `user_id`, `kind`, `ref`, `item_ids JSONB` (ordered snapshot), `status`, `right_count`, `started_at`, `finished_at` | Unique partial index `(user_id, kind, ref)` where `status = 'active'`; `(user_id, kind, ref, status)`; `CHECK` on `kind`, `status` |
+| `practice_attempts` | One answer to one item of a run; `id` from the client | `user_id`, `run_id`, `item_id`, `item_version`, `answer varchar(300)`, `outcome`, `graded_by`, `answered_at` | `UNIQUE(run_id, item_id)`; `(user_id, answered_at)`; `CHECK` on `outcome`, `graded_by` |
 
 ## Retention
 
@@ -70,7 +76,8 @@ erDiagram
 | Sent and failed `email_outbox` rows | 7 days from `created_at` | `cli cleanup` |
 | `email_outbox` rows and `login_tokens` of a purged user | At purge | `cli purge` |
 | `allowlist` row | Kept after purge: the invitation lets the same email start again (A12) | Owner |
-| `study_sessions`, `srs_cards`, `srs_reviews` | Until account purge | `cli purge` (cascade) |
+| `study_sessions`, `srs_cards`, `srs_reviews`, `unit_progress`, `practice_runs` | Until account purge | `cli purge` (cascade) |
+| `practice_attempts.answer` (learner text, never logged) | Until account purge; exported | `cli purge` (cascade) |
 | Everything owned by a user | 30 days after a confirmed deletion | `cli purge` |
 
 ## Trade-offs
@@ -83,3 +90,5 @@ erDiagram
 | Hash-only tokens | Encrypted tokens | A leaked table cannot sign anyone in | — |
 | Session steps as JSONB on the session | A steps table | Read and written together, at most four | A step needs its own query |
 | `srs_cards.item_id` without a foreign key | One table per item kind | Content ids never change or disappear (loader refuses drops) | A second pack can be loaded |
+| One `practice_runs` table with `kind` | Unit counters now, a set-runs table later | One run mechanism (resume, scoring) for units and sets | — |
+| Practice passed derived from `practice_runs` | `unit_progress.practice_passed_at` | One fact in one place | The path query gets slow |

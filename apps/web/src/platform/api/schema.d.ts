@@ -330,6 +330,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/practice/runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Run */
+        get: operations["getPracticeRun"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/practice/runs/{run_id}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer */
+        post: operations["answerPracticeItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/practice/runs/{run_id}/answers/{answer_id}/self-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Self Check */
+        post: operations["selfCheckPracticeAnswer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/study/sessions": {
         parameters: {
             query?: never;
@@ -415,6 +466,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tenses/path": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Path */
+        get: operations["getTensePath"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenses/units/{unit_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Unit */
+        get: operations["getTenseUnit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenses/units/{unit_id}/practice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Practice */
+        post: operations["startTensePractice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenses/units/{unit_id}/steps/{n}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Complete Step */
+        post: operations["completeTenseStep"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -441,6 +560,35 @@ export interface components {
              * @enum {string}
              */
             step: "1";
+        };
+        /**
+         * AckStep
+         * @enum {integer}
+         */
+        AckStep: 1 | 2 | 4;
+        /** AnswerIn */
+        AnswerIn: {
+            /** Answer */
+            answer: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Item Id */
+            item_id: string;
+        };
+        /** AnswerOut */
+        AnswerOut: {
+            answer: components["schemas"]["PracticeAnswer"];
+            run: components["schemas"]["RunOut"];
+        };
+        /** BestScore */
+        BestScore: {
+            /** Right */
+            right: number;
+            /** Total */
+            total: number;
         };
         /** Card */
         Card: {
@@ -564,7 +712,7 @@ export interface components {
          * ErrorCode
          * @enum {string}
          */
-        ErrorCode: "invalid_request" | "not_authenticated" | "csrf_rejected" | "not_found" | "method_not_allowed" | "link_invalid" | "teacher_exists" | "onboarding_step_locked" | "onboarding_required" | "nothing_to_study" | "session_not_active" | "step_not_finished" | "step_out_of_order" | "card_not_in_queue" | "review_conflict" | "http_error" | "internal_error";
+        ErrorCode: "invalid_request" | "not_authenticated" | "csrf_rejected" | "not_found" | "method_not_allowed" | "link_invalid" | "teacher_exists" | "onboarding_step_locked" | "onboarding_required" | "nothing_to_study" | "session_not_active" | "step_not_finished" | "step_out_of_order" | "card_not_in_queue" | "review_conflict" | "unit_locked" | "run_not_active" | "item_not_in_run" | "answer_conflict" | "http_error" | "internal_error";
         /** ErrorDetail */
         ErrorDetail: {
             code: components["schemas"]["ErrorCode"];
@@ -582,6 +730,10 @@ export interface components {
              * Format: date-time
              */
             exported_at: string;
+            /** Practice Attempts */
+            practice_attempts: components["schemas"]["ExportedPracticeAttempt"][];
+            /** Practice Runs */
+            practice_runs: components["schemas"]["ExportedPracticeRun"][];
             /** Sessions */
             sessions: components["schemas"]["ExportedSession"][];
             settings: components["schemas"]["SettingsOut"];
@@ -593,6 +745,8 @@ export interface components {
             study_sessions: components["schemas"]["ExportedStudySession"][];
             /** Teachers */
             teachers: components["schemas"]["TeacherOut"][];
+            /** Unit Progress */
+            unit_progress: components["schemas"]["ExportedUnitProgress"][];
             user: components["schemas"]["ExportedUser"];
         };
         /** ExportedCard */
@@ -635,6 +789,69 @@ export interface components {
             state: number;
             /** Step */
             step: number | null;
+        };
+        /** ExportedPracticeAttempt */
+        ExportedPracticeAttempt: {
+            /** Answer */
+            answer: string;
+            /**
+             * Answered At
+             * Format: date-time
+             */
+            answered_at: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Graded By */
+            graded_by: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Item Id */
+            item_id: string;
+            /** Item Version */
+            item_version: number;
+            /** Outcome */
+            outcome: string;
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+        };
+        /** ExportedPracticeRun */
+        ExportedPracticeRun: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Item Ids */
+            item_ids: string[];
+            /** Kind */
+            kind: string;
+            /** Ref */
+            ref: string;
+            /** Right Count */
+            right_count: number;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Status */
+            status: string;
         };
         /** ExportedReview */
         ExportedReview: {
@@ -733,6 +950,32 @@ export interface components {
              */
             study_day: string;
         };
+        /** ExportedUnitProgress */
+        ExportedUnitProgress: {
+            /** Concept At */
+            concept_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Examples At */
+            examples_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Unit Id */
+            unit_id: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Use Seen At */
+            use_seen_at: string | null;
+        };
         /** ExportedUser */
         ExportedUser: {
             /**
@@ -829,6 +1072,37 @@ export interface components {
             /** Lang */
             lang: string;
         };
+        /** Lesson */
+        Lesson: {
+            /** Examples */
+            examples: string[];
+            /** Form */
+            form: string[];
+            /** Mistakes */
+            mistakes: components["schemas"]["LessonMistake"][];
+            /** Pairs */
+            pairs: components["schemas"]["LessonPair"][];
+            /** Rule En */
+            rule_en: string;
+            /** Rule Vi */
+            rule_vi: string;
+        };
+        /** LessonMistake */
+        LessonMistake: {
+            /** Right */
+            right: string;
+            /** Why Vi */
+            why_vi: string;
+            /** Wrong */
+            wrong: string;
+        };
+        /** LessonPair */
+        LessonPair: {
+            /** Client */
+            client: string;
+            /** Teammate */
+            teammate: string;
+        };
         /** LevelOut */
         LevelOut: {
             /** Cando */
@@ -911,30 +1185,82 @@ export interface components {
             /** Session Minutes */
             session_minutes: number[];
         };
+        /** PathOut */
+        PathOut: {
+            /** Current */
+            current: string | null;
+            /** Done */
+            done: number;
+            /** Total */
+            total: number;
+            /** Units */
+            units: components["schemas"]["PathUnit"][];
+        };
+        /** PathUnit */
+        PathUnit: {
+            /** Id */
+            id: string;
+            /** Level */
+            level: string;
+            /** Number */
+            number: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "done" | "current" | "open" | "locked";
+            /** Step */
+            step: (1 | 2 | 3 | 4) | null;
+            /** Title */
+            title: string;
+        };
         /** Plan */
         Plan: {
             /** Minutes */
             minutes: number;
             /** Steps */
-            steps: components["schemas"]["PlanStep"][];
+            steps: (components["schemas"]["WarmUpPlanStep"] | components["schemas"]["TensePlanStep"])[];
         };
-        /** PlanStep */
-        PlanStep: {
-            /** Count */
-            count: number;
-            /** Due */
-            due: number;
-            /** Fresh */
-            fresh: number;
+        /** PracticeAnswer */
+        PracticeAnswer: {
             /**
-             * Kind
-             * @constant
+             * Id
+             * Format: uuid
              */
-            kind: "warm_up";
-            /** Minutes */
-            minutes: number;
-            /** Topics */
-            topics: string[];
+            id: string;
+            /** Item Id */
+            item_id: string;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "right" | "also" | "wrong" | "check";
+            /** Rule En */
+            rule_en: string | null;
+            /** Sentence */
+            sentence: string;
+            /** Why Vi */
+            why_vi: string;
+            /** Yours */
+            yours: string;
+        };
+        /** PracticeItem */
+        PracticeItem: {
+            /** Audience */
+            audience: ("teammate" | "manager" | "client") | null;
+            /** Id */
+            id: string;
+            /** Options */
+            options: string[];
+            /** Prompt */
+            prompt: string;
+            /** Source */
+            source: string | null;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "choose" | "fill" | "rewrite";
         };
         /** PreviewOut */
         PreviewOut: {
@@ -964,6 +1290,41 @@ export interface components {
              * @enum {string}
              */
             rating: "again" | "hard" | "good" | "easy";
+        };
+        /** RunOut */
+        RunOut: {
+            /** Done */
+            done: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            item: components["schemas"]["PracticeItem"] | null;
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "unit";
+            pending: components["schemas"]["PracticeAnswer"] | null;
+            /** Position */
+            position: number;
+            /** Ref */
+            ref: string;
+            /** Right */
+            right: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "passed" | "failed";
+            /** Total */
+            total: number;
+        };
+        /** SelfCheckIn */
+        SelfCheckIn: {
+            /** Right */
+            right: boolean;
         };
         /** SessionData */
         SessionData: {
@@ -998,7 +1359,7 @@ export interface components {
              */
             status: "active" | "finished" | "expired" | "discarded";
             /** Steps */
-            steps: components["schemas"]["StudyStep"][];
+            steps: (components["schemas"]["WarmUpStudyStep"] | components["schemas"]["TenseStudyStep"])[];
             /**
              * Study Day
              * Format: date
@@ -1078,27 +1439,6 @@ export interface components {
              */
             restart: boolean;
         };
-        /** StudyStep */
-        StudyStep: {
-            /** Done */
-            done: number;
-            /**
-             * Kind
-             * @constant
-             */
-            kind: "warm_up";
-            /** Minutes */
-            minutes: number;
-            /** Position */
-            position: number;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "pending" | "done";
-            /** Total */
-            total: number;
-        };
         /** Summary */
         Summary: {
             /** Minutes Spent */
@@ -1107,6 +1447,7 @@ export interface components {
             misses: components["schemas"]["SummaryMiss"][];
             /** Right */
             right: number;
+            tense: components["schemas"]["TenseSummary"] | null;
             /** Tomorrow Due */
             tomorrow_due: number;
             /** Topics */
@@ -1180,6 +1521,125 @@ export interface components {
             /** Name */
             name?: string | null;
         };
+        /** TensePlanStep */
+        TensePlanStep: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "tense";
+            /** Level */
+            level: string;
+            /** Minutes */
+            minutes: number;
+            /** Number */
+            number: number;
+            /**
+             * Step Key
+             * @enum {string}
+             */
+            step_key: "concept" | "examples" | "practice" | "use";
+            /** Title */
+            title: string;
+            /** Unit Id */
+            unit_id: string;
+            /**
+             * Unit Step
+             * @enum {integer}
+             */
+            unit_step: 1 | 2 | 3 | 4;
+        };
+        /** TensePracticeResult */
+        TensePracticeResult: {
+            /** Passed */
+            passed: boolean;
+            /** Right */
+            right: number;
+            /** Total */
+            total: number;
+        };
+        /** TenseStudyStep */
+        TenseStudyStep: {
+            /** Done */
+            done: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "tense";
+            /** Minutes */
+            minutes: number;
+            /** Position */
+            position: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "done";
+            /**
+             * Step Key
+             * @enum {string}
+             */
+            step_key: "concept" | "examples" | "practice" | "use";
+            /** Title */
+            title: string;
+            /** Total */
+            total: number;
+            /** Unit Id */
+            unit_id: string;
+            /**
+             * Unit Step
+             * @enum {integer}
+             */
+            unit_step: 1 | 2 | 3 | 4;
+        };
+        /** TenseSummary */
+        TenseSummary: {
+            opened: components["schemas"]["UnitRef"] | null;
+            practice: components["schemas"]["TensePracticeResult"] | null;
+            /**
+             * Step Key
+             * @enum {string}
+             */
+            step_key: "concept" | "examples" | "practice" | "use";
+            /** Title */
+            title: string;
+            /** Unit Done */
+            unit_done: boolean;
+            /** Unit Id */
+            unit_id: string;
+            /**
+             * Unit Step
+             * @enum {integer}
+             */
+            unit_step: 1 | 2 | 3 | 4;
+        };
+        /** TenseUnitOut */
+        TenseUnitOut: {
+            /** Goal */
+            goal: string;
+            /** Id */
+            id: string;
+            lesson: components["schemas"]["Lesson"];
+            /** Level */
+            level: string;
+            /** Number */
+            number: number;
+            practice: components["schemas"]["UnitPractice"];
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "done" | "current" | "open" | "locked";
+            /** Step */
+            step: (1 | 2 | 3 | 4) | null;
+            /** Steps */
+            steps: components["schemas"]["UnitStepOut"][];
+            /** Title */
+            title: string;
+            unlock: components["schemas"]["Unlock"];
+            use: components["schemas"]["UnitUse"];
+        };
         /** TodayOut */
         TodayOut: {
             active: components["schemas"]["SessionOut"] | null;
@@ -1217,12 +1677,102 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** UnitPractice */
+        UnitPractice: {
+            best: components["schemas"]["BestScore"] | null;
+            /** Count */
+            count: number;
+            /** Fails */
+            fails: number;
+            /** Passed */
+            passed: boolean;
+            run: components["schemas"]["RunOut"] | null;
+        };
+        /** UnitRef */
+        UnitRef: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+        };
+        /** UnitStepOut */
+        UnitStepOut: {
+            /** Done */
+            done: boolean;
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "concept" | "examples" | "practice" | "use";
+            /**
+             * N
+             * @enum {integer}
+             */
+            n: 1 | 2 | 3 | 4;
+        };
+        /** UnitUse */
+        UnitUse: {
+            /** Prompt */
+            prompt: string;
+            /** Seen */
+            seen: boolean;
+        };
+        /** Unlock */
+        Unlock: {
+            next: components["schemas"]["UnitRef"] | null;
+            /** Practice Ok */
+            practice_ok: boolean;
+            /**
+             * Real Use Ok
+             * @constant
+             */
+            real_use_ok: false;
+        };
         /** WarmUpOut */
         WarmUpOut: {
             /** Cards */
             cards: components["schemas"]["Card"][];
             /** Done */
             done: number;
+            /** Total */
+            total: number;
+        };
+        /** WarmUpPlanStep */
+        WarmUpPlanStep: {
+            /** Count */
+            count: number;
+            /** Due */
+            due: number;
+            /** Fresh */
+            fresh: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "warm_up";
+            /** Minutes */
+            minutes: number;
+            /** Topics */
+            topics: string[];
+        };
+        /** WarmUpStudyStep */
+        WarmUpStudyStep: {
+            /** Done */
+            done: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "warm_up";
+            /** Minutes */
+            minutes: number;
+            /** Position */
+            position: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "done";
             /** Total */
             total: number;
         };
@@ -2285,6 +2835,207 @@ export interface operations {
             };
         };
     };
+    getPracticeRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    answerPracticeItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnswerOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    selfCheckPracticeAnswer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+                answer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SelfCheckIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnswerOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     startStudySession: {
         parameters: {
             query?: never;
@@ -2589,6 +3340,264 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getTensePath: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PathOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getTenseUnit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenseUnitOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    startTensePractice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunOut"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    completeTenseStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: string;
+                n: components["schemas"]["AckStep"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenseUnitOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

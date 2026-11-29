@@ -131,8 +131,8 @@ D3); a resource that is not the caller's is `404`. All routes need a signed-in, 
 ```
 TodayOut   { study_day: date,
              habit: { streak_days: int, week_done: int, strip: bool[14] },      // strip is oldest first, last = today
-             plan: { minutes: int, steps: PlanStep[] },                         // steps empty = nothing tonight
-             catch_up: { due_total: int, tonight: 40, days: int } | null,       // only when due_total > 40
+             plan: { minutes: int, steps: PlanStep[] },                         // steps empty = nothing tonight or tonight's session finished
+             catch_up: { due_total: int, tonight: 40, days: int } | null,       // only when due_total > 40 and no session finished today
              active: SessionOut | null,                                         // status active and study_day is today
              finished: SessionOut | null }                                      // latest finished session of today
 PlanStep   { kind: "warm_up", minutes: int, count: int, due: int, fresh: int, topics: string[] }   // topics: up to 2, most cards first
@@ -167,10 +167,12 @@ New `ErrorCode` values: `nothing_to_study`, `session_not_active`, `step_not_fini
   `ceil(count × 20 s / 60)`.
 - **Start (BR-17).** In one transaction, under a per-learner `pg_advisory_xact_lock`: mark the
   learner's active sessions of any other study day `expired` (a zone change can put one after today, X7); if
-  an active session of today exists return it (`200`); build the queue; with `restart: true` mark the
-  active session `discarded` and insert the new one, except when the new queue is empty: then the active
+  an active session of today exists return it (`200`); when a session of today's study day is `finished`,
+  answer `409 nothing_to_study` (one planned session per study day; `expired` and `discarded` sessions do not
+  count, D56); build the queue; with `restart: true` mark the active session `discarded` and insert the new
+  one, except when the re-plan adds no cards and has the same tense step (SPEC-004): then the active
   session is returned unchanged (`200`) and the learner finishes it. With no active session an empty plan is
-  `409 nothing_to_study`. Concurrent starts wait on the lock, so the later ones return the first one's
+  `409 nothing_to_study`. After a finish `GET /today` returns an empty plan and no `catch_up`. Concurrent starts wait on the lock, so the later ones return the first one's
   session (`200`); the unique partial index stays as the backstop.
 - **Queue (BR-21, BR-22, BR-25).** `due` = the learner's rated cards (`reps > 0`) due tonight whose
   word is visible (BR-14), ordered `due_at ASC, stability ASC NULLS FIRST, id`, limit 40. `room = 0` when
@@ -363,3 +365,4 @@ job), interval fuzz, a steps table, offline review with a service worker (ADR-01
 | 2026-11-28 | Draft for the P1 build |
 | 2026-11-29 | As built: drifted names fixed, `403 onboarding_required`, public `phrases.schemas`, start lock and restart rule, carried-over cards, query bounds (D40 to D43) |
 | 2026-11-29 | Web as built: extra copy keys `today.habit.date`, `today.step.next`, `phrases.review.count`, `phrases.review.countTopic`, `phrases.review.rateSeparator`; a step kind the web does not know is skipped on Today and sends `/session/` back to Today; the leave dialog is a bottom sheet on phones; from 761 px the card shows "2 / 6 · topic" as its progress |
+| 2026-11-29 | One planned session per study day: after a finish Today's plan is empty and a start is `409 nothing_to_study` (BR-17, D56); Start over keeps the active session when the re-plan adds no cards and has the same tense step |
