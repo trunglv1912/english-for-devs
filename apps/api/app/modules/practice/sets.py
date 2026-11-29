@@ -66,12 +66,14 @@ def pick(pool: Sequence[IndexEntry], tries: Mapping[str, FirstTry], size: int) -
     return arrange(sorted(pool, key=unseen_first)[:size])
 
 
-def missed(tries: Mapping[str, FirstTry], visible: Mapping[str, IndexEntry]) -> list[IndexEntry]:
+def missed(
+    tries: Mapping[str, FirstTry], visible: Mapping[str, IndexEntry], size: int = MISSED_SIZE
+) -> list[IndexEntry]:
     misses = sorted(
         (attempt for attempt in tries.values() if attempt.outcome == "wrong" and attempt.item_id in visible),
         key=lambda attempt: (attempt.answered_at, attempt.item_id),
     )
-    return arrange([visible[attempt.item_id] for attempt in misses[:MISSED_SIZE]])
+    return arrange([visible[attempt.item_id] for attempt in misses[:size]])
 
 
 def returned(item_ids: Sequence[str], first: Mapping[str, str]) -> list[str]:

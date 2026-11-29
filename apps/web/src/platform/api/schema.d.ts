@@ -381,6 +381,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/practice/sets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Sets */
+        get: operations["listPracticeSets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/practice/sets/{set_id}/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Set */
+        post: operations["startPracticeSet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/study/sessions": {
         parameters: {
             query?: never;
@@ -566,6 +600,18 @@ export interface components {
          * @enum {integer}
          */
         AckStep: 1 | 2 | 4;
+        /** ActiveSetRun */
+        ActiveSetRun: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Position */
+            position: number;
+            /** Total */
+            total: number;
+        };
         /** AnswerIn */
         AnswerIn: {
             /** Answer */
@@ -712,7 +758,7 @@ export interface components {
          * ErrorCode
          * @enum {string}
          */
-        ErrorCode: "invalid_request" | "not_authenticated" | "csrf_rejected" | "not_found" | "method_not_allowed" | "link_invalid" | "teacher_exists" | "onboarding_step_locked" | "onboarding_required" | "nothing_to_study" | "session_not_active" | "step_not_finished" | "step_out_of_order" | "card_not_in_queue" | "review_conflict" | "unit_locked" | "run_not_active" | "item_not_in_run" | "answer_conflict" | "http_error" | "internal_error";
+        ErrorCode: "invalid_request" | "not_authenticated" | "csrf_rejected" | "not_found" | "method_not_allowed" | "link_invalid" | "teacher_exists" | "onboarding_step_locked" | "onboarding_required" | "nothing_to_study" | "session_not_active" | "step_not_finished" | "step_out_of_order" | "card_not_in_queue" | "review_conflict" | "unit_locked" | "run_not_active" | "item_not_in_run" | "answer_conflict" | "nothing_to_practise" | "http_error" | "internal_error";
         /** ErrorDetail */
         ErrorDetail: {
             code: components["schemas"]["ErrorCode"];
@@ -1264,6 +1310,31 @@ export interface components {
              */
             type: "choose" | "fill" | "rewrite";
         };
+        /** PracticeSetOut */
+        PracticeSetOut: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "missed" | "level";
+            /** Level */
+            level: string | null;
+            /** Minutes */
+            minutes: number;
+            /** Questions */
+            questions: number;
+            run: components["schemas"]["ActiveSetRun"] | null;
+            /** Skills */
+            skills: ("tense" | "pattern")[];
+        };
+        /** PracticeSetsOut */
+        PracticeSetsOut: {
+            missed: components["schemas"]["PracticeSetOut"];
+            /** Sets */
+            sets: components["schemas"]["PracticeSetOut"][];
+        };
         /** PreviewOut */
         PreviewOut: {
             /** Email */
@@ -1274,6 +1345,13 @@ export interface components {
              * @constant
              */
             state: "valid";
+        };
+        /** ReturnedProgress */
+        ReturnedProgress: {
+            /** Position */
+            position: number;
+            /** Total */
+            total: number;
         };
         /** ReviewIn */
         ReviewIn: {
@@ -1305,21 +1383,22 @@ export interface components {
             item: components["schemas"]["PracticeItem"] | null;
             /**
              * Kind
-             * @constant
+             * @enum {string}
              */
-            kind: "unit";
+            kind: "unit" | "set";
             pending: components["schemas"]["PracticeAnswer"] | null;
             /** Position */
             position: number;
             /** Ref */
             ref: string;
+            returned: components["schemas"]["ReturnedProgress"] | null;
             /** Right */
             right: number;
             /**
              * Status
              * @enum {string}
              */
-            status: "active" | "passed" | "failed";
+            status: "active" | "passed" | "failed" | "done";
             /** Total */
             total: number;
         };
@@ -2989,6 +3068,138 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnswerOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listPracticeSets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PracticeSetsOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    startPracticeSet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                set_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunOut"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunOut"];
                 };
             };
             /** @description Unauthorized */

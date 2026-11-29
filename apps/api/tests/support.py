@@ -2,6 +2,7 @@ import os
 import re
 import smtplib
 import uuid
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -160,6 +161,43 @@ def right_answers(db: Session, unit_id: str) -> dict[str, str]:
     found = {item.id: item.answer for item in content.items(db, preview, unit.practice_ids)}
     db.rollback()
     return found
+
+
+def start_set(client: TestClient, set_id: str, status: int = 201) -> dict[str, Any]:
+    response = client.post(f"/api/practice/sets/{set_id}/runs")
+    assert response.status_code == status, response.text
+    return dict(response.json())
+
+
+def all_answers(db: Session) -> dict[str, str]:
+    preview = content.catalog(db, False)
+    ids = [entry.id for entry in content.practice_index(db, preview)]
+    found = {item.id: item.answer for item in content.items(db, preview, ids)}
+    db.rollback()
+    return found
+
+
+def play_set(
+    client: TestClient,
+    run: dict[str, Any],
+    reply: Callable[[str, bool], str],
+    seen: list[dict[str, Any]] | None = None,
+    marks: dict[str, list[bool]] | None = None,
+) -> dict[str, Any]:
+    marks = {item_id: list(values) for item_id, values in (marks or {}).items()}
+    while run["item"] is not None:
+        if seen is not None:
+            seen.append(run)
+        item_id = run["item"]["id"]
+        response = answer(client, run["id"], item_id, reply(item_id, run["returned"] is not None))
+        assert response.status_code == 200, response.text
+        result = response.json()
+        if result["answer"]["outcome"] == "check":
+            planned = marks.get(item_id)
+            mark = planned.pop(0) if planned else False
+            result = self_check(client, run["id"], result["answer"]["id"], mark).json()
+        run = result["run"]
+    return run
 
 
 def run_practice(client: TestClient, db: Session, unit_id: str, right: int | None = None) -> dict[str, Any]:

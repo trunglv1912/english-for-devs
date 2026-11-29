@@ -114,10 +114,15 @@ def tense_units_from_level(
 def visible_practice_items(
     db: Session, pack: str, statuses: Collection[str], ids: Collection[str]
 ) -> list[ContentPracticeItem]:
-    query = select(ContentPracticeItem).where(
-        ContentPracticeItem.pack == pack,
-        ContentPracticeItem.status.in_(statuses),
-        ContentPracticeItem.id.in_(ids),
+    query = (
+        select(ContentPracticeItem)
+        .join(ContentUnit, ContentUnit.id == ContentPracticeItem.unit_id)
+        .where(
+            ContentPracticeItem.pack == pack,
+            ContentPracticeItem.status.in_(statuses),
+            ContentPracticeItem.id.in_(ids),
+            ContentUnit.status.in_(statuses),
+        )
     )
     return list(db.scalars(query))
 

@@ -72,6 +72,30 @@
         "title": "AckStep",
         "type": "integer"
       },
+      "ActiveSetRun": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "position",
+          "total"
+        ],
+        "title": "ActiveSetRun",
+        "type": "object"
+      },
       "AnswerIn": {
         "additionalProperties": false,
         "properties": {
@@ -421,6 +445,7 @@
           "run_not_active",
           "item_not_in_run",
           "answer_conflict",
+          "nothing_to_practise",
           "http_error",
           "internal_error"
         ],
@@ -1860,6 +1885,93 @@
         "title": "PracticeItem",
         "type": "object"
       },
+      "PracticeSetOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "missed",
+              "level"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "questions": {
+            "title": "Questions",
+            "type": "integer"
+          },
+          "run": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ActiveSetRun"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "skills": {
+            "items": {
+              "enum": [
+                "tense",
+                "pattern"
+              ],
+              "type": "string"
+            },
+            "title": "Skills",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "level",
+          "skills",
+          "questions",
+          "minutes",
+          "run"
+        ],
+        "title": "PracticeSetOut",
+        "type": "object"
+      },
+      "PracticeSetsOut": {
+        "properties": {
+          "missed": {
+            "$ref": "#/components/schemas/PracticeSetOut"
+          },
+          "sets": {
+            "items": {
+              "$ref": "#/components/schemas/PracticeSetOut"
+            },
+            "title": "Sets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "missed",
+          "sets"
+        ],
+        "title": "PracticeSetsOut",
+        "type": "object"
+      },
       "PreviewOut": {
         "properties": {
           "email": {
@@ -1877,6 +1989,24 @@
           "email"
         ],
         "title": "PreviewOut",
+        "type": "object"
+      },
+      "ReturnedProgress": {
+        "properties": {
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "position",
+          "total"
+        ],
+        "title": "ReturnedProgress",
         "type": "object"
       },
       "ReviewIn": {
@@ -1933,7 +2063,10 @@
             ]
           },
           "kind": {
-            "const": "unit",
+            "enum": [
+              "unit",
+              "set"
+            ],
             "title": "Kind",
             "type": "string"
           },
@@ -1955,6 +2088,16 @@
             "title": "Ref",
             "type": "string"
           },
+          "returned": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReturnedProgress"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "right": {
             "title": "Right",
             "type": "integer"
@@ -1963,7 +2106,8 @@
             "enum": [
               "active",
               "passed",
-              "failed"
+              "failed",
+              "done"
             ],
             "title": "Status",
             "type": "string"
@@ -1983,7 +2127,8 @@
           "right",
           "position",
           "item",
-          "pending"
+          "pending",
+          "returned"
         ],
         "title": "RunOut",
         "type": "object"
@@ -4792,6 +4937,160 @@
           }
         },
         "summary": "Self Check",
+        "tags": [
+          "practice"
+        ]
+      }
+    },
+    "/api/practice/sets": {
+      "get": {
+        "operationId": "listPracticeSets",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeSetsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "List Sets",
+        "tags": [
+          "practice"
+        ]
+      }
+    },
+    "/api/practice/sets/{set_id}/runs": {
+      "post": {
+        "operationId": "startPracticeSet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "set_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9]{1,8}$",
+              "title": "Set Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Start Set",
         "tags": [
           "practice"
         ]
