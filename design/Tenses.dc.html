@@ -79,23 +79,7 @@ main{padding-bottom:104px !important}
 <li style="display: flex; flex-direction: column; gap: 6px"><span aria-hidden="true" style="height: 4px; border-radius: 999px; background: var(--color-border)"></span><span style="font-size: 12px; color: var(--color-text-muted)">4 Use it for real</span></li>
 </ol>
 
-<div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: clamp(16px, 3vw, 24px); display: flex; flex-direction: column; gap: 14px">
-<h2 style="margin: 0; font-size: 17px; font-weight: 600">Same news, two audiences</h2>
-<sc-for list="{{examples}}" as="e" hint-placeholder-count="3">
-<div style="display: flex; flex-wrap: wrap; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--color-surface-muted)">
-<p style="margin: 0; flex: 1 1 100%; font-size: 13px; color: var(--color-text-muted)">{{e.situation}}</p>
-<div style="flex: 1 1 240px; padding: 10px 12px; border-radius: 8px; background: var(--color-bg)">
-<span style="display: block; font-size: 12px; color: var(--color-text-muted); font-weight: 600">Teammate</span>
-<span>{{e.mate}}</span>
-</div>
-<div style="flex: 1 1 240px; padding: 10px 12px; border-radius: 8px; background: var(--color-accent-subtle)">
-<span style="display: block; font-size: 12px; color: var(--color-accent-strong); font-weight: 600">Client</span>
-<span>{{e.client}}</span>
-</div>
-</div>
-</sc-for>
-<p style="margin: 0; font-size: 14px; color: var(--color-text-secondary)"><strong lang="vi">Nhớ:</strong> có mốc thời gian đã qua (yesterday, at 3pm) → chuyển sang Past Simple.</p>
-</div>
+<dc-import name="Lesson" hint-size="100%,560px"></dc-import>
 
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
 <p lang="vi" style="margin: 0; flex: 1 1 300px; font-size: 13px; color: var(--color-text-muted)">Mở Unit 4 khi: bài luyện đạt ≥ 80% <strong>và</strong> dùng đúng Present Perfect ít nhất 1 lần trong tin nhắn hoặc journal thật.</p>
@@ -124,12 +108,7 @@ mark: st === 'done' ? '✓' : st === 'current' ? '•' : '',
 state: st === 'done' ? 'Done · used correctly 6× in real writing' : st === 'current' ? 'In progress · step 2 of 4' : 'Locked',
 rowStyle: 'display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; ' + (st === 'current' ? 'background: var(--color-surface); border: 2px solid ' + accent : st === 'done' ? 'background: var(--color-surface); border: 1px solid var(--color-border)' : 'background: transparent; border: 1px dashed var(--color-border-strong); color: var(--color-text-muted)'),
 dotStyle: 'flex: 0 0 24px; height: 24px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 13px; ' + (st === 'done' ? 'background: ' + accent + '; color: var(--color-text-inverse)' : st === 'current' ? 'border: 2px solid ' + accent + '; color: ' + accent : 'border: 1.5px solid var(--color-decor)')
-})),
-examples: [
-{ situation: 'Báo đã sửa xong bug', mate: 'Fixed it, PR’s up.', client: 'We’ve fixed the issue and the update is ready for your review.' },
-{ situation: 'Chưa deploy', mate: 'Haven’t deployed yet, will do after lunch.', client: 'We haven’t deployed the change yet. We expect to do so this afternoon.' },
-{ situation: 'Đã nhận được thông tin', mate: 'Got it, thanks!', client: 'We’ve received your request and are looking into it.' }
-]
+}))
 };
 }
 }
