@@ -12,7 +12,7 @@ from app.modules.phrases.models import SrsCard, SrsReview
 
 def count_due(db: Session, user_id: uuid.UUID, item_ids: Collection[str], before: datetime) -> int:
     query = select(func.count()).where(
-        SrsCard.user_id == user_id, SrsCard.item_id.in_(item_ids), SrsCard.due_at < before
+        SrsCard.user_id == user_id, SrsCard.reps > 0, SrsCard.item_id.in_(item_ids), SrsCard.due_at < before
     )
     return db.scalars(query).one()
 
@@ -22,15 +22,27 @@ def cards_due(
 ) -> list[SrsCard]:
     query = (
         select(SrsCard)
-        .where(SrsCard.user_id == user_id, SrsCard.item_id.in_(item_ids), SrsCard.due_at < before)
+        .where(
+            SrsCard.user_id == user_id,
+            SrsCard.reps > 0,
+            SrsCard.item_id.in_(item_ids),
+            SrsCard.due_at < before,
+        )
         .order_by(SrsCard.due_at, SrsCard.stability.asc().nulls_first(), SrsCard.id)
         .limit(limit)
     )
     return list(db.scalars(query))
 
 
-def count_introduced(db: Session, user_id: uuid.UUID, day: date) -> int:
-    query = select(func.count()).where(SrsCard.user_id == user_id, SrsCard.introduced_on == day)
+def unrated_cards(db: Session, user_id: uuid.UUID, item_ids: Collection[str]) -> list[SrsCard]:
+    query = select(SrsCard).where(
+        SrsCard.user_id == user_id, SrsCard.reps == 0, SrsCard.item_id.in_(item_ids)
+    )
+    return list(db.scalars(query))
+
+
+def count_introduced_since(db: Session, user_id: uuid.UUID, day: date) -> int:
+    query = select(func.count()).where(SrsCard.user_id == user_id, SrsCard.introduced_on >= day)
     return db.scalars(query).one()
 
 

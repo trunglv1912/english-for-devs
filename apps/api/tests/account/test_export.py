@@ -6,7 +6,7 @@ from sqlalchemy import Engine, text
 from sqlalchemy.orm import Session
 
 from app.adapters.memory.fakes import FixedClock, MemorySender
-from tests.support import EMAIL, OTHER_EMAIL, sign_in
+from tests.support import EMAIL, OTHER_EMAIL, finish_onboarding, sign_in
 
 EXPORT_KEY_BY_TABLE = {
     "users": "user",
@@ -63,6 +63,7 @@ def test_ac10_4_export_contains_every_row_the_user_owns(
 
 @pytest.mark.usefixtures("seeded")
 def test_ac10_4_export_contains_the_study_rows(learner: TestClient) -> None:
+    finish_onboarding(learner)
     session = learner.post("/api/study/sessions", json={}).json()
     card = learner.get(f"/api/study/sessions/{session['id']}/warm-up").json()["cards"][0]
     review = {"id": str(uuid.uuid4()), "card_id": card["id"], "rating": "good"}

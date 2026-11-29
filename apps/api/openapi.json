@@ -337,6 +337,7 @@
           "link_invalid",
           "teacher_exists",
           "onboarding_step_locked",
+          "onboarding_required",
           "nothing_to_study",
           "session_not_active",
           "step_not_finished",

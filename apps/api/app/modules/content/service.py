@@ -90,27 +90,29 @@ def _word(row: ContentWord) -> Word:
     )
 
 
-def _pack_id(db: Session) -> str | None:
+@dataclass(frozen=True)
+class Catalog:
+    pack: str | None
+    statuses: tuple[str, ...]
+
+
+def catalog(db: Session, is_production: bool) -> Catalog:
     pack = repo.latest_pack(db)
-    return pack.pack if pack else None
+    return Catalog(pack=pack.pack if pack else None, statuses=visible_statuses(is_production))
 
 
-def words(db: Session, is_production: bool, ids: Collection[str]) -> dict[str, Word]:
-    pack = _pack_id(db)
-    if pack is None or not ids:
+def words(db: Session, catalog: Catalog, ids: Collection[str]) -> dict[str, Word]:
+    if catalog.pack is None or not ids:
         return {}
-    rows = repo.visible_words(db, pack, visible_statuses(is_production), ids)
-    return {row.id: _word(row) for row in rows}
+    return {row.id: _word(row) for row in repo.visible_words(db, catalog.pack, catalog.statuses, ids)}
 
 
-def word_ids(db: Session, is_production: bool) -> list[str]:
-    pack = _pack_id(db)
-    return repo.visible_word_ids(db, pack, visible_statuses(is_production)) if pack else []
+def word_ids(db: Session, catalog: Catalog) -> list[str]:
+    return repo.visible_word_ids(db, catalog.pack, catalog.statuses) if catalog.pack else []
 
 
-def new_words(db: Session, is_production: bool, exclude_ids: Collection[str], limit: int) -> list[Word]:
-    pack = _pack_id(db)
-    if pack is None or limit <= 0:
+def new_words(db: Session, catalog: Catalog, exclude_ids: Collection[str], limit: int) -> list[Word]:
+    if catalog.pack is None or limit <= 0:
         return []
-    rows = repo.words_from_level(db, pack, visible_statuses(is_production), START_LEVEL, exclude_ids, limit)
+    rows = repo.words_from_level(db, catalog.pack, catalog.statuses, START_LEVEL, exclude_ids, limit)
     return [_word(row) for row in rows]

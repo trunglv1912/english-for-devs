@@ -1,15 +1,27 @@
 import uuid
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Depends, Response
 
 from app.core.deps import ClockDep, DbDep, SettingsDep
-from app.core.errors import error_responses
+from app.core.errors import ApiError, ErrorCode, error_responses
+from app.modules.account import service as account
 from app.modules.auth.service import CurrentPrincipal
 from app.modules.phrases.schemas import ReviewIn, WarmUpOut
 from app.modules.study import service
 from app.modules.study.schemas import SessionOut, StartIn, TodayOut
 
-router = APIRouter(prefix="/api/study", tags=["study"], responses=error_responses(401, 403))
+
+def require_onboarded(principal: CurrentPrincipal, db: DbDep) -> None:
+    if not account.identity(db, principal.user_id).onboarded:
+        raise ApiError(403, ErrorCode.ONBOARDING_REQUIRED, "finish onboarding first")
+
+
+router = APIRouter(
+    prefix="/api/study",
+    tags=["study"],
+    responses=error_responses(401, 403),
+    dependencies=[Depends(require_onboarded)],
+)
 SESSION_ERRORS = error_responses(404, 409)
 
 

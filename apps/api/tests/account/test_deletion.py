@@ -19,6 +19,7 @@ from tests.support import (
     OTHER_EMAIL,
     BrokenSender,
     allowlist,
+    finish_onboarding,
     last_token,
     rate_all,
     request_link,
@@ -150,6 +151,7 @@ def test_a12_purge_deletes_everything_and_same_email_is_a_new_user(
     purge: Purge,
 ) -> None:
     learner.post("/api/me/teachers", json={"name": "Lan Pham", "email": "lan.pham@example.com"})
+    finish_onboarding(learner)
     session = start_session(learner)
     rate_all(learner, session["id"])
     old_id = user_id(db)

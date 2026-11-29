@@ -564,7 +564,7 @@ export interface components {
          * ErrorCode
          * @enum {string}
          */
-        ErrorCode: "invalid_request" | "not_authenticated" | "csrf_rejected" | "not_found" | "method_not_allowed" | "link_invalid" | "teacher_exists" | "onboarding_step_locked" | "nothing_to_study" | "session_not_active" | "step_not_finished" | "step_out_of_order" | "card_not_in_queue" | "review_conflict" | "http_error" | "internal_error";
+        ErrorCode: "invalid_request" | "not_authenticated" | "csrf_rejected" | "not_found" | "method_not_allowed" | "link_invalid" | "teacher_exists" | "onboarding_step_locked" | "onboarding_required" | "nothing_to_study" | "session_not_active" | "step_not_finished" | "step_out_of_order" | "card_not_in_queue" | "review_conflict" | "http_error" | "internal_error";
         /** ErrorDetail */
         ErrorDetail: {
             code: components["schemas"]["ErrorCode"];

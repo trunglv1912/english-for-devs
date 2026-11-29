@@ -17,6 +17,7 @@ class ErrorCode(StrEnum):
     LINK_INVALID = "link_invalid"
     TEACHER_EXISTS = "teacher_exists"
     ONBOARDING_STEP_LOCKED = "onboarding_step_locked"
+    ONBOARDING_REQUIRED = "onboarding_required"
     NOTHING_TO_STUDY = "nothing_to_study"
     SESSION_NOT_ACTIVE = "session_not_active"
     STEP_NOT_FINISHED = "step_not_finished"

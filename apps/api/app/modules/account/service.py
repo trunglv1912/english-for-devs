@@ -63,6 +63,10 @@ def find_user(db: Session, email: str) -> UserIdentity | None:
     return _identity(user) if user else None
 
 
+def identity(db: Session, user_id: uuid.UUID) -> UserIdentity:
+    return _identity(repo.get_user(db, user_id))
+
+
 def user_email(db: Session, user_id: uuid.UUID) -> str:
     return repo.get_user(db, user_id).email
 

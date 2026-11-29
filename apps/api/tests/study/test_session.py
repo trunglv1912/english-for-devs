@@ -1,7 +1,11 @@
+import threading
+import uuid
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from typing import Any
 
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -12,13 +16,14 @@ from app.modules.study import service as study
 from app.modules.study.schemas import SessionOut
 from tests.conftest import client_with
 from tests.support import (
+    ORIGIN,
     OTHER_EMAIL,
     complete,
     finish_session,
+    onboard,
     production,
     rate,
     rate_all,
-    sign_in,
     start_session,
     warm_up,
 )
@@ -146,10 +151,12 @@ def test_br17_a_start_that_loses_the_race_returns_the_winner(
     real_insert = study._insert_session
     winners: list[SessionOut] = []
 
-    def racing_insert(db: Session, learner_: study.Learner, now: datetime) -> SessionOut:
+    def racing_insert(
+        db: Session, learner_: study.Learner, card_ids: list[uuid.UUID], now: datetime
+    ) -> SessionOut:
         with container.session_factory() as other:
-            winners.append(real_insert(other, learner_, now))
-        return real_insert(db, learner_, now)
+            winners.append(real_insert(other, learner_, card_ids, now))
+        return real_insert(db, learner_, card_ids, now)
 
     monkeypatch.setattr(study, "_insert_session", racing_insert)
 
@@ -157,6 +164,25 @@ def test_br17_a_start_that_loses_the_race_returns_the_winner(
 
     assert response.status_code == 200
     assert response.json()["id"] == str(winners[0].id)
+
+
+def test_br17_concurrent_first_starts_give_one_session(
+    app: FastAPI, learner: TestClient, db: Session
+) -> None:
+    tabs = [TestClient(app, headers={"Origin": ORIGIN}, cookies=dict(learner.cookies)) for _ in range(4)]
+    barrier = threading.Barrier(len(tabs))
+
+    def press_start(tab: TestClient) -> tuple[int, str]:
+        barrier.wait()
+        response = tab.post("/api/study/sessions", json={})
+        return response.status_code, response.json().get("id", "")
+
+    with ThreadPoolExecutor(len(tabs)) as pool:
+        results = list(pool.map(press_start, tabs))
+
+    assert sorted(status for status, _ in results) == [200, 200, 200, 201]
+    assert len({session_id for _, session_id in results}) == 1
+    assert statuses(db) == ["active"]
 
 
 def test_br17_one_active_session_per_learner(learner: TestClient, db: Session) -> None:
@@ -258,7 +284,7 @@ def test_br14_production_builds_cards_from_approved_words_only(
     db.commit()
     sender = MemorySender()
     client = client_with(container, production(), evening, sender, base_url="https://testserver")
-    sign_in(client, db, sender)
+    onboard(client, db, sender)
 
     session = start_session(client)
 
@@ -285,7 +311,7 @@ def test_nfr08_another_learner_s_session_is_404(
 ) -> None:
     session = start_session(learner)
     card = warm_up(learner, session["id"])["cards"][0]
-    sign_in(other_client, db, sender, OTHER_EMAIL)
+    onboard(other_client, db, sender, OTHER_EMAIL)
     path = f"/api/study/sessions/{session['id']}"
 
     responses = [

@@ -98,6 +98,11 @@ def finish_onboarding(client: TestClient) -> None:
         assert client.patch("/api/me/onboarding", json={"step": step, "skip": True}).status_code == 200
 
 
+def onboard(client: TestClient, db: Session, sender: MemorySender, email: str = EMAIL) -> None:
+    sign_in(client, db, sender, email)
+    finish_onboarding(client)
+
+
 def start_session(client: TestClient, restart: bool = False, status: int = 201) -> dict[str, Any]:
     response = client.post("/api/study/sessions", json={"restart": restart})
     assert response.status_code == status, response.text

@@ -10,9 +10,9 @@ from app.adapters.memory.fakes import FixedClock, MemorySender
 from tests.support import (
     OTHER_EMAIL,
     complete,
+    onboard,
     rate,
     rate_all,
-    sign_in,
     start_session,
     warm_up,
 )
@@ -141,7 +141,7 @@ def test_nfr08_another_learner_s_review_id_and_card_are_refused(
     card = warm_up(learner, session["id"])["cards"][0]
     review_id = str(uuid.uuid4())
     rate(learner, session["id"], card["id"], "good", review_id)
-    sign_in(other_client, db, sender, OTHER_EMAIL)
+    onboard(other_client, db, sender, OTHER_EMAIL)
     own = start_session(other_client)
     own_card = warm_up(other_client, own["id"])["cards"][0]
 

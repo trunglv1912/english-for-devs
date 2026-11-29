@@ -48,8 +48,11 @@ def visible_units(db: Session, pack: str, statuses: Collection[str]) -> list[Con
 def visible_words(
     db: Session, pack: str, statuses: Collection[str], ids: Collection[str]
 ) -> list[ContentWord]:
-    query = select(ContentWord).where(
-        ContentWord.pack == pack, ContentWord.status.in_(statuses), ContentWord.id.in_(ids)
+    query = (
+        select(ContentWord)
+        .join(ContentLevel, ContentLevel.id == ContentWord.level)
+        .where(ContentWord.pack == pack, ContentWord.status.in_(statuses), ContentWord.id.in_(ids))
+        .order_by(ContentLevel.order, ContentWord.order, ContentWord.id)
     )
     return list(db.scalars(query))
 

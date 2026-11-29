@@ -2,19 +2,27 @@ import uuid
 from datetime import date, datetime
 from typing import Any
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.modules.study.models import StudySession
 
 ACTIVE = "active"
 FINISHED = "finished"
+START_LOCK_SPACE = 3
 
 
-def expire_stale(db: Session, user_id: uuid.UUID, today: date) -> None:
+def lock_learner(db: Session, user_id: uuid.UUID) -> None:
+    key = int.from_bytes(user_id.bytes[:4], signed=True)
+    db.execute(select(func.pg_advisory_xact_lock(START_LOCK_SPACE, key)))
+
+
+def expire_other_days(db: Session, user_id: uuid.UUID, today: date) -> None:
     db.execute(
         update(StudySession)
-        .where(StudySession.user_id == user_id, StudySession.status == ACTIVE, StudySession.study_day < today)
+        .where(
+            StudySession.user_id == user_id, StudySession.status == ACTIVE, StudySession.study_day != today
+        )
         .values(status="expired")
     )
 

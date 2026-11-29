@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError, ErrorCode
 from app.modules.account import service as account
+from app.modules.content import service as content
 from app.modules.phrases import service as phrases
 from app.modules.phrases.schemas import ReviewIn, WarmUpOut
 from app.modules.study import repo
@@ -68,7 +69,7 @@ class Learner:
     zone: ZoneInfo
     minutes: int
     new_per_day: int
-    is_production: bool
+    catalog: content.Catalog
     today: date
 
     @property
@@ -84,7 +85,7 @@ def _learner(db: Session, user_id: uuid.UUID, is_production: bool, now: datetime
         zone=zone,
         minutes=settings.session_minutes,
         new_per_day=settings.new_phrases_per_day,
-        is_production=is_production,
+        catalog=content.catalog(db, is_production),
         today=study_day(now, zone),
     )
 
@@ -93,29 +94,33 @@ def _steps(session: StudySession) -> list[StoredStep]:
     return STEPS.validate_python(session.steps)
 
 
-def _save_steps(session: StudySession, steps: list[StoredStep]) -> None:
-    session.steps = STEPS.dump_python(steps, mode="json")
+def _warm_up_cards(steps: list[StoredStep]) -> list[uuid.UUID]:
+    return next((step.card_ids for step in steps if step.kind == "warm_up"), [])
 
 
-def _summary(db: Session, learner: Learner, session: StudySession, steps: list[StoredStep]) -> Summary | None:
+def _load(db: Session, learner: Learner, session: StudySession) -> phrases.WarmUp:
+    card_ids = _warm_up_cards(_steps(session))
+    return phrases.load_warm_up(db, learner.catalog, learner.user_id, session.id, card_ids)
+
+
+def _summary(db: Session, learner: Learner, session: StudySession, warm_up: phrases.WarmUp) -> Summary | None:
     if session.finished_at is None:
         return None
-    result = phrases.summary(db, learner.user_id, session.id, steps[0].card_ids, learner.is_production)
     spent = math.ceil((session.finished_at - session.started_at) / timedelta(minutes=1))
     tomorrow = day_end(session.study_day + ONE_DAY, learner.zone)
     return Summary(
-        **result.model_dump(),
+        **phrases.summary(warm_up).model_dump(),
         minutes_spent=spent if spent <= LONGEST_TIMED_SESSION else None,
-        tomorrow_due=phrases.due_count(db, learner.user_id, learner.is_production, tomorrow),
+        tomorrow_due=phrases.due_count(db, learner.catalog, learner.user_id, tomorrow),
     )
 
 
-def _out(db: Session, learner: Learner, session: StudySession) -> SessionOut:
+def _out(
+    db: Session, learner: Learner, session: StudySession, warm_up: phrases.WarmUp | None = None
+) -> SessionOut:
+    warm_up = warm_up or _load(db, learner, session)
+    progress = warm_up.progress()
     steps = _steps(session)
-    progress = [
-        phrases.progress(db, learner.user_id, session.id, step.card_ids, learner.is_production)
-        for step in steps
-    ]
     pending = [position for position, step in enumerate(steps, start=1) if step.status == "pending"]
     return SessionOut(
         id=session.id,
@@ -125,19 +130,19 @@ def _out(db: Session, learner: Learner, session: StudySession) -> SessionOut:
         started_at=session.started_at,
         finished_at=session.finished_at,
         current=pending[0] if pending else None,
-        minutes_left=sum(step_minutes(progress[position - 1].remaining) for position in pending),
+        minutes_left=step_minutes(progress.remaining) if pending else 0,
         steps=[
             StudyStep(
                 position=position,
                 kind=step.kind,
                 status=step.status,
                 minutes=step.minutes,
-                total=done.total,
-                done=done.done,
+                total=progress.total,
+                done=progress.done,
             )
-            for position, (step, done) in enumerate(zip(steps, progress, strict=True), start=1)
+            for position, step in enumerate(steps, start=1)
         ],
-        summary=_summary(db, learner, session, steps),
+        summary=_summary(db, learner, session, warm_up),
     )
 
 
@@ -171,7 +176,7 @@ def _catch_up(preview: phrases.QueuePreview) -> CatchUp | None:
 def today(db: Session, user_id: uuid.UUID, is_production: bool, now: datetime) -> TodayOut:
     learner = _learner(db, user_id, is_production, now)
     preview = phrases.preview_queue(
-        db, user_id, is_production, learner.today, learner.tonight_ends, learner.new_per_day
+        db, learner.catalog, user_id, learner.today, learner.tonight_ends, learner.new_per_day
     )
     active = repo.find_active(db, user_id, learner.today)
     finished = repo.latest_finished(db, user_id, learner.today)
@@ -185,24 +190,12 @@ def today(db: Session, user_id: uuid.UUID, is_production: bool, now: datetime) -
     )
 
 
-def _insert_session(db: Session, learner: Learner, now: datetime) -> SessionOut:
-    card_ids = phrases.build_queue(
-        db,
-        learner.user_id,
-        learner.is_production,
-        learner.today,
-        learner.tonight_ends,
-        learner.new_per_day,
-        now,
-    )
-    if not card_ids:
-        raise ApiError(409, ErrorCode.NOTHING_TO_STUDY, "nothing to study tonight")
+def _insert_session(db: Session, learner: Learner, card_ids: list[uuid.UUID], now: datetime) -> SessionOut:
     step = StoredStep(
         kind="warm_up", status="pending", minutes=step_minutes(len(card_ids)), card_ids=card_ids
     )
-    session = repo.add_session(
-        db, learner.user_id, learner.today, learner.minutes, STEPS.dump_python([step], mode="json"), now
-    )
+    steps = STEPS.dump_python([step], mode="json")
+    session = repo.add_session(db, learner.user_id, learner.today, learner.minutes, steps, now)
     db.commit()
     return _out(db, learner, session)
 
@@ -210,17 +203,25 @@ def _insert_session(db: Session, learner: Learner, now: datetime) -> SessionOut:
 def start(
     db: Session, user_id: uuid.UUID, is_production: bool, restart: bool, now: datetime
 ) -> tuple[SessionOut, bool]:
+    repo.lock_learner(db, user_id)
     learner = _learner(db, user_id, is_production, now)
-    repo.expire_stale(db, user_id, learner.today)
+    repo.expire_other_days(db, user_id, learner.today)
     active = repo.lock_active(db, user_id)
     if active is not None and not restart:
         db.commit()
         return _out(db, learner, active), False
+    card_ids = phrases.build_queue(
+        db, learner.catalog, user_id, learner.today, learner.tonight_ends, learner.new_per_day, now
+    )
+    if not card_ids and active is not None:
+        db.commit()
+        return _out(db, learner, active), False
+    if not card_ids:
+        raise ApiError(409, ErrorCode.NOTHING_TO_STUDY, "nothing to study tonight")
     if active is not None:
         active.status = "discarded"
-        db.flush()
     try:
-        return _insert_session(db, learner, now), True
+        return _insert_session(db, learner, card_ids, now), True
     except IntegrityError as error:
         db.rollback()
         winner = repo.find_active(db, user_id, learner.today)
@@ -261,7 +262,7 @@ def warm_up(
     session = _get_session(db, user_id, session_id, lock=False)
     if not _is_open(learner, session):
         raise _not_active()
-    return phrases.warm_up(db, user_id, session.id, _steps(session)[0].card_ids, is_production, now)
+    return phrases.warm_up_out(_load(db, learner, session), now)
 
 
 def review(
@@ -270,7 +271,7 @@ def review(
     learner = _learner(db, user_id, is_production, now)
     session = _get_session(db, user_id, session_id, lock=True)
     _require_open(db, learner, session)
-    result = phrases.review(db, user_id, session.id, _steps(session)[0].card_ids, body, is_production, now)
+    result = phrases.review(db, user_id, _load(db, learner, session), body, now)
     db.commit()
     return result
 
@@ -285,18 +286,18 @@ def complete_step(
         db.commit()
         return _out(db, learner, session)
     _require_open(db, learner, session)
-    pending = next(index for index, step in enumerate(steps, start=1) if step.status == "pending")
+    pending = next((index for index, step in enumerate(steps, start=1) if step.status == "pending"), None)
     if position != pending:
         raise ApiError(409, ErrorCode.STEP_OUT_OF_ORDER, "finish the earlier steps first")
-    step = steps[position - 1]
-    if phrases.progress(db, user_id, session.id, step.card_ids, is_production).remaining:
+    warm_up = _load(db, learner, session)
+    if warm_up.progress().remaining:
         raise ApiError(409, ErrorCode.STEP_NOT_FINISHED, "this step still has cards")
-    steps[position - 1] = step.model_copy(update={"status": "done"})
-    _save_steps(session, steps)
+    steps[position - 1] = steps[position - 1].model_copy(update={"status": "done"})
+    session.steps = STEPS.dump_python(steps, mode="json")
     if all(step.status == "done" for step in steps):
         session.status, session.finished_at = "finished", now
     db.commit()
-    return _out(db, learner, session)
+    return _out(db, learner, session, warm_up)
 
 
 def export_rows(db: Session, user_id: uuid.UUID) -> list[StudySession]:
