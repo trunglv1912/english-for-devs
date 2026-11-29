@@ -799,6 +799,8 @@ export interface components {
              * Format: date-time
              */
             answered_at: string;
+            /** Attempt No */
+            attempt_no: number;
             /**
              * Created At
              * Format: date-time

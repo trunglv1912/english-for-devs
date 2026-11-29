@@ -96,11 +96,12 @@ def test_ac10_4_export_contains_the_practice_rows(learner: TestClient, db: Sessi
         (run["id"], "failed", 2)
     ]
     assert sorted(
-        (row["item_id"], row["outcome"], row["graded_by"], row["answer"]) for row in data["practice_attempts"]
+        (row["item_id"], row["attempt_no"], row["outcome"], row["graded_by"], row["answer"])
+        for row in data["practice_attempts"]
     ) == [
-        ("A2-T-01-P01", "right", "rule", "shipped"),
-        ("A2-T-01-P02", "right", "rule", "wrote"),
-        ("A2-T-01-P03", "wrong", "self", "no idea"),
+        ("A2-T-01-P01", 1, "right", "rule", "shipped"),
+        ("A2-T-01-P02", 1, "right", "rule", "wrote"),
+        ("A2-T-01-P03", 1, "wrong", "self", "no idea"),
     ]
     assert all(
         "user_id" not in data[key][0] for key in ("unit_progress", "practice_runs", "practice_attempts")

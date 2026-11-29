@@ -659,6 +659,10 @@
             "title": "Answered At",
             "type": "string"
           },
+          "attempt_no": {
+            "title": "Attempt No",
+            "type": "integer"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -697,6 +701,7 @@
           "run_id",
           "item_id",
           "item_version",
+          "attempt_no",
           "answer",
           "outcome",
           "graded_by",
