@@ -2,9 +2,9 @@ import { onlineManager } from "@tanstack/react-query";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as Client from "@/platform/api/client";
-import type { Review, StudySession, Today, WarmUp } from "@/platform/api/queries";
+import type { Review, StudySession, TenseUnit, Today, WarmUp } from "@/platform/api/queries";
 import { apiMock, failure, offline, reply, route, settle } from "@/platform/apiMock";
-import { cardFixture, meFixture, renderWithClient, secondCard, sessionFixture, tenseUnitFixture, todayFixture, warmUpFixture } from "@/platform/testing";
+import { cardFixture, chooseItem, meFixture, practiceAnswerFixture, renderWithClient, runFixture, secondCard, sessionFixture, tenseUnitFixture, todayFixture, warmUpFixture } from "@/platform/testing";
 import { SessionView } from "@/features/study/SessionView";
 
 const replace = vi.fn();
@@ -358,5 +358,73 @@ describe("S01 session, tense step (S05 unit)", () => {
     renderWithClient(<SessionView />);
     expect(await screen.findByText("We couldn't load this page")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Finish" })).toHaveProperty("disabled", true);
+  });
+
+  const practiceStep = { ...tenseStep, unit_step: 3, step_key: "practice", total: 3 } as const;
+  const atPractice = (practice: TenseUnit["practice"]) =>
+    tenseUnitFixture({ step: 3, steps: tenseUnitFixture().steps.map((s) => ({ ...s, done: s.n <= 2 })), practice });
+
+  function serveTense(unit: () => ReturnType<typeof reply>, step: StudySession["steps"][number] = practiceStep) {
+    const session = sessionFixture({ current: 2, steps: [warmUpStep, step] });
+    route("GET", { "/api/me": () => reply(me), "/api/study/today": () => reply(todayFixture({ active: session })), [UNIT]: unit });
+    return session;
+  }
+
+  it("lets Finish through when the unit was retired (404) or has no practice items", async () => {
+    serveTense(() => failure(404, { error: { code: "unit_not_found" } }));
+    const { unmount } = renderWithClient(<SessionView />);
+    expect(await screen.findByRole("heading", { name: "Step done" })).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "Finish" }).every((button) => !(button as HTMLButtonElement).disabled)).toBe(true);
+    unmount();
+
+    serveTense(() => reply(atPractice({ count: 0, passed: false, fails: 0, best: null, run: null })));
+    renderWithClient(<SessionView />);
+    expect(await screen.findByRole("heading", { name: "Step done" })).toBeTruthy();
+  });
+
+  it("says what to do on the practice step after a fail in Learn (B2)", async () => {
+    serveTense(() => reply(atPractice({ count: 3, passed: false, fails: 1, best: { right: 1, total: 3 }, run: null })));
+    renderWithClient(<SessionView />);
+    expect(await screen.findByText("Unit 2 opens when you score 80% or more in practice.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
+  });
+
+  it("counts like the card during feedback and names the run's last button See result (B7)", async () => {
+    const run = runFixture({ total: 3 });
+    serveTense(() => reply(atPractice({ count: 3, passed: false, fails: 0, best: null, run: null })));
+    route("POST", {
+      "/api/tenses/units/{unit_id}/practice": () => reply(run, 201),
+      "/api/practice/runs/{run_id}/answers": () => reply({ answer: practiceAnswerFixture(), run: { ...run, done: 1, right: 1, position: 2, item: { ...chooseItem, id: "P2" } } }),
+    });
+    renderWithClient(<SessionView />);
+    fireEvent.click(await screen.findByRole("button", { name: "Practise this · 3 questions" }));
+    fireEvent.click(await screen.findByRole("radio", { name: "shipped" }));
+    fireEvent.click(screen.getByRole("button", { name: "Check" }));
+    await screen.findByRole("button", { name: "Next" });
+    expect(screen.getAllByRole("progressbar", { name: "Tense path" })[0]?.getAttribute("aria-valuetext")).toBe("1 / 3");
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    await waitFor(() => expect(screen.getAllByRole("progressbar", { name: "Tense path" })[0]?.getAttribute("aria-valuetext")).toBe("2 / 3"));
+  });
+
+  it("clears a Finish error once the learner acts again", async () => {
+    let step: StudySession["steps"][number] = { ...practiceStep, done: 3 };
+    route("GET", {
+      "/api/me": () => reply(me),
+      "/api/study/today": () => reply(todayFixture({ active: sessionFixture({ current: 2, steps: [warmUpStep, step] }) })),
+      [UNIT]: () => reply(atPractice({ count: 3, passed: false, fails: 1, best: null, run: null })),
+    });
+    route("POST", {
+      [COMPLETE]: () => {
+        step = practiceStep;
+        return failure(409, { error: { code: "step_not_finished" } });
+      },
+      "/api/tenses/units/{unit_id}/practice": () => new Promise(() => undefined),
+    });
+    renderWithClient(<SessionView />);
+    await screen.findByRole("heading", { name: "Step done" });
+    fireEvent.click(screen.getAllByRole("button", { name: "Finish" })[0] as HTMLElement);
+    expect(await screen.findByText("Updated on another device.")).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(screen.queryByText("Updated on another device.")).toBeNull());
   });
 });

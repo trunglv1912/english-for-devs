@@ -26,6 +26,11 @@
   min-width: 0;
 }
 
+.guidance {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
 .done {
   display: flex;
   flex: 1 0 auto;
