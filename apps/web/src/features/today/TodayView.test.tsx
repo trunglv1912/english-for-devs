@@ -159,6 +159,15 @@ describe("S01 Today", () => {
     expect(within(steps).getAllByRole("listitem")).toHaveLength(1);
   });
 
+  it("leaves out a practice step until Today shows it", async () => {
+    const practice = { kind: "practice", minutes: 4, set_id: "level-A2", set_kind: "level", level: "A2", questions: 5 } as const;
+    serve(todayFixture({ plan: { minutes: 6, steps: [...todayFixture().plan.steps, practice] } }));
+    renderWithClient(<TodayView />);
+    expect(await screen.findByText("Warm-up · 6 phrases")).toBeTruthy();
+    const steps = screen.getByRole("region", { name: "Tonight’s session" });
+    expect(within(steps).getAllByRole("listitem")).toHaveLength(1);
+  });
+
   it("shows skeleton rows, not a spinner, while Today loads (X9)", async () => {
     serve(async () => {
       await settle(50);

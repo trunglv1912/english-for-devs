@@ -127,7 +127,7 @@ allowed_importers = ["app.modules.meta", "app.main"]
 [[tool.importlinter.contracts]]
 name = "practice is reached only through its service"
 type = "protected"
-protected_modules = ["app.modules.practice.models", "app.modules.practice.repo", "app.modules.practice.grading", "app.modules.practice.router"]
+protected_modules = ["app.modules.practice.models", "app.modules.practice.repo", "app.modules.practice.grading", "app.modules.practice.sets", "app.modules.practice.router"]
 allowed_importers = ["app.modules.practice", "app.main", "app.models"]
 
 [[tool.importlinter.contracts]]

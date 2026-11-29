@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 
 from app.core.schemas import Input
 from app.modules.phrases.schemas import WarmUpSummary
+from app.modules.practice.schemas import PracticeSetKind
 from app.modules.tenses.schemas import StepKey, StepNumber, UnitRef
 
 StepStatus = Literal["pending", "done"]
@@ -27,7 +28,16 @@ class StoredTense(BaseModel):
     unit_step: StepNumber
 
 
-StoredStep = Annotated[StoredWarmUp | StoredTense, Field(discriminator="kind")]
+class StoredPractice(BaseModel):
+    kind: Literal["practice"]
+    status: StepStatus
+    minutes: int
+    set_id: str
+    questions: int
+    run_id: uuid.UUID | None
+
+
+StoredStep = Annotated[StoredWarmUp | StoredTense | StoredPractice, Field(discriminator="kind")]
 
 
 class Habit(BaseModel):
@@ -56,7 +66,16 @@ class TensePlanStep(BaseModel):
     step_key: StepKey
 
 
-PlanStep = Annotated[WarmUpPlanStep | TensePlanStep, Field(discriminator="kind")]
+class PracticePlanStep(BaseModel):
+    kind: Literal["practice"]
+    minutes: int
+    set_id: str
+    set_kind: PracticeSetKind
+    level: str | None
+    questions: int
+
+
+PlanStep = Annotated[WarmUpPlanStep | TensePlanStep | PracticePlanStep, Field(discriminator="kind")]
 
 
 class Plan(BaseModel):
@@ -92,7 +111,21 @@ class TenseStudyStep(BaseModel):
     step_key: StepKey
 
 
-StudyStep = Annotated[WarmUpStudyStep | TenseStudyStep, Field(discriminator="kind")]
+class PracticeStudyStep(BaseModel):
+    position: int
+    kind: Literal["practice"]
+    status: StepStatus
+    minutes: int
+    set_id: str
+    set_kind: PracticeSetKind
+    level: str | None
+    total: int
+    done: int
+    run_id: uuid.UUID | None
+    available: bool
+
+
+StudyStep = Annotated[WarmUpStudyStep | TenseStudyStep | PracticeStudyStep, Field(discriminator="kind")]
 
 
 class TensePracticeResult(BaseModel):
@@ -111,10 +144,19 @@ class TenseSummary(BaseModel):
     opened: UnitRef | None
 
 
+class PracticeSummary(BaseModel):
+    set_id: str
+    set_kind: PracticeSetKind
+    right: int
+    total: int
+    returned: int
+
+
 class Summary(WarmUpSummary):
     minutes_spent: int | None
     tomorrow_due: int
     tense: TenseSummary | None
+    practice: PracticeSummary | None = None
 
 
 class SessionOut(BaseModel):

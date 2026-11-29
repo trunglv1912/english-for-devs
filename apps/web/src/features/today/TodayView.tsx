@@ -147,11 +147,16 @@ function ReadySession({ me, today, starting, onStart }: ReadyProps) {
   );
 }
 
+function planStepText(step: PlanStep): [string, string] | null {
+  if (step.kind === "tense") return [t("today.step.tense.title", { title: step.title }), t("today.step.tense.detail", { step: step.unit_step, name: stepLabel(step.step_key) })];
+  if (step.kind === "warm_up") return [tPlural("today.step.warmUp.title", step.count, { count: step.count }), step.topics.join(" · ")];
+  return null;
+}
+
 function PlanStepText({ step }: { step: PlanStep }) {
-  const [title, detail] =
-    step.kind === "tense"
-      ? [t("today.step.tense.title", { title: step.title }), t("today.step.tense.detail", { step: step.unit_step, name: stepLabel(step.step_key) })]
-      : [tPlural("today.step.warmUp.title", step.count, { count: step.count }), step.topics.join(" · ")];
+  const text = planStepText(step);
+  if (!text) return null;
+  const [title, detail] = text;
   return (
     <span className={styles.stepText}>
       <span className={styles.stepTitle}>{title}</span>

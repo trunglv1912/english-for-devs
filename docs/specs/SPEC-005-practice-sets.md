@@ -95,8 +95,8 @@ same `RunView` talking to the same run routes.
 
 | Module | Change |
 | --- | --- |
-| `content` | `service.practice_index(db, catalog)`: id, level, unit kind and type of every visible item, one query |
-| `practice` | New pure module `sets.py` (pool, `arrange`, `queue`); `service` gains `list_sets`, `start_set`, `tonight`, `set_step`; `_Run` reads the queue from `sets.queue`; `router` gains two routes; `models`, `repo`, `schemas` widened |
+| `content` | `service.practice_index(db, catalog)`: id, level, unit kind and type of every visible item whose unit is visible too, one query; `service.items` also requires a visible unit |
+| `practice` | New pure module `sets.py` (`pools`, `pick`, `arrange`, `missed`, `queue`); `service` gains `Shelf` (the index and first tries, read once per request, with `tonight` and `available`), `list_sets`, `start_set`, `open_set` (no commit, for the session) and `set_tally`; `_Run` reads the queue from `sets.queue`; `router` gains two routes; `models`, `repo`, `schemas` widened |
 | `study` | Third variant in `StoredStep`, `PlanStep`, `StudyStep`; `_plan`, `_planned_steps`, `_step_finished`, `_out`, `_summary`; one new route |
 | `account` | Export of `practice_attempts` gains `attempt_no` |
 | `tenses` | None. Direction stays `study → phrases, tenses, practice → content`; `practice` never imports `tenses` |
@@ -106,19 +106,19 @@ modules.
 
 ### Data model
 
-One migration, `…_0043_practice_set_runs.py`, on the two SPEC-004 tables. No new table, so RLS, the
+One migration, `20261129_0043_practice_set_runs.py`, on the two SPEC-004 tables. No new table, so RLS, the
 `user_id` cascade, export and purge already apply.
 
 | Table | Change | Why |
 | --- | --- | --- |
-| `practice_runs` | `kind` check becomes `IN ('unit','set')`; `status` check becomes `IN ('active','passed','failed','done')`; new check `(kind = 'unit' AND status <> 'done') OR (kind = 'set' AND status IN ('active','done'))` | A set has no pass mark |
-| `practice_attempts` | New `attempt_no SMALLINT NOT NULL DEFAULT 1`, check `attempt_no IN (1, 2)`; `UNIQUE (run_id, item_id)` is replaced by `UNIQUE (run_id, item_id, attempt_no)` | The second try of a missed question (AC-11.4) |
+| `practice_runs` | `ck_practice_runs_kind` becomes `IN ('unit','set')`; `ck_practice_runs_status` becomes `IN ('active','passed','failed','done')`; new `ck_practice_runs_kind_status` `(kind = 'unit' AND status <> 'done') OR (kind = 'set' AND status IN ('active','done'))` | A set has no pass mark |
+| `practice_attempts` | New `attempt_no SMALLINT NOT NULL DEFAULT 1`, `ck_practice_attempts_attempt_no` `attempt_no IN (1, 2)`; `uq_practice_attempts_run_id_item_id` is replaced by `uq_practice_attempts_run_id_item_id_attempt_no` | The second try of a missed question (AC-11.4) |
 
 `RUN_KINDS`, `RUN_STATUSES` and the model constraints change with it. For a set run `ref` is the set id
 (`missed`, or a level code such as `B1`), `item_ids` is the snapshot of the questions, `right_count` is
 the number of first tries that were right. The existing partial unique index on
 `(user_id, kind, ref) WHERE status = 'active'` gives "one active run per learner and set" for free. No
-new index: the two new reads use `ix_practice_attempts_user_answered_at` with a 60-day window.
+new index: the two new reads use `ix_practice_attempts_user_id_answered_at` with a 60-day window.
 
 Migration rules M1 to M9 apply: the column has a constant default (no rewrite), the checks and the
 unique key are swapped in one transaction on tables that are small in P1, and the downgrade is real: it
@@ -135,7 +135,7 @@ with `404`. Schema names are new to `openapi.json`; none repeats a SPEC-003 or S
 | `GET /api/practice/sets` | `listPracticeSets` | `200 PracticeSetsOut` |
 | `POST /api/practice/sets/{set_id}/runs` | `startPracticeSet` | `201 RunOut` new run · `200 RunOut` the active run · `404 not_found` unknown set or a pool under 7 · `409 nothing_to_practise` for `missed` with no question |
 | `POST /api/study/sessions/{session_id}/practice` | `startSessionPractice` | `201` or `200 RunOut` · `404` · `409` with the codes `completeStudyStep` already uses when the session is not open or the practice step is not the current one · `409 nothing_to_practise` |
-| `GET /api/practice/runs/{run_id}`, `POST …/answers`, `POST …/answers/{answer_id}/self-check` | unchanged | Unchanged codes: `item_not_in_run`, `answer_conflict`, `run_not_active` |
+| `GET /api/practice/runs/{run_id}`, `POST …/answers`, `POST …/answers/{answer_id}/self-check` | `AnswerIn` gains optional `attempt_no` | Unchanged codes: `item_not_in_run`, `answer_conflict` (also a shown try that is not the current one), `run_not_active` |
 
 New and changed shapes:
 
@@ -149,7 +149,7 @@ PracticeSetOut     { id: PracticeSetId, kind: PracticeSetKind, level: str | null
 PracticeSetsOut    { missed: PracticeSetOut, sets: PracticeSetOut[] }
 ReturnedProgress   { position: int, total: int }
 
-RunOut (changed)   kind: "unit" | "set" · status adds "done" · new field returned: ReturnedProgress | null
+RunOut (changed)   kind: "unit" | "set" · status adds "done" · new optional field returned: ReturnedProgress | null
                    total, done, right and position keep their meaning and count first tries only
 
 study (new variants of the three unions, discriminator "kind" = "practice")
@@ -158,12 +158,14 @@ PracticePlanStep   { kind, minutes, set_id, set_kind, level: str | null, questio
 PracticeStudyStep  { position, kind, status, minutes, set_id, set_kind, level: str | null,
                      total, done, run_id: uuid | null, available: bool }
 PracticeSummary    { set_id, set_kind, right, total, returned }
-Summary (changed)  new field practice: PracticeSummary | null
+Summary (changed)  new optional field practice: PracticeSummary | null
 ```
 
 `missed` is always present in `PracticeSetsOut`; with no question it has `questions = 0` and the web
-shows the empty line. `sets` is in level order and holds only levels whose pool has 7 or more visible
-items. `minutes` is `ceil(questions / 2)`, at least 2. `returned` in `RunOut` is set only while the
+shows the empty line. `sets` is in level order and holds the levels whose pool has 7 or more visible
+items, and any level with an active run. A card with an active run counts that run: `questions` is the
+run's visible questions (`run.total`), so the count never disagrees with "Resume · {position} / {total}";
+a card without one counts a fresh pick. `minutes` is `ceil(questions / 2)`, at least 2. `returned` in `RunOut` is set only while the
 current question is a returned one. The correct answer still never leaves the API before an attempt.
 
 ### Rules
@@ -185,9 +187,12 @@ New business rules BR-30 to BR-32 (the plan's leech, freeze and reminder rules a
   `check` answer waiting for the self-check is the current question until it is marked.
 - Finish: when the queue is empty the run is `done`; `right_count` is the number of right first tries
   (`right` or `also`, as in BR-23 for cards). There is no pass mark.
-- Resume: one active run per learner and set; starting a set with an active run returns that run.
-  Several sets may be active at once (at most six). An item that is no longer visible is skipped by the
-  SPEC-004 rule, and a run left with no item gets a fresh pick.
+- Resume: one active run per learner and set; starting a set with an active run returns that run,
+  even when its misses were cleared elsewhere or its level pool dropped under 7. Only a new run or a
+  fresh pick needs a non-empty pool (`404` for an unknown set, `409 nothing_to_practise` for an empty
+  one). Several sets may be active at once (at most six). An item that is no longer visible is skipped by
+  the SPEC-004 rule, and its attempts drop out of the score. A run left with no item gets a fresh pick,
+  and its old attempts are deleted.
 - Unit runs (`kind = 'unit'`) are unchanged: one try per item, BR-28.
 
 **BR-31 Missed in practice.** A question is missed while the learner's latest first try on it
@@ -203,7 +208,11 @@ when a set is available: the missed set when it has at least `SESSION_MISSED_MIN
 finished, `content.START_LEVEL` when the path is empty). The step is planned even when it takes the
 plan past the session length; Today shows the real total (D73). The step is finished when its run is
 no longer active, or when no run was started and none can be (`available = false`), so a session can
-never dead-end. An active session keeps its stored steps; the step is not re-planned.
+never dead-end. An active session keeps its stored steps; the step is not re-planned. The step starts
+the set through the set route, so an active Learn run of the same set is resumed and the step can have
+up to 10 questions. A session run left with no visible question gets a fresh pick of 7 when a set is
+still available. Start over carries a practice step that already has a run, started or done, into the
+new plan, so the learner never gets a second set the same night.
 
 State of a set run:
 
@@ -228,9 +237,12 @@ Idempotency and concurrency:
 - Session start: the session row is read `FOR UPDATE`; if the step already has a `run_id` that run is
   returned, else `practice.start_set` runs and the id is stored in the same transaction.
 - Answer: the client-generated attempt id is still the primary key. The API derives `attempt_no` from
-  the queue (never from the client), locks the run row, and inserts with `ON CONFLICT DO NOTHING`. A
-  replay of the same id returns the stored answer; a different answer for the same try is
-  `409 answer_conflict`; an item that is not the current one is `409 item_not_in_run`.
+  the queue, locks the run row, and inserts with `ON CONFLICT DO NOTHING`. A replay of the same id
+  returns the stored answer; a different answer for the same try is `409 answer_conflict`; an item that
+  is not the current one is `409 item_not_in_run`. `AnswerIn` takes an optional `attempt_no` (1 or 2),
+  the try the client was shown (`2` while `run.returned` is set): when it differs from the derived try
+  the answer is `409 answer_conflict`, so a stale first try from a second tab is never stored as the
+  second. The server still decides the stored value.
 - Bounds: a run stores at most 10 items and 20 attempts; the index read is bounded by the pack; the
   attempts read is bounded by 60 days and returns at most one row per item.
 
@@ -323,12 +335,12 @@ already use in `en.json`; the names above are the intent, the existing naming wi
 
 | NFR | Impact and how it is met |
 | --- | --- |
-| NFR-01 latency | Fixed statement counts, as tests: `SETS_STATEMENTS ≤ 10` (index 1, first tries 1, active set runs 1, their attempts 1, plus auth and catalog), `START_SET_STATEMENTS ≤ 13`, `ANSWER_STATEMENTS` stays 10 (the key rule now reads the unit of the item, not of `ref`), `TODAY_STATEMENTS` 27 → at most 29, which keeps SPEC-004 Q6 under its limit of 30. None grows with sets, runs or attempts |
+| NFR-01 latency | Fixed statement counts, as tests: `SETS_STATEMENTS ≤ 10` (measured 7), `START_SET_STATEMENTS ≤ 13` (measured 10), `SET_ANSWER_STATEMENTS ≤ 10` (measured 9 for a returned question), `ANSWER_STATEMENTS` stays 10 (the key rule now reads the unit of the item, not of `ref`), starting the session's practice ≤ 16 (measured 15), `TODAY_STATEMENTS` stays 27 (measured 21, 22 with a running practice step; the run and its attempts load in one statement), which keeps SPEC-004 Q6 under its limit of 30. None grows with sets, runs or attempts |
 | NFR-03 responsive | Phone-first from 360 px; set rows and the docked action are at least 52 px high; two columns from the desktop breakpoint; e2e at 390 and 1280, one case at 320 |
 | NFR-04 accessibility | The set list is a list of links with the count in text; the returned-question line is text, not colour; the result heading takes focus; `RunView` behaviour is unchanged |
 | NFR-05 privacy | No new stored text. `attempt_no` is added to the export. Nothing leaves the API |
 | NFR-06 cost | No dependency, no paid service |
-| NFR-08 security | Every new repo function takes `user_id`; cross-user tests on the three new routes; `attempt_no` and the set size are never taken from the client |
+| NFR-08 security | Every new repo function takes `user_id`; cross-user tests on the three new routes; the stored `attempt_no` and the set size are never taken from the client (a client `attempt_no` is only compared) |
 
 Revisit with pack v0.2: topic tags turn level sets into topic sets with no schema change (`ref` becomes
 the topic id); if a pool passes about 200 items, pick in SQL instead of in memory.
@@ -354,7 +366,9 @@ the topic id); if a pool passes about 200 items, pick in SQL instead of in memor
   the API can merge first; until the web PR lands a planned practice step sends the learner back to
   Today, so do not deploy the API alone.
 - Rollback: revert the web PR; revert the planner change in `study` to drop the practice step. The
-  migration can stay; its downgrade removes set runs.
+  migration can stay; its downgrade removes set runs but leaves `kind: "practice"` steps in
+  `study_sessions.steps`. A code rollback must keep the three-way stored step union (warm-up, tense,
+  practice) so those rows still load; the downgrade does not rewrite session rows.
 - Docs in the same PRs: `business-rules.md` (BR-30 to BR-32 built), `database-design.md` (the changed
   checks, `attempt_no`, the trade-off row), `system-design-build.md`, `p1-self-study-plan.md` (BR
   renumbering, D28 refined), `import-notes.md` (D67 to D75).
@@ -391,3 +405,5 @@ Import-notes rows to add (D59 to D66 are taken by the SPEC-004 web PR):
 | Date | Change |
 | --- | --- |
 | 2026-11-29 | Draft for the P1 build |
+| 2026-11-29 | API build: real constraint, index and migration names; `items` and the index need a visible unit; `Shelf`, `open_set`, `set_tally`; `returned` and `practice` are optional fields so the current web keeps compiling; measured statement counts |
+| 2026-11-29 | Review fixes: optional `attempt_no` on `AnswerIn`; start resumes an active run before checking the pool; a card with an active run counts it; a fresh pick deletes old attempts; a session run with no visible question gets a fresh pick; start over carries the practice run; rollback note on stored steps; Learn-run resume and retired items' score recorded |

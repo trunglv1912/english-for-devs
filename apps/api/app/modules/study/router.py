@@ -6,6 +6,7 @@ from app.core.deps import ClockDep, DbDep, SettingsDep
 from app.core.errors import error_responses
 from app.modules.auth.service import OnboardedPrincipal
 from app.modules.phrases.schemas import ReviewIn, WarmUpOut
+from app.modules.practice.schemas import RunOut
 from app.modules.study import service
 from app.modules.study.schemas import SessionOut, StartIn, TodayOut
 
@@ -79,3 +80,25 @@ def complete_step(
     return service.complete_step(
         db, principal.user_id, session_id, position, settings.is_production, clock.now()
     )
+
+
+@router.post(
+    "/sessions/{session_id}/practice",
+    status_code=201,
+    operation_id="startSessionPractice",
+    responses={**SESSION_ERRORS, 200: {"model": RunOut}},
+)
+def start_practice(
+    principal: OnboardedPrincipal,
+    session_id: uuid.UUID,
+    response: Response,
+    db: DbDep,
+    settings: SettingsDep,
+    clock: ClockDep,
+) -> RunOut:
+    run, created = service.start_practice(
+        db, principal.user_id, session_id, settings.is_production, clock.now()
+    )
+    if not created:
+        response.status_code = 200
+    return run
