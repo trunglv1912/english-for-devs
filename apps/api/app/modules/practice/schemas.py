@@ -53,7 +53,7 @@ class RunOut(BaseModel):
     position: int
     item: PracticeItem | None
     pending: PracticeAnswer | None
-    returned: ReturnedProgress | None
+    returned: ReturnedProgress | None = None
 
 
 class AnswerIn(Input):

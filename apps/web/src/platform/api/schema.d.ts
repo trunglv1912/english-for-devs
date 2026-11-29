@@ -1479,7 +1479,7 @@ export interface components {
             position: number;
             /** Ref */
             ref: string;
-            returned: components["schemas"]["ReturnedProgress"] | null;
+            returned?: components["schemas"]["ReturnedProgress"] | null;
             /** Right */
             right: number;
             /**

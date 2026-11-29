@@ -2305,8 +2305,7 @@
           "right",
           "position",
           "item",
-          "pending",
-          "returned"
+          "pending"
         ],
         "title": "RunOut",
         "type": "object"
