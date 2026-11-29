@@ -174,11 +174,19 @@ A session without a warm-up has `right = 0`, `total = 0`, `topics = []`, `misses
   active run of the unit if there is one, else snapshots the unit's visible item ids in `practice_ids`
   order. Items are asked once each, in order; there is no "returns later" in guided practice (that is
   AC-11.4, SPEC-005). A run has no day limit and resumes where it stopped.
+- **Retired content.** A run works over its snapshot items that are still visible. When none of them is
+  left unresolved, loading or starting the run finishes it (`item_ids` becomes the visible ids, then
+  `right_count`, `finished_at`, `status`); a start then opens a new run. A run never finishes with zero
+  items: when none of its items is visible, a start reuses it with the unit's current snapshot and
+  `started_at = now`. `pending` is built only for a visible item. `best` skips a run without items
+  (`NULLIF` on the share). The table checks `right_count >= 0` and `status = 'active'` exactly when
+  `finished_at IS NULL`.
 - **Answer.** In one transaction: lock the run (`FOR UPDATE`); it must be the caller's (`404`); an
   attempt with this `id`, item and answer returns the stored result (idempotent, also after the run
   finished, so a retried last answer is `200`); the same `id` with other values is `409 answer_conflict`;
   the run must be `active` (`409 run_not_active`); another `id` for an answered item, or an `id` already
-  used anywhere else, is `409 answer_conflict`; `item_id` must be the current item (`409 item_not_in_run`); a pending `check`
+  used anywhere else, is `409 answer_conflict`; `item_id` must be the current item (`409 item_not_in_run`); an answer
+  with a NUL character is `422`; a pending `check`
   answer must be resolved first (`409 answer_conflict`); grade; insert the attempt; when the last item is
   resolved set `right_count`, `finished_at` and `status`.
 - **Grading without AI (BR-29).** `normalise(text)`: Unicode NFKC, curly to straight quotes and
@@ -197,16 +205,22 @@ A session without a warm-up has `right = 0`, `total = 0`, `topics = []`, `misses
   (`right` forms) as worked examples, then "Try again".
 - **Tonight's tense step.** `tenses.service.tonight(db, catalog, path)` (the learner's path is loaded once
   per request by `tenses.service.learner_path(db, catalog, user_id)`) returns the `current` unit and
-  its next step, or nothing when every open unit is done. Step minutes: concept 2, examples 2, use 1,
+  its next step, or nothing when every open unit is done or the next step is practice and the unit has no
+  visible items. Step minutes: concept 2, examples 2, use 1,
   practice `max(2, items)`. The stored step is `{kind: "tense", status, minutes, unit_id, unit_step}`; the
   plan is still a snapshot (ADR-016 D2).
 - **Completing the tense step.** `study.service.complete_step` asks `tenses.service.step_done(user, unit_id,
-  unit_step)`; false is `409 step_not_finished`. For `unit_step = 3` a finished run of any outcome counts:
-  the session moves on after one attempt, the unit stays at step 3 until a pass. A step the learner already
-  did in Learn earlier tonight completes at once; "tonight" starts at the study day's 04:00 (BR-16).
+  unit_step, since)`; false is `409 step_not_finished`. For `unit_step = 3` only a run of the unit finished at
+  or after the session's `started_at` counts, of any outcome: the session moves on after one attempt, the
+  unit stays at step 3 until a pass. The step is also done when the unit already has a pass, or when it has
+  no visible items left (a stored session). The step's `total` and `done` and the summary's
+  `tense.practice` read only such a run, finished by the session's `finished_at`. Steps 1, 2 and 4 that
+  the learner already acknowledged complete at once.
 - **Session shape.** `current`, `minutes_left` (sum of the pending steps: remaining cards, then the tense
   step's minutes) and `finished` work over the list as in SPEC-003. Start keeps its lock, expiry and
-  restart rules; a restart re-plans both steps. The plan can hold the tense step alone, so
+  restart rules; a restart re-plans both steps, and keeps the active session when the re-plan adds no
+  cards and has the same tense step (same `unit_id` and `unit_step`, or none). One planned session per study
+  day (BR-17, D56): after a finish Today's plan is empty and a start is `409 nothing_to_study`. The plan can hold the tense step alone, so
   `409 nothing_to_study` now means "no step at all".
 - **Lesson mapping (D25).** Key rule = `rule_en`. Watch out = the first `mistakes` entry. Pattern = one
   segment per `form` line. Gloss = `rule_vi`. "Same news, two audiences" renders only when `pairs` is not
@@ -371,3 +385,4 @@ Import-notes rows to add (next free D44):
 | --- | --- |
 | 2026-11-29 | Draft for the P1 build |
 | 2026-11-29 | API build: `content.unit_of`, `tonight` takes the loaded path, answer replay before the active check, self-check repeat and change, `item` while a check is pending, path budget ≤ 6; schema names `TenseUnitOut`, `PracticeItem`, `PracticeAnswer` |
+| 2026-11-29 | Review fixes: retired content (runs finish on load, never with zero items, visible `pending`, `NULLIF`), no practice step without items, the session's practice step reads only a run since `started_at`, one session per study day, Start over keeps the session, NUL is `422`, run checks; D56 to D58 |

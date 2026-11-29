@@ -101,6 +101,9 @@ Written during the import from claude.ai artifacts. Not a source doc: it records
 | D49 | L5 "Ask your teacher" | L5: link if a teacher exists; no teacher flow before P3. P1 ships: No link |
 | D50 | Section chips with one tab | `Phone-Tenses` shows five Learn tabs. P1 ships: Only "Tenses" until SPEC-005 and SPEC-006 add theirs |
 | D51 | `Lesson` vs pack fields | Board: coloured pattern segments with notes, teammate and client pairs; pack: `form` lines, no pairs. P1 ships: One segment per `form` line; watch-out from the first common mistake; pairs hidden |
+| D56 | One session per study day | T6 offers "one more" after a finish; BR-17 allowed a new start once the plan had work. P1 ships: One planned session per study day; "one more" is P2; raising the new-card cap after finishing no longer gives a second session that night |
+| D57 | When a unit is `done` | AC-05.2: a pass opens the next unit. P1 ships: A unit is `done` only after the step 4 tap, but the next unit opens on the pass, so `current` and tonight's step can stay on an earlier unit's step 4 |
+| D58 | Pack edits and unlocks | Unlocks follow pack order. P1 ships: Inserting or approving an earlier unit can re-lock later units; accepted for pack v0.1 |
 
 ## Repo reorganisation (Nov 1, 2026)
 
