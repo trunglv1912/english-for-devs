@@ -164,7 +164,8 @@ same commands later (ADR-010).
 | Email delivery failure | Outbox retries with backoff at each drain (a request, `drain-outbox`, `cleanup` or `purge`); token mail is dropped after 15 minutes; a drain runs until nothing is due and a bad row fails alone; "Resend" in the UI after 30 s | SES bounce handling (P3) |
 | Growth to 10x users | Stateless API scales out; rate-limit and session tables are indexed by hash | 400 MB database (ADR-009) |
 | Two tabs or devices in one session | Row lock on the session and the card; stale writes get `409` | — |
-| Two tabs in Review outside the session | Row lock on the card; ratings idempotent by client id; a card already rated is `409 card_not_due` | — |
+| Warm-up in one tab, Review outside in another | Both take the card lock; the warm-up re-checks the card after it and answers `409 card_not_in_queue` when Review rated it meanwhile | — |
+| Two tabs in Review outside the session | Row lock on the card; the review id is looked up after the lock, so a repeat of one id is idempotent; a card already rated with another id is `409 card_not_due` | — |
 | Two tabs in one practice run | Advisory lock on start, row lock on the run, answers idempotent by client id; stale writes get `409` | — |
 | 10x users of review | The queue is one indexed range scan per learner | FSRS parameter optimisation at 1,000 reviews per learner |
 

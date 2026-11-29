@@ -147,7 +147,9 @@ count, unchanged; an Again on a card that returns in the same warm-up counts too
 `suspended_at = now`. A paused card is never due: it is left out of tonight's plan, the due counts, the
 review queue and the rest of the current warm-up (it does not return by BR-23). The response to that
 rating carries `paused`. "Bring it back" clears `suspended_at` and sets `due_at` to now; its FSRS
-state and its lapse count stay, so it is paused again 6 lapses later.
+state and its lapse count stay, so it is paused again 6 lapses later. A card paused in tonight's warm-up
+stays out of that warm-up after "Bring it back" (its step can be done already); it is due in Review
+outside the session only.
 
 **Review outside the session** (extends BR-20 and BR-22; no new rule number).
 
@@ -175,7 +177,8 @@ shows the same empty state and suggests the first topic.
 **Library state of a word.** `new`: no card. `paused`: `suspended_at` set. `due`: due by the end of
 the study day. `learning`: the rest, including a card introduced by a session and not rated yet (it is
 not in the review queue, which takes rated cards only). `strength` is the SPEC-003
-`strength(interval days)` and null until the first rating. `next_review_days` counts study days from the
+`strength(interval days)`, with the interval taken from the kept FSRS stability (at retention 0.9 they
+are equal), so "Bring it back" does not change it; null until the first rating. `next_review_days` counts study days from the
 end of tonight (0 when due) and is null for `new`, `paused` and unrated cards. Words of
 levels below the start level are listed and stay `new` because BR-25 never introduces them (D84).
 
@@ -338,6 +341,8 @@ Import-notes rows to add (next free D76):
 | Q7 | Two pairs of near-duplicate topic names in the pack (D77) | Merge or rename in pack v0.2; no code change needed | Content lead | Pack v0.2 |
 | Q8 | The phone library, the leech notice and the empty states have no board (G7) | Build from tokens and existing components; designer reviews the web PR screenshots | Product Designer | Web PR |
 | Q9 | Production shows "No words yet" until pack rows are approved (BR-14, D30) | Approve the A2 and B1 words before the gate | Content lead | Before the gate |
+| Q10 | Review outside loads every due card of the learner to count topics and pick the batch | Accept: bounded by the pack (one card per word, 96 today); page it with the library past 300 visible items | Tech Lead | Pack v0.2 |
+| Q11 | On a 25-hour DST day an Again can stay due until the day ends, and "days to the next review" can be off by one near the change | Accept: whole-day intervals and the 04:00 day make it rare and harmless; revisit if a learner zone with DST joins the beta | Tech Lead | P1 gate |
 
 ## Change log
 
@@ -345,3 +350,4 @@ Import-notes rows to add (next free D76):
 | --- | --- |
 | 2026-11-29 | Draft for the P1 build |
 | 2026-11-29 | API build: real names (`all_words(db, catalog, limit)`, no topic argument on `word_ids`; migration `0044` after `0043`; `WordState` inline); `WarmUpOut.paused` optional so the current web compiles; resume sets `due_at` to now; library fields of an unrated card; an Again outside during an open session returns once in its warm-up; `RESUME_STATEMENTS` and the measured statement counts |
+| 2026-11-29 | Review fixes: a warm-up rating re-checks the card after its lock (a rating outside meanwhile is `409 card_not_in_queue`); an outside rating finds its review id after the lock (two posts of one id both succeed); a card paused in tonight's warm-up stays out of it after resume; strength comes from the kept stability; Q10 and Q11 |
