@@ -6,7 +6,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.adapters.memory.fakes import FixedClock, MemorySender
-from tests.support import rate, rate_all, sign_in, start_session, warm_up
+from tests.support import ack, rate, rate_all, sign_in, start_session, warm_up
 
 
 def statuses(db: Session) -> list[str]:
@@ -94,6 +94,31 @@ def test_t1_restart_with_nothing_left_keeps_the_active_session(learner: TestClie
         0,
     )
     assert statuses(db) == ["active"]
+
+
+def test_t1_m4_restart_with_no_new_cards_and_the_same_unit_step_keeps_the_session(
+    learner: TestClient, db: Session
+) -> None:
+    session = start_session(learner)
+    rate_all(learner, session["id"])
+
+    restarted = start_session(learner, restart=True, status=200)
+
+    assert restarted["id"] == session["id"]
+    assert [step["kind"] for step in restarted["steps"]] == ["warm_up", "tense"]
+    assert statuses(db) == ["active"]
+
+
+def test_t1_m4_restart_after_the_unit_step_moved_plans_again(learner: TestClient, db: Session) -> None:
+    session = start_session(learner)
+    rate_all(learner, session["id"])
+    ack(learner, "A2-T-01", 1)
+
+    restarted = start_session(learner, restart=True)
+
+    assert restarted["id"] != session["id"]
+    assert [(step["kind"], step.get("unit_step")) for step in restarted["steps"]] == [("tense", 2)]
+    assert statuses(db) == ["discarded", "active"]
 
 
 def test_spec003_study_needs_a_finished_onboarding(

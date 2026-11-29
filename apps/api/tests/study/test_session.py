@@ -480,8 +480,29 @@ def test_ac01_8_br19_a_finished_session_counts_for_the_habit(learner: TestClient
 
     assert data["finished"]["id"] == finished["id"]
     assert data["active"] is None
-    assert data["plan"] == {"minutes": 2, "steps": [TENSE_PLAN | {"unit_step": 2, "step_key": "examples"}]}
+    assert data["plan"] == {"minutes": 0, "steps": []}
+    assert data["catch_up"] is None
     assert data["habit"] == {"streak_days": 1, "week_done": 1, "strip": [False] * 13 + [True]}
+
+
+def test_br17_one_planned_session_per_study_day(learner: TestClient) -> None:
+    finish_session(learner)
+    learner.patch("/api/me/settings", json={"new_phrases_per_day": 20})
+
+    assert error(learner.post("/api/study/sessions", json={})) == (409, "nothing_to_study")
+    assert error(learner.post("/api/study/sessions", json={"restart": True})) == (409, "nothing_to_study")
+
+
+def test_br17_the_next_study_day_plans_a_new_session(learner: TestClient, evening: FixedClock) -> None:
+    finished = finish_session(learner)
+    evening.advance(timedelta(days=1))
+
+    data = today(learner)
+    session = start_session(learner)
+
+    assert data["finished"] is None
+    assert data["plan"]["steps"]
+    assert session["id"] != finished["id"]
 
 
 def test_ac04_3_new_card_cap_follows_the_setting(learner: TestClient) -> None:
@@ -494,7 +515,8 @@ def test_ac04_3_new_card_cap_follows_the_setting(learner: TestClient) -> None:
 
 
 def test_ac04_3_br21_the_new_card_cap_is_per_study_day(learner: TestClient, evening: FixedClock) -> None:
-    finish_session(learner)
+    session = start_session(learner)
+    rate_all(learner, session["id"])
     learner.patch("/api/me/settings", json={"new_phrases_per_day": 20})
 
     tonight = today(learner)["plan"]["steps"][0]

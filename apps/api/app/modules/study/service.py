@@ -279,11 +279,14 @@ def today(db: Session, user_id: uuid.UUID, is_production: bool, now: datetime) -
     path = _path(db, learner)
     active = repo.find_active(db, user_id, learner.today)
     finished = repo.latest_finished(db, user_id, learner.today)
+    planned = finished is None
     return TodayOut(
         study_day=learner.today,
         habit=habit(repo.counted_days(db, user_id), learner.today),
-        plan=_plan(preview, tenses.tonight(db, learner.catalog, path)),
-        catch_up=_catch_up(preview),
+        plan=_plan(preview, tenses.tonight(db, learner.catalog, path))
+        if planned
+        else Plan(minutes=0, steps=[]),
+        catch_up=_catch_up(preview) if planned else None,
         active=_out(db, learner, active, path) if active else None,
         finished=_out(db, learner, finished, path) if finished else None,
     )
@@ -310,6 +313,12 @@ def _planned_steps(card_ids: list[uuid.UUID], tonight: tenses.TenseStep | None) 
     return steps
 
 
+def _same_tense(session: StudySession, tonight: tenses.TenseStep | None) -> bool:
+    stored = next((step for step in _steps(session) if isinstance(step, StoredTense)), None)
+    planned = (tonight.unit_id, tonight.unit_step) if tonight else None
+    return planned is None or (stored is not None and (stored.unit_id, stored.unit_step) == planned)
+
+
 def _insert_session(
     db: Session, learner: Learner, steps: list[StoredStep], path: tenses.LearnerPath, now: datetime
 ) -> SessionOut:
@@ -330,13 +339,16 @@ def start(
     if active is not None and not restart:
         db.commit()
         return _out(db, learner, active, path), False
+    if repo.latest_finished(db, user_id, learner.today) is not None:
+        raise ApiError(409, ErrorCode.NOTHING_TO_STUDY, "tonight's session is finished")
     card_ids = phrases.build_queue(
         db, learner.catalog, user_id, learner.today, learner.tonight_ends, learner.new_per_day, now
     )
-    steps = _planned_steps(card_ids, tenses.tonight(db, learner.catalog, path))
-    if not steps and active is not None:
+    tonight = tenses.tonight(db, learner.catalog, path)
+    if active is not None and not card_ids and _same_tense(active, tonight):
         db.commit()
         return _out(db, learner, active, path), False
+    steps = _planned_steps(card_ids, tonight)
     if not steps:
         raise ApiError(409, ErrorCode.NOTHING_TO_STUDY, "nothing to study tonight")
     if active is not None:
