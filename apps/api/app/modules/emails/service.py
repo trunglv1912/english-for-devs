@@ -16,6 +16,7 @@ from app.modules.emails.templates import TOKEN_TEMPLATES, TemplateName, render
 log = logging.getLogger("app.emails")
 
 PAYLOAD_LIFETIME = timedelta(minutes=15)
+REMINDER_LIFETIME = timedelta(minutes=90)
 RETENTION = timedelta(days=7)
 BATCH_SIZE = 20
 MAX_ATTEMPTS = 5
@@ -34,6 +35,11 @@ def requeue(
 ) -> None:
     repo.delete_unsent(db, template, to_email)
     repo.add(db, template, to_email, payload, now)
+
+
+def _fail_stale(db: Session, now: datetime) -> int:
+    tokens = repo.fail_stale(db, TOKEN_TEMPLATES, now - PAYLOAD_LIFETIME)
+    return tokens + repo.fail_stale(db, ("email.reminder",), now - REMINDER_LIFETIME)
 
 
 def _send_one(row: EmailOutbox, sender: EmailSender, product: str, now: datetime) -> bool:
@@ -56,7 +62,7 @@ def _drain_batch(
     factory: sessionmaker[Session], sender: EmailSender, now: datetime, product: str
 ) -> tuple[int, int]:
     with factory() as db:
-        repo.fail_stale(db, TOKEN_TEMPLATES, now - PAYLOAD_LIFETIME)
+        _fail_stale(db, now)
         rows = repo.claim_due(db, now, BATCH_SIZE)
         sent = sum(_send_one(row, sender, product, now) for row in rows)
         db.commit()
@@ -87,7 +93,7 @@ DrainLater = Annotated[Callable[[], None], Depends(drain_later)]
 
 def cleanup(db: Session, now: datetime) -> dict[str, int]:
     return {
-        "outbox_scrubbed": repo.fail_stale(db, TOKEN_TEMPLATES, now - PAYLOAD_LIFETIME),
+        "outbox_scrubbed": _fail_stale(db, now),
         "outbox_deleted": repo.delete_finished_before(db, now - RETENTION),
     }
 

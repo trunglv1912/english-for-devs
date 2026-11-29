@@ -132,6 +132,7 @@ sequenceDiagram
 | Auth | Session cookie; `401 not_authenticated` routes the web app to Sign in |
 | Unsafe methods | Rejected unless same-origin (ADR-015 D3) |
 | Ownership | A resource that is not the caller's is `404`, never `403` |
+| Public token routes | Tokens go in the body, never the URL the API sees; one uniform error for every bad token; never set a cookie; a GET never changes state (AC-10.12) |
 | Caching | `Cache-Control: no-store` on `/api/*` |
 | Idempotency | A write that schedules something takes a client-generated `id`; a repeat returns the first result. State conflicts are `409` with a stable code; the web refetches |
 
@@ -155,8 +156,12 @@ sequenceDiagram
 ## Background work
 
 Email goes through `email_outbox` (ADR-015 D4): written in the request's transaction, sent after commit.
-`python -m app.cli` exposes `seed`, `export-openapi`, `drain-outbox`, `cleanup`, `purge`, `allowlist`. A scheduler calls the
-same commands later (ADR-010).
+`python -m app.cli` exposes `seed`, `export-openapi`, `drain-outbox`, `cleanup`, `purge`, `remind`, `allowlist`. A scheduler
+calls the same commands later (ADR-010). `remind` runs every 15 minutes (BR-35, `docs/runbooks/reminders.md`): it reads
+learners with a reminder time in keyset batches of 200, and for each one inside the window takes the learner's start lock,
+checks for a session row, builds tonight's plan (16 statements a learner), claims the day in `study_reminders` and queues
+`email.reminder` in one transaction, then drains the outbox. A learner whose reminder raises is rolled back and
+logged by user id; the run goes on and exits non-zero at the end. It refuses to run without `REMINDER_LINK_KEY`.
 
 ## Reliability and scale
 
@@ -165,12 +170,14 @@ same commands later (ADR-010).
 | Lambda cold start vs NFR-01 | No work at import time; `/api/health` without a database call for a warm-up ping | First deploy: measure |
 | One database connection per Lambda (ADR-009) | Sync sessions, short transactions | Streaming AI responses (P2) |
 | Supabase pause after 7 idle days | Daily keep-alive (planned with ADR-010) | Deploy |
-| Email delivery failure | Outbox retries with backoff at each drain (a request, `drain-outbox`, `cleanup` or `purge`); token mail is dropped after 15 minutes; a drain runs until nothing is due and a bad row fails alone; "Resend" in the UI after 30 s | SES bounce handling (P3) |
+| Email delivery failure | Outbox retries with backoff at each drain (a request, `drain-outbox`, `cleanup` or `purge`); token mail is dropped after 15 minutes and a reminder after 90; a drain runs until nothing is due and a bad row fails alone; "Resend" in the UI after 30 s | SES bounce handling (P3) |
 | Growth to 10x users | Stateless API scales out; rate-limit and session tables are indexed by hash | 400 MB database (ADR-009) |
 | Two tabs or devices in one session | Row lock on the session and the card; stale writes get `409` | — |
 | Warm-up in one tab, Review outside in another | Both take the card lock; the warm-up re-checks the card after it and answers `409 card_not_in_queue` when Review rated it meanwhile | — |
 | Two tabs in Review outside the session | Row lock on the card; the review id is looked up after the lock, so a repeat of one id is idempotent; a card already rated with another id is `409 card_not_due` | — |
 | Two tabs in one practice run | Advisory lock on start, row lock on the run, answers idempotent by client id; stale writes get `409` | — |
+| Two `remind` runs at once, or late | The learner's start lock, the session check and the claim upsert commit together with the email; a run after the 90-minute window skips that night; a failed send never un-claims the day | ADR-010 scheduler: one message per learner |
+| Guessing reminder links | HMAC-SHA256 with a key of its own, constant-time compare; 5 failed links an hour per address, counted apart from sign-in requests | — |
 | 10x users of review | The queue is one indexed range scan per learner | FSRS parameter optimisation at 1,000 reviews per learner |
 
 ## Verification

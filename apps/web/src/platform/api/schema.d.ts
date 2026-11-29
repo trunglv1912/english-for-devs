@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+    "/api/account/reminder-link/change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change Reminder By Link */
+        post: operations["changeReminderByLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/account/reminder-link/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read Reminder Link */
+        post: operations["readReminderLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/confirm": {
         parameters: {
             query?: never;
@@ -845,7 +879,7 @@ export interface components {
          * ErrorCode
          * @enum {string}
          */
-        ErrorCode: "invalid_request" | "not_authenticated" | "csrf_rejected" | "not_found" | "method_not_allowed" | "link_invalid" | "teacher_exists" | "onboarding_step_locked" | "onboarding_required" | "nothing_to_study" | "session_not_active" | "step_not_finished" | "step_out_of_order" | "card_not_in_queue" | "review_conflict" | "card_not_due" | "unit_locked" | "run_not_active" | "item_not_in_run" | "answer_conflict" | "nothing_to_practise" | "http_error" | "internal_error";
+        ErrorCode: "invalid_request" | "not_authenticated" | "csrf_rejected" | "not_found" | "method_not_allowed" | "link_invalid" | "teacher_exists" | "onboarding_step_locked" | "onboarding_required" | "nothing_to_study" | "session_not_active" | "step_not_finished" | "step_out_of_order" | "card_not_in_queue" | "review_conflict" | "card_not_due" | "unit_locked" | "run_not_active" | "item_not_in_run" | "answer_conflict" | "nothing_to_practise" | "reminder_link_invalid" | "http_error" | "internal_error";
         /** ErrorDetail */
         ErrorDetail: {
             code: components["schemas"]["ErrorCode"];
@@ -874,6 +908,8 @@ export interface components {
             srs_cards: components["schemas"]["ExportedCard"][];
             /** Srs Reviews */
             srs_reviews: components["schemas"]["ExportedReview"][];
+            /** Study Reminders */
+            study_reminders?: components["schemas"]["ExportedStudyReminder"][];
             /** Study Sessions */
             study_sessions: components["schemas"]["ExportedStudySession"][];
             /** Teachers */
@@ -1054,6 +1090,19 @@ export interface components {
             /** User Agent */
             user_agent: string | null;
         };
+        /** ExportedStudyReminder */
+        ExportedStudyReminder: {
+            /**
+             * Sent At
+             * Format: date-time
+             */
+            sent_at: string;
+            /**
+             * Study Day
+             * Format: date
+             */
+            study_day: string;
+        };
         /** ExportedStudySession */
         ExportedStudySession: {
             /**
@@ -1068,6 +1117,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Kind */
+            kind: string;
             /** Minutes */
             minutes: number;
             /**
@@ -1164,6 +1215,12 @@ export interface components {
         };
         /** Habit */
         Habit: {
+            /** Freezes */
+            freezes?: number | null;
+            /** Frozen */
+            frozen?: boolean[] | null;
+            /** Next Freeze In */
+            next_freeze_in?: number | null;
             /** Streak Days */
             streak_days: number;
             /** Strip */
@@ -1585,6 +1642,32 @@ export interface components {
              */
             state: "valid";
         };
+        /** QuickOffer */
+        QuickOffer: {
+            /** Cards */
+            cards: number;
+            /** Minutes */
+            minutes: number;
+        };
+        /** ReminderChangeIn */
+        ReminderChangeIn: {
+            /** Reminder Time */
+            reminder_time: string | null;
+            /** Token */
+            token: string;
+        };
+        /** ReminderLinkIn */
+        ReminderLinkIn: {
+            /** Token */
+            token: string;
+        };
+        /** ReminderLinkOut */
+        ReminderLinkOut: {
+            /** Options */
+            options: string[];
+            /** Reminder Time */
+            reminder_time: string | null;
+        };
         /** ReturnedProgress */
         ReturnedProgress: {
             /** Position */
@@ -1680,6 +1763,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Kind */
+            kind?: ("full" | "quick") | null;
             /** Minutes */
             minutes: number;
             /** Minutes Left */
@@ -1769,6 +1854,8 @@ export interface components {
         };
         /** StartIn */
         StartIn: {
+            /** Kind */
+            kind?: ("full" | "quick") | null;
             /**
              * Restart
              * @default false
@@ -1777,6 +1864,8 @@ export interface components {
         };
         /** Summary */
         Summary: {
+            /** Freeze Earned */
+            freeze_earned?: boolean | null;
             /** Minutes Spent */
             minutes_spent: number | null;
             /** Misses */
@@ -1984,11 +2073,13 @@ export interface components {
             finished: components["schemas"]["SessionOut"] | null;
             habit: components["schemas"]["Habit"];
             plan: components["schemas"]["Plan"];
+            quick?: components["schemas"]["QuickOffer"] | null;
             /**
              * Study Day
              * Format: date
              */
             study_day: string;
+            welcome?: components["schemas"]["WelcomeBack"] | null;
         };
         /** TokenIn */
         TokenIn: {
@@ -2114,6 +2205,18 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** WelcomeBack */
+        WelcomeBack: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "freeze_kept" | "new_streak";
+            /** Missed Days */
+            missed_days: number;
+            /** Streak Days */
+            streak_days: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -2123,6 +2226,108 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    changeReminderByLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReminderChangeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderLinkOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    readReminderLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReminderLinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderLinkOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     confirmSignInLink: {
         parameters: {
             query?: never;

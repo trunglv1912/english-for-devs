@@ -1,21 +1,25 @@
 import uuid
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Request, Response
 
-from app.core.deps import ClockDep, DbDep
+from app.core.deps import ClockDep, DbDep, SettingsDep
 from app.core.errors import error_responses
+from app.core.security import client_ip
 from app.modules.account import service
 from app.modules.account.schemas import (
     ExportOut,
     MeOut,
     OnboardingUpdate,
+    ReminderChangeIn,
+    ReminderLinkIn,
+    ReminderLinkOut,
     SettingsOut,
     SettingsUpdate,
     TeacherIn,
     TeacherOut,
     TeacherUpdate,
 )
-from app.modules.auth.service import CurrentPrincipal
+from app.modules.auth.service import CurrentPrincipal, by_address
 from app.modules.auth.service import list_sessions as auth_sessions
 from app.modules.phrases import service as phrases
 from app.modules.practice import service as practice
@@ -23,6 +27,7 @@ from app.modules.study import service as study
 from app.modules.tenses import service as tenses
 
 router = APIRouter(prefix="/api/me", tags=["account"], responses=error_responses(401, 403))
+public = APIRouter(prefix="/api/account", tags=["account"], responses=error_responses(400, 403))
 NOT_FOUND = error_responses(404)
 CONFLICT = error_responses(409)
 
@@ -79,6 +84,7 @@ def export_my_data(principal: CurrentPrincipal, response: Response, db: DbDep, c
         unit_progress=tenses.export_rows(db, user_id),
         practice_runs=practice.export_runs(db, user_id),
         practice_attempts=practice.export_attempts(db, user_id),
+        study_reminders=study.export_reminders(db, user_id),
     )
     return service.export(db, user_id, rows, now)
 
@@ -86,3 +92,33 @@ def export_my_data(principal: CurrentPrincipal, response: Response, db: DbDep, c
 @router.delete("/deletion", status_code=204, operation_id="cancelAccountDeletion")
 def cancel_deletion(principal: CurrentPrincipal, db: DbDep) -> None:
     service.cancel_deletion(db, principal.user_id)
+
+
+@public.post("/reminder-link/read", operation_id="readReminderLink")
+def read_reminder_link(
+    body: ReminderLinkIn, request: Request, db: DbDep, settings: SettingsDep, clock: ClockDep
+) -> ReminderLinkOut:
+    now, key = clock.now(), settings.reminder_link_key.get_secret_value()
+    return by_address(
+        db,
+        settings.auth_hash_key.get_secret_value(),
+        client_ip(request, settings.trust_proxy_secret.get_secret_value()),
+        now,
+        lambda: service.read_reminder_link(db, key, body.token, now),
+        service.reminder_link_invalid,
+    )
+
+
+@public.post("/reminder-link/change", operation_id="changeReminderByLink")
+def change_reminder_by_link(
+    body: ReminderChangeIn, request: Request, db: DbDep, settings: SettingsDep, clock: ClockDep
+) -> ReminderLinkOut:
+    now, key = clock.now(), settings.reminder_link_key.get_secret_value()
+    return by_address(
+        db,
+        settings.auth_hash_key.get_secret_value(),
+        client_ip(request, settings.trust_proxy_secret.get_secret_value()),
+        now,
+        lambda: service.change_by_link(db, key, body, now),
+        service.reminder_link_invalid,
+    )

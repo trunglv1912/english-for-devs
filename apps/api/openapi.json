@@ -462,6 +462,7 @@
           "item_not_in_run",
           "answer_conflict",
           "nothing_to_practise",
+          "reminder_link_invalid",
           "http_error",
           "internal_error"
         ],
@@ -540,6 +541,13 @@
               "$ref": "#/components/schemas/ExportedReview"
             },
             "title": "Srs Reviews",
+            "type": "array"
+          },
+          "study_reminders": {
+            "items": {
+              "$ref": "#/components/schemas/ExportedStudyReminder"
+            },
+            "title": "Study Reminders",
             "type": "array"
           },
           "study_sessions": {
@@ -942,6 +950,26 @@
         "title": "ExportedSession",
         "type": "object"
       },
+      "ExportedStudyReminder": {
+        "properties": {
+          "sent_at": {
+            "format": "date-time",
+            "title": "Sent At",
+            "type": "string"
+          },
+          "study_day": {
+            "format": "date",
+            "title": "Study Day",
+            "type": "string"
+          }
+        },
+        "required": [
+          "study_day",
+          "sent_at"
+        ],
+        "title": "ExportedStudyReminder",
+        "type": "object"
+      },
       "ExportedStudySession": {
         "properties": {
           "created_at": {
@@ -964,6 +992,10 @@
           "id": {
             "format": "uuid",
             "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
             "type": "string"
           },
           "minutes": {
@@ -999,6 +1031,7 @@
           "id",
           "created_at",
           "study_day",
+          "kind",
           "minutes",
           "status",
           "steps",
@@ -1204,6 +1237,42 @@
       },
       "Habit": {
         "properties": {
+          "freezes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Freezes"
+          },
+          "frozen": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "boolean"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frozen"
+          },
+          "next_freeze_in": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Freeze In"
+          },
           "streak_days": {
             "title": "Streak Days",
             "type": "integer"
@@ -2414,6 +2483,96 @@
         "title": "PreviewOut",
         "type": "object"
       },
+      "QuickOffer": {
+        "properties": {
+          "cards": {
+            "title": "Cards",
+            "type": "integer"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "cards",
+          "minutes"
+        ],
+        "title": "QuickOffer",
+        "type": "object"
+      },
+      "ReminderChangeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "reminder_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reminder Time"
+          },
+          "token": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "reminder_time"
+        ],
+        "title": "ReminderChangeIn",
+        "type": "object"
+      },
+      "ReminderLinkIn": {
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "ReminderLinkIn",
+        "type": "object"
+      },
+      "ReminderLinkOut": {
+        "properties": {
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "reminder_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reminder Time"
+          }
+        },
+        "required": [
+          "reminder_time",
+          "options"
+        ],
+        "title": "ReminderLinkOut",
+        "type": "object"
+      },
       "ReturnedProgress": {
         "properties": {
           "position": {
@@ -2697,6 +2856,21 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "full",
+                  "quick"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
           },
           "minutes": {
             "title": "Minutes",
@@ -3018,6 +3192,21 @@
       "StartIn": {
         "additionalProperties": false,
         "properties": {
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "full",
+                  "quick"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
           "restart": {
             "default": false,
             "title": "Restart",
@@ -3029,6 +3218,17 @@
       },
       "Summary": {
         "properties": {
+          "freeze_earned": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Freeze Earned"
+          },
           "minutes_spent": {
             "anyOf": [
               {
@@ -3618,10 +3818,30 @@
           "plan": {
             "$ref": "#/components/schemas/Plan"
           },
+          "quick": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuickOffer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "study_day": {
             "format": "date",
             "title": "Study Day",
             "type": "string"
+          },
+          "welcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WelcomeBack"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -3963,6 +4183,33 @@
         ],
         "title": "WarmUpStudyStep",
         "type": "object"
+      },
+      "WelcomeBack": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "freeze_kept",
+              "new_streak"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "missed_days": {
+            "title": "Missed Days",
+            "type": "integer"
+          },
+          "streak_days": {
+            "title": "Streak Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "streak_days",
+          "missed_days"
+        ],
+        "title": "WelcomeBack",
+        "type": "object"
       }
     }
   },
@@ -3972,6 +4219,128 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/account/reminder-link/change": {
+      "post": {
+        "operationId": "changeReminderByLink",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReminderChangeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReminderLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Change Reminder By Link",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/account/reminder-link/read": {
+      "post": {
+        "operationId": "readReminderLink",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReminderLinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReminderLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Read Reminder Link",
+        "tags": [
+          "account"
+        ]
+      }
+    },
     "/api/auth/confirm": {
       "post": {
         "operationId": "confirmSignInLink",

@@ -22,6 +22,7 @@ TEST_DATABASE_URL = os.environ.get(
 )
 API_DIR = Path(__file__).resolve().parents[1]
 ORIGIN = "http://127.0.0.1:3000"
+REMINDER_LINK_KEY = "test-only-reminder-link-key-not-secret"
 EMAIL = "minh.tran@example.com"
 OTHER_EMAIL = "linh.nguyen@example.com"
 PRODUCT = str(Settings.model_fields["product_name"].default)

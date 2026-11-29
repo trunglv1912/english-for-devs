@@ -49,6 +49,32 @@ def update_settings(db: Session, user_id: uuid.UUID, values: dict[str, Any]) -> 
     db.execute(update(UserSettings).where(UserSettings.user_id == user_id).values(**values))
 
 
+def reminder_candidates(db: Session, after: uuid.UUID | None, limit: int) -> list[tuple[User, UserSettings]]:
+    query = (
+        select(User, UserSettings)
+        .join(UserSettings, UserSettings.user_id == User.id)
+        .where(
+            User.onboarded_at.is_not(None),
+            User.deletion_requested_at.is_(None),
+            UserSettings.reminder_time.is_not(None),
+        )
+        .order_by(User.id)
+        .limit(limit)
+    )
+    if after is not None:
+        query = query.where(User.id > after)
+    return [(user, settings) for user, settings in db.execute(query)]
+
+
+def has_live_settings(db: Session, user_id: uuid.UUID) -> bool:
+    query = (
+        select(UserSettings.user_id)
+        .join(User, User.id == UserSettings.user_id)
+        .where(UserSettings.user_id == user_id, User.deletion_requested_at.is_(None))
+    )
+    return db.scalar(query) is not None
+
+
 def users_to_remind(db: Session, remind_from: datetime, now: datetime) -> list[User]:
     query = select(User).where(
         User.deletion_due_at <= remind_from,

@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     web_dist: Path | None = None
     product_name: str = "Clearline"
     auth_hash_key: SecretStr = SecretStr(LOCAL_HASH_KEY)
+    reminder_link_key: SecretStr = SecretStr("")
 
     @model_validator(mode="after")
     def smtp_credentials_come_together(self) -> Self:
@@ -53,6 +54,14 @@ class Settings(BaseSettings):
                     "AUTH_HASH_KEY must be a secret of 32+ characters",
                     self.auth_hash_key.get_secret_value() == LOCAL_HASH_KEY
                     or len(self.auth_hash_key.get_secret_value()) < MIN_SECRET,
+                ),
+                (
+                    "REMINDER_LINK_KEY must be empty or a secret of 32+ characters, not AUTH_HASH_KEY",
+                    bool(self.reminder_link_key.get_secret_value())
+                    and (
+                        len(self.reminder_link_key.get_secret_value()) < MIN_SECRET
+                        or self.reminder_link_key.get_secret_value() == self.auth_hash_key.get_secret_value()
+                    ),
                 ),
                 (
                     "TRUST_PROXY_SECRET must be a secret of 32+ characters",

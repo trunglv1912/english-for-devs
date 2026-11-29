@@ -11,6 +11,7 @@ from app.modules.tenses.schemas import StepKey, StepNumber, UnitRef
 
 StepStatus = Literal["pending", "done"]
 SessionStatus = Literal["active", "finished", "expired", "discarded"]
+SessionKind = Literal["full", "quick"]
 
 
 class StoredWarmUp(BaseModel):
@@ -44,6 +45,20 @@ class Habit(BaseModel):
     streak_days: int
     week_done: int
     strip: list[bool]
+    freezes: int | None = None
+    next_freeze_in: int | None = None
+    frozen: list[bool] | None = None
+
+
+class WelcomeBack(BaseModel):
+    kind: Literal["freeze_kept", "new_streak"]
+    streak_days: int
+    missed_days: int
+
+
+class QuickOffer(BaseModel):
+    cards: int
+    minutes: int
 
 
 class WarmUpPlanStep(BaseModel):
@@ -157,11 +172,13 @@ class Summary(WarmUpSummary):
     tomorrow_due: int
     tense: TenseSummary | None
     practice: PracticeSummary | None = None
+    freeze_earned: bool | None = None
 
 
 class SessionOut(BaseModel):
     id: uuid.UUID
     study_day: date
+    kind: SessionKind | None = None
     minutes: int
     status: SessionStatus
     started_at: datetime
@@ -179,7 +196,10 @@ class TodayOut(BaseModel):
     catch_up: CatchUp | None
     active: SessionOut | None
     finished: SessionOut | None
+    welcome: WelcomeBack | None = None
+    quick: QuickOffer | None = None
 
 
 class StartIn(Input):
     restart: bool = False
+    kind: SessionKind | None = None
