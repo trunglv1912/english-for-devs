@@ -14,7 +14,17 @@ from app.adapters.memory.fakes import FixedClock, MemorySender
 from app.core.config import Settings
 from app.core.container import Container
 from app.modules.account import service as account
-from tests.support import EMAIL, OTHER_EMAIL, BrokenSender, allowlist, last_token, request_link, sign_in
+from tests.support import (
+    EMAIL,
+    OTHER_EMAIL,
+    BrokenSender,
+    allowlist,
+    last_token,
+    rate_all,
+    request_link,
+    sign_in,
+    start_session,
+)
 
 Purge = Callable[[], dict[str, int]]
 
@@ -130,6 +140,7 @@ def test_ac10_13_reminder_states_the_days_actually_left(
     assert "7 days" not in sender.sent[-1].text
 
 
+@pytest.mark.usefixtures("seeded")
 def test_a12_purge_deletes_everything_and_same_email_is_a_new_user(
     learner: TestClient,
     other_client: TestClient,
@@ -139,12 +150,15 @@ def test_a12_purge_deletes_everything_and_same_email_is_a_new_user(
     purge: Purge,
 ) -> None:
     learner.post("/api/me/teachers", json={"name": "Lan Pham", "email": "lan.pham@example.com"})
+    session = start_session(learner)
+    rate_all(learner, session["id"])
     old_id = user_id(db)
     confirm_deletion(learner, request_deletion(learner, sender))
     clock.advance(timedelta(days=30))
 
     assert purge()["purged"] == 1
-    for name in ("users", "user_settings", "teachers", "sessions", "login_tokens", "email_outbox"):
+    owned = ("users", "user_settings", "teachers", "sessions", "study_sessions", "srs_cards", "srs_reviews")
+    for name in (*owned, "login_tokens", "email_outbox"):
         assert db.scalar(select(func.count()).select_from(sa_table(name))) == 0
 
     request_link(other_client)

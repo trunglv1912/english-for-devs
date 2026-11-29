@@ -17,6 +17,12 @@ class ErrorCode(StrEnum):
     LINK_INVALID = "link_invalid"
     TEACHER_EXISTS = "teacher_exists"
     ONBOARDING_STEP_LOCKED = "onboarding_step_locked"
+    NOTHING_TO_STUDY = "nothing_to_study"
+    SESSION_NOT_ACTIVE = "session_not_active"
+    STEP_NOT_FINISHED = "step_not_finished"
+    STEP_OUT_OF_ORDER = "step_out_of_order"
+    CARD_NOT_IN_QUEUE = "card_not_in_queue"
+    REVIEW_CONFLICT = "review_conflict"
     HTTP_ERROR = "http_error"
     INTERNAL_ERROR = "internal_error"
 

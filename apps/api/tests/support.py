@@ -1,11 +1,13 @@
 import os
 import re
 import smtplib
+import uuid
 from pathlib import Path
 from typing import Any
 
 from alembic.config import Config
 from fastapi.testclient import TestClient
+from httpx2 import Response
 from sqlalchemy import Engine, text
 from sqlalchemy.orm import Session
 
@@ -94,3 +96,39 @@ def sign_in(client: TestClient, db: Session, sender: MemorySender, email: str = 
 def finish_onboarding(client: TestClient) -> None:
     for step in (1, 2, 3):
         assert client.patch("/api/me/onboarding", json={"step": step, "skip": True}).status_code == 200
+
+
+def start_session(client: TestClient, restart: bool = False, status: int = 201) -> dict[str, Any]:
+    response = client.post("/api/study/sessions", json={"restart": restart})
+    assert response.status_code == status, response.text
+    return dict(response.json())
+
+
+def warm_up(client: TestClient, session_id: str) -> dict[str, Any]:
+    response = client.get(f"/api/study/sessions/{session_id}/warm-up")
+    assert response.status_code == 200, response.text
+    return dict(response.json())
+
+
+def rate(
+    client: TestClient, session_id: str, card_id: str, rating: str, review_id: str | None = None
+) -> Response:
+    body = {"id": review_id or str(uuid.uuid4()), "card_id": card_id, "rating": rating}
+    return client.post(f"/api/study/sessions/{session_id}/warm-up/reviews", json=body)
+
+
+def rate_all(client: TestClient, session_id: str, rating: str = "good") -> None:
+    for card in warm_up(client, session_id)["cards"]:
+        assert rate(client, session_id, card["id"], rating).status_code == 200
+
+
+def complete(client: TestClient, session_id: str, position: int = 1) -> Response:
+    return client.post(f"/api/study/sessions/{session_id}/steps/{position}/complete")
+
+
+def finish_session(client: TestClient, rating: str = "good") -> dict[str, Any]:
+    session = start_session(client)
+    rate_all(client, session["id"], rating)
+    response = complete(client, session["id"])
+    assert response.status_code == 200, response.text
+    return dict(response.json())

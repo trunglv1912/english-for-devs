@@ -1,9 +1,302 @@
+import math
 import uuid
+from collections.abc import Collection
+from dataclasses import dataclass
+from datetime import UTC, date, datetime, time, timedelta
+from zoneinfo import ZoneInfo
 
+from psycopg.errors import UniqueViolation
+from pydantic import TypeAdapter
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.errors import ApiError, ErrorCode
+from app.modules.account import service as account
+from app.modules.phrases import service as phrases
+from app.modules.phrases.schemas import ReviewIn, WarmUpOut
 from app.modules.study import repo
 from app.modules.study.models import StudySession
+from app.modules.study.schemas import (
+    CatchUp,
+    Habit,
+    Plan,
+    PlanStep,
+    SessionOut,
+    SessionStep,
+    StoredStep,
+    Summary,
+    TodayOut,
+)
+
+DAY_STARTS_AT = time(4)
+ONE_DAY = timedelta(days=1)
+SECONDS_PER_CARD = 20
+STRIP_DAYS = 14
+LONGEST_TIMED_SESSION = 60
+ACTIVE_KEY = "ix_study_sessions_user_id"
+STEPS = TypeAdapter(list[StoredStep])
+
+
+def study_day(now: datetime, zone: ZoneInfo) -> date:
+    return (now.astimezone(zone) - timedelta(hours=DAY_STARTS_AT.hour)).date()
+
+
+def day_end(day: date, zone: ZoneInfo) -> datetime:
+    return datetime.combine(day + ONE_DAY, DAY_STARTS_AT, tzinfo=zone).astimezone(UTC)
+
+
+def step_minutes(cards: int) -> int:
+    return math.ceil(cards * SECONDS_PER_CARD / 60)
+
+
+def habit(days: Collection[date], today: date) -> Habit:
+    end = today if today in days else today - ONE_DAY
+    streak = 0
+    while end - timedelta(days=streak) in days:
+        streak += 1
+    monday = today - timedelta(days=today.weekday())
+    return Habit(
+        streak_days=streak,
+        week_done=sum(monday <= day <= today for day in days),
+        strip=[today - timedelta(days=back) in days for back in reversed(range(STRIP_DAYS))],
+    )
+
+
+@dataclass(frozen=True)
+class Learner:
+    user_id: uuid.UUID
+    zone: ZoneInfo
+    minutes: int
+    new_per_day: int
+    is_production: bool
+    today: date
+
+    @property
+    def tonight_ends(self) -> datetime:
+        return day_end(self.today, self.zone)
+
+
+def _learner(db: Session, user_id: uuid.UUID, is_production: bool, now: datetime) -> Learner:
+    settings = account.settings_of(db, user_id)
+    zone = ZoneInfo(settings.timezone)
+    return Learner(
+        user_id=user_id,
+        zone=zone,
+        minutes=settings.session_minutes,
+        new_per_day=settings.new_phrases_per_day,
+        is_production=is_production,
+        today=study_day(now, zone),
+    )
+
+
+def _steps(session: StudySession) -> list[StoredStep]:
+    return STEPS.validate_python(session.steps)
+
+
+def _save_steps(session: StudySession, steps: list[StoredStep]) -> None:
+    session.steps = STEPS.dump_python(steps, mode="json")
+
+
+def _summary(db: Session, learner: Learner, session: StudySession, steps: list[StoredStep]) -> Summary | None:
+    if session.finished_at is None:
+        return None
+    result = phrases.summary(db, learner.user_id, session.id, steps[0].card_ids, learner.is_production)
+    spent = math.ceil((session.finished_at - session.started_at) / timedelta(minutes=1))
+    tomorrow = day_end(session.study_day + ONE_DAY, learner.zone)
+    return Summary(
+        **result.model_dump(),
+        minutes_spent=spent if spent <= LONGEST_TIMED_SESSION else None,
+        tomorrow_due=phrases.due_count(db, learner.user_id, learner.is_production, tomorrow),
+    )
+
+
+def _out(db: Session, learner: Learner, session: StudySession) -> SessionOut:
+    steps = _steps(session)
+    progress = [
+        phrases.progress(db, learner.user_id, session.id, step.card_ids, learner.is_production)
+        for step in steps
+    ]
+    pending = [position for position, step in enumerate(steps, start=1) if step.status == "pending"]
+    return SessionOut(
+        id=session.id,
+        study_day=session.study_day,
+        minutes=session.minutes,
+        status=session.status,
+        started_at=session.started_at,
+        finished_at=session.finished_at,
+        current=pending[0] if pending else None,
+        minutes_left=sum(step_minutes(progress[position - 1].remaining) for position in pending),
+        steps=[
+            SessionStep(
+                position=position,
+                kind=step.kind,
+                status=step.status,
+                minutes=step.minutes,
+                total=done.total,
+                done=done.done,
+            )
+            for position, (step, done) in enumerate(zip(steps, progress, strict=True), start=1)
+        ],
+        summary=_summary(db, learner, session, steps),
+    )
+
+
+def _plan(preview: phrases.QueuePreview) -> Plan:
+    steps = (
+        [
+            PlanStep(
+                kind="warm_up",
+                minutes=step_minutes(preview.count),
+                count=preview.count,
+                due=preview.due,
+                fresh=preview.fresh,
+                topics=preview.topics,
+            )
+        ]
+        if preview.count
+        else []
+    )
+    return Plan(minutes=sum(step.minutes for step in steps), steps=steps)
+
+
+def _catch_up(preview: phrases.QueuePreview) -> CatchUp | None:
+    extra = preview.due_total - phrases.QUEUE_LIMIT
+    if extra <= 0:
+        return None
+    return CatchUp(
+        due_total=preview.due_total, tonight=phrases.QUEUE_LIMIT, days=math.ceil(extra / phrases.QUEUE_LIMIT)
+    )
+
+
+def today(db: Session, user_id: uuid.UUID, is_production: bool, now: datetime) -> TodayOut:
+    learner = _learner(db, user_id, is_production, now)
+    preview = phrases.preview_queue(
+        db, user_id, is_production, learner.today, learner.tonight_ends, learner.new_per_day
+    )
+    active = repo.find_active(db, user_id, learner.today)
+    finished = repo.latest_finished(db, user_id, learner.today)
+    return TodayOut(
+        study_day=learner.today,
+        habit=habit(repo.counted_days(db, user_id), learner.today),
+        plan=_plan(preview),
+        catch_up=_catch_up(preview),
+        active=_out(db, learner, active) if active else None,
+        finished=_out(db, learner, finished) if finished else None,
+    )
+
+
+def _insert_session(db: Session, learner: Learner, now: datetime) -> SessionOut:
+    card_ids = phrases.build_queue(
+        db,
+        learner.user_id,
+        learner.is_production,
+        learner.today,
+        learner.tonight_ends,
+        learner.new_per_day,
+        now,
+    )
+    if not card_ids:
+        raise ApiError(409, ErrorCode.NOTHING_TO_STUDY, "nothing to study tonight")
+    step = StoredStep(
+        kind="warm_up", status="pending", minutes=step_minutes(len(card_ids)), card_ids=card_ids
+    )
+    session = repo.add_session(
+        db, learner.user_id, learner.today, learner.minutes, STEPS.dump_python([step], mode="json"), now
+    )
+    db.commit()
+    return _out(db, learner, session)
+
+
+def start(
+    db: Session, user_id: uuid.UUID, is_production: bool, restart: bool, now: datetime
+) -> tuple[SessionOut, bool]:
+    learner = _learner(db, user_id, is_production, now)
+    repo.expire_stale(db, user_id, learner.today)
+    active = repo.lock_active(db, user_id)
+    if active is not None and not restart:
+        db.commit()
+        return _out(db, learner, active), False
+    if active is not None:
+        active.status = "discarded"
+        db.flush()
+    try:
+        return _insert_session(db, learner, now), True
+    except IntegrityError as error:
+        db.rollback()
+        winner = repo.find_active(db, user_id, learner.today)
+        lost_race = isinstance(error.orig, UniqueViolation) and error.orig.diag.constraint_name == ACTIVE_KEY
+        if not lost_race or winner is None:
+            raise
+        return _out(db, learner, winner), False
+
+
+def _get_session(db: Session, user_id: uuid.UUID, session_id: uuid.UUID, lock: bool) -> StudySession:
+    session = repo.get_session(db, user_id, session_id, lock)
+    if session is None:
+        raise ApiError(404, ErrorCode.NOT_FOUND, "session not found")
+    return session
+
+
+def _is_open(learner: Learner, session: StudySession) -> bool:
+    return session.status == "active" and session.study_day == learner.today
+
+
+def _not_active() -> ApiError:
+    return ApiError(409, ErrorCode.SESSION_NOT_ACTIVE, "this session is no longer open")
+
+
+def _require_open(db: Session, learner: Learner, session: StudySession) -> None:
+    if _is_open(learner, session):
+        return
+    if session.status == "active":
+        session.status = "expired"
+        db.commit()
+    raise _not_active()
+
+
+def warm_up(
+    db: Session, user_id: uuid.UUID, session_id: uuid.UUID, is_production: bool, now: datetime
+) -> WarmUpOut:
+    learner = _learner(db, user_id, is_production, now)
+    session = _get_session(db, user_id, session_id, lock=False)
+    if not _is_open(learner, session):
+        raise _not_active()
+    return phrases.warm_up(db, user_id, session.id, _steps(session)[0].card_ids, is_production, now)
+
+
+def review(
+    db: Session, user_id: uuid.UUID, session_id: uuid.UUID, body: ReviewIn, is_production: bool, now: datetime
+) -> WarmUpOut:
+    learner = _learner(db, user_id, is_production, now)
+    session = _get_session(db, user_id, session_id, lock=True)
+    _require_open(db, learner, session)
+    result = phrases.review(db, user_id, session.id, _steps(session)[0].card_ids, body, is_production, now)
+    db.commit()
+    return result
+
+
+def complete_step(
+    db: Session, user_id: uuid.UUID, session_id: uuid.UUID, position: int, is_production: bool, now: datetime
+) -> SessionOut:
+    learner = _learner(db, user_id, is_production, now)
+    session = _get_session(db, user_id, session_id, lock=True)
+    steps = _steps(session)
+    if 1 <= position <= len(steps) and steps[position - 1].status == "done":
+        db.commit()
+        return _out(db, learner, session)
+    _require_open(db, learner, session)
+    pending = next(index for index, step in enumerate(steps, start=1) if step.status == "pending")
+    if position != pending:
+        raise ApiError(409, ErrorCode.STEP_OUT_OF_ORDER, "finish the earlier steps first")
+    step = steps[position - 1]
+    if phrases.progress(db, user_id, session.id, step.card_ids, is_production).remaining:
+        raise ApiError(409, ErrorCode.STEP_NOT_FINISHED, "this step still has cards")
+    steps[position - 1] = step.model_copy(update={"status": "done"})
+    _save_steps(session, steps)
+    if all(step.status == "done" for step in steps):
+        session.status, session.finished_at = "finished", now
+    db.commit()
+    return _out(db, learner, session)
 
 
 def export_rows(db: Session, user_id: uuid.UUID) -> list[StudySession]:

@@ -100,6 +100,12 @@ protected_modules = ["app.modules.content.models", "app.modules.content.repo", "
 allowed_importers = ["app.modules.content", "app.main", "app.models"]
 
 [[tool.importlinter.contracts]]
+name = "study is reached only through its service"
+type = "protected"
+protected_modules = ["app.modules.study.models", "app.modules.study.repo", "app.modules.study.router", "app.modules.study.schemas"]
+allowed_importers = ["app.modules.study", "app.main", "app.models"]
+
+[[tool.importlinter.contracts]]
 name = "phrases is reached only through its service"
 type = "protected"
 protected_modules = ["app.modules.phrases.models", "app.modules.phrases.repo", "app.modules.phrases.scheduler"]
