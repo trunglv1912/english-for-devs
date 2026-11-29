@@ -362,3 +362,4 @@ job), interval fuzz, a steps table, offline review with a service worker (ADR-01
 | --- | --- |
 | 2026-11-28 | Draft for the P1 build |
 | 2026-11-29 | As built: drifted names fixed, `403 onboarding_required`, public `phrases.schemas`, start lock and restart rule, carried-over cards, query bounds (D40 to D43) |
+| 2026-11-29 | Web as built: extra copy keys `today.habit.date`, `today.step.next`, `phrases.review.count`, `phrases.review.countTopic`, `phrases.review.rateSeparator`; a step kind the web does not know is skipped on Today and sends `/session/` back to Today; the leave dialog is a bottom sheet on phones; from 761 px the card shows "2 / 6 · topic" as its progress |

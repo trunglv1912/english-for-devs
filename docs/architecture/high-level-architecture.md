@@ -42,7 +42,7 @@ system runs on one machine with no cloud account.
 
 | Container | Tech | Responsibility | State |
 | --- | --- | --- | --- |
-| Web | Next.js static export, TypeScript | Screens S01…S18, PWA shell; no business rules | Built: S12, S13, S14, Today shell |
+| Web | Next.js static export, TypeScript | Screens S01…S18, PWA shell; no business rules | Built: S12, S13, S14, S01 (Today, session, Session done), S06 review card |
 | Edge | Cloudflare assets + Worker | Serve the export, proxy `/api`, security headers, outer rate limit | Planned (deploy) |
 | API | FastAPI, Python 3.13 | Auth, accounts, content, all rules; the only writer to the database | Built: auth, account, content, meta, emails |
 | Database | Postgres 17 | All data; RLS deny-all backstop | Built locally |
@@ -62,7 +62,9 @@ Modules live in `apps/api/app/modules/<name>/` and call each other only through 
 | `emails` | `email_outbox`, templates | Built |
 | `content` | `content_*` | Built (load + read) |
 | `meta` | Option lists (code, no table) | Built |
-| `study` (planned as `session`), `phrases`, `tenses`, `practice`, `levels`, `notebook` | Study loop | Planned (P1) |
+| `study` (planned as `session`) | `study_sessions` | Built (SPEC-003) |
+| `phrases` | `srs_cards`, `srs_reviews` | Built (SPEC-003) |
+| `tenses`, `practice`, `levels`, `notebook` | Study loop | Planned (P1) |
 | `review`, `masking`, `ai`, `journal`, `progress` | AI writing loop | Planned (P2) |
 | `teacher`, `report` | Teacher loop | Planned (P3) |
 

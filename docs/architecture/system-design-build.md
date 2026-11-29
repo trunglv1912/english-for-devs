@@ -82,7 +82,8 @@ sequenceDiagram
 | Layers | `app` (routes) → `features` → `components` → `platform`; imports only point down (ESLint) |
 | Data | TanStack Query over the generated client; no `useEffect` outside `platform` (ESLint) |
 | Style | Tokens in `tokens.css`; CSS Modules; no colour literals elsewhere (stylelint) |
-| Copy | Keys in `copy/en.json`; no string literals in JSX (ESLint) |
+| Copy | Keys in `copy/en.json`; no string literals in JSX (ESLint); plurals as `.one` / `.other` keys read through `tPlural` |
+| Writes | Mutations replace the cache from their response; a `409` refetches the affected queries; ids for idempotent writes come from `crypto.randomUUID()` |
 | Layout | Phone-first from 360 px; breakpoints 761 and 1024 |
 
 ## Background work
