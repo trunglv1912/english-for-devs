@@ -45,7 +45,7 @@ Also: `docs/product/feature-deep-dive.md` (options and recommendations for 26 de
 - Privacy masking is an NFR built into code (NFR-05): never a setting, never an onboarding step.
 - Sample data comes only from the fixtures in `docs/ux/ux-writing.md`; no real people, companies or URLs (`example.com` only).
 - Work ticket by ticket: start from a user story ID and its acceptance criteria.
-- Application code is allowed only for a ticket with an approved SPEC. Today that is P0: SPEC-001 and SPEC-002. Anything outside them needs `/efd-plan` first.
+- Application code is allowed only for a ticket with an approved SPEC. Today that is P0 (SPEC-001, SPEC-002) and P1 (SPEC-003). Anything outside them needs `/efd-plan` first.
 
 ## Code map
 
