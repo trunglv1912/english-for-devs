@@ -1,4 +1,4 @@
-import { answerItem, EVENING, expect, finishSession, finishWarmUp, onboardedUser, openTenses, rate, startSession, test, UNIT_ONE, type Locator, type Page } from "./support";
+import { answerItem, EVENING, nextInSet, expect, finishSession, finishWarmUp, onboardedUser, openTenses, rate, startSession, test, UNIT_ONE, type Locator, type Page } from "./support";
 
 async function fitsWidth(page: Page): Promise<void> {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -149,5 +149,35 @@ for (const screen of SHORT_SCREENS) {
     await expect(page.getByText("Unit 1 · A2 · step 3 of 4")).toBeVisible();
     // WHY: the session scrolls the page under a sticky dock by design; with large text only overflow past the content counts.
     await staysPut(page, screen.large);
+  });
+}
+
+const LIST_SCREENS = [
+  { width: 390, height: 844 },
+  { width: 390, height: 664 },
+  { width: 320, height: 568 },
+];
+
+for (const screen of LIST_SCREENS) {
+  test(`X11 on a ${screen.width}×${screen.height} screen the set list's action is docked above the tabs on load (S15)`, async ({ page }) => {
+    test.skip(test.info().project.name === "desktop", "a phone-height check");
+    await page.clock.setFixedTime(EVENING);
+    await page.setViewportSize({ width: screen.width, height: screen.height });
+    await onboardedUser(page, `x11-dock-${screen.width}-${screen.height}`);
+    await page.goto("/learn/practice/?set=A2");
+    await answerItem(page, "wrong");
+    await nextInSet(page);
+    await page.goto("/learn/practice/");
+    await expect(page.getByRole("link", { name: /^Missed in practice/ })).toBeVisible();
+
+    const action = page.locator('[data-dock="tabs"]').getByRole("link", { name: "Start · 1 from your misses" });
+    const tabs = page.getByRole("navigation", { name: "Main" }).getByRole("list");
+    await expect(action).toBeInViewport({ ratio: 1 });
+    const dock = await box(page.locator('[data-dock="tabs"]'));
+    expect(dock.y + dock.height).toBeLessThanOrEqual((await box(tabs)).y + 1);
+    const spot = await box(action);
+    const onTop = await action.evaluate((element, { x, y }) => element.contains(document.elementFromPoint(x, y)), { x: spot.x + spot.width / 2, y: spot.y + spot.height / 2 });
+    expect(onTop).toBe(true);
+    await fitsWidth(page);
   });
 }

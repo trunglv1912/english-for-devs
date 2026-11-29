@@ -98,6 +98,15 @@ export function useFocusAfterRender(): (id: string) => void {
   };
 }
 
+export function useStartOnce(start: () => void, enabled = true): void {
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current || !enabled) return;
+    started.current = true;
+    start();
+  }, [start, enabled]);
+}
+
 export function useFocusOnMount<T extends HTMLElement>(): RefObject<T | null> {
   const ref = useRef<T>(null);
   useEffect(() => {

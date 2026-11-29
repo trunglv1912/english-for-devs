@@ -1,4 +1,4 @@
-import type { PracticeSet, PracticeSets } from "@/platform/api/queries";
+import type { PracticeRun, PracticeSet, PracticeSets } from "@/platform/api/queries";
 import { t, tPlural } from "@/platform/copy";
 
 type Named = { set_kind?: PracticeSet["kind"]; kind?: string; level: string | null };
@@ -30,10 +30,15 @@ export function findSet(sets: PracticeSets, id: string | null): PracticeSet | nu
 }
 
 export function startLabel(set: PracticeSet): string {
+  if (set.run) return t("practice.start.resume", { set: setName(set) });
   if (set.kind === "missed") return tPlural("practice.start.missed", set.questions, { count: set.questions });
   return t("practice.start.set", { level: set.level ?? "" });
 }
 
 export function setHref(id: string): string {
   return `/learn/practice/?set=${encodeURIComponent(id)}`;
+}
+
+export function cameBackIn(run: PracticeRun): number {
+  return run.kind === "set" ? Math.max(run.done - run.right, 0) : 0;
 }

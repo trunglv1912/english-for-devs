@@ -114,6 +114,19 @@ describe("S05 guided practice run", () => {
     await waitFor(() => expect(document.activeElement?.textContent).toContain("Compare with this answer"));
   });
 
+  it("moves focus to the prompt after Not yet on a resumed comparison when the same question comes back", async () => {
+    const check = practiceAnswerFixture({ item_id: rewriteItem.id, outcome: "check", yours: "Yesterday we deployed it.", sentence: "Yesterday I deployed the new version." });
+    const pending = runFixture({ kind: "set", ref: "A2", total: 1, item: rewriteItem, pending: check });
+    const back: PracticeRun = { ...pending, done: 1, pending: null, returned: { position: 1, total: 1 } };
+    route("POST", { [SELF_CHECK]: () => reply({ answer: { ...check, outcome: "wrong" }, run: back }) });
+    renderWithClient(<RunView run={pending} aboveTabs={false} onFinish={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Not yet" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Next" }));
+    expect(await screen.findByText("You missed this one earlier. Try it again.")).toBeTruthy();
+    await waitFor(() => expect(document.activeElement?.textContent).toBe(rewriteItem.prompt));
+    expect(screen.getByRole("textbox")).toHaveProperty("value", "");
+  });
+
   it("keeps the comparison and says so when the self-check fails to save or is stale", async () => {
     const check = practiceAnswerFixture({ item_id: rewriteItem.id, outcome: "check", yours: "Yesterday we deployed it.", sentence: "Yesterday I deployed the new version." });
     let calls = 0;

@@ -7,7 +7,7 @@ async function openPractice(page: Page): Promise<void> {
   await expect(page.getByRole("heading", { level: 1, name: "Practice" })).toBeVisible();
 }
 
-test("AC-11.2 the questions missed in a set come first as Missed in practice, and a right first try clears them (AC-11.1, BR-31)", async ({ page }) => {
+test("AC-11.2 the questions missed in a set come first as Missed in practice, and a right first try clears them (AC-11.1, BR-31, AC-11.5)", async ({ page }) => {
   await page.clock.setFixedTime(EVENING);
   await onboardedUser(page, "ac112");
   await openPractice(page);
@@ -33,7 +33,9 @@ test("AC-11.2 the questions missed in a set come first as Missed in practice, an
   await expect(page.getByText("3 came back")).toBeVisible();
   await checkScreen(page, "s15-result");
 
-  await page.getByRole("link", { name: "Back to sets" }).click();
+  await expect(page).toHaveURL(/\/learn\/practice\/$/);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Set done" })).toHaveCount(0);
   const missed = page.getByRole("link", { name: /^Missed in practice/ });
   await expect(missed).toContainText("3 due");
   await expect(missed).toContainText("Questions you missed in the last 60 days. About 2 min.");
@@ -48,6 +50,6 @@ test("AC-11.2 the questions missed in a set come first as Missed in practice, an
   await expect(page.getByText("3 of 3 right first time")).toBeVisible();
   await expect(page.getByRole("link", { name: /^Practise the/ })).toHaveCount(0);
 
-  await page.getByRole("link", { name: "Back to sets" }).click();
+  await page.getByRole("button", { name: "Back to sets" }).click();
   await expect(page.getByText("No misses to practise. A question you get wrong shows up here.")).toBeVisible();
 });

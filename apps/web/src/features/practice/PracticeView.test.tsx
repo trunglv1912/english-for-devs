@@ -1,3 +1,4 @@
+import { QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as Client from "@/platform/api/client";
@@ -7,7 +8,10 @@ import { meFixture, practiceAnswerFixture, practiceSetFixture, practiceSetsFixtu
 import { PracticeView } from "@/features/practice/PracticeView";
 
 let search = new URLSearchParams();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), push: vi.fn() }), useSearchParams: () => search }));
+const replace = vi.fn((href: string) => {
+  search = new URLSearchParams(href.split("?")[1] ?? "");
+});
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace, push: vi.fn() }), useSearchParams: () => search }));
 vi.mock("@/platform/api/client", async (load) => ({
   ...(await load<typeof Client>()),
   api: (await import("@/platform/apiMock")).apiMock,
@@ -29,6 +33,7 @@ const setRun = (overrides: Partial<PracticeRun> = {}) => runFixture({ kind: "set
 
 beforeEach(() => {
   search = new URLSearchParams();
+  replace.mockClear();
   let n = 0;
   vi.spyOn(crypto, "randomUUID").mockImplementation(() => `00000000-0000-4000-8000-00000000000${++n}` as `${string}-${string}-${string}-${string}-${string}`);
 });
@@ -57,6 +62,17 @@ describe("S15 Learn › Practice sets", () => {
     expect(await screen.findByText("No misses to practise. A question you get wrong shows up here.")).toBeTruthy();
     expect(screen.queryByRole("link", { name: /^Missed in practice/ })).toBeNull();
     expect(screen.getByRole("link", { name: "Start · A1 set" }).getAttribute("href")).toMatch(/\/learn\/practice\/?\?set=A1$/);
+  });
+
+  it("says Resume on the missed card and its action while its run is open", async () => {
+    const run = { id: "00000000-0000-4000-8000-0000000000e2", position: 2, total: 3 };
+    const sets = practiceSetsFixture();
+    serve({ ...sets, missed: { ...sets.missed, run } });
+    renderWithClient(<PracticeView />);
+    const missed = await screen.findByRole("link", { name: /^Missed in practice/ });
+    expect(missed.textContent).toContain("Resume · 2 / 3");
+    expect(missed.textContent).not.toContain("3 due");
+    expect(screen.getByRole("link", { name: "Resume · Missed in practice" })).toBeTruthy();
   });
 
   it("says when there are no sets at all, with no Start", async () => {
@@ -114,7 +130,25 @@ describe("S15 running a set", () => {
     expect(apiMock.POST.mock.calls.filter(([path]) => path === ANSWERS).map(([, init]) => (init as { body: Answer }).body.attempt_no)).toEqual([2]);
     expect(screen.getByText("2 came back")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Practise the 3 misses now" }).getAttribute("href")).toMatch(/\/learn\/practice\/?\?set=missed$/);
-    expect(screen.getByRole("link", { name: "Back to sets" }).getAttribute("href")).toMatch(/^\/learn\/practice\/?$/);
+    expect(replace).toHaveBeenCalledWith("/learn/practice/", { scroll: false });
+  });
+
+  it("drops the set from the address when it ends, so a reload lands on the list, and Back to sets clears the result", async () => {
+    search = new URLSearchParams("set=A2");
+    serve();
+    const last = setRun({ position: 7, done: 6, right: 6 });
+    const done = setRun({ status: "done", position: 7, done: 7, right: 7, item: null });
+    route("POST", { [START]: () => reply(last), [ANSWERS]: () => reply({ answer: practiceAnswerFixture(), run: done }) });
+    const view = renderWithClient(<PracticeView />);
+    fireEvent.click(await screen.findByRole("radio", { name: "shipped" }));
+    fireEvent.click(screen.getByRole("button", { name: "Check" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Finish" }));
+    expect(replace).toHaveBeenCalledWith("/learn/practice/", { scroll: false });
+    view.rerender(<QueryClientProvider client={view.client}><PracticeView /></QueryClientProvider>);
+    expect(await screen.findByText("7 of 7 right first time")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Back to sets" }));
+    expect(await screen.findByRole("link", { name: "Start · 3 from your misses" })).toBeTruthy();
+    expect(startedSets()).toEqual(["A2"]);
   });
 
   it("says there is nothing to practise when the missed set is empty", async () => {
@@ -182,6 +216,23 @@ describe("S15 running a set", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Finish" }));
     expect(await screen.findByRole("heading", { name: "Set done" })).toBeTruthy();
     expect(startedSets()).toEqual(["A2"]);
+  });
+
+  it("moves the list row with the card, not ahead of it during feedback", async () => {
+    search = new URLSearchParams("set=A2");
+    const run = { id: "00000000-0000-4000-8000-0000000000d1", position: 1, total: 7 };
+    serve(practiceSetsFixture({ sets: [practiceSetFixture({ run })] }));
+    route("POST", { [START]: () => reply(setRun()), [ANSWERS]: () => reply({ answer: practiceAnswerFixture(), run: setRun({ position: 2, done: 1, right: 1 }) }) });
+    renderWithClient(<PracticeView />);
+    const row = () => within(screen.getByRole("region", { name: "Level sets" })).getByRole("link");
+    fireEvent.click(await screen.findByRole("radio", { name: "shipped" }));
+    fireEvent.click(screen.getByRole("button", { name: "Check" }));
+    await screen.findByRole("button", { name: "Next" });
+    expect(row().textContent).toContain("Resume · 1 / 7");
+    expect(screen.getByRole("progressbar", { name: "Set progress" }).getAttribute("aria-valuetext")).toBe("A2 set · 1 / 7");
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    await waitFor(() => expect(row().textContent).toContain("Resume · 2 / 7"));
+    expect(screen.getByRole("progressbar", { name: "Set progress" }).getAttribute("aria-valuetext")).toBe("A2 set · 2 / 7");
   });
 
   it("refetches the run when another device answered first (X6)", async () => {

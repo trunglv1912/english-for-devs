@@ -6,12 +6,12 @@ import { DockedAction } from "@/components/DockedAction/DockedAction";
 import { Skeleton } from "@/components/Skeleton/Skeleton";
 import { LiveRegion } from "@/components/Status/Status";
 import { ApiError } from "@/platform/api/client";
-import { usePracticeRun, useSessionPractice, type PracticeRun, type StudySession } from "@/platform/api/queries";
+import { usePracticeRun, useStartSessionPractice, type PracticeRun, type StudySession } from "@/platform/api/queries";
 import { isConflict, PRACTICE_NOTICE, saveNotice } from "@/platform/api/retry";
 import { t, tPlural } from "@/platform/copy";
-import { useFocusOnMount } from "@/platform/effects";
+import { useFocusOnMount, useStartOnce } from "@/platform/effects";
 import { RunView } from "@/features/practice/RunView";
-import { setName } from "@/features/practice/sets";
+import { cameBackIn, setName } from "@/features/practice/sets";
 import { PageError } from "@/features/session/SessionGate";
 import { SessionFrame } from "@/features/study/SessionFrame";
 import { finishLabel, type PracticeStudyStep } from "@/features/study/study";
@@ -32,12 +32,13 @@ function nothingLeft(step: PracticeStudyStep, error: unknown): boolean {
 }
 
 export function PracticeSession({ session, step, finishing, finishError, onFinish }: PracticeSessionProps) {
-  const start = useSessionPractice(session.id, step.available);
+  const start = useStartSessionPractice(session.id);
+  useStartOnce(start.mutate, step.available);
   const run = usePracticeRun(start.data ?? null).data;
   const [finished, setFinished] = useState<Finished | null>(null);
   const [shownAt, setShownAt] = useState<number | null>(null);
   const nothing = nothingLeft(step, start.error);
-  const resumedDone = start.data && start.data.status !== "active" ? { run: start.data, cameBack: 0 } : null;
+  const resumedDone = start.data && start.data.status !== "active" ? { run: start.data, cameBack: cameBackIn(start.data) } : null;
   const result = finished ?? resumedDone;
   const done = nothing || result !== null || step.status === "done";
   const total = nothing ? 1 : (run?.total ?? step.total);
@@ -72,7 +73,7 @@ export function PracticeSession({ session, step, finishing, finishError, onFinis
           {finishButton}
         </section>
       )}
-      {!nothing && !result && start.isError && !moved && <PageError onRetry={() => void start.refetch()} />}
+      {!nothing && !result && start.isError && !moved && <PageError onRetry={() => start.mutate()} />}
       {!nothing && !result && (moved || (!start.isError && !start.data)) && <Skeleton label={t("common.loading")} shape="card" />}
       {!nothing && !result && start.data && (
         <RunView

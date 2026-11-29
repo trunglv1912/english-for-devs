@@ -43,8 +43,9 @@ function Summary({ today, summary }: { today: Today; summary: SummaryData }) {
   const headingRef = useFocusOnMount<HTMLHeadingElement>();
   const { streak_days: streak, week_done: week } = today.habit;
   const practice = summary.practice ? [t("today.sessionDone.practice", { right: summary.practice.right, total: summary.practice.total })] : [];
-  const lines = [...(summary.tense ? tenseLines(summary.tense) : []), ...practice];
+  const tense = summary.tense ? tenseLines(summary.tense) : [];
   const warmedUp = summary.total > 0;
+  const lines = warmedUp ? [...tense, ...practice] : [...practice, ...tense];
   const listed = warmedUp ? lines : lines.slice(1);
   return (
     <div className={styles.summary}>

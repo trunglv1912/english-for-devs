@@ -181,6 +181,12 @@
   .wideOnly {
     display: none;
   }
+
+  .layout,
+  .panelColumn,
+  .start {
+    display: contents;
+  }
 }
 
 @media (width >= 761px) {

@@ -1,15 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Button, ButtonLink } from "@/components/Button/Button";
 import { DockedAction } from "@/components/DockedAction/DockedAction";
 import { Skeleton } from "@/components/Skeleton/Skeleton";
 import { ApiError } from "@/platform/api/client";
-import { usePracticeSets, useSetRun, type PracticeRun, type PracticeSet, type PracticeSets } from "@/platform/api/queries";
+import { usePracticeSets, useStartSet, type PracticeRun, type PracticeSet, type PracticeSets } from "@/platform/api/queries";
 import { t, tPlural } from "@/platform/copy";
-import { useFocusOnMount } from "@/platform/effects";
+import { useFocusOnMount, useStartOnce } from "@/platform/effects";
 import { LearnNav } from "@/features/learn/LearnNav";
 import { AppPage } from "@/features/session/AppPage";
 import { PageError } from "@/features/session/SessionGate";
@@ -34,12 +34,26 @@ export function PracticeView() {
   );
 }
 
+type Finished = { setId: string; run: PracticeRun; cameBack: number };
+
 function PracticeContent({ setId }: { setId: string | null }) {
   const sets = usePracticeSets();
+  const router = useRouter();
+  const [result, setResult] = useState<Finished | null>(null);
+  const [seen, setSeen] = useState(setId);
+  if (seen !== setId) {
+    setSeen(setId);
+    if (setId !== null) setResult(null);
+  }
+  const open = setId ?? result?.setId ?? null;
+  const finish = (finished: Finished) => {
+    setResult(finished);
+    router.replace("/learn/practice/", { scroll: false });
+  };
   return (
     <div className={styles.practice}>
       <LearnNav current="practice" />
-      <header className={setId ? styles.wideOnly : undefined}>
+      <header className={open ? styles.wideOnly : undefined}>
         <h1 className={styles.title}>{t("practice.title")}</h1>
         <p className={styles.lead}>{t("practice.lead")}</p>
       </header>
@@ -47,11 +61,14 @@ function PracticeContent({ setId }: { setId: string | null }) {
         <PageError onRetry={() => void sets.refetch()} />
       ) : (
         <div className={styles.layout}>
-          <div className={setId ? `${styles.column} ${styles.wideOnly}` : styles.column}>
-            {sets.data ? <SetList sets={sets.data} selected={setId} /> : <Skeleton label={t("common.loading")} shape="card" />}
+          <div className={open ? `${styles.column} ${styles.wideOnly}` : styles.column}>
+            {sets.data ? <SetList sets={sets.data} selected={open} /> : <Skeleton label={t("common.loading")} shape="card" />}
           </div>
           <div className={styles.panelColumn}>
-            {sets.data ? <Panel sets={sets.data} setId={setId} /> : <Skeleton label={t("common.loading")} shape="card" />}
+            {sets.data && result && <SetResult sets={sets.data} {...result} onBack={() => setResult(null)} />}
+            {sets.data && !result && setId && <SetRun key={setId} setId={setId} sets={sets.data} onFinish={finish} />}
+            {sets.data && !result && !setId && <FirstSet sets={sets.data} />}
+            {!sets.data && <Skeleton label={t("common.loading")} shape="card" />}
           </div>
         </div>
       )}
@@ -105,7 +122,7 @@ function MissedText({ set }: { set: PracticeSet }) {
     <>
       <span className={styles.missedHead}>
         <span className={styles.missedTitle}>{t("practice.missed.title")}</span>
-        {has && <span className={styles.missedDue}>{tPlural("practice.missed.due", set.questions, { count: set.questions })}</span>}
+        {has && <span className={styles.missedDue}>{set.run ? setCount(set) : tPlural("practice.missed.due", set.questions, { count: set.questions })}</span>}
       </span>
       {has && <span className={styles.missedSkills}>{skillsLine(set)}</span>}
       <span className={styles.missedNote}>{has ? t("practice.missed.note", { minutes: set.minutes }) : t("practice.missed.empty")}</span>
@@ -113,8 +130,7 @@ function MissedText({ set }: { set: PracticeSet }) {
   );
 }
 
-function Panel({ sets, setId }: { sets: PracticeSets; setId: string | null }) {
-  if (setId) return <SetRun key={setId} setId={setId} sets={sets} />;
+function FirstSet({ sets }: { sets: PracticeSets }) {
   const first = defaultSet(sets);
   return first ? <StartCard set={first} /> : null;
 }
@@ -138,19 +154,18 @@ function StartCard({ set }: { set: PracticeSet }) {
   );
 }
 
-type Finished = { run: PracticeRun; cameBack: number };
+type SetRunProps = { setId: string; sets: PracticeSets; onFinish: (finished: Finished) => void };
 
-function SetRun({ setId, sets }: { setId: string; sets: PracticeSets }) {
-  const start = useSetRun(setId);
-  const [finished, setFinished] = useState<Finished | null>(null);
+function SetRun({ setId, sets, onFinish }: SetRunProps) {
+  const start = useStartSet(setId);
+  useStartOnce(start.mutate);
   const set = findSet(sets, setId);
   const title = set ? setName(set) : setName({ kind: setId === "missed" ? "missed" : "level", level: setId });
-  if (finished) return <SetResult setId={setId} sets={sets} {...finished} />;
-  if (start.isError) return <StartFailed error={start.error} onRetry={() => void start.refetch()} />;
+  if (start.isError) return <StartFailed error={start.error} onRetry={() => start.mutate()} />;
   if (!start.data) return <Skeleton label={t("common.loading")} shape="card" />;
   return (
     <section aria-label={title} className={styles.panel}>
-      <RunView key={start.data.id} run={start.data} aboveTabs title={title} onFinish={(run, cameBack) => setFinished({ run, cameBack })} />
+      <RunView key={start.data.id} run={start.data} aboveTabs title={title} onFinish={(run, cameBack) => onFinish({ setId, run, cameBack })} />
     </section>
   );
 }
@@ -178,7 +193,7 @@ function StartFailed({ error, onRetry }: { error: unknown; onRetry: () => void }
   );
 }
 
-function SetResult({ setId, sets, run, cameBack }: Finished & { setId: string; sets: PracticeSets }) {
+function SetResult({ setId, sets, run, cameBack, onBack }: Finished & { sets: PracticeSets; onBack: () => void }) {
   const ref = useFocusOnMount<HTMLHeadingElement>();
   const misses = setId === sets.missed.id ? 0 : sets.missed.questions;
   return (
@@ -194,9 +209,9 @@ function SetResult({ setId, sets, run, cameBack }: Finished & { setId: string; s
             {tPlural("practice.result.misses", misses, { count: misses })}
           </ButtonLink>
         )}
-        <ButtonLink href="/learn/practice/" variant={misses > 0 ? "secondary" : "primary"} block>
+        <Button variant={misses > 0 ? "secondary" : "primary"} block onClick={onBack}>
           {t("practice.result.back")}
-        </ButtonLink>
+        </Button>
       </DockedAction>
     </section>
   );

@@ -498,5 +498,6 @@ describe("S01 session, practice step (S15 set)", () => {
     route("POST", { [PRACTICE]: () => reply(runFixture({ kind: "set", ref: "A2", status: "done", total: 7, position: 7, done: 7, right: 4, item: null })) });
     renderWithClient(<SessionView />);
     expect(await screen.findByText("4 of 7 right first time")).toBeTruthy();
+    expect(screen.getByText("3 came back")).toBeTruthy();
   });
 });

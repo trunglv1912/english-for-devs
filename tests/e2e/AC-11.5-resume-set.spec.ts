@@ -14,7 +14,7 @@ test("AC-11.5 a set left halfway resumes at its question, and a second device se
   await page.getByRole("navigation", { name: "Learn" }).getByRole("link", { name: "Practice" }).click();
   const row = page.getByRole("region", { name: "Level sets" }).getByRole("link").filter({ hasText: "B1 set" });
   await expect(row).toContainText("Resume · 3 / 10");
-  await expect(page.getByRole("link", { name: "Start · B1 set" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Resume · B1 set" })).toBeVisible();
   await checkScreen(page, "s15-resume");
 
   await row.click();

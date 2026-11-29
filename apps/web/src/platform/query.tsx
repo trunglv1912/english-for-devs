@@ -17,12 +17,13 @@ function retryable(failures: number, error: unknown): boolean {
 type Keys = readonly (readonly string[])[];
 
 function queryConflicts(area: unknown): Keys {
-  if (area === "study" || area === "started") return [queryKeys.today];
+  if (area === "study") return [queryKeys.today];
   return area === "tenses" ? [queryKeys.tensePath] : [];
 }
 
 function mutationConflicts(scope: string | undefined): Keys {
   if (scope === "study") return [queryKeys.study];
+  if (scope === "started") return [queryKeys.today];
   if (scope === "tenses") return [queryKeys.tenses];
   return scope === "practice" ? [queryKeys.practice, queryKeys.tenses] : [];
 }

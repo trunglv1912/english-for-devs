@@ -6,7 +6,7 @@ import { DockedAction } from "@/components/DockedAction/DockedAction";
 import { Feedback } from "@/components/Feedback/Feedback";
 import { ProgressBar } from "@/components/ProgressBar/ProgressBar";
 import { LiveRegion } from "@/components/Status/Status";
-import { useAnswer, usePracticeRun, useSelfCheck, type Answer, type PracticeAnswer, type PracticeItem, type PracticeRun } from "@/platform/api/queries";
+import { useAnswer, usePracticeRun, useSelfCheck, useShowRunInSets, type Answer, type PracticeAnswer, type PracticeItem, type PracticeRun } from "@/platform/api/queries";
 import { attemptFor, isConflict, PRACTICE_NOTICE, saveNotice, type Attempt } from "@/platform/api/retry";
 import { t, type CopyKey } from "@/platform/copy";
 import { useFocusOnChange } from "@/platform/effects";
@@ -50,6 +50,7 @@ export function RunView({ run: initial, aboveTabs, lastLabel = "practice.card.fi
     setShown({ item, answer: out.answer, position, returned });
     onShown?.(position);
   };
+  const showInSets = useShowRunInSets();
   const answer = useAnswer(run.id, show);
   const selfCheck = useSelfCheck(run.id, show);
   const promptRef = useFocusOnChange<HTMLParagraphElement>(tryKey, !initial.pending);
@@ -78,6 +79,7 @@ export function RunView({ run: initial, aboveTabs, lastLabel = "practice.card.fi
     else {
       setShown(null);
       onShown?.(null);
+      showInSets(run);
     }
   };
   const submit = (event: FormEvent) => {
