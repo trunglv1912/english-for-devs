@@ -23,6 +23,10 @@ export type Answer = Schemas["AnswerIn"];
 export type PlanStep = Today["plan"]["steps"][number];
 export type StudyStep = StudySession["steps"][number];
 export type Summary = NonNullable<StudySession["summary"]>;
+export type PhraseLibrary = Schemas["LibraryOut"];
+export type LibraryWord = Schemas["LibraryWord"];
+export type ReviewQueue = Schemas["ReviewQueueOut"];
+export type PausedCard = Schemas["PausedCard"];
 
 export const queryKeys = {
   me: ["me"],
@@ -36,6 +40,10 @@ export const queryKeys = {
   tenseUnit: (id: string) => ["tenses", "unit", id],
   practice: ["practice"],
   practiceRun: (id: string) => ["practice", "run", id],
+  phrases: ["phrases"],
+  phraseLibrary: ["phrases", "library"],
+  phraseReviews: ["phrases", "review"],
+  phraseReview: (topic: string | null) => ["phrases", "review", topic ?? ""],
 } as const;
 
 export async function fetchMe(): Promise<Me> {
@@ -198,5 +206,54 @@ export function useSelfCheck(runId: string, onAnswered: (answered: Answered) => 
     mutationFn: ({ answerId, right }: { answerId: string; right: boolean }) =>
       call(api.POST("/api/practice/runs/{run_id}/answers/{answer_id}/self-check", { params: { path: { run_id: runId, answer_id: answerId } }, body: { right } })),
     onSuccess: saveRun,
+  });
+}
+
+export function usePhraseLibrary() {
+  return useQuery({ queryKey: queryKeys.phraseLibrary, queryFn: () => call(api.GET("/api/phrases/library")) });
+}
+
+const topicQuery = (topic: string | null) => ({ query: topic === null ? {} : { topic } });
+
+export function usePhraseReview(topic: string | null) {
+  return useQuery({ queryKey: queryKeys.phraseReview(topic), queryFn: () => call(api.GET("/api/phrases/review", { params: topicQuery(topic) })) });
+}
+
+async function refreshPhrases(queryClient: QueryClient, kept: readonly string[]): Promise<void> {
+  const others = (keys: readonly unknown[]) => keys.join("/") !== kept.join("/");
+  await Promise.all(
+    [queryKeys.phraseLibrary, queryKeys.phraseReviews, queryKeys.study].map((queryKey) =>
+      queryClient.invalidateQueries({ queryKey, predicate: (query) => others(query.queryKey) }),
+    ),
+  );
+}
+
+const phrasesMutation = { scope: { id: "phrases" }, networkMode: "always" } as const;
+
+export function useRatePhrase() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    ...phrasesMutation,
+    mutationFn: ({ review, topic }: { review: Review; topic: string | null }) =>
+      call(api.POST("/api/phrases/review/ratings", { params: topicQuery(topic), body: review })),
+    onSuccess: (queue, { topic }) => {
+      queryClient.setQueryData(queryKeys.phraseReview(topic), queue);
+      void refreshPhrases(queryClient, queryKeys.phraseReview(topic));
+    },
+  });
+}
+
+export function useResumePhrase() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    ...phrasesMutation,
+    mutationFn: (cardId: string) => call(api.POST("/api/phrases/cards/{card_id}/resume", { params: { path: { card_id: cardId } } })),
+    onSuccess: (word) => {
+      queryClient.setQueryData<PhraseLibrary>(
+        queryKeys.phraseLibrary,
+        (library) => library && { ...library, words: library.words.map((each) => (each.item_id === word.item_id ? word : each)) },
+      );
+      void refreshPhrases(queryClient, []);
+    },
   });
 }
