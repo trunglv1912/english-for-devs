@@ -7,7 +7,7 @@ updated: 2026-11-01
 
 # Tech specs
 
-One build plan per feature or module, written before code: `SPEC-0xx-<slug>.md` from [`../_templates/tech-spec.md`](../_templates/tech-spec.md). Scope comes from the PRD and Feature registry; a spec never changes scope (raise a change request instead). Next free ID: **SPEC-006**.
+One build plan per feature or module, written before code: `SPEC-0xx-<slug>.md` from [`../_templates/tech-spec.md`](../_templates/tech-spec.md). Scope comes from the PRD and Feature registry; a spec never changes scope (raise a change request instead). Next free ID: **SPEC-007**.
 
 | ID | Title | Features | Status |
 | --- | --- | --- | --- |
@@ -16,3 +16,4 @@ One build plan per feature or module, written before code: `SPEC-0xx-<slug>.md` 
 | SPEC-003 | Today session and warm-up review | F-01, F-04 | In progress |
 | SPEC-004 | Tense path, lesson, guided practice and unlock | F-05, F-01 | In review |
 | SPEC-005 | Practice sets and the session practice step | F-13, F-01 | In review |
+| SPEC-006 | Phrases library, review outside the session and leeches | F-04 | In review |

@@ -141,7 +141,7 @@ and the practice engine are spec-level; the reminder schedule waits for ADR-010.
 | BR-30 | Practice set | One set per level when its pool has 7 or more items; 7 to 10 questions, types rotate, resumes where it stopped; a set is done, never passed or failed | AC-11.1 (D67), AC-11.3, AC-11.5 | `practice.service` | 005 |
 | BR-31 | Missed in practice | A wrong first try returns once before the set ends; questions whose latest first try was wrong form the first set | AC-11.2 (D68), AC-11.4 (D71) | `practice.service` | 005 |
 | BR-32 | Session practice step | Step 3 is a 7-question set: the missed set when it has 3 or more, else the level set of the current tense unit | AC-01.2 (D31, D73) | `study.service`, `practice.service` | 005 |
-| BR-33 | Leech | 6 lapses pause the card and suggest a note | L7 | `phrases.service` | 006 |
+| BR-33 | Leech | Every 6th lapse pauses the card; "Bring it back" makes it due today and keeps its history; no note prompt in P1 (D78) | L7 | `phrases.service` | 006 |
 | BR-34 | Streak freeze | Up to 2 held; a freeze covers one missed day automatically; earned 1 per 5 counted sessions | AC-01.8, T2 (earning rule: D36) | `study.service` | 007 |
 | BR-35 | Reminder | Sent at the chosen time only if no session was started that study day; never more than one a day | AC-01.7, T7 | `study.service`, `cli remind` | 007 |
 
