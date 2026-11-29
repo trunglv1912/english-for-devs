@@ -11,31 +11,39 @@ export type Progress = { label: string; text: string; position: number; total: n
 
 type ReviewCardProps = {
   card: Card;
-  progress: Progress;
+  progress?: Progress;
+  queueLine?: string;
   promptRef: Ref<HTMLParagraphElement>;
   saving: boolean;
+  aboveTabs?: boolean;
   onRate: (rating: Rating) => void;
 };
 
-export function ReviewCard({ card, progress, promptRef, saving, onRate }: ReviewCardProps) {
+export function ReviewCard({ card, progress, queueLine, promptRef, saving, aboveTabs = false, onRate }: ReviewCardProps) {
   const [revealed, setRevealed] = useState(false);
   const [typed, setTyped] = useState("");
   const promptId = useId();
   const produce = card.direction === "produce";
   return (
     <section aria-labelledby={promptId} className={styles.card}>
-      <p className={styles.kicker}>{t("phrases.review.kicker", { topic: card.topic })}</p>
-      <p
-        role="progressbar"
-        aria-label={progress.label}
-        aria-valuemin={0}
-        aria-valuemax={progress.total}
-        aria-valuenow={progress.position}
-        aria-valuetext={progress.text}
-        className={styles.count}
-      >
-        {t("phrases.review.countTopic", { count: progress.text, topic: card.topic })}
-      </p>
+      {progress ? (
+        <>
+          <p className={styles.kicker}>{t("phrases.review.kicker", { topic: card.topic })}</p>
+          <p
+            role="progressbar"
+            aria-label={progress.label}
+            aria-valuemin={0}
+            aria-valuemax={progress.total}
+            aria-valuenow={progress.position}
+            aria-valuetext={progress.text}
+            className={styles.count}
+          >
+            {t("phrases.review.countTopic", { count: progress.text, topic: card.topic })}
+          </p>
+        </>
+      ) : (
+        <p className={styles.queueLine}>{t("phrases.review.countTopic", { count: queueLine ?? "", topic: card.topic })}</p>
+      )}
       <div className={styles.promptBlock}>
         <p id={promptId} className={styles.promptLabel}>
           {t(produce ? "phrases.review.produce" : "phrases.review.recognise")}
@@ -57,9 +65,9 @@ export function ReviewCard({ card, progress, promptRef, saving, onRate }: Review
         </label>
       )}
       {revealed && <Answer card={card} />}
-      <DockedAction>
+      <DockedAction aboveTabs={aboveTabs}>
         {revealed ? (
-          <RatingButtons intervals={card.intervals} busy={saving} onRate={onRate} />
+          <RatingButtons intervals={card.intervals} againToday={progress !== undefined} busy={saving} onRate={onRate} />
         ) : (
           <Button block onClick={() => setRevealed(true)}>
             {t("phrases.review.reveal")}

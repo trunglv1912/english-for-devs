@@ -6,12 +6,12 @@ import { Button, ButtonLink } from "@/components/Button/Button";
 import { DockedAction } from "@/components/DockedAction/DockedAction";
 import { Skeleton } from "@/components/Skeleton/Skeleton";
 import { LiveRegion } from "@/components/Status/Status";
-import { SubNav } from "@/components/SubNav/SubNav";
 import { useTensePath, useTenseUnit, type Me, type TensePath, type TenseUnit } from "@/platform/api/queries";
 import { isGone } from "@/platform/api/retry";
 import { t } from "@/platform/copy";
 import { useFocusOnChange } from "@/platform/effects";
 import { AppPage } from "@/features/session/AppPage";
+import { LearnNav } from "@/features/learn/LearnNav";
 import { PageError } from "@/features/session/SessionGate";
 import { PathList, pathTitle } from "@/features/tenses/PathList";
 import { practiseLabel, StepBody, UnitHeader } from "@/features/tenses/UnitView";
@@ -54,7 +54,7 @@ function TensesContent({ me, wanted }: { me: Me; wanted: string | null }) {
   const { unitId, unit, gone } = useShownUnit(path.data, wanted);
   return (
     <div className={styles.tenses}>
-      <SubNav label={t("common.nav.learnLabel")} items={[{ key: "tenses", label: t("common.nav.tenses"), href: "/learn/tenses/" }]} current="tenses" />
+      <LearnNav current="tenses" />
       <TensesBody
         me={me}
         path={path.data}
