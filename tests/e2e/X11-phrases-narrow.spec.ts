@@ -51,6 +51,10 @@ for (const screen of SCREENS) {
     const rates = page.getByRole("group", { name: "How well did you know it? Next review:" }).getByRole("button");
     await expect(rates).toHaveCount(4);
     for (const rate of await rates.all()) expect((await box(rate)).height).toBeGreaterThanOrEqual(44);
+    if (!screen.large) {
+      const answer = await box(page.getByRole("status", { name: "Answer" }));
+      expect(answer.y + answer.height).toBeLessThanOrEqual((await box(page.locator('[data-dock="tabs"]'))).y + 1);
+    }
     await fitsWidth(page);
     await dockAboveTabs(page, screen.height);
 
@@ -63,5 +67,10 @@ for (const screen of SCREENS) {
     await page.getByRole("tab", { name: "Library" }).click();
     await expect(page.getByRole("tabpanel").getByRole("listitem").first()).toBeVisible();
     await fitsWidth(page);
+    const switcher = page.getByRole("tablist", { name: "Mode" });
+    await page.getByRole("tabpanel").getByRole("listitem").nth(20).scrollIntoViewIfNeeded();
+    expect((await box(switcher)).y).toBeGreaterThanOrEqual(0);
+    const pinned = await box(chips);
+    expect(pinned.y + pinned.height).toBeLessThanOrEqual(screen.height / 2);
   });
 }

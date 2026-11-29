@@ -44,8 +44,13 @@ test("L7 the 6th lapse in tonight's warm-up shows the notice and the warm-up goe
   const notice = page.getByRole("heading", { name: "This one keeps slipping." });
   for (let card = 0; card < 12 && !(await notice.count()); card++) await revealAndRate(page, (term) => (term === LEECH ? "Again" : "Good"));
   await expect(notice).toBeFocused();
-  await expect(page.getByRole("link", { name: "See it in the library" })).toBeVisible();
   await checkScreen(page, "s06-leech-warm-up");
+  await page.getByRole("button", { name: "See it in the library" }).click();
+  const leave = page.getByRole("dialog", { name: "Leave this session?" });
+  await expect(leave).toBeVisible();
+  await expect(leave.getByRole("link", { name: "Leave" })).toHaveAttribute("href", /^\/learn\/phrases\/?\?mode=library$/);
+  await leave.getByRole("button", { name: "Keep going" }).click();
+  await expect(leave).toBeHidden();
 
   await page.getByRole("button", { name: "Continue" }).click();
   const rated: string[] = [];
