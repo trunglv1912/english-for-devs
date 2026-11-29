@@ -14,6 +14,7 @@ from app.core.config import Settings
 from app.core.container import Container, build_container
 from app.core.deps import get_clock, get_jobs, get_sender
 from app.main import create_app
+from app.modules.content import service as content
 from tests.support import ORIGIN, TEST_DATABASE_URL, alembic_config, public_tables, sign_in
 
 
@@ -101,3 +102,8 @@ def learner(client: TestClient, db: Session, sender: MemorySender) -> TestClient
 def db(container: Container) -> Iterator[Session]:
     with container.session_factory() as session:
         yield session
+
+
+@pytest.fixture
+def seeded(db: Session, clock: FixedClock) -> dict[str, int]:
+    return content.seed(db, content.DEFAULT_PACK_DIR, clock.now())

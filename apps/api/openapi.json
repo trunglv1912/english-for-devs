@@ -63,6 +63,115 @@
         "title": "AboutYouStep",
         "type": "object"
       },
+      "Card": {
+        "properties": {
+          "collocations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Collocations",
+            "type": "array"
+          },
+          "direction": {
+            "enum": [
+              "recognise",
+              "produce"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "example": {
+            "title": "Example",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "intervals": {
+            "$ref": "#/components/schemas/Intervals"
+          },
+          "item_id": {
+            "title": "Item Id",
+            "type": "string"
+          },
+          "meaning_vi": {
+            "title": "Meaning Vi",
+            "type": "string"
+          },
+          "pos": {
+            "title": "Pos",
+            "type": "string"
+          },
+          "register": {
+            "title": "Register",
+            "type": "string"
+          },
+          "returns": {
+            "title": "Returns",
+            "type": "boolean"
+          },
+          "seen": {
+            "title": "Seen",
+            "type": "integer"
+          },
+          "source": {
+            "const": "starter",
+            "title": "Source",
+            "type": "string"
+          },
+          "term": {
+            "title": "Term",
+            "type": "string"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "item_id",
+          "topic",
+          "direction",
+          "term",
+          "pos",
+          "meaning_vi",
+          "example",
+          "collocations",
+          "register",
+          "source",
+          "seen",
+          "intervals",
+          "returns"
+        ],
+        "title": "Card",
+        "type": "object"
+      },
+      "CatchUp": {
+        "properties": {
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "due_total": {
+            "title": "Due Total",
+            "type": "integer"
+          },
+          "tonight": {
+            "title": "Tonight",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "due_total",
+          "tonight",
+          "days"
+        ],
+        "title": "CatchUp",
+        "type": "object"
+      },
       "ConfirmOut": {
         "properties": {
           "next": {
@@ -228,6 +337,13 @@
           "link_invalid",
           "teacher_exists",
           "onboarding_step_locked",
+          "onboarding_required",
+          "nothing_to_study",
+          "session_not_active",
+          "step_not_finished",
+          "step_out_of_order",
+          "card_not_in_queue",
+          "review_conflict",
           "http_error",
           "internal_error"
         ],
@@ -280,6 +396,27 @@
           "settings": {
             "$ref": "#/components/schemas/SettingsOut"
           },
+          "srs_cards": {
+            "items": {
+              "$ref": "#/components/schemas/ExportedCard"
+            },
+            "title": "Srs Cards",
+            "type": "array"
+          },
+          "srs_reviews": {
+            "items": {
+              "$ref": "#/components/schemas/ExportedReview"
+            },
+            "title": "Srs Reviews",
+            "type": "array"
+          },
+          "study_sessions": {
+            "items": {
+              "$ref": "#/components/schemas/ExportedStudySession"
+            },
+            "title": "Study Sessions",
+            "type": "array"
+          },
           "teachers": {
             "items": {
               "$ref": "#/components/schemas/TeacherOut"
@@ -296,9 +433,185 @@
           "user",
           "settings",
           "teachers",
-          "sessions"
+          "sessions",
+          "study_sessions",
+          "srs_cards",
+          "srs_reviews"
         ],
         "title": "ExportOut",
+        "type": "object"
+      },
+      "ExportedCard": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "difficulty": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Difficulty"
+          },
+          "due_at": {
+            "format": "date-time",
+            "title": "Due At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "introduced_on": {
+            "format": "date",
+            "title": "Introduced On",
+            "type": "string"
+          },
+          "item_id": {
+            "title": "Item Id",
+            "type": "string"
+          },
+          "item_kind": {
+            "title": "Item Kind",
+            "type": "string"
+          },
+          "lapses": {
+            "title": "Lapses",
+            "type": "integer"
+          },
+          "last_review_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Review At"
+          },
+          "reps": {
+            "title": "Reps",
+            "type": "integer"
+          },
+          "stability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stability"
+          },
+          "state": {
+            "title": "State",
+            "type": "integer"
+          },
+          "step": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "item_kind",
+          "item_id",
+          "introduced_on",
+          "due_at",
+          "state",
+          "step",
+          "stability",
+          "difficulty",
+          "last_review_at",
+          "reps",
+          "lapses"
+        ],
+        "title": "ExportedCard",
+        "type": "object"
+      },
+      "ExportedReview": {
+        "properties": {
+          "card_id": {
+            "format": "uuid",
+            "title": "Card Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "due_after": {
+            "format": "date-time",
+            "title": "Due After",
+            "type": "string"
+          },
+          "due_before": {
+            "format": "date-time",
+            "title": "Due Before",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "rating": {
+            "title": "Rating",
+            "type": "integer"
+          },
+          "reviewed_at": {
+            "format": "date-time",
+            "title": "Reviewed At",
+            "type": "string"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "state_before": {
+            "title": "State Before",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "card_id",
+          "session_id",
+          "rating",
+          "reviewed_at",
+          "state_before",
+          "due_before",
+          "due_after"
+        ],
+        "title": "ExportedReview",
         "type": "object"
       },
       "ExportedSession": {
@@ -343,6 +656,72 @@
           "user_agent"
         ],
         "title": "ExportedSession",
+        "type": "object"
+      },
+      "ExportedStudySession": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "additionalProperties": {
+                "$ref": "#/components/schemas/JsonValue"
+              },
+              "type": "object"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "study_day": {
+            "format": "date",
+            "title": "Study Day",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "study_day",
+          "minutes",
+          "status",
+          "steps",
+          "started_at",
+          "finished_at"
+        ],
+        "title": "ExportedStudySession",
         "type": "object"
       },
       "ExportedUser": {
@@ -469,6 +848,32 @@
         "title": "GoalStep",
         "type": "object"
       },
+      "Habit": {
+        "properties": {
+          "streak_days": {
+            "title": "Streak Days",
+            "type": "integer"
+          },
+          "strip": {
+            "items": {
+              "type": "boolean"
+            },
+            "title": "Strip",
+            "type": "array"
+          },
+          "week_done": {
+            "title": "Week Done",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "streak_days",
+          "week_done",
+          "strip"
+        ],
+        "title": "Habit",
+        "type": "object"
+      },
       "HealthOut": {
         "properties": {
           "status": {
@@ -481,6 +886,34 @@
           "status"
         ],
         "title": "HealthOut",
+        "type": "object"
+      },
+      "Intervals": {
+        "properties": {
+          "again": {
+            "title": "Again",
+            "type": "integer"
+          },
+          "easy": {
+            "title": "Easy",
+            "type": "integer"
+          },
+          "good": {
+            "title": "Good",
+            "type": "integer"
+          },
+          "hard": {
+            "title": "Hard",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "again",
+          "hard",
+          "good",
+          "easy"
+        ],
+        "title": "Intervals",
         "type": "object"
       },
       "JsonValue": {},
@@ -784,6 +1217,69 @@
         "title": "OptionsOut",
         "type": "object"
       },
+      "Plan": {
+        "properties": {
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/PlanStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "minutes",
+          "steps"
+        ],
+        "title": "Plan",
+        "type": "object"
+      },
+      "PlanStep": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "due": {
+            "title": "Due",
+            "type": "integer"
+          },
+          "fresh": {
+            "title": "Fresh",
+            "type": "integer"
+          },
+          "kind": {
+            "const": "warm_up",
+            "title": "Kind",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "topics": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Topics",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "minutes",
+          "count",
+          "due",
+          "fresh",
+          "topics"
+        ],
+        "title": "PlanStep",
+        "type": "object"
+      },
       "PreviewOut": {
         "properties": {
           "email": {
@@ -801,6 +1297,38 @@
           "email"
         ],
         "title": "PreviewOut",
+        "type": "object"
+      },
+      "ReviewIn": {
+        "additionalProperties": false,
+        "properties": {
+          "card_id": {
+            "format": "uuid",
+            "title": "Card Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "rating": {
+            "enum": [
+              "again",
+              "hard",
+              "good",
+              "easy"
+            ],
+            "title": "Rating",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "card_id",
+          "rating"
+        ],
+        "title": "ReviewIn",
         "type": "object"
       },
       "SessionData": {
@@ -827,6 +1355,97 @@
           "reminder_time"
         ],
         "title": "SessionData",
+        "type": "object"
+      },
+      "SessionOut": {
+        "properties": {
+          "current": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "minutes_left": {
+            "title": "Minutes Left",
+            "type": "integer"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "finished",
+              "expired",
+              "discarded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/StudyStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "study_day": {
+            "format": "date",
+            "title": "Study Day",
+            "type": "string"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Summary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "study_day",
+          "minutes",
+          "status",
+          "started_at",
+          "finished_at",
+          "current",
+          "minutes_left",
+          "steps",
+          "summary"
+        ],
+        "title": "SessionOut",
         "type": "object"
       },
       "SessionStep": {
@@ -1067,6 +1686,135 @@
         "title": "SettingsUpdate",
         "type": "object"
       },
+      "StartIn": {
+        "additionalProperties": false,
+        "properties": {
+          "restart": {
+            "default": false,
+            "title": "Restart",
+            "type": "boolean"
+          }
+        },
+        "title": "StartIn",
+        "type": "object"
+      },
+      "StudyStep": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "kind": {
+            "const": "warm_up",
+            "title": "Kind",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "done"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "position",
+          "kind",
+          "status",
+          "minutes",
+          "total",
+          "done"
+        ],
+        "title": "StudyStep",
+        "type": "object"
+      },
+      "Summary": {
+        "properties": {
+          "minutes_spent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes Spent"
+          },
+          "misses": {
+            "items": {
+              "$ref": "#/components/schemas/SummaryMiss"
+            },
+            "title": "Misses",
+            "type": "array"
+          },
+          "right": {
+            "title": "Right",
+            "type": "integer"
+          },
+          "tomorrow_due": {
+            "title": "Tomorrow Due",
+            "type": "integer"
+          },
+          "topics": {
+            "items": {
+              "$ref": "#/components/schemas/SummaryTopic"
+            },
+            "title": "Topics",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "right",
+          "total",
+          "topics",
+          "misses",
+          "minutes_spent",
+          "tomorrow_due"
+        ],
+        "title": "Summary",
+        "type": "object"
+      },
+      "SummaryMiss": {
+        "properties": {
+          "example": {
+            "title": "Example",
+            "type": "string"
+          },
+          "meaning_vi": {
+            "title": "Meaning Vi",
+            "type": "string"
+          },
+          "term": {
+            "title": "Term",
+            "type": "string"
+          }
+        },
+        "required": [
+          "term",
+          "meaning_vi",
+          "example"
+        ],
+        "title": "SummaryMiss",
+        "type": "object"
+      },
       "SummaryOut": {
         "properties": {
           "counts": {
@@ -1092,6 +1840,39 @@
           "counts"
         ],
         "title": "SummaryOut",
+        "type": "object"
+      },
+      "SummaryTopic": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "next_review_days": {
+            "title": "Next Review Days",
+            "type": "integer"
+          },
+          "right": {
+            "title": "Right",
+            "type": "integer"
+          },
+          "strength": {
+            "title": "Strength",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "right",
+          "total",
+          "next_review_days",
+          "strength"
+        ],
+        "title": "SummaryTopic",
         "type": "object"
       },
       "TeacherIn": {
@@ -1180,6 +1961,61 @@
         "title": "TeacherUpdate",
         "type": "object"
       },
+      "TodayOut": {
+        "properties": {
+          "active": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SessionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "catch_up": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CatchUp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "finished": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SessionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "habit": {
+            "$ref": "#/components/schemas/Habit"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/Plan"
+          },
+          "study_day": {
+            "format": "date",
+            "title": "Study Day",
+            "type": "string"
+          }
+        },
+        "required": [
+          "study_day",
+          "habit",
+          "plan",
+          "catch_up",
+          "active",
+          "finished"
+        ],
+        "title": "TodayOut",
+        "type": "object"
+      },
       "TokenIn": {
         "additionalProperties": false,
         "properties": {
@@ -1240,6 +2076,32 @@
           "body"
         ],
         "title": "UnitOut",
+        "type": "object"
+      },
+      "WarmUpOut": {
+        "properties": {
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/Card"
+            },
+            "title": "Cards",
+            "type": "array"
+          },
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "done",
+          "cards"
+        ],
+        "title": "WarmUpOut",
         "type": "object"
       }
     }
@@ -2467,6 +3329,406 @@
         "summary": "Meta Options",
         "tags": [
           "meta"
+        ]
+      }
+    },
+    "/api/study/sessions": {
+      "post": {
+        "operationId": "startStudySession",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Start Session",
+        "tags": [
+          "study"
+        ]
+      }
+    },
+    "/api/study/sessions/{session_id}/steps/{position}/complete": {
+      "post": {
+        "operationId": "completeStudyStep",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "position",
+            "required": true,
+            "schema": {
+              "title": "Position",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Complete Step",
+        "tags": [
+          "study"
+        ]
+      }
+    },
+    "/api/study/sessions/{session_id}/warm-up": {
+      "get": {
+        "operationId": "getWarmUp",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarmUpOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Get Warm Up",
+        "tags": [
+          "study"
+        ]
+      }
+    },
+    "/api/study/sessions/{session_id}/warm-up/reviews": {
+      "post": {
+        "operationId": "reviewWarmUpCard",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarmUpOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Review Card",
+        "tags": [
+          "study"
+        ]
+      }
+    },
+    "/api/study/today": {
+      "get": {
+        "operationId": "getToday",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodayOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Get Today",
+        "tags": [
+          "study"
         ]
       }
     }

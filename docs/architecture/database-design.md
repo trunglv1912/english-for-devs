@@ -3,7 +3,7 @@ title: Database design
 type: architecture
 status: In progress
 owner: Tech Lead
-related: [ADR-009, ADR-012, ADR-015, SPEC-002, NFR-05, NFR-08]
+related: [ADR-009, ADR-012, ADR-015, ADR-016, SPEC-002, SPEC-003, NFR-05, NFR-08]
 updated: 2026-11-28
 ---
 
@@ -25,7 +25,7 @@ them. Only built tables are listed; planned ones arrive with their spec.
 | Migrations | Never edited after merge; each has a working downgrade |
 | Deletion | Hard delete by cascade from `users` on purge (AC-10.13); no soft-delete flags |
 
-## Entities (P0)
+## Entities (P0, P1)
 
 ```mermaid
 erDiagram
@@ -38,6 +38,10 @@ erDiagram
   content_units ||--o{ content_practice_items : drills
   content_levels ||--o{ content_words : lists
   content_packs ||--o{ content_placement_items : checks
+  users ||--o{ study_sessions : studies
+  users ||--o{ srs_cards : reviews
+  srs_cards ||--o{ srs_reviews : "rated in"
+  study_sessions ||--o{ srs_reviews : records
 ```
 
 | Table | Purpose | Key columns | Indexes and constraints |
@@ -52,6 +56,9 @@ erDiagram
 | `email_outbox` | Mail to send (ADR-015 D4) | `template`, `to_email`, `payload`, `status`, `attempts`, `send_after`, `sent_at` | Partial index on `send_after WHERE status = 'pending'` |
 | `content_packs` | Loaded pack and version | `pack`, `version`, `status`, `manifest` | PK `pack` |
 | `content_levels`, `content_units`, `content_practice_items`, `content_words`, `content_placement_items` | Seed curriculum (ADR-015 D7) | `id`, `pack`, `level` (not on levels), kind, type or topic column, `order`, `status`, `version`, `body JSONB` | PK `id`; practice items indexed on `unit_id`; see the models for the rest |
+| `study_sessions` | One evening session (AC-01.8) | `user_id`, `study_day`, `minutes`, `status`, `steps JSONB`, `started_at`, `finished_at` | Unique partial index on `user_id` where `status = 'active'`; `(user_id, study_day)`; `CHECK` on `status`, `minutes` |
+| `srs_cards` | A learner's card for one content item, with FSRS state | `user_id`, `item_kind`, `item_id`, `introduced_on`, `due_at`, `state`, `step`, `stability`, `difficulty`, `last_review_at`, `reps`, `lapses` | `UNIQUE(user_id, item_kind, item_id)`; `(user_id, due_at)`; `(user_id, introduced_on)` |
+| `srs_reviews` | Review log, one row per rating | `user_id`, `card_id`, `session_id`, `rating`, `reviewed_at`, `due_before`, `due_after`, `state_before` | `(card_id)`, `(session_id)`, `(user_id, reviewed_at)`; `CHECK rating BETWEEN 1 AND 4` |
 
 ## Retention
 
@@ -63,6 +70,7 @@ erDiagram
 | Sent and failed `email_outbox` rows | 7 days from `created_at` | `cli cleanup` |
 | `email_outbox` rows and `login_tokens` of a purged user | At purge | `cli purge` |
 | `allowlist` row | Kept after purge: the invitation lets the same email start again (A12) | Owner |
+| `study_sessions`, `srs_cards`, `srs_reviews` | Until account purge | `cli purge` (cascade) |
 | Everything owned by a user | 30 days after a confirmed deletion | `cli purge` |
 
 ## Trade-offs
@@ -73,3 +81,5 @@ erDiagram
 | Content as key columns + JSONB | Fully normalised tables | The pack schema is still in expert review | A body field needs an index |
 | Session rows | Signed JWT cookies | Sign out everywhere and idle expiry need server state | Never, for cookie auth |
 | Hash-only tokens | Encrypted tokens | A leaked table cannot sign anyone in | — |
+| Session steps as JSONB on the session | A steps table | Read and written together, at most four | A step needs its own query |
+| `srs_cards.item_id` without a foreign key | One table per item kind | Content ids never change or disappear (loader refuses drops) | A second pack can be loaded |

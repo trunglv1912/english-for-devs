@@ -17,6 +17,8 @@ from app.modules.account.schemas import (
 )
 from app.modules.auth.service import CurrentPrincipal
 from app.modules.auth.service import list_sessions as auth_sessions
+from app.modules.phrases import service as phrases
+from app.modules.study import service as study
 
 router = APIRouter(prefix="/api/me", tags=["account"], responses=error_responses(401, 403))
 NOT_FOUND = error_responses(404)
@@ -66,7 +68,14 @@ def remove_teacher(principal: CurrentPrincipal, teacher_id: uuid.UUID, db: DbDep
 def export_my_data(principal: CurrentPrincipal, response: Response, db: DbDep, clock: ClockDep) -> ExportOut:
     now = clock.now()
     response.headers["Content-Disposition"] = f'attachment; filename="my-data-{now:%Y-%m-%d}.json"'
-    return service.export(db, principal.user_id, auth_sessions(db, principal.user_id), now)
+    user_id = principal.user_id
+    rows = service.OwnedRows(
+        sessions=auth_sessions(db, user_id),
+        study_sessions=study.export_rows(db, user_id),
+        srs_cards=phrases.export_cards(db, user_id),
+        srs_reviews=phrases.export_reviews(db, user_id),
+    )
+    return service.export(db, user_id, rows, now)
 
 
 @router.delete("/deletion", status_code=204, operation_id="cancelAccountDeletion")

@@ -16,7 +16,10 @@ from app.modules.account import repo
 from app.modules.account.models import User
 from app.modules.account.schemas import (
     DeletionOut,
+    ExportedCard,
+    ExportedReview,
     ExportedSession,
+    ExportedStudySession,
     ExportedUser,
     ExportOut,
     MeOut,
@@ -58,6 +61,10 @@ def _identity(user: User) -> UserIdentity:
 def find_user(db: Session, email: str) -> UserIdentity | None:
     user = repo.find_user_by_email(db, email)
     return _identity(user) if user else None
+
+
+def identity(db: Session, user_id: uuid.UUID) -> UserIdentity:
+    return _identity(repo.get_user(db, user_id))
 
 
 def user_email(db: Session, user_id: uuid.UUID) -> str:
@@ -110,6 +117,10 @@ def _save_settings(db: Session, user_id: uuid.UUID, values: dict[str, Any], now:
     repo.update_settings(db, user_id, {**values, "updated_at": now})
 
 
+def settings_of(db: Session, user_id: uuid.UUID) -> SettingsOut:
+    return SettingsOut.model_validate(repo.get_settings(db, user_id))
+
+
 def update_settings(db: Session, user_id: uuid.UUID, patch: SettingsUpdate, now: datetime) -> SettingsOut:
     values = patch.model_dump(exclude_unset=True)
     if values:
@@ -160,13 +171,24 @@ def remove_teacher(db: Session, user_id: uuid.UUID, teacher_id: uuid.UUID) -> No
     db.commit()
 
 
-def export(db: Session, user_id: uuid.UUID, sessions: Sequence[object], now: datetime) -> ExportOut:
+@dataclass(frozen=True)
+class OwnedRows:
+    sessions: Sequence[object]
+    study_sessions: Sequence[object]
+    srs_cards: Sequence[object]
+    srs_reviews: Sequence[object]
+
+
+def export(db: Session, user_id: uuid.UUID, rows: OwnedRows, now: datetime) -> ExportOut:
     return ExportOut(
         exported_at=now,
         user=ExportedUser.model_validate(repo.get_user(db, user_id)),
         settings=SettingsOut.model_validate(repo.get_settings(db, user_id)),
         teachers=list_teachers(db, user_id),
-        sessions=[ExportedSession.model_validate(session) for session in sessions],
+        sessions=[ExportedSession.model_validate(row) for row in rows.sessions],
+        study_sessions=[ExportedStudySession.model_validate(row) for row in rows.study_sessions],
+        srs_cards=[ExportedCard.model_validate(row) for row in rows.srs_cards],
+        srs_reviews=[ExportedReview.model_validate(row) for row in rows.srs_reviews],
     )
 
 

@@ -1,15 +1,21 @@
+import uuid
+
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 from sqlalchemy.orm import Session
 
 from app.adapters.memory.fakes import FixedClock, MemorySender
-from tests.support import EMAIL, OTHER_EMAIL, sign_in
+from tests.support import EMAIL, OTHER_EMAIL, finish_onboarding, sign_in
 
 EXPORT_KEY_BY_TABLE = {
     "users": "user",
     "user_settings": "settings",
     "teachers": "teachers",
     "sessions": "sessions",
+    "study_sessions": "study_sessions",
+    "srs_cards": "srs_cards",
+    "srs_reviews": "srs_reviews",
 }
 
 
@@ -53,6 +59,25 @@ def test_ac10_4_export_contains_every_row_the_user_owns(
     assert [teacher["name"] for teacher in data["teachers"]] == ["Lan Pham"]
     assert len(data["sessions"]) == 1
     assert data["sessions"][0]["user_agent"] == "testclient"
+
+
+@pytest.mark.usefixtures("seeded")
+def test_ac10_4_export_contains_the_study_rows(learner: TestClient) -> None:
+    finish_onboarding(learner)
+    session = learner.post("/api/study/sessions", json={}).json()
+    card = learner.get(f"/api/study/sessions/{session['id']}/warm-up").json()["cards"][0]
+    review = {"id": str(uuid.uuid4()), "card_id": card["id"], "rating": "good"}
+    learner.post(f"/api/study/sessions/{session['id']}/warm-up/reviews", json=review)
+
+    data = learner.get("/api/me/export").json()
+
+    assert [row["id"] for row in data["study_sessions"]] == [session["id"]]
+    assert data["study_sessions"][0]["steps"][0]["kind"] == "warm_up"
+    assert len(data["srs_cards"]) == 10
+    assert [(row["id"], row["card_id"], row["rating"]) for row in data["srs_reviews"]] == [
+        (review["id"], card["id"], 3)
+    ]
+    assert all("user_id" not in data[key][0] for key in ("study_sessions", "srs_cards", "srs_reviews"))
 
 
 def test_nfr08_export_holds_no_secret(client: TestClient, db: Session, sender: MemorySender) -> None:

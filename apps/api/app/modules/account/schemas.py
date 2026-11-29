@@ -1,10 +1,18 @@
 import re
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Literal, Self
 from zoneinfo import ZoneInfo
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    JsonValue,
+    StringConstraints,
+    model_validator,
+)
 
 from app.core.schemas import Input, NormalizedEmail
 from app.modules.meta import service as meta
@@ -198,9 +206,57 @@ class ExportedSession(BaseModel):
     user_agent: str | None
 
 
+class ExportedStudySession(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    created_at: datetime
+    study_day: date
+    minutes: int
+    status: str
+    steps: list[dict[str, JsonValue]]
+    started_at: datetime
+    finished_at: datetime | None
+
+
+class ExportedCard(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    created_at: datetime
+    item_kind: str
+    item_id: str
+    introduced_on: date
+    due_at: datetime
+    state: int
+    step: int | None
+    stability: float | None
+    difficulty: float | None
+    last_review_at: datetime | None
+    reps: int
+    lapses: int
+
+
+class ExportedReview(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    created_at: datetime
+    card_id: uuid.UUID
+    session_id: uuid.UUID | None
+    rating: int
+    reviewed_at: datetime
+    state_before: int
+    due_before: datetime
+    due_after: datetime
+
+
 class ExportOut(BaseModel):
     exported_at: datetime
     user: ExportedUser
     settings: SettingsOut
     teachers: list[TeacherOut]
     sessions: list[ExportedSession]
+    study_sessions: list[ExportedStudySession]
+    srs_cards: list[ExportedCard]
+    srs_reviews: list[ExportedReview]

@@ -89,6 +89,10 @@ Written during the import from claude.ai artifacts. Not a source doc: it records
 | D37 | Time zone after travel | X7: "home time zone from Settings"; P0 silently saves the device zone (D15). P1 ships: The saved zone follows the device; a session keeps the study day it was created with |
 | D38 | Word-card design | `Phone-Phrases` draws a pair card only; no layout for a single word, the strength pips rule, or Today's "nothing due" and "done" states. P1 ships: Stated rules in SPEC-003 (G1 to G4), for the designer to confirm |
 | D39 | Session length in P1 | AC-01.2: 20 minutes adds a role-play (P4). P1 ships: The 10 / 20 choice is stored and shown; both give the same plan until role-play exists |
+| D40 | Catch-up days for 200 overdue | T3: "spread over 5 days"; SPEC-003 and the build: ceil((200 − 40) / 40) = 4. P1 ships: 4 |
+| D41 | Direction of a card that returns after Again | BR-24: first sight is English → meaning; a new card rated Again returns in the same warm-up with `reps = 1`. P1 ships: The returning card is already "produce" (meaning → English) |
+| D42 | 10 / 20 minutes and the warm-up | AC-01.1: the length choice; the warm-up is bounded by the 40-card cap, not by the minutes. P1 ships: 40 due cards give a 14-minute estimate at either setting |
+| D43 | Start over and rated cards | T1: "Start over" plans again; cards already rated keep their new schedule. P1 ships: Rated cards leave tonight's queue; only unrated ones are carried into the new session |
 
 ## Repo reorganisation (Nov 1, 2026)
 

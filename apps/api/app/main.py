@@ -13,6 +13,7 @@ from app.modules.account.router import router as account_router
 from app.modules.auth.router import router as auth_router
 from app.modules.content.router import router as content_router
 from app.modules.meta.router import router as meta_router
+from app.modules.study.router import router as study_router
 
 
 def create_app(container: Container | None = None) -> FastAPI:
@@ -33,7 +34,7 @@ def create_app(container: Container | None = None) -> FastAPI:
         redoc_url=None,
     )
     app.state.container = container
-    for router in (meta_router, auth_router, account_router, content_router):
+    for router in (meta_router, auth_router, account_router, content_router, study_router):
         app.include_router(router)
     install_error_handlers(app)
     install_middleware(app, container.settings)
