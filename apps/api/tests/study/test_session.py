@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.adapters.memory.fakes import FixedClock, MemorySender
 from app.core.container import Container
+from app.modules.practice import service as practice
 from app.modules.study import service as study
 from app.modules.study.schemas import SessionOut, StoredStep
 from app.modules.tenses import service as tenses
@@ -43,6 +44,14 @@ TENSE_PLAN = {
     "number": 1,
     "unit_step": 1,
     "step_key": "concept",
+}
+PRACTICE_PLAN = {
+    "kind": "practice",
+    "minutes": 4,
+    "set_id": "A2",
+    "set_kind": "level",
+    "level": "A2",
+    "questions": 7,
 }
 WARM_UP_PLAN = {"kind": "warm_up", "minutes": 4, "count": 10, "due": 0, "fresh": 10, "topics": FIRST_TOPICS}
 
@@ -78,11 +87,28 @@ def tense_step(position: int, status: str = "pending", done: int = 0, **changes:
     return step | changes
 
 
+def practice_step(position: int, **changes: Any) -> dict[str, Any]:
+    step = {
+        "position": position,
+        "kind": "practice",
+        "status": "pending",
+        "minutes": 4,
+        "set_id": "A2",
+        "set_kind": "level",
+        "level": "A2",
+        "total": 7,
+        "done": 0,
+        "run_id": None,
+        "available": True,
+    }
+    return step | changes
+
+
 def test_t4_ac01_2_ac01_3_first_night_plans_10_new_a2_words_then_the_first_unit(learner: TestClient) -> None:
     data = today(learner)
 
     assert data["study_day"] == "2026-11-28"
-    assert data["plan"] == {"minutes": 6, "steps": [WARM_UP_PLAN, TENSE_PLAN]}
+    assert data["plan"] == {"minutes": 10, "steps": [WARM_UP_PLAN, TENSE_PLAN, PRACTICE_PLAN]}
     assert (data["active"], data["finished"], data["catch_up"]) == (None, None, None)
     assert data["habit"] == {"streak_days": 0, "week_done": 0, "strip": [False] * 14}
 
@@ -93,6 +119,7 @@ def test_ac01_3_today_never_writes(learner: TestClient, db: Session) -> None:
     assert db.scalar(text("SELECT count(*) FROM srs_cards")) == 0
 
 
+@pytest.mark.usefixtures("no_practice_sets")
 def test_ac01_3_without_words_the_plan_is_the_tense_step_alone(learner: TestClient, db: Session) -> None:
     retire(db, "content_words")
 
@@ -111,6 +138,7 @@ def test_ac01_3_without_tense_units_the_plan_is_the_warm_up_alone(learner: TestC
     assert [step["kind"] for step in start_session(learner)["steps"]] == ["warm_up"]
 
 
+@pytest.mark.usefixtures("no_practice_sets")
 def test_ac01_3_nothing_to_study_gives_an_empty_plan_and_409(learner: TestClient, db: Session) -> None:
     retire(db, "content_words")
     retire(db, "content_units")
@@ -143,10 +171,11 @@ def test_ac01_1_a_new_session_copies_session_minutes(learner: TestClient) -> Non
     assert session["minutes"] == 20
     assert session["status"] == "active"
     assert session["current"] == 1
-    assert session["minutes_left"] == 6
+    assert session["minutes_left"] == 10
     assert session["steps"] == [
         {"position": 1, "kind": "warm_up", "status": "pending", "minutes": 4, "total": 10, "done": 0},
         tense_step(2),
+        practice_step(3),
     ]
     assert session["summary"] is None
 
@@ -163,7 +192,7 @@ def test_t1_ac01_8_active_session_is_resumed_by_today_and_a_second_start(learner
     assert again["id"] == session["id"]
     assert active["id"] == session["id"]
     assert active["steps"][0]["done"] == 2
-    assert active["minutes_left"] == 5
+    assert active["minutes_left"] == 9
     assert [card["id"] for card in warm_up(learner, session["id"])["cards"]] == [c["id"] for c in cards[2:]]
 
 
@@ -207,11 +236,12 @@ def test_br17_a_start_that_loses_the_race_returns_the_winner(
         learner_: study.Learner,
         steps: list[StoredStep],
         path: tenses.LearnerPath,
+        shelf: practice.Shelf,
         now: datetime,
     ) -> SessionOut:
         with container.session_factory() as other:
-            winners.append(real_insert(other, learner_, steps, path, now))
-        return real_insert(db, learner_, steps, path, now)
+            winners.append(real_insert(other, learner_, steps, path, shelf, now))
+        return real_insert(db, learner_, steps, path, shelf, now)
 
     monkeypatch.setattr(study, "_insert_session", racing_insert)
 
@@ -252,6 +282,7 @@ def error(response: Any) -> tuple[int, str]:
     return response.status_code, response.json()["error"]["code"]
 
 
+@pytest.mark.usefixtures("no_practice_sets")
 def test_ac01_5_complete_checks_order_and_progress(learner: TestClient) -> None:
     session = start_session(learner)
 
@@ -276,6 +307,7 @@ def test_ac01_5_complete_checks_order_and_progress(learner: TestClient) -> None:
     assert repeat.json() == done.json()
 
 
+@pytest.mark.usefixtures("no_practice_sets")
 def test_ac01_5_a_unit_step_done_in_learn_first_completes_at_once(learner: TestClient, db: Session) -> None:
     retire(db, "content_words")
     session = start_session(learner)
@@ -297,6 +329,7 @@ def test_ac01_5_a_unit_step_done_in_learn_first_completes_at_once(learner: TestC
     assert (done.json()["summary"]["topics"], done.json()["summary"]["misses"]) == ([], [])
 
 
+@pytest.mark.usefixtures("no_practice_sets")
 @pytest.mark.parametrize(
     ("right", "passed", "opened"),
     [(1, False, None), (3, True, {"id": "A2-T-02", "title": "Past Continuous"})],
@@ -335,6 +368,7 @@ def retire_practice(db: Session) -> None:
     db.commit()
 
 
+@pytest.mark.usefixtures("no_practice_sets")
 def test_h1_a_practice_step_without_items_is_not_planned(learner: TestClient, db: Session) -> None:
     practice_ready(learner, db)
     retire_practice(db)
@@ -343,6 +377,7 @@ def test_h1_a_practice_step_without_items_is_not_planned(learner: TestClient, db
     assert error(learner.post("/api/study/sessions", json={})) == (409, "nothing_to_study")
 
 
+@pytest.mark.usefixtures("no_practice_sets")
 def test_h1_a_stored_practice_step_whose_items_were_retired_completes(
     learner: TestClient, db: Session
 ) -> None:
@@ -356,6 +391,7 @@ def test_h1_a_stored_practice_step_whose_items_were_retired_completes(
     assert done.json()["status"] == "finished"
 
 
+@pytest.mark.usefixtures("no_practice_sets")
 def test_m3_a_run_finished_before_the_session_does_not_complete_the_practice_step(
     learner: TestClient, db: Session, evening: FixedClock
 ) -> None:
@@ -375,6 +411,7 @@ def test_m3_a_run_finished_before_the_session_does_not_complete_the_practice_ste
     assert done.json()["summary"]["tense"]["practice"] == {"right": 2, "total": 3, "passed": False}
 
 
+@pytest.mark.usefixtures("no_practice_sets")
 def test_m3_a_unit_that_already_passed_completes_its_practice_step_at_once(
     learner: TestClient, db: Session
 ) -> None:
@@ -396,6 +433,7 @@ def test_m3_a_unit_that_already_passed_completes_its_practice_step_at_once(
     assert done.status_code == 200, done.text
 
 
+@pytest.mark.usefixtures("no_practice_sets")
 def test_m3_the_summary_keeps_the_run_of_the_session(
     learner: TestClient, db: Session, evening: FixedClock
 ) -> None:
@@ -425,6 +463,7 @@ def test_ac01_2_a_stored_spec003_warm_up_session_still_loads(learner: TestClient
     assert (done["status"], done["summary"]["tense"]) == ("finished", None)
 
 
+@pytest.mark.usefixtures("no_practice_sets")
 def test_ac01_4_summary_counts_right_topics_misses_and_tomorrow(
     learner: TestClient, evening: FixedClock
 ) -> None:
@@ -460,9 +499,11 @@ def test_ac01_4_summary_counts_right_topics_misses_and_tomorrow(
             "unit_done": False,
             "opened": None,
         },
+        "practice": None,
     }
 
 
+@pytest.mark.usefixtures("no_practice_sets")
 def test_ac01_4_minutes_spent_is_null_above_an_hour(learner: TestClient, evening: FixedClock) -> None:
     session = start_session(learner)
     rate_all(learner, session["id"])

@@ -10,8 +10,8 @@ from app.adapters.memory.fakes import FixedClock, MemorySender
 from tests.support import (
     OTHER_EMAIL,
     complete,
-    do_tense_step,
     finish_session,
+    finish_steps,
     onboard,
     phrase_queue,
     rate,
@@ -264,11 +264,7 @@ def test_d85_ac04_5_a_card_rated_outside_after_the_start_counts_in_the_warm_up(
 
     assert rate_phrase(learner, outside["id"], "good").status_code == 200
     after = warm_up(learner, session["id"])
-    rate_all(learner, session["id"])
-    for step in session["steps"]:
-        if step["kind"] == "tense":
-            do_tense_step(learner, step)
-        done = complete(learner, session["id"], step["position"]).json()
+    done = finish_steps(learner, session)
 
     assert outside["id"] in {card["id"] for card in before["cards"]}
     assert outside["id"] not in {card["id"] for card in after["cards"]}

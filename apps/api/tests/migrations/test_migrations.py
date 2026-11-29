@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 from alembic import command
 from alembic.autogenerate import compare_metadata
+from alembic.config import Config
 from alembic.runtime.migration import MigrationContext
 from alembic.script import ScriptDirectory
 from sqlalchemy import Connection, Engine, create_engine, func, insert, make_url, text, update
@@ -84,13 +85,15 @@ def option_columns() -> list[tuple[str, str, object]]:
     attempts = [
         *(("practice_attempts", "outcome", outcome) for outcome in practice_models.OUTCOMES),
         *(("practice_attempts", "graded_by", grader) for grader in practice_models.GRADERS),
+        *(("practice_attempts", "attempt_no", number) for number in practice_models.ATTEMPT_NOS),
     ]
     return [*settings, *content, *outbox, *tokens, *sessions, *cards, *runs, *attempts]
 
 
 def coupled(table: str, column: str, value: object) -> dict[str, object]:
     if (table, column) == ("practice_runs", "status"):
-        return {column: value, "finished_at": None if value == "active" else func.now()}
+        finished_at = None if value == "active" else func.now()
+        return {column: value, "finished_at": finished_at, "kind": "set" if value == "done" else "unit"}
     return {column: value}
 
 
@@ -231,7 +234,48 @@ def test_m4_upgrade_downgrade_upgrade_on_an_empty_database(scratch_url: str) -> 
         scratch.dispose()
 
 
+SET_RUNS = "b3d5a8e1c7f2"
 SUSPENDED_AT = "e4a7c2d9b6f1"
+
+
+def downgrade_past(config: Config, revision: str) -> None:
+    command.downgrade(config, str(scripts().get_revision(revision).down_revision))
+
+
+def test_m4_downgrade_removes_set_runs_and_second_tries(scratch_url: str) -> None:
+    config = alembic_config(scratch_url)
+    scratch = create_engine(scratch_url)
+    try:
+        command.upgrade(config, "head")
+        with scratch.begin() as connection:
+            one_row_per_checked_table(connection)
+            user_id = connection.scalar(text("SELECT id FROM users"))
+            run_id = connection.scalar(
+                text(
+                    "INSERT INTO practice_runs (user_id, kind, ref, item_ids, started_at)"
+                    " VALUES (:user, 'set', 'B1', '[]', now()) RETURNING id"
+                ),
+                {"user": user_id},
+            )
+            for attempt_no in (1, 2):
+                connection.execute(
+                    text(
+                        "INSERT INTO practice_attempts (user_id, run_id, item_id, item_version, answer,"
+                        " outcome, graded_by, answered_at, attempt_no)"
+                        " VALUES (:user, :run, 'B1-T-01-P01', 1, 'was', 'wrong', 'rule', now(), :no)"
+                    ),
+                    {"user": user_id, "run": run_id, "no": attempt_no},
+                )
+
+        downgrade_past(config, SET_RUNS)
+
+        with scratch.connect() as connection:
+            kinds = list(connection.scalars(text("SELECT kind FROM practice_runs")))
+            attempts = connection.scalar(text("SELECT count(*) FROM practice_attempts"))
+        assert (kinds, attempts) == (["unit"], 1)
+        command.upgrade(config, "head")
+    finally:
+        scratch.dispose()
 
 
 def test_m4_l7_downgrade_keeps_paused_cards_as_active_ones(scratch_url: str) -> None:
@@ -243,7 +287,7 @@ def test_m4_l7_downgrade_keeps_paused_cards_as_active_ones(scratch_url: str) -> 
             one_row_per_checked_table(connection)
             connection.execute(text("UPDATE srs_cards SET suspended_at = now(), lapses = 6, reps = 7"))
 
-        command.downgrade(config, str(scripts().get_revision(SUSPENDED_AT).down_revision))
+        downgrade_past(config, SUSPENDED_AT)
 
         with scratch.connect() as connection:
             cards = connection.execute(text("SELECT item_id, lapses, reps FROM srs_cards")).all()

@@ -286,6 +286,7 @@ class ExportedPracticeAttempt(BaseModel):
     run_id: uuid.UUID
     item_id: str
     item_version: int
+    attempt_no: int
     answer: str
     outcome: str
     graded_by: str

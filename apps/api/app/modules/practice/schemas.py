@@ -5,7 +5,10 @@ from pydantic import BaseModel, StringConstraints
 
 from app.core.schemas import Input
 
-RunStatus = Literal["active", "passed", "failed"]
+RunKind = Literal["unit", "set"]
+RunStatus = Literal["active", "passed", "failed", "done"]
+PracticeSetKind = Literal["missed", "level"]
+PracticeSkill = Literal["tense", "pattern"]
 OutcomeName = Literal["right", "also", "wrong", "check"]
 ItemType = Literal["choose", "fill", "rewrite"]
 Audience = Literal["teammate", "manager", "client"]
@@ -34,9 +37,14 @@ class PracticeAnswer(BaseModel):
     rule_en: str | None
 
 
+class ReturnedProgress(BaseModel):
+    position: int
+    total: int
+
+
 class RunOut(BaseModel):
     id: uuid.UUID
-    kind: Literal["unit"]
+    kind: RunKind
     ref: str
     status: RunStatus
     total: int
@@ -45,12 +53,14 @@ class RunOut(BaseModel):
     position: int
     item: PracticeItem | None
     pending: PracticeAnswer | None
+    returned: ReturnedProgress | None = None
 
 
 class AnswerIn(Input):
     id: uuid.UUID
     item_id: ItemId
     answer: AnswerText
+    attempt_no: Literal[1, 2] | None = None
 
 
 class AnswerOut(BaseModel):
@@ -60,3 +70,24 @@ class AnswerOut(BaseModel):
 
 class SelfCheckIn(Input):
     right: bool
+
+
+class ActiveSetRun(BaseModel):
+    id: uuid.UUID
+    position: int
+    total: int
+
+
+class PracticeSetOut(BaseModel):
+    id: str
+    kind: PracticeSetKind
+    level: str | None
+    skills: list[PracticeSkill]
+    questions: int
+    minutes: int
+    run: ActiveSetRun | None
+
+
+class PracticeSetsOut(BaseModel):
+    missed: PracticeSetOut
+    sets: list[PracticeSetOut]
