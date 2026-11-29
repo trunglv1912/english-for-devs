@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as Client from "@/platform/api/client";
 import type { Review, StudySession, Today, WarmUp } from "@/platform/api/queries";
 import { apiMock, failure, offline, reply, route, settle } from "@/platform/apiMock";
-import { cardFixture, meFixture, renderWithClient, secondCard, sessionFixture, todayFixture, warmUpFixture } from "@/platform/testing";
+import { cardFixture, meFixture, renderWithClient, secondCard, sessionFixture, tenseUnitFixture, todayFixture, warmUpFixture } from "@/platform/testing";
 import { SessionView } from "@/features/study/SessionView";
 
 const replace = vi.fn();
@@ -290,7 +290,7 @@ describe("S01 session, warm-up step (S06 card)", () => {
   });
 
   it("goes back to Today when the current step is one it does not know", async () => {
-    const tense = { position: 1, kind: "tense", status: "pending", minutes: 4, total: 1, done: 0 } as unknown as StudySession["steps"][number];
+    const tense = { position: 1, kind: "messages", status: "pending", minutes: 4, total: 1, done: 0 } as unknown as StudySession["steps"][number];
     serve(() => reply(warmUpFixture()), todayFixture({ active: sessionFixture({ steps: [tense] }) }));
     renderWithClient(<SessionView />);
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/today/"));
@@ -300,5 +300,63 @@ describe("S01 session, warm-up step (S06 card)", () => {
     serve(() => new Promise(() => undefined));
     renderWithClient(<SessionView />);
     await waitFor(() => expect(document.querySelectorAll('[role="status"] > [aria-hidden="true"]')).toHaveLength(4));
+  });
+});
+
+const UNIT = "/api/tenses/units/{unit_id}";
+const ACK = "/api/tenses/units/{unit_id}/steps/{n}/complete";
+const warmUpStep = { position: 1, kind: "warm_up", status: "done", minutes: 2, total: 2, done: 2 } as const;
+const tenseStep = { position: 2, kind: "tense", status: "pending", minutes: 2, total: 1, done: 0, unit_id: "A2-T-01", title: "Past Simple", unit_step: 1, step_key: "concept" } as const;
+
+describe("S01 session, tense step (S05 unit)", () => {
+  it("labels the warm-up Finish as the way to the tense step (AC-01.5)", async () => {
+    const session = sessionFixture({ steps: [{ ...warmUpStep, status: "pending", done: 0 }, tenseStep] });
+    serve(() => reply(warmUpFixture([])), todayFixture({ active: session }));
+    renderWithClient(<SessionView />);
+    await screen.findByRole("heading", { name: "Warm-up done" });
+    expect(screen.getByText("Session · 1 of 2")).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "Next: Tense path" }).length).toBeGreaterThan(0);
+  });
+
+  it("runs the concept step, then finishes the session (AC-01.2, D25)", async () => {
+    const session = sessionFixture({ current: 2, steps: [warmUpStep, tenseStep] });
+    const finished = sessionFixture({ status: "finished", current: null, steps: [warmUpStep, { ...tenseStep, status: "done", done: 1 }] });
+    let today = todayFixture({ active: session });
+    route("GET", { "/api/me": () => reply(me), "/api/study/today": () => reply(today), [UNIT]: () => reply(tenseUnitFixture()) });
+    route("POST", {
+      [ACK]: () => reply(tenseUnitFixture({ step: 2, steps: tenseUnitFixture().steps.map((step) => ({ ...step, done: step.n === 1 })) })),
+      [COMPLETE]: () => {
+        today = todayFixture({ finished });
+        return reply(finished);
+      },
+    });
+    renderWithClient(<SessionView />);
+
+    const heading = await screen.findByRole("heading", { level: 1, name: "Past Simple" });
+    await waitFor(() => expect(document.activeElement).toBe(heading));
+    expect(screen.getByText("Unit 1 · A2 · step 1 of 4")).toBeTruthy();
+    expect(screen.getByText("Session · 2 of 2")).toBeTruthy();
+    expect(screen.getByRole("article", { name: "Lesson: Past Simple" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Finish" })).toHaveProperty("disabled", true);
+    expect(screen.getAllByRole("progressbar", { name: "Tense path" })[0]?.getAttribute("aria-valuetext")).toBe("0 / 1");
+
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    const done = await screen.findByRole("heading", { name: "Step done" });
+    await waitFor(() => expect(document.activeElement).toBe(done));
+    expect(apiMock.POST).toHaveBeenCalledWith(ACK, { params: { path: { unit_id: "A2-T-01", n: 1 } } });
+    const finishButtons = screen.getAllByRole("button", { name: "Finish" });
+    expect(finishButtons.every((button) => !(button as HTMLButtonElement).disabled)).toBe(true);
+
+    fireEvent.click(finishButtons[0] as HTMLElement);
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/session/done/"));
+    expect(apiMock.POST).toHaveBeenCalledWith(COMPLETE, { params: { path: { session_id: session.id, position: 2 } } });
+  });
+
+  it("offers Retry when the unit fails to load", async () => {
+    const session = sessionFixture({ current: 2, steps: [warmUpStep, tenseStep] });
+    route("GET", { "/api/me": () => reply(me), "/api/study/today": () => reply(todayFixture({ active: session })), [UNIT]: () => failure(422) });
+    renderWithClient(<SessionView />);
+    expect(await screen.findByText("We couldn't load this page")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Finish" })).toHaveProperty("disabled", true);
   });
 });

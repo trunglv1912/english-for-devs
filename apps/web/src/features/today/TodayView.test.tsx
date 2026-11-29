@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as Client from "@/platform/api/client";
 import type { Today } from "@/platform/api/queries";
 import { apiMock, failure, reply, route, settle } from "@/platform/apiMock";
-import { meFixture, optionsFixture, renderWithClient, sessionFixture, todayFixture } from "@/platform/testing";
+import { meFixture, optionsFixture, renderWithClient, sessionFixture, tenseUnitFixture, todayFixture } from "@/platform/testing";
 import { TodayView } from "@/features/today/TodayView";
 
 const replace = vi.fn();
@@ -104,8 +104,29 @@ describe("S01 Today", () => {
     expect(screen.getByRole("link", { name: "See summary" }).getAttribute("href")).toMatch(/^\/session\/done\/?$/);
   });
 
+  it("lists the tense step and shows tonight's pattern from its unit (AC-01.2, AC-05.1)", async () => {
+    const tense = { kind: "tense", minutes: 2, unit_id: "A2-T-01", title: "Past Simple", level: "A2", number: 1, unit_step: 1, step_key: "concept" } as const;
+    route("GET", {
+      "/api/me": () => reply(me),
+      "/api/meta/options": () => reply(optionsFixture),
+      "/api/study/today": () => reply(todayFixture({ plan: { minutes: 4, steps: [...todayFixture().plan.steps, tense] } })),
+      "/api/tenses/units/{unit_id}": () => reply(tenseUnitFixture()),
+    });
+    renderWithClient(<TodayView />);
+    const steps = await screen.findByRole("region", { name: "Tonight’s session" });
+    expect(within(steps).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      expect.stringContaining("Warm-up · 6 phrases"),
+      expect.stringContaining("Step 1 of 4 · Concept"),
+    ]);
+    expect(within(steps).getByText("Past Simple")).toBeTruthy();
+    const pattern = screen.getByRole("region", { name: "Tonight’s pattern" });
+    expect(await within(pattern).findByText("Use the past simple for finished actions at a stated past time.")).toBeTruthy();
+    expect(within(pattern).queryByText("Same news, two audiences")).toBeNull();
+    expect(screen.getAllByRole("button", { name: "Start · about 4 min" })).toHaveLength(1);
+  });
+
   it("skips a step kind it does not know", async () => {
-    const tense = { kind: "tense", minutes: 4, count: 1, due: 0, fresh: 1, topics: [] } as unknown as Today["plan"]["steps"][number];
+    const tense = { kind: "messages", minutes: 4, count: 1, due: 0, fresh: 1, topics: [] } as unknown as Today["plan"]["steps"][number];
     serve(todayFixture({ plan: { minutes: 6, steps: [...todayFixture().plan.steps, tense] } }));
     renderWithClient(<TodayView />);
     expect(await screen.findByText("Warm-up · 6 phrases")).toBeTruthy();
