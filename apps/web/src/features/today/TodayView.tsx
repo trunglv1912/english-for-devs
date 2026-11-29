@@ -102,8 +102,10 @@ function SessionLength({ me }: { me: Me }) {
 
 type ReadyProps = { me: Me; today: Today; starting: boolean; onStart: () => void };
 
+type WarmUpPlanStep = Extract<Today["plan"]["steps"][number], { kind: "warm_up" }>;
+
 function ReadySession({ me, today, starting, onStart }: ReadyProps) {
-  const steps = today.plan.steps.filter((step) => isWarmUp(step.kind));
+  const steps = today.plan.steps.filter((step): step is WarmUpPlanStep => isWarmUp(step.kind));
   return (
     <div className={styles.sessionArea}>
       <section aria-labelledby="session-title" className={styles.sessionCard}>

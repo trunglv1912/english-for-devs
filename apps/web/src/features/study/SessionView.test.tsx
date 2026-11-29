@@ -182,7 +182,7 @@ describe("S01 session, warm-up step (S06 card)", () => {
   });
 
   it("finishes the warm-up and opens Session done without passing through Today", async () => {
-    const finished = sessionFixture({ status: "finished", current: null, summary: { minutes_spent: 3, right: 2, total: 2, topics: [], misses: [], tomorrow_due: 0 } });
+    const finished = sessionFixture({ status: "finished", current: null, summary: { minutes_spent: 3, right: 2, total: 2, topics: [], misses: [], tomorrow_due: 0, tense: null } });
     let today = todayFixture({ active: sessionFixture() });
     route("GET", { "/api/me": () => reply(me), "/api/study/today": () => reply(today), [WARM_UP]: () => reply(warmUpFixture([])) });
     route("POST", {
