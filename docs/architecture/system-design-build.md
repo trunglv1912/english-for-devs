@@ -3,8 +3,8 @@ title: System design (as built)
 type: architecture
 status: In progress
 owner: Tech Lead
-related: [SPEC-001, SPEC-002, SPEC-003, ADR-008, ADR-009, ADR-012, ADR-015, ADR-016]
-updated: 2026-11-28
+related: [SPEC-001, SPEC-002, SPEC-003, SPEC-004, ADR-008, ADR-009, ADR-012, ADR-015, ADR-016]
+updated: 2026-11-29
 ---
 
 # System design (as built)
@@ -18,7 +18,7 @@ Rules: [business-rules.md](business-rules.md). Full API contract: `apps/api/open
 | Kind | Requirement |
 | --- | --- |
 | Functional (P0) | Sign up and sign in by email link, onboarding, settings, seed content (US-10, SPEC-002) |
-| Functional (P1) | Evening session with resume, spaced review of words (US-01, US-04, SPEC-003) |
+| Functional (P1) | Evening session with resume, spaced review of words (US-01, US-04, SPEC-003); tense path, unit steps, guided practice graded without AI, unlock, the session's tense step (US-05, SPEC-004) |
 | Load | One learner now, a few hundred at most; reads dominate |
 | Latency | Non-AI pages p95 < 300 ms (NFR-01) |
 | Cost | Free tiers; ≤ USD 5 a month (NFR-06) |
@@ -64,6 +64,26 @@ sequenceDiagram
   A->>D: step done; last step finishes the session
 ```
 
+The tense path and guided practice (SPEC-004). The session's second step is tonight's unit step; its
+completion asks `tenses` whether that unit step is done (for practice: a run finished tonight).
+
+```mermaid
+sequenceDiagram
+  participant B as Browser (static app)
+  participant A as API
+  participant D as Postgres
+  B->>A: GET /api/tenses/path · GET /api/tenses/units/{id}
+  A->>D: tense units, unit_progress, finished runs grouped by unit; items and the active run
+  B->>A: POST /api/tenses/units/{id}/steps/{1|2|4}/complete
+  A->>D: steps in order; upsert unit_progress
+  B->>A: POST /api/tenses/units/{id}/practice
+  A->>D: advisory lock (space 4), active run or a new one with the item ids
+  B->>A: POST /api/practice/runs/{run}/answers {id, item_id, answer}
+  A->>D: lock run, replay by id or grade by rule, insert attempt, last item → passed | failed
+  B->>A: POST /api/practice/runs/{run}/answers/{id}/self-check {right}
+  A->>D: rewrite only: outcome right | wrong, graded_by self
+```
+
 ## API conventions
 
 | Topic | Rule |
@@ -101,6 +121,7 @@ same commands later (ADR-010).
 | Email delivery failure | Outbox retries with backoff at each drain (a request, `drain-outbox`, `cleanup` or `purge`); token mail is dropped after 15 minutes; a drain runs until nothing is due and a bad row fails alone; "Resend" in the UI after 30 s | SES bounce handling (P3) |
 | Growth to 10x users | Stateless API scales out; rate-limit and session tables are indexed by hash | 400 MB database (ADR-009) |
 | Two tabs or devices in one session | Row lock on the session and the card; stale writes get `409` | — |
+| Two tabs in one practice run | Advisory lock on start, row lock on the run, answers idempotent by client id; stale writes get `409` | — |
 | 10x users of review | The queue is one indexed range scan per learner | FSRS parameter optimisation at 1,000 reviews per learner |
 
 ## Verification
@@ -108,6 +129,6 @@ same commands later (ADR-010).
 | Layer | Tool |
 | --- | --- |
 | Static | ruff, mypy strict, import-linter, ESLint, stylelint, tsc strict, comment and product-name checks |
-| Unit | pytest (+ hypothesis for token, email, rate-limit, study-day, streak and FSRS preview properties), Vitest |
+| Unit | pytest (+ hypothesis for token, email, rate-limit, study-day, streak, FSRS preview, grading normalisation and pass-threshold properties), Vitest |
 | Contract | OpenAPI and TS schema regenerated in CI with an empty diff |
 | End to end | Playwright by scenario ID at 390 and 1280 px with axe; screenshots are the review artifact |

@@ -83,7 +83,7 @@ Browser                                     API                                 
 | `practice` (new) | `models`, `repo`, `schemas` (public), `service`, `grading` (pure), `router`. Runs, attempts, grading, export rows. Imports `content.service` |
 | `tenses` (new) | `models`, `repo`, `schemas` (public), `service`, `router`. Path, unit view, step progress, unlock, tonight's step. Imports `practice.service`, `content.service`, `account.service` (explanation language is read by the web from `me`; the API needs only the catalog) |
 | `study` | `StoredStep`, `PlanStep`, `StudyStep` become unions on `kind` (`warm_up` \| `tense`); `plan`, `_out`, `complete_step`, `minutes_left` and `Summary` dispatch by kind. Import direction `study → phrases \| tenses → practice → content` |
-| `content` | `Unit` and `Item` dataclasses; `tense_units(db, catalog)` (from `START_LEVEL`, ordered), `unit(db, catalog, id)`, `items(db, catalog, ids)`. All through the existing `Catalog` (one pack lookup per request) |
+| `content` | `Unit` and `Item` dataclasses; `tense_units(db, catalog)` (from `START_LEVEL`, ordered), `unit_of(db, catalog, id)` (`unit` already serves the content route), `items(db, catalog, ids)`. All through the existing `Catalog` (one pack lookup per request) |
 | `auth` | The `require_onboarded` dependency moves from `study.router` to `auth.service` as `OnboardedPrincipal`, so the three routers share it (`403 onboarding_required`) |
 | `account` | `OwnedRows` and `ExportOut` gain the three tables |
 | `core` | `ErrorCode`: `unit_locked`, `run_not_active`, `item_not_in_run`, `answer_conflict` |
@@ -139,7 +139,7 @@ UnitOut   { id, level, number: int, title, goal, state, step: 1..4 | null,
             unlock: { practice_ok: bool, real_use_ok: false, next: { id, title } | null } }
 RunOut    { id, kind: "unit", ref, status: "active" | "passed" | "failed",
             total: int, done: int, right: int, position: int,               // position of the current item, from 1
-            item: Item | null,                                              // the current item; null when finished
+            item: Item | null,                                              // the first unresolved item (also while its answer is pending); null when all are resolved
             pending: Answer | null }                                        // a `check` answer waiting for self-check
 Item      { id, type: "choose" | "fill" | "rewrite", prompt, source: string | null,
             options: string[], audience: "teammate" | "manager" | "client" | null }   // never the answer
@@ -174,10 +174,11 @@ A session without a warm-up has `right = 0`, `total = 0`, `topics = []`, `misses
   active run of the unit if there is one, else snapshots the unit's visible item ids in `practice_ids`
   order. Items are asked once each, in order; there is no "returns later" in guided practice (that is
   AC-11.4, SPEC-005). A run has no day limit and resumes where it stopped.
-- **Answer.** In one transaction: lock the run (`FOR UPDATE`); it must be the caller's and `active`
-  (`409 run_not_active`); an attempt with this `id`, item and answer returns the stored result
-  (idempotent); the same `id` with other values, or another `id` for an answered item, is
-  `409 answer_conflict`; `item_id` must be the current item (`409 item_not_in_run`); a pending `check`
+- **Answer.** In one transaction: lock the run (`FOR UPDATE`); it must be the caller's (`404`); an
+  attempt with this `id`, item and answer returns the stored result (idempotent, also after the run
+  finished, so a retried last answer is `200`); the same `id` with other values is `409 answer_conflict`;
+  the run must be `active` (`409 run_not_active`); another `id` for an answered item, or an `id` already
+  used anywhere else, is `409 answer_conflict`; `item_id` must be the current item (`409 item_not_in_run`); a pending `check`
   answer must be resolved first (`409 answer_conflict`); grade; insert the attempt; when the last item is
   resolved set `right_count`, `finished_at` and `status`.
 - **Grading without AI (BR-29).** `normalise(text)`: Unicode NFKC, curly to straight quotes and
@@ -185,7 +186,8 @@ A session without a warm-up has `right = 0`, `total = 0`, `topics = []`, `misses
   pack README does not list punctuation: D47). `right` when the normalised answer equals `answer`; `also`
   when it equals an `accept` entry; for `choose` and `fill` anything else is `wrong`; for `rewrite` anything
   else is `check` (the item's `grading` is `ai_rubric`), and the self-check turns it into `right` or `wrong`
-  with `graded_by = 'self'`. `right` and `also` count as right. `sentence` is the `answer` for `choose` with
+  with `graded_by = 'self'`; repeating the same self-check returns it, changing it is `409 answer_conflict`.
+  `right` and `also` count as right. `sentence` is the `answer` for `choose` with
   no blank and for `rewrite`; for a prompt with `___` it is the prompt with the blank, and a hint in
   brackets right after it, replaced by the answer.
 - **Pass (BR-28, D26).** `passed` when `right_count / total ≥ 0.8`, else `failed`. `fails` = failed runs of
@@ -193,14 +195,15 @@ A session without a warm-up has `right = 0`, `total = 0`, `topics = []`, `misses
   reported as missing and never blocks in P1 (D35).
 - **L5.** `fails ≥ 3` and no pass: the result view shows the rule again with the first two `mistakes`
   (`right` forms) as worked examples, then "Try again".
-- **Tonight's tense step.** `tenses.service.tonight(db, catalog, user_id)` returns the `current` unit and
+- **Tonight's tense step.** `tenses.service.tonight(db, catalog, path)` (the learner's path is loaded once
+  per request by `tenses.service.learner_path(db, catalog, user_id)`) returns the `current` unit and
   its next step, or nothing when every open unit is done. Step minutes: concept 2, examples 2, use 1,
   practice `max(2, items)`. The stored step is `{kind: "tense", status, minutes, unit_id, unit_step}`; the
   plan is still a snapshot (ADR-016 D2).
 - **Completing the tense step.** `study.service.complete_step` asks `tenses.service.step_done(user, unit_id,
   unit_step)`; false is `409 step_not_finished`. For `unit_step = 3` a finished run of any outcome counts:
   the session moves on after one attempt, the unit stays at step 3 until a pass. A step the learner already
-  did in Learn earlier tonight completes at once.
+  did in Learn earlier tonight completes at once; "tonight" starts at the study day's 04:00 (BR-16).
 - **Session shape.** `current`, `minutes_left` (sum of the pending steps: remaining cards, then the tense
   step's minutes) and `finished` work over the list as in SPEC-003. Start keeps its lock, expiry and
   restart rules; a restart re-plans both steps. The plan can hold the tense step alone, so
@@ -299,7 +302,7 @@ After the warm-up the bar's action reads "Next: Tense path".
 
 | NFR | Impact and how it is met |
 | --- | --- |
-| NFR-01 latency | Path: tense units (1), `unit_progress` (1), passed and failed runs grouped by unit (1), plus the catalog (1). Unit: + unit (1), items (1), active run and its attempts (2). Answer: run lock, attempts, item, insert, update. Budgets as tests: `GET /today` ≤ 27 statements (21 today + the tense provider and one tense step out), unit ≤ 10, answer ≤ 10. No network call |
+| NFR-01 latency | Path: tense units (1), `unit_progress` (1), passed and failed runs grouped by unit (1), plus the catalog (1). Unit: + unit (1), items (1), active run and its attempts (2). Answer: run lock, attempts, item, insert, update. Budgets as tests: `GET /today` ≤ 27 statements (21 today + the tense provider and one tense step out), unit ≤ 10, answer ≤ 10, path ≤ 6. No network call |
 | NFR-03 responsive | Phone-first from 360 px; options and docked actions ≥ 52 px, every target ≥ 44 px; inputs at 16 px or more so iOS does not zoom; e2e at 390 and 1280, X11 at 320 |
 | NFR-04 accessibility | Step bar as an ordered list with text, not colour; options as a radio group; feedback in `role="status"`; `aria-invalid` on a wrong input; focus moves to the feedback, then to the next question; path states have text; `details` for the phone path; axe in e2e |
 | NFR-05 privacy | `practice_attempts.answer` is the first stored learner text: capped, exported, purged by cascade, never logged or sent anywhere. Authored prompts only; no masking is needed because nothing goes to AI |
@@ -367,3 +370,4 @@ Import-notes rows to add (next free D44):
 | Date | Change |
 | --- | --- |
 | 2026-11-29 | Draft for the P1 build |
+| 2026-11-29 | API build: `content.unit_of`, `tonight` takes the loaded path, answer replay before the active check, self-check repeat and change, `item` while a check is pending, path budget ≤ 6; schema names `TenseUnitOut`, `PracticeItem`, `PracticeAnswer` |
