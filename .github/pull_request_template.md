@@ -1,31 +1,29 @@
-## Conclusion
+## Summary
 
-One sentence: what this PR changes and the outcome for the learner or the team.
+One or two sentences: what this PR changes and the outcome for the learner or the team.
 
-## Why
+## Motivation
 
-- Key reason or finding, most important first
-- Supporting point
+Why the change is needed: the problem, story or decision behind it.
 
-## IDs
+## Changes
 
-US-xx, AC-xx.y, F-xx, S-xx, scenario IDs, SPEC-0xx, ADR-0xx, CR-0xx
+- The main changes, grouped by area (API, web, data, docs)
 
-## Verification
+## Testing
 
 - [ ] `make check`: result
 - [ ] `make e2e` (when `apps/**` or `tests/e2e/**` changed): result
-- Screenshots at 390 px and 1280 px from `tests/e2e/artifacts/`:
-- Not verified:
+- Not tested:
 
-## Risk and rollback
+## Screenshots
+
+UI changes only: 390 px and 1280 px, from `tests/e2e/artifacts/`.
+
+## Risks and rollback
 
 Blast radius, and how to undo (revert the squash commit, migration down, flag off).
 
-## Checklist
+## Related
 
-- [ ] One lane, Conventional Commit title (it becomes the squash commit and the changelog line), IDs in the body
-- [ ] Tests cover the acceptance criteria
-- [ ] No comments except tool directives and `WHY:` lines
-- [ ] `docs/architecture/*`, the spec or an ADR updated when behaviour changed
-- [ ] No secrets, `.env` files, real names or real URLs (`example.com` only)
+IDs (US-xx, AC-xx.y, F-xx, S-xx, SPEC-0xx, ADR-0xx) and linked PRs or issues.
