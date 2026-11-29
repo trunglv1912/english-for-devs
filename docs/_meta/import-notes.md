@@ -125,6 +125,16 @@ Written during the import from claude.ai artifacts. Not a source doc: it records
 | D73 | Session step 3 | D31: a practice set stands in until P2. Size and choice were open. P1 ships: 7 questions; the missed set when it has 3 or more, else the level set of the current tense unit. The step can take the plan past the session length |
 | D74 | Skills and counts on a set | Boards: "Tense · Tone · Phrases", "10 Qs" for every set. P1 ships: Skills come from the unit kinds in the pool ("Tenses · Patterns"); the count is the real one (C1 has 7) |
 | D75 | Which levels are open | AC-12.5 and D44: the tense path hides A1 and locks later units. P1 ships: Every level set is open to every learner, A1 included; nothing is locked in Practice |
+| D76 | Library content | `Phrases` board: "186 phrases and words · 41 from your fixes", pair cards, sources "Your correction", "Teacher", "Levels · B1". P1 ships: 96 single words, source "Starter" only; the count line is "{total} words · {started} started" |
+| D77 | Topic names | AC-04.4 lists six topics; the board lists situations; the pack has 12 other topic names, two pairs of them near duplicates. P1 ships: The pack's 12 topics as chips, in pack order |
+| D78 | L7 note suggestion | L7: suggest rewriting the card as a notebook note; F-16 Notebook is in no roadmap row (D23). P1 ships: The card is paused and can be brought back; no note prompt |
+| D79 | Leech count | L7: "after 6 lapses"; nothing on what happens next or on an Again inside one warm-up. P1 ships: Every 6th lapse pauses; an Again on a card that returns in the same warm-up counts as a lapse |
+| D80 | Review outside the session | AC-04.5 caps reviews at 40 a night; AC-01.8 counts sessions. P1 ships: Due cards only, no new cards, batches of 10 with no nightly cap; it does not count for the streak |
+| D81 | Again outside the session | BR-23: an Again returns once in the same warm-up. P1 ships: Outside the session the card is due the next day and does not return |
+| D82 | L8 "nearest topic" | L8 does not define it. P1 ships: The topic with the most due cards; if nothing is due anywhere, the day of the next review |
+| D83 | Library on a phone | Only the desktop `Phrases` board has the library; `Phone-Phrases` is the review card (G7). P1 ships: One column of the desktop cards, chips in a scrolling row, a full-width switch |
+| D84 | Words below the start level | BR-25: levels below A2 are never introduced; D44 hides A1 tense units. P1 ships: A1 words are listed in the library and stay "Not started" |
+| D85 | Outside ratings and tonight's warm-up | D43 covers cards rated before a restart. P1 ships: A session card rated outside after the session started counts as rated in the warm-up |
 
 ## Repo reorganisation (Nov 1, 2026)
 
