@@ -24,10 +24,19 @@ from app.modules.study.schemas import (
     PlanStep,
     SessionOut,
     StoredStep,
+    StoredTense,
+    StoredWarmUp,
     StudyStep,
     Summary,
+    TensePlanStep,
+    TensePracticeResult,
+    TenseStudyStep,
+    TenseSummary,
     TodayOut,
+    WarmUpPlanStep,
+    WarmUpStudyStep,
 )
+from app.modules.tenses import service as tenses
 
 DAY_STARTS_AT = time(4)
 ONE_DAY = timedelta(days=1)
@@ -76,6 +85,10 @@ class Learner:
     def tonight_ends(self) -> datetime:
         return day_end(self.today, self.zone)
 
+    @property
+    def tonight_starts(self) -> datetime:
+        return day_end(self.today - ONE_DAY, self.zone)
+
 
 def _learner(db: Session, user_id: uuid.UUID, is_production: bool, now: datetime) -> Learner:
     settings = account.settings_of(db, user_id)
@@ -90,12 +103,16 @@ def _learner(db: Session, user_id: uuid.UUID, is_production: bool, now: datetime
     )
 
 
+def _path(db: Session, learner: Learner) -> tenses.LearnerPath:
+    return tenses.learner_path(db, learner.catalog, learner.user_id)
+
+
 def _steps(session: StudySession) -> list[StoredStep]:
     return STEPS.validate_python(session.steps)
 
 
 def _warm_up_cards(steps: list[StoredStep]) -> list[uuid.UUID]:
-    return next((step.card_ids for step in steps if step.kind == "warm_up"), [])
+    return next((step.card_ids for step in steps if isinstance(step, StoredWarmUp)), [])
 
 
 def _load(db: Session, learner: Learner, session: StudySession) -> phrases.WarmUp:
@@ -103,7 +120,34 @@ def _load(db: Session, learner: Learner, session: StudySession) -> phrases.WarmU
     return phrases.load_warm_up(db, learner.catalog, learner.user_id, session.id, card_ids)
 
 
-def _summary(db: Session, learner: Learner, session: StudySession, warm_up: phrases.WarmUp) -> Summary | None:
+def _tense(db: Session, learner: Learner, path: tenses.LearnerPath, step: StoredTense) -> tenses.SessionStep:
+    return tenses.session_step(
+        db, learner.catalog, learner.user_id, path, step.unit_id, step.unit_step, learner.tonight_starts
+    )
+
+
+def _tense_summary(step: StoredTense, tense: tenses.SessionStep) -> TenseSummary:
+    run = tense.practice
+    return TenseSummary(
+        unit_id=step.unit_id,
+        title=tense.title,
+        unit_step=step.unit_step,
+        step_key=tense.step_key,
+        practice=TensePracticeResult(right=run.right, total=run.total, passed=run.status == "passed")
+        if run
+        else None,
+        unit_done=tense.unit_done,
+        opened=tense.opened,
+    )
+
+
+def _summary(
+    db: Session,
+    learner: Learner,
+    session: StudySession,
+    warm_up: phrases.WarmUp,
+    tense: tuple[StoredTense, tenses.SessionStep] | None,
+) -> Summary | None:
     if session.finished_at is None:
         return None
     spent = math.ceil((session.finished_at - session.started_at) / timedelta(minutes=1))
@@ -112,16 +156,64 @@ def _summary(db: Session, learner: Learner, session: StudySession, warm_up: phra
         **phrases.summary(warm_up).model_dump(),
         minutes_spent=spent if spent <= LONGEST_TIMED_SESSION else None,
         tomorrow_due=phrases.due_count(db, learner.catalog, learner.user_id, tomorrow),
+        tense=_tense_summary(*tense) if tense else None,
     )
 
 
+def _warm_up_step(position: int, step: StoredWarmUp, progress: phrases.Progress) -> WarmUpStudyStep:
+    return WarmUpStudyStep(
+        position=position,
+        kind=step.kind,
+        status=step.status,
+        minutes=step.minutes,
+        total=progress.total,
+        done=progress.done,
+    )
+
+
+def _tense_step(position: int, step: StoredTense, tense: tenses.SessionStep) -> TenseStudyStep:
+    return TenseStudyStep(
+        position=position,
+        kind=step.kind,
+        status=step.status,
+        minutes=step.minutes,
+        total=tense.total,
+        done=tense.done,
+        unit_id=step.unit_id,
+        title=tense.title,
+        unit_step=step.unit_step,
+        step_key=tense.step_key,
+    )
+
+
+def _minutes_left(step: StoredStep, progress: phrases.Progress) -> int:
+    if step.status == "done":
+        return 0
+    return step_minutes(progress.remaining) if isinstance(step, StoredWarmUp) else step.minutes
+
+
 def _out(
-    db: Session, learner: Learner, session: StudySession, warm_up: phrases.WarmUp | None = None
+    db: Session,
+    learner: Learner,
+    session: StudySession,
+    path: tenses.LearnerPath,
+    warm_up: phrases.WarmUp | None = None,
 ) -> SessionOut:
     warm_up = warm_up or _load(db, learner, session)
     progress = warm_up.progress()
     steps = _steps(session)
     pending = [position for position, step in enumerate(steps, start=1) if step.status == "pending"]
+    tense = {
+        position: (step, _tense(db, learner, path, step))
+        for position, step in enumerate(steps, start=1)
+        if isinstance(step, StoredTense)
+    }
+    out_steps: list[StudyStep] = []
+    for position, step in enumerate(steps, start=1):
+        if isinstance(step, StoredWarmUp):
+            out_steps.append(_warm_up_step(position, step, progress))
+        else:
+            out_steps.append(_tense_step(position, *tense[position]))
     return SessionOut(
         id=session.id,
         study_day=session.study_day,
@@ -130,26 +222,17 @@ def _out(
         started_at=session.started_at,
         finished_at=session.finished_at,
         current=pending[0] if pending else None,
-        minutes_left=step_minutes(progress.remaining) if pending else 0,
-        steps=[
-            StudyStep(
-                position=position,
-                kind=step.kind,
-                status=step.status,
-                minutes=step.minutes,
-                total=progress.total,
-                done=progress.done,
-            )
-            for position, step in enumerate(steps, start=1)
-        ],
-        summary=_summary(db, learner, session, warm_up),
+        minutes_left=sum(_minutes_left(step, progress) for step in steps),
+        steps=out_steps,
+        summary=_summary(db, learner, session, warm_up, next(iter(tense.values()), None)),
     )
 
 
-def _plan(preview: phrases.QueuePreview) -> Plan:
-    steps = (
-        [
-            PlanStep(
+def _plan(preview: phrases.QueuePreview, tonight: tenses.TenseStep | None) -> Plan:
+    steps: list[PlanStep] = []
+    if preview.count:
+        steps.append(
+            WarmUpPlanStep(
                 kind="warm_up",
                 minutes=step_minutes(preview.count),
                 count=preview.count,
@@ -157,10 +240,20 @@ def _plan(preview: phrases.QueuePreview) -> Plan:
                 fresh=preview.fresh,
                 topics=preview.topics,
             )
-        ]
-        if preview.count
-        else []
-    )
+        )
+    if tonight:
+        steps.append(
+            TensePlanStep(
+                kind="tense",
+                minutes=tonight.minutes,
+                unit_id=tonight.unit_id,
+                title=tonight.title,
+                level=tonight.level,
+                number=tonight.number,
+                unit_step=tonight.unit_step,
+                step_key=tonight.step_key,
+            )
+        )
     return Plan(minutes=sum(step.minutes for step in steps), steps=steps)
 
 
@@ -178,26 +271,47 @@ def today(db: Session, user_id: uuid.UUID, is_production: bool, now: datetime) -
     preview = phrases.preview_queue(
         db, learner.catalog, user_id, learner.today, learner.tonight_ends, learner.new_per_day
     )
+    path = _path(db, learner)
     active = repo.find_active(db, user_id, learner.today)
     finished = repo.latest_finished(db, user_id, learner.today)
     return TodayOut(
         study_day=learner.today,
         habit=habit(repo.counted_days(db, user_id), learner.today),
-        plan=_plan(preview),
+        plan=_plan(preview, tenses.tonight(db, learner.catalog, path)),
         catch_up=_catch_up(preview),
-        active=_out(db, learner, active) if active else None,
-        finished=_out(db, learner, finished) if finished else None,
+        active=_out(db, learner, active, path) if active else None,
+        finished=_out(db, learner, finished, path) if finished else None,
     )
 
 
-def _insert_session(db: Session, learner: Learner, card_ids: list[uuid.UUID], now: datetime) -> SessionOut:
-    step = StoredStep(
-        kind="warm_up", status="pending", minutes=step_minutes(len(card_ids)), card_ids=card_ids
-    )
-    steps = STEPS.dump_python([step], mode="json")
-    session = repo.add_session(db, learner.user_id, learner.today, learner.minutes, steps, now)
+def _planned_steps(card_ids: list[uuid.UUID], tonight: tenses.TenseStep | None) -> list[StoredStep]:
+    steps: list[StoredStep] = []
+    if card_ids:
+        steps.append(
+            StoredWarmUp(
+                kind="warm_up", status="pending", minutes=step_minutes(len(card_ids)), card_ids=card_ids
+            )
+        )
+    if tonight:
+        steps.append(
+            StoredTense(
+                kind="tense",
+                status="pending",
+                minutes=tonight.minutes,
+                unit_id=tonight.unit_id,
+                unit_step=tonight.unit_step,
+            )
+        )
+    return steps
+
+
+def _insert_session(
+    db: Session, learner: Learner, steps: list[StoredStep], path: tenses.LearnerPath, now: datetime
+) -> SessionOut:
+    stored = STEPS.dump_python(steps, mode="json")
+    session = repo.add_session(db, learner.user_id, learner.today, learner.minutes, stored, now)
     db.commit()
-    return _out(db, learner, session)
+    return _out(db, learner, session, path)
 
 
 def start(
@@ -207,28 +321,30 @@ def start(
     learner = _learner(db, user_id, is_production, now)
     repo.expire_other_days(db, user_id, learner.today)
     active = repo.lock_active(db, user_id)
+    path = _path(db, learner)
     if active is not None and not restart:
         db.commit()
-        return _out(db, learner, active), False
+        return _out(db, learner, active, path), False
     card_ids = phrases.build_queue(
         db, learner.catalog, user_id, learner.today, learner.tonight_ends, learner.new_per_day, now
     )
-    if not card_ids and active is not None:
+    steps = _planned_steps(card_ids, tenses.tonight(db, learner.catalog, path))
+    if not steps and active is not None:
         db.commit()
-        return _out(db, learner, active), False
-    if not card_ids:
+        return _out(db, learner, active, path), False
+    if not steps:
         raise ApiError(409, ErrorCode.NOTHING_TO_STUDY, "nothing to study tonight")
     if active is not None:
         active.status = "discarded"
     try:
-        return _insert_session(db, learner, card_ids, now), True
+        return _insert_session(db, learner, steps, path, now), True
     except IntegrityError as error:
         db.rollback()
         winner = repo.find_active(db, user_id, learner.today)
         lost_race = isinstance(error.orig, UniqueViolation) and error.orig.diag.constraint_name == ACTIVE_KEY
         if not lost_race or winner is None:
             raise
-        return _out(db, learner, winner), False
+        return _out(db, learner, winner, path), False
 
 
 def _get_session(db: Session, user_id: uuid.UUID, session_id: uuid.UUID, lock: bool) -> StudySession:
@@ -276,28 +392,37 @@ def review(
     return result
 
 
+def _step_finished(
+    db: Session, learner: Learner, path: tenses.LearnerPath, step: StoredStep, warm_up: phrases.WarmUp
+) -> bool:
+    if isinstance(step, StoredWarmUp):
+        return not warm_up.progress().remaining
+    return tenses.step_done(db, learner.user_id, path, step.unit_id, step.unit_step, learner.tonight_starts)
+
+
 def complete_step(
     db: Session, user_id: uuid.UUID, session_id: uuid.UUID, position: int, is_production: bool, now: datetime
 ) -> SessionOut:
     learner = _learner(db, user_id, is_production, now)
     session = _get_session(db, user_id, session_id, lock=True)
+    path = _path(db, learner)
     steps = _steps(session)
     if 1 <= position <= len(steps) and steps[position - 1].status == "done":
         db.commit()
-        return _out(db, learner, session)
+        return _out(db, learner, session, path)
     _require_open(db, learner, session)
     pending = next((index for index, step in enumerate(steps, start=1) if step.status == "pending"), None)
     if position != pending:
         raise ApiError(409, ErrorCode.STEP_OUT_OF_ORDER, "finish the earlier steps first")
     warm_up = _load(db, learner, session)
-    if warm_up.progress().remaining:
-        raise ApiError(409, ErrorCode.STEP_NOT_FINISHED, "this step still has cards")
+    if not _step_finished(db, learner, path, steps[position - 1], warm_up):
+        raise ApiError(409, ErrorCode.STEP_NOT_FINISHED, "this step is not finished yet")
     steps[position - 1] = steps[position - 1].model_copy(update={"status": "done"})
     session.steps = STEPS.dump_python(steps, mode="json")
     if all(step.status == "done" for step in steps):
         session.status, session.finished_at = "finished", now
     db.commit()
-    return _out(db, learner, session, warm_up)
+    return _out(db, learner, session, path, warm_up)
 
 
 def export_rows(db: Session, user_id: uuid.UUID) -> list[StudySession]:

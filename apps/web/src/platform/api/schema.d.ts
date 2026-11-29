@@ -1219,25 +1219,7 @@ export interface components {
             /** Minutes */
             minutes: number;
             /** Steps */
-            steps: components["schemas"]["PlanStep"][];
-        };
-        /** PlanStep */
-        PlanStep: {
-            /** Count */
-            count: number;
-            /** Due */
-            due: number;
-            /** Fresh */
-            fresh: number;
-            /**
-             * Kind
-             * @constant
-             */
-            kind: "warm_up";
-            /** Minutes */
-            minutes: number;
-            /** Topics */
-            topics: string[];
+            steps: (components["schemas"]["WarmUpPlanStep"] | components["schemas"]["TensePlanStep"])[];
         };
         /** PracticeAnswer */
         PracticeAnswer: {
@@ -1377,7 +1359,7 @@ export interface components {
              */
             status: "active" | "finished" | "expired" | "discarded";
             /** Steps */
-            steps: components["schemas"]["StudyStep"][];
+            steps: (components["schemas"]["WarmUpStudyStep"] | components["schemas"]["TenseStudyStep"])[];
             /**
              * Study Day
              * Format: date
@@ -1457,27 +1439,6 @@ export interface components {
              */
             restart: boolean;
         };
-        /** StudyStep */
-        StudyStep: {
-            /** Done */
-            done: number;
-            /**
-             * Kind
-             * @constant
-             */
-            kind: "warm_up";
-            /** Minutes */
-            minutes: number;
-            /** Position */
-            position: number;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "pending" | "done";
-            /** Total */
-            total: number;
-        };
         /** Summary */
         Summary: {
             /** Minutes Spent */
@@ -1486,6 +1447,7 @@ export interface components {
             misses: components["schemas"]["SummaryMiss"][];
             /** Right */
             right: number;
+            tense: components["schemas"]["TenseSummary"] | null;
             /** Tomorrow Due */
             tomorrow_due: number;
             /** Topics */
@@ -1558,6 +1520,99 @@ export interface components {
             email?: string | null;
             /** Name */
             name?: string | null;
+        };
+        /** TensePlanStep */
+        TensePlanStep: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "tense";
+            /** Level */
+            level: string;
+            /** Minutes */
+            minutes: number;
+            /** Number */
+            number: number;
+            /**
+             * Step Key
+             * @enum {string}
+             */
+            step_key: "concept" | "examples" | "practice" | "use";
+            /** Title */
+            title: string;
+            /** Unit Id */
+            unit_id: string;
+            /**
+             * Unit Step
+             * @enum {integer}
+             */
+            unit_step: 1 | 2 | 3 | 4;
+        };
+        /** TensePracticeResult */
+        TensePracticeResult: {
+            /** Passed */
+            passed: boolean;
+            /** Right */
+            right: number;
+            /** Total */
+            total: number;
+        };
+        /** TenseStudyStep */
+        TenseStudyStep: {
+            /** Done */
+            done: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "tense";
+            /** Minutes */
+            minutes: number;
+            /** Position */
+            position: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "done";
+            /**
+             * Step Key
+             * @enum {string}
+             */
+            step_key: "concept" | "examples" | "practice" | "use";
+            /** Title */
+            title: string;
+            /** Total */
+            total: number;
+            /** Unit Id */
+            unit_id: string;
+            /**
+             * Unit Step
+             * @enum {integer}
+             */
+            unit_step: 1 | 2 | 3 | 4;
+        };
+        /** TenseSummary */
+        TenseSummary: {
+            opened: components["schemas"]["UnitRef"] | null;
+            practice: components["schemas"]["TensePracticeResult"] | null;
+            /**
+             * Step Key
+             * @enum {string}
+             */
+            step_key: "concept" | "examples" | "practice" | "use";
+            /** Title */
+            title: string;
+            /** Unit Done */
+            unit_done: boolean;
+            /** Unit Id */
+            unit_id: string;
+            /**
+             * Unit Step
+             * @enum {integer}
+             */
+            unit_step: 1 | 2 | 3 | 4;
         };
         /** TenseUnitOut */
         TenseUnitOut: {
@@ -1679,6 +1734,45 @@ export interface components {
             cards: components["schemas"]["Card"][];
             /** Done */
             done: number;
+            /** Total */
+            total: number;
+        };
+        /** WarmUpPlanStep */
+        WarmUpPlanStep: {
+            /** Count */
+            count: number;
+            /** Due */
+            due: number;
+            /** Fresh */
+            fresh: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "warm_up";
+            /** Minutes */
+            minutes: number;
+            /** Topics */
+            topics: string[];
+        };
+        /** WarmUpStudyStep */
+        WarmUpStudyStep: {
+            /** Done */
+            done: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "warm_up";
+            /** Minutes */
+            minutes: number;
+            /** Position */
+            position: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "done";
             /** Total */
             total: number;
         };

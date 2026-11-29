@@ -183,9 +183,17 @@ def pass_unit(client: TestClient, db: Session, unit_id: str) -> None:
     assert ack(client, unit_id, 4).status_code == 200
 
 
+def do_tense_step(client: TestClient, step: dict[str, Any]) -> None:
+    assert step["unit_step"] != 3, "a practice step needs answers: use run_practice"
+    assert ack(client, step["unit_id"], step["unit_step"]).status_code == 200
+
+
 def finish_session(client: TestClient, rating: str = "good") -> dict[str, Any]:
     session = start_session(client)
     rate_all(client, session["id"], rating)
-    response = complete(client, session["id"])
-    assert response.status_code == 200, response.text
+    for step in session["steps"]:
+        if step["kind"] == "tense":
+            do_tense_step(client, step)
+        response = complete(client, session["id"], step["position"])
+        assert response.status_code == 200, response.text
     return dict(response.json())

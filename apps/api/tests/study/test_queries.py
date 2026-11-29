@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 from tests.conftest import Counter
 from tests.support import finish_session, rate, start_session, warm_up
 
-TODAY_STATEMENTS = 21
+TODAY_STATEMENTS = 27
 REVIEW_STATEMENTS = 12
 
 

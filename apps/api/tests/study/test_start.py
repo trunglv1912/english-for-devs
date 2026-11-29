@@ -35,16 +35,17 @@ def test_x7_moving_west_with_an_active_session_starts_tonight_s_session(
 
 
 def test_x7_br21_the_cap_counts_cards_introduced_on_a_later_study_day(
-    learner: TestClient, evening: FixedClock
+    learner: TestClient, evening: FixedClock, db: Session
 ) -> None:
     evening.current = datetime(2026, 11, 29, 3, 0, tzinfo=UTC)
     session = start_session(learner)
     rate_all(learner, session["id"])
     learner.patch("/api/me/settings", json={"timezone": "America/New_York"})
 
-    response = learner.post("/api/study/sessions", json={})
+    tonight = start_session(learner)
 
-    assert (response.status_code, response.json()["error"]["code"]) == (409, "nothing_to_study")
+    assert [step["kind"] for step in tonight["steps"]] == ["tense"]
+    assert db.scalar(text("SELECT count(*) FROM srs_cards")) == 10
 
 
 def test_br21_br25_carried_over_unrated_cards_come_before_new_ones(
@@ -79,6 +80,8 @@ def test_br21_carried_over_cards_use_the_room_before_new_ones(
 
 
 def test_t1_restart_with_nothing_left_keeps_the_active_session(learner: TestClient, db: Session) -> None:
+    db.execute(text("UPDATE content_units SET status = 'retired'"))
+    db.commit()
     session = start_session(learner)
     rate_all(learner, session["id"])
 

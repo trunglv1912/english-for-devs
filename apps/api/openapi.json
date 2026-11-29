@@ -1705,7 +1705,21 @@
           },
           "steps": {
             "items": {
-              "$ref": "#/components/schemas/PlanStep"
+              "discriminator": {
+                "mapping": {
+                  "tense": "#/components/schemas/TensePlanStep",
+                  "warm_up": "#/components/schemas/WarmUpPlanStep"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/WarmUpPlanStep"
+                },
+                {
+                  "$ref": "#/components/schemas/TensePlanStep"
+                }
+              ]
             },
             "title": "Steps",
             "type": "array"
@@ -1716,48 +1730,6 @@
           "steps"
         ],
         "title": "Plan",
-        "type": "object"
-      },
-      "PlanStep": {
-        "properties": {
-          "count": {
-            "title": "Count",
-            "type": "integer"
-          },
-          "due": {
-            "title": "Due",
-            "type": "integer"
-          },
-          "fresh": {
-            "title": "Fresh",
-            "type": "integer"
-          },
-          "kind": {
-            "const": "warm_up",
-            "title": "Kind",
-            "type": "string"
-          },
-          "minutes": {
-            "title": "Minutes",
-            "type": "integer"
-          },
-          "topics": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Topics",
-            "type": "array"
-          }
-        },
-        "required": [
-          "kind",
-          "minutes",
-          "count",
-          "due",
-          "fresh",
-          "topics"
-        ],
-        "title": "PlanStep",
         "type": "object"
       },
       "PracticeAnswer": {
@@ -2105,7 +2077,21 @@
           },
           "steps": {
             "items": {
-              "$ref": "#/components/schemas/StudyStep"
+              "discriminator": {
+                "mapping": {
+                  "tense": "#/components/schemas/TenseStudyStep",
+                  "warm_up": "#/components/schemas/WarmUpStudyStep"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/WarmUpStudyStep"
+                },
+                {
+                  "$ref": "#/components/schemas/TenseStudyStep"
+                }
+              ]
             },
             "title": "Steps",
             "type": "array"
@@ -2391,49 +2377,6 @@
         "title": "StartIn",
         "type": "object"
       },
-      "StudyStep": {
-        "properties": {
-          "done": {
-            "title": "Done",
-            "type": "integer"
-          },
-          "kind": {
-            "const": "warm_up",
-            "title": "Kind",
-            "type": "string"
-          },
-          "minutes": {
-            "title": "Minutes",
-            "type": "integer"
-          },
-          "position": {
-            "title": "Position",
-            "type": "integer"
-          },
-          "status": {
-            "enum": [
-              "pending",
-              "done"
-            ],
-            "title": "Status",
-            "type": "string"
-          },
-          "total": {
-            "title": "Total",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "position",
-          "kind",
-          "status",
-          "minutes",
-          "total",
-          "done"
-        ],
-        "title": "StudyStep",
-        "type": "object"
-      },
       "Summary": {
         "properties": {
           "minutes_spent": {
@@ -2458,6 +2401,16 @@
             "title": "Right",
             "type": "integer"
           },
+          "tense": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TenseSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "tomorrow_due": {
             "title": "Tomorrow Due",
             "type": "integer"
@@ -2480,7 +2433,8 @@
           "topics",
           "misses",
           "minutes_spent",
-          "tomorrow_due"
+          "tomorrow_due",
+          "tense"
         ],
         "title": "Summary",
         "type": "object"
@@ -2652,6 +2606,232 @@
           }
         },
         "title": "TeacherUpdate",
+        "type": "object"
+      },
+      "TensePlanStep": {
+        "properties": {
+          "kind": {
+            "const": "tense",
+            "title": "Kind",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "step_key": {
+            "enum": [
+              "concept",
+              "examples",
+              "practice",
+              "use"
+            ],
+            "title": "Step Key",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "unit_id": {
+            "title": "Unit Id",
+            "type": "string"
+          },
+          "unit_step": {
+            "enum": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "title": "Unit Step",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "minutes",
+          "unit_id",
+          "title",
+          "level",
+          "number",
+          "unit_step",
+          "step_key"
+        ],
+        "title": "TensePlanStep",
+        "type": "object"
+      },
+      "TensePracticeResult": {
+        "properties": {
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "right": {
+            "title": "Right",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "right",
+          "total",
+          "passed"
+        ],
+        "title": "TensePracticeResult",
+        "type": "object"
+      },
+      "TenseStudyStep": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "kind": {
+            "const": "tense",
+            "title": "Kind",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "done"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "step_key": {
+            "enum": [
+              "concept",
+              "examples",
+              "practice",
+              "use"
+            ],
+            "title": "Step Key",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "unit_id": {
+            "title": "Unit Id",
+            "type": "string"
+          },
+          "unit_step": {
+            "enum": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "title": "Unit Step",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "position",
+          "kind",
+          "status",
+          "minutes",
+          "total",
+          "done",
+          "unit_id",
+          "title",
+          "unit_step",
+          "step_key"
+        ],
+        "title": "TenseStudyStep",
+        "type": "object"
+      },
+      "TenseSummary": {
+        "properties": {
+          "opened": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UnitRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "practice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TensePracticeResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "step_key": {
+            "enum": [
+              "concept",
+              "examples",
+              "practice",
+              "use"
+            ],
+            "title": "Step Key",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "unit_done": {
+            "title": "Unit Done",
+            "type": "boolean"
+          },
+          "unit_id": {
+            "title": "Unit Id",
+            "type": "string"
+          },
+          "unit_step": {
+            "enum": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "title": "Unit Step",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "unit_id",
+          "title",
+          "unit_step",
+          "step_key",
+          "practice",
+          "unit_done",
+          "opened"
+        ],
+        "title": "TenseSummary",
         "type": "object"
       },
       "TenseUnitOut": {
@@ -3027,6 +3207,91 @@
           "cards"
         ],
         "title": "WarmUpOut",
+        "type": "object"
+      },
+      "WarmUpPlanStep": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "due": {
+            "title": "Due",
+            "type": "integer"
+          },
+          "fresh": {
+            "title": "Fresh",
+            "type": "integer"
+          },
+          "kind": {
+            "const": "warm_up",
+            "title": "Kind",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "topics": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Topics",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "minutes",
+          "count",
+          "due",
+          "fresh",
+          "topics"
+        ],
+        "title": "WarmUpPlanStep",
+        "type": "object"
+      },
+      "WarmUpStudyStep": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "kind": {
+            "const": "warm_up",
+            "title": "Kind",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "done"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "position",
+          "kind",
+          "status",
+          "minutes",
+          "total",
+          "done"
+        ],
+        "title": "WarmUpStudyStep",
         "type": "object"
       }
     }
