@@ -9,6 +9,7 @@ import { useCompleteStep, useMe, useReview, useToday, useWarmUp, type Rating, ty
 import { attemptFor, isConflict, REVIEW_NOTICE, saveNotice, type Attempt } from "@/platform/api/retry";
 import { t } from "@/platform/copy";
 import { useFocusOnChange, useRedirect } from "@/platform/effects";
+import { LeechNotice } from "@/features/phrases/LeechNotice";
 import { ReviewCard } from "@/features/phrases/ReviewCard";
 import { PageError, SessionGate } from "@/features/session/SessionGate";
 import { currentStep, finishLabel, sessionTarget, type TenseStudyStep } from "@/features/study/study";
@@ -92,7 +93,9 @@ function WarmUpSession({ session, step, todayFailed, onRetryToday, finishing, fi
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const card = warmUp.data?.cards[0];
   const cardKey = card ? `${card.id}:${card.returns}` : "done";
-  const focusRef = useFocusOnChange<HTMLParagraphElement & HTMLHeadingElement>(warmUp.data ? cardKey : null);
+  const paused = review.data?.paused ?? null;
+  const shown = paused ? `paused:${paused.card_id}` : cardKey;
+  const focusRef = useFocusOnChange<HTMLParagraphElement & HTMLHeadingElement>(warmUp.data ? shown : null);
   const total = warmUp.data?.total ?? step.total;
   const done = warmUp.data?.done ?? step.done;
   const position = Math.min(done + 1, total);
@@ -115,22 +118,27 @@ function WarmUpSession({ session, step, todayFailed, onRetryToday, finishing, fi
 
   return (
     <SessionFrame session={session} step={step} progress={progress} finishDisabled={!finished || finishing} onFinish={finish}>
-      <LiveRegion tone={notice.tone}>{notice.text}</LiveRegion>
-      {warmUp.isError && !warmUp.data && !waitingForToday && <PageError onRetry={() => void warmUp.refetch()} />}
-      {waitingForToday && todayFailed && <PageError onRetry={onRetryToday} />}
-      {!warmUp.data && (!warmUp.isError || (waitingForToday && !todayFailed)) && <Skeleton label={t("common.loading")} shape="card" />}
-      {card && <ReviewCard key={cardKey} card={card} progress={progress} promptRef={focusRef} saving={review.isPending} onRate={rate} />}
-      {finished && (
-        <section aria-labelledby="warm-up-done" className={styles.done}>
-          <h2 id="warm-up-done" ref={focusRef} tabIndex={-1} className={styles.doneTitle}>
-            {t("phrases.review.done")}
-          </h2>
-          <DockedAction phoneOnly>
-            <Button block disabled={finishing} onClick={finish}>
-              {t(finishLabel(session, step))}
-            </Button>
-          </DockedAction>
-        </section>
+      {(leaveTo) => (
+        <>
+          <LiveRegion tone={notice.tone}>{notice.text}</LiveRegion>
+          {warmUp.isError && !warmUp.data && !waitingForToday && <PageError onRetry={() => void warmUp.refetch()} />}
+          {waitingForToday && todayFailed && <PageError onRetry={onRetryToday} />}
+          {!warmUp.data && (!warmUp.isError || (waitingForToday && !todayFailed)) && <Skeleton label={t("common.loading")} shape="card" />}
+          {paused && <LeechNotice paused={paused} headingRef={focusRef} onContinue={review.reset} onLibrary={leaveTo} />}
+          {!paused && card && <ReviewCard key={cardKey} card={card} place={{ kind: "session", progress }} promptRef={focusRef} saving={review.isPending} onRate={rate} />}
+          {!paused && finished && (
+            <section aria-labelledby="warm-up-done" className={styles.done}>
+              <h2 id="warm-up-done" ref={focusRef} tabIndex={-1} className={styles.doneTitle}>
+                {t("phrases.review.done")}
+              </h2>
+              <DockedAction phoneOnly>
+                <Button block disabled={finishing} onClick={finish}>
+                  {t(finishLabel(session, step))}
+                </Button>
+              </DockedAction>
+            </section>
+          )}
+        </>
       )}
     </SessionFrame>
   );

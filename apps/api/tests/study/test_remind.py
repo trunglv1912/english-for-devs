@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.adapters.memory.fakes import FixedClock, MemorySender
 from app.core.container import Container
 from app.modules.study import service as study
+from app.modules.study.schemas import Plan
 from tests.conftest import Counter
 from tests.support import EMAIL, ORIGIN, OTHER_EMAIL, REMINDER_LINK_KEY, onboard, sign_in, start_session
 
@@ -47,7 +48,7 @@ def test_ac01_7_t7_the_reminder_is_queued_once_inside_the_window(
     assert (first, second) == (study.Reminded(1, 0), study.Reminded(0, 1))
     assert [(row.to_email, row.template) for row in rows] == [(EMAIL, "email.reminder")]
     assert rows[0].payload["lines"].split("\n") == [
-        "10 phrases to review",
+        "Warm-up · 10 phrases",
         "Past Simple: regular and irregular · step 1",
         "7 practice questions",
     ]
@@ -171,6 +172,37 @@ def test_br35_learners_are_read_in_batches(
 
     assert remind(container, evening.now()) == study.Reminded(2, 0)
     assert sorted(row.to_email for row in outbox(db)) == sorted([EMAIL, OTHER_EMAIL])
+
+
+def test_br35_one_failing_learner_does_not_stop_the_run(
+    learner: TestClient,
+    other_client: TestClient,
+    container: Container,
+    db: Session,
+    sender: MemorySender,
+    evening: FixedClock,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    onboard(other_client, db, sender, OTHER_EMAIL)
+    failing = db.scalar(text("SELECT id FROM users WHERE email = :email"), {"email": EMAIL})
+    db.rollback()
+    plan = study.Tonight.plan
+
+    def broken(tonight: study.Tonight, session: Session, learner: study.Learner) -> Plan:
+        if learner.user_id == failing:
+            raise RuntimeError(EMAIL)
+        return plan(tonight, session, learner)
+
+    monkeypatch.setattr(study.Tonight, "plan", broken)
+
+    result = remind(container, evening.now())
+
+    assert result == study.Reminded(reminded=1, skipped=1, failed=1)
+    assert [row.to_email for row in outbox(db)] == [OTHER_EMAIL]
+    assert len(claims(db)) == 1
+    assert f"reminder failed user_id={failing} error=RuntimeError" in caplog.text
+    assert EMAIL not in caplog.text
 
 
 def test_nfr01_remind_runs_a_fixed_number_of_statements_per_learner(

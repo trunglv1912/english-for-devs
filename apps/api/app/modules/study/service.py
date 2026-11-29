@@ -1,3 +1,4 @@
+import logging
 import math
 import uuid
 from collections.abc import Mapping
@@ -50,6 +51,8 @@ from app.modules.study.schemas import (
 )
 from app.modules.tenses import service as tenses
 
+log = logging.getLogger("app.study")
+
 SECONDS_PER_CARD = 20
 STRIP_DAYS = 14
 MAX_FREEZES = 2
@@ -57,7 +60,7 @@ FREEZE_EVERY = 5
 HISTORY_DAYS = 730
 HISTORY = timedelta(days=HISTORY_DAYS)
 QUICK_CARDS = 10
-REMIND_WINDOW = timedelta(minutes=90)
+REMIND_WINDOW = emails.REMINDER_LIFETIME
 REMIND_BATCH = 200
 FULL: Final = "full"
 QUICK: Final = "quick"
@@ -738,7 +741,7 @@ def reminder_lines(plan: Plan) -> list[str]:
     lines: list[str] = []
     for step in plan.steps:
         if isinstance(step, WarmUpPlanStep):
-            lines.append(_plural(step.count, "phrase to review", "phrases to review"))
+            lines.append(f"Warm-up · {_plural(step.count, 'phrase', 'phrases')}")
         elif isinstance(step, TensePlanStep):
             lines.append(f"{step.title} · step {step.unit_step}")
         else:
@@ -756,6 +759,7 @@ def in_window(reminder_time: str, zone: ZoneInfo, now: datetime) -> bool:
 class Reminded:
     reminded: int
     skipped: int
+    failed: int = 0
 
 
 def _candidate_learner(
@@ -807,16 +811,23 @@ def _remind_one(
 def remind(db: Session, is_production: bool, origin: str, key: str, now: datetime) -> Reminded:
     catalog = content.catalog(db, is_production)
     db.commit()
-    reminded = skipped = 0
+    reminded = skipped = failed = 0
     after: uuid.UUID | None = None
     while True:
         batch = account.reminder_candidates(db, after, REMIND_BATCH)
         db.commit()
         for candidate in batch:
-            if _remind_one(db, candidate, catalog, origin, key, now):
+            try:
+                sent = _remind_one(db, candidate, catalog, origin, key, now)
+            except Exception as error:
+                db.rollback()
+                log.error("reminder failed user_id=%s error=%s", candidate.user_id, type(error).__name__)
+                failed += 1
+                sent = False
+            if sent:
                 reminded += 1
             else:
                 skipped += 1
         if len(batch) < REMIND_BATCH:
-            return Reminded(reminded=reminded, skipped=skipped)
+            return Reminded(reminded=reminded, skipped=skipped, failed=failed)
         after = batch[-1].user_id

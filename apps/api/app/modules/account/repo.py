@@ -66,8 +66,13 @@ def reminder_candidates(db: Session, after: uuid.UUID | None, limit: int) -> lis
     return [(user, settings) for user, settings in db.execute(query)]
 
 
-def find_settings(db: Session, user_id: uuid.UUID) -> UserSettings | None:
-    return db.get(UserSettings, user_id)
+def has_live_settings(db: Session, user_id: uuid.UUID) -> bool:
+    query = (
+        select(UserSettings.user_id)
+        .join(User, User.id == UserSettings.user_id)
+        .where(UserSettings.user_id == user_id, User.deletion_requested_at.is_(None))
+    )
+    return db.scalar(query) is not None
 
 
 def users_to_remind(db: Session, remind_from: datetime, now: datetime) -> list[User]:

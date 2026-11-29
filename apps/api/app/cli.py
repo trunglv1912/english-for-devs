@@ -63,7 +63,12 @@ def remind(container: Container, _: argparse.Namespace) -> dict[str, int]:
         raise SystemExit("REMINDER_LINK_KEY is not set; reminders are off")
     with container.session_factory() as db:
         result = study.remind(db, settings.is_production, settings.origin, key, container.clock.now())
-    return {"reminded": result.reminded, "skipped": result.skipped, "outbox_sent": _drain(container)}
+    return {
+        "reminded": result.reminded,
+        "skipped": result.skipped,
+        "failed": result.failed,
+        "outbox_sent": _drain(container),
+    }
 
 
 def allowlist_add(container: Container, args: argparse.Namespace) -> object:
@@ -102,9 +107,12 @@ def main(argv: list[str] | None = None) -> None:
     run: Command = args.run
     container = build_container(Settings())
     try:
-        sys.stdout.write(f"{json.dumps(run(container, args), sort_keys=True)}\n")
+        result = run(container, args)
+        sys.stdout.write(f"{json.dumps(result, sort_keys=True)}\n")
     finally:
         container.close()
+    if isinstance(result, dict) and result.get("failed"):
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

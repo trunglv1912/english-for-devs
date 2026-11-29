@@ -12,6 +12,7 @@ from app.adapters.memory.fakes import FixedClock
 from app.modules.auth import repo as auth_repo
 from app.modules.auth import service as auth
 from app.modules.emails import service as emails
+from app.modules.study import service as study
 from tests.support import API_DIR, EMAIL, TEST_DATABASE_URL
 
 
@@ -63,7 +64,21 @@ def test_br35_cli_remind_prints_one_json_line(
 ) -> None:
     monkeypatch.setenv("REMINDER_LINK_KEY", "cli-test-reminder-link-key-not-secret")
 
-    assert run(capsys, "remind") == {"outbox_sent": 0, "reminded": 0, "skipped": 0}
+    assert run(capsys, "remind") == {"failed": 0, "outbox_sent": 0, "reminded": 0, "skipped": 0}
+
+
+@pytest.mark.usefixtures("cli_env")
+def test_br35_cli_remind_exits_non_zero_when_a_learner_failed(
+    capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("REMINDER_LINK_KEY", "cli-test-reminder-link-key-not-secret")
+    monkeypatch.setattr(study, "remind", lambda *_: study.Reminded(reminded=1, skipped=1, failed=1))
+
+    with pytest.raises(SystemExit) as stopped:
+        cli.main(["remind"])
+
+    assert stopped.value.code == 1
+    assert json.loads(capsys.readouterr().out) == {"failed": 1, "outbox_sent": 0, "reminded": 1, "skipped": 1}
 
 
 @pytest.mark.usefixtures("cli_env")

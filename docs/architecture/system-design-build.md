@@ -144,13 +144,15 @@ sequenceDiagram
 | Data | TanStack Query over the generated client; no `useEffect` outside `platform` (ESLint) |
 | Style | Tokens in `tokens.css`; CSS Modules; no colour literals elsewhere (stylelint) |
 | Copy | Keys in `copy/en.json`; no string literals in JSX (ESLint); plurals as `.one` / `.other` keys read through `tPlural` |
-| Writes | Mutations replace the cache from their response; a `409` refetches the affected queries; ids for idempotent writes come from `crypto.randomUUID()`; writes in one area (`study`, `tenses`, `practice`) share a mutation scope and run in order |
+| Writes | Mutations replace the cache from their response; a `409` refetches the affected queries; ids for idempotent writes come from `crypto.randomUUID()`; writes in one area (`study`, `tenses`, `practice`, `phrases`) share a mutation scope and run in order |
 | Shared lesson | One `Lesson` renders a unit's rule on Learn › Tenses, in the session's tense step and, compact, as Today's pattern |
 | Shared run | One `RunView` runs guided practice on Learn › Tenses, a set on Learn › Practice and the session's tense and practice steps; on a set run it sends `attempt_no` (2 while `run.returned` is set) and shows the returned line and count |
 | Start on entry | Opening `/learn/practice/?set=<id>` or the session's practice step starts the run once through a mutation (`useStartOnce` in `platform/effects`, scope `started`), never a query, so no invalidation, refetch or page restore starts another run; a start 409 reloads Today; the run view is keyed by run id; a finished Learn set replaces the address with the list and keeps its result on screen, so a reload lands on the list; start is idempotent on the API, so a retry returns the same run |
 | Public pages | `/reminder/` (T8) sits outside the app shell and the sign-in guard like `/auth/confirm/`: it reads `t` from the address, keeps it in memory only, reads the link with one POST on open and changes the reminder only when a button is pressed |
 | Layout | Phone-first from 360 px; breakpoints 761 and 1024 |
 | Navigation | After a `401` the app returns to the page it was on (a known route; Learn keeps a valid `?unit=`); Learn resolves the shown unit once per address, so refetches never move the learner, falls back to the current unit when the shown one is missing or locked, and on Done replaces the address with the unit id so Back returns to it |
+| Shared review card | One `ReviewCard` with `RatingButtons` rates a card in the session's warm-up and on Learn › Phrases › Review; outside the session it shows "N left · topic" instead of the progress bar, docks above the tab bar, and labels Again with its real interval (D81). A rating response that carries `paused` shows `LeechNotice` in place of the next card, in both places; in the warm-up its library button opens the session's leave dialog (`SessionFrame` passes `leaveTo` to its children) |
+| Learn › Phrases | `/learn/phrases/?mode=review|library&topic=`; the mode switch is the shared `Tabs` tab list and the topics the shared `Chips`, pinned under the header on a phone; with no `mode` it opens on Review when something is due (decided once per page open, so finishing the queue does not flip the mode). The library is one response filtered by topic in the browser; the review queue comes only from the API, per topic, with no client-side queue. A rating replaces that topic's queue from its response and refreshes the library, the other topics' queues and Today; a resume replaces the word and refreshes the same; a `409` refetches every `phrases` query. Focus moves to the next card, notice or empty line only after the first loaded state (`useFocusOnLaterChange`), so switching tab or topic keeps focus where it was |
 
 ## Background work
 
@@ -159,7 +161,8 @@ Email goes through `email_outbox` (ADR-015 D4): written in the request's transac
 calls the same commands later (ADR-010). `remind` runs every 15 minutes (BR-35, `docs/runbooks/reminders.md`): it reads
 learners with a reminder time in keyset batches of 200, and for each one inside the window takes the learner's start lock,
 checks for a session row, builds tonight's plan (16 statements a learner), claims the day in `study_reminders` and queues
-`email.reminder` in one transaction, then drains the outbox. It refuses to run without `REMINDER_LINK_KEY`.
+`email.reminder` in one transaction, then drains the outbox. A learner whose reminder raises is rolled back and
+logged by user id; the run goes on and exits non-zero at the end. It refuses to run without `REMINDER_LINK_KEY`.
 
 ## Reliability and scale
 
@@ -168,14 +171,14 @@ checks for a session row, builds tonight's plan (16 statements a learner), claim
 | Lambda cold start vs NFR-01 | No work at import time; `/api/health` without a database call for a warm-up ping | First deploy: measure |
 | One database connection per Lambda (ADR-009) | Sync sessions, short transactions | Streaming AI responses (P2) |
 | Supabase pause after 7 idle days | Daily keep-alive (planned with ADR-010) | Deploy |
-| Email delivery failure | Outbox retries with backoff at each drain (a request, `drain-outbox`, `cleanup` or `purge`); token mail is dropped after 15 minutes; a drain runs until nothing is due and a bad row fails alone; "Resend" in the UI after 30 s | SES bounce handling (P3) |
+| Email delivery failure | Outbox retries with backoff at each drain (a request, `drain-outbox`, `cleanup` or `purge`); token mail is dropped after 15 minutes and a reminder after 90; a drain runs until nothing is due and a bad row fails alone; "Resend" in the UI after 30 s | SES bounce handling (P3) |
 | Growth to 10x users | Stateless API scales out; rate-limit and session tables are indexed by hash | 400 MB database (ADR-009) |
 | Two tabs or devices in one session | Row lock on the session and the card; stale writes get `409` | — |
 | Warm-up in one tab, Review outside in another | Both take the card lock; the warm-up re-checks the card after it and answers `409 card_not_in_queue` when Review rated it meanwhile | — |
 | Two tabs in Review outside the session | Row lock on the card; the review id is looked up after the lock, so a repeat of one id is idempotent; a card already rated with another id is `409 card_not_due` | — |
 | Two tabs in one practice run | Advisory lock on start, row lock on the run, answers idempotent by client id; stale writes get `409` | — |
 | Two `remind` runs at once, or late | The learner's start lock, the session check and the claim upsert commit together with the email; a run after the 90-minute window skips that night; a failed send never un-claims the day | ADR-010 scheduler: one message per learner |
-| Guessing reminder links | HMAC-SHA256 with a key of its own, constant-time compare; failed links share the sign-in address limit (5 an hour) | — |
+| Guessing reminder links | HMAC-SHA256 with a key of its own, constant-time compare; 5 failed links an hour per address, counted apart from sign-in requests | — |
 | 10x users of review | The queue is one indexed range scan per learner | FSRS parameter optimisation at 1,000 reviews per learner |
 
 ## Verification

@@ -150,6 +150,18 @@ def test_br34_two_missed_days_use_two_freezes_and_a_third_breaks_the_streak() ->
     assert present(broken.frozen)[-5:] == [True, True, False, False, False]
 
 
+def test_br34_d86_a_freeze_is_spent_on_the_first_missed_day_even_if_a_later_one_breaks() -> None:
+    played = study.replay(full(7, 6, 5, 4, 3), TODAY)
+
+    assert (played.streak, played.freezes, played.frozen) == (0, 0, frozenset(back(2)))
+
+
+def test_br34_d86_freeze_progress_survives_a_broken_streak() -> None:
+    habit = study.habit({**full(10, 9, 8), **full(1)}, TODAY)
+
+    assert (habit.streak_days, habit.freezes, habit.next_freeze_in) == (1, 0, 1)
+
+
 def test_br34_br26_today_is_pending_until_it_is_counted() -> None:
     days = full(5, 4, 3, 2, 1)
 

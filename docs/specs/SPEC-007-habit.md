@@ -130,8 +130,8 @@ ReminderLinkOut    { reminder_time: ReminderTime, options: ReminderTime[] }
 
 `ReminderTime` is the existing settings type ("20:30", "21:00", "21:30" or null); `options` lists the three
 times (null is the Stop button). The two public routes take the token in the body so it stays out of
-access logs, share the per-address rate limit of the sign-in routes, and answer every bad, expired or
-unknown token with the same `400`.
+access logs, have a per-address rate limit of their own (5 failed links an hour, counted apart from
+sign-in requests), and answer every bad, expired, unknown or deletion-pending token with the same `400`.
 
 As built, the new response fields (`Habit.freezes`, `next_freeze_in`, `frozen`, `SessionOut.kind`,
 `Summary.freeze_earned`, `TodayOut.welcome`, `quick`) are optional in the contract so the merged web keeps
@@ -156,6 +156,9 @@ day by day, up to yesterday, then looks at today:
   neither a miss nor a day (BR-26 unchanged).
 - The replay reads at most `HISTORY_DAYS = 730` days of history; older days cannot change a streak that
   short in practice and the bound is stated in the code.
+- Two consequences of the replay: a freeze is spent on the first missed day even when a later missed
+  day still ends the streak, and the freeze counter (`next_freeze_in`) is not reset when the streak
+  breaks, so progress toward the next freeze survives a broken streak.
 - Nothing is stored, so there is nothing to make idempotent; a late session, a zone change or a rule
   change always gives one consistent answer.
 
@@ -186,8 +189,9 @@ commit together. A run that comes after the window sends nothing for that night.
 `v1.<user id>.<expiry>.<HMAC-SHA256>` over a key of its own, valid 30 days, bound to the purpose
 "reminder". It can do one thing: read and set that learner's `reminder_time` (a listed time or off). It
 shows no email address or name. Opening the link changes nothing; only the button on the page does
-(the AC-10.12 rule for email scanners, D90). Changing the time in Settings or by link does not
-invalidate older links; they expire.
+(the AC-10.12 rule for email scanners, D90). A link of a learner who has requested deletion is refused
+with the same `400`. Changing the time in Settings or by link does not invalidate older links; they
+expire.
 
 **Schedule contract for `python -m app.cli remind`.**
 
@@ -196,30 +200,35 @@ invalidate older links; they expire.
 - Safe to run more often, twice at once, or late: the claim makes each learner and study day send once;
   a run later than 90 minutes after the chosen time skips that night.
 - It needs the database, the mail sender and `reminder_link_key`; locally the sender is Mailpit. It
-  prints one JSON line, `{"reminded": n, "skipped": m, "outbox_sent": k}`, and exits non-zero on error.
+  prints one JSON line, `{"reminded": n, "skipped": m, "failed": f, "outbox_sent": k}`. A learner whose
+  reminder raises is rolled back, logged by user id and counted as skipped and failed; the run goes on to
+  the next learner and exits non-zero at the end when `failed` is above 0.
 - Cost of a run: one keyset query per 200 learners with a reminder time, then for each learner inside
   the window a session check, the plan (the Today budget) and two writes.
 - Who runs it (cron, a CI schedule, EventBridge) is decided at deploy time under ADR-010; until then
   the developer runs it by hand or with a local loop for the gate.
 
-#**Settled in the API build.**
+**Settled in the API build.**
 
-- Rate limit: the only limiter is the sign-in link request's (5 an hour per email hash and per address,
-  `auth_attempts`). The link routes reuse its address half (`auth.service.by_address`): under the
-  address's advisory lock, an address with 5 rows in the last hour gets the uniform `400` even for a valid
-  link; a failed link adds an address-only row; a valid link adds none. Sign-in requests and failed links
-  count against the same 5.
+- Rate limit: the link routes reuse the sign-in limiter's table and lock (`auth_attempts`,
+  `auth.service.by_address`) with a budget of their own: a failed link adds an address-only row
+  (`email_hash` null), a valid link adds none, and an address with 5 such rows in the last hour gets the
+  uniform `400` even for a valid link. Sign-in (`is_limited`) counts only rows with an email hash, so 5
+  bad links do not block sign-in and 5 sign-in requests do not block a valid link.
 - Signing: there was no signing helper (sign-in tokens are random and stored hashed), so
   `core.security.sign_link` and `verify_link` are new: HMAC-SHA256, base64url, `hmac.compare_digest`, over
   `<purpose>.v1.<user id>.<expiry>`. The key is `REMINDER_LINK_KEY`; staging and production refuse a key
   under 32 characters or equal to `AUTH_HASH_KEY`. Without a key the API starts, every link is the uniform
   `400` (with a warning in the log) and `remind` exits non-zero. The token is never logged or put in a
-  URL the API serves; the outbox payload that carries it is scrubbed once sent.
+  URL the API serves; the outbox payload that carries it is scrubbed once sent, and a pending
+  `email.reminder` older than the 90-minute window is failed and scrubbed by the drain and by `cleanup`,
+  so a late drain never sends tonight's email hours late.
 - Scanner safety: both routes are `POST`; a `GET` is `405`; reading changes nothing (AC-10.12).
 - Claim: `remind` takes the learner's session-start advisory lock, checks for any session row of the study
   day, builds the plan, runs the claim upsert and queues the email in one transaction; two runs at once
   send one email (tested with two threads).
-- Deletion grace: candidates exclude `deletion_requested_at IS NOT NULL`, and learners not onboarded.
+- Deletion grace: candidates exclude `deletion_requested_at IS NOT NULL`, and learners not onboarded; a
+  link of a learner in the grace period is the uniform `400`.
 - Quick 5: the quick queue never introduces a card that it does not show: the new-card allowance is
   `QUICK_CARDS` minus the due and carried cards, read with a zero-cap preview first.
 - Statements: `remind` runs 16 statements per learner inside the window plus 2 per run; `getToday` does
@@ -253,10 +262,13 @@ expired link (one message and a link to sign in). No board exists (G8); it is bu
 `Card`, `Choice` and `Button`.
 
 Email (`Emails` board, `email.reminder`): subject "Ten minutes tonight?"; heading "Tonight's session is
-ready"; up to three lines from tonight's real plan; button "Start" to `/today/`; footer "Sent at
-{time}. Change the time or stop reminders." with the two links (D91).
+ready"; up to three lines from tonight's real plan, worded as Today's plan steps ("Warm-up · 10
+phrases", "{unit} · step {n}", "7 practice questions"); button "Start" to `/today/`; footer "You asked
+for a reminder at {time}. Change the time or stop reminders." with the two links (D91). The `Emails`
+board says "Sent at 21:00."; the email can go out up to 90 minutes after the chosen time, so the
+footer names the chosen time instead (D106).
 
-New copy keys (all under F-01's `today.*` prefix and the shared `common.title.*`, D103; email strings live in
+New copy keys (all under F-01's `today.*` prefix and the shared `common.title.*`, D104; email strings live in
 `emails/templates.py` as today):
 
 | Key | English |
@@ -403,11 +415,13 @@ table and `study_reminders`.
 | Q6 | A forwarded reminder email lets the receiver change or stop the reminder for 30 days (D93) | Accept: low value, no data shown, reversible in Settings | AppSec | Review of the API PR |
 | Q7 | 90-minute window and 15-minute schedule (D92): a host that can only run hourly | Still correct, up to 59 minutes late; do not go below hourly | Tech Lead | Deploy |
 | Q8 | The `/reminder/` page, the freeze marks and the quick session bar have no board (G8) | Build from tokens and existing components; designer reviews the web PR screenshots | Product Designer | Web PR |
+| Q9 | The freeze replay reads a sliding 730-day window, so a learner's oldest days drop out after two years and can change a long streak | Store a streak snapshot before any learner reaches two years of history | Tech Lead | Before 2028-11 |
 
 ## Change log
 
 | Date | Change |
 | --- | --- |
 | 2026-11-29 | Draft for the P1 build |
+| 2026-11-29 | Review fixes: the link routes have their own failed-link budget; stale reminders are failed and scrubbed after 90 minutes; one failing learner no longer stops `remind`; deletion-pending links refused; footer and line wording; replay consequences and the 730-day window (Q9) stated |
 | 2026-11-29 | API build: two migrations; address-only auth attempts for the shared limit; signing helper and key rules; optional response fields; quick allowance; measured statement counts |
-| 2026-11-29 | Web build: copy keys under `today.*` (`today.sessionDone.freezeEarned`, `today.reminder.*`) plus `today.habit.withFreezes` and `common.title.reminder` (D103); the welcome card has no button of its own, the plan's docked Start reads "Start catch-up" and the catch-up numbers stay in the plan card (D104); frozen days carry a "Freeze used" key under the strip; Start over keeps the session's kind; `/reminder/` keeps the token in memory only and reads it with one POST on open |
+| 2026-11-29 | Web build: copy keys under `today.*` (`today.sessionDone.freezeEarned`, `today.reminder.*`) plus `today.habit.withFreezes` and `common.title.reminder` (D104); the welcome card has no button of its own, the plan's docked Start reads "Start catch-up" and the catch-up numbers stay in the plan card (D105); frozen days carry a "Freeze used" key under the strip; Start over keeps the session's kind; `/reminder/` keeps the token in memory only and reads it with one POST on open |

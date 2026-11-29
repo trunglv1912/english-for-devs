@@ -97,6 +97,26 @@ describe("S01 session, warm-up step (S06 card)", () => {
     expect(sent?.id).toMatch(/^[0-9a-f-]{36}$/);
   });
 
+  it("shows the leech notice after the 6th lapse and then the next card (L7, BR-33)", async () => {
+    serve(() => reply(warmUpFixture()));
+    route("POST", { [REVIEWS]: () => reply({ ...warmUpFixture([secondCard]), paused: { card_id: cardFixture().id, term: "bug", lapses: 6 } }) });
+    renderWithClient(<SessionView />);
+    fireEvent.click(await screen.findByRole("button", { name: "Reveal" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Again/ }));
+    const title = await screen.findByRole("heading", { name: "This one keeps slipping." });
+    await waitFor(() => expect(document.activeElement).toBe(title));
+    expect(screen.getByText("We paused bug after 6 misses. Bring it back from the library when you are ready.")).toBeTruthy();
+    expect(screen.queryByText("ảnh chụp màn hình")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "See it in the library" }));
+    expect(screen.getByRole("dialog", { name: "Leave this session?" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Leave" }).getAttribute("href")).toMatch(/^\/learn\/phrases\/?\?mode=library$/);
+    fireEvent.click(screen.getByRole("button", { name: "Keep going" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    const prompt = await screen.findByText("ảnh chụp màn hình");
+    await waitFor(() => expect(document.activeElement).toBe(prompt));
+  });
+
   it("keeps the typed answer only for the current card", async () => {
     serve(() => reply(warmUpFixture([secondCard, cardFixture({ id: "00000000-0000-4000-8000-0000000000c3" })], 2)));
     route("POST", { [REVIEWS]: () => reply(warmUpFixture([{ ...secondCard, id: "00000000-0000-4000-8000-0000000000c4" }], 2)) });

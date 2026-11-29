@@ -29,6 +29,10 @@ export type StartSession = Schemas["StartIn"];
 export type SessionKind = NonNullable<StartSession["kind"]>;
 export type WelcomeBack = Schemas["WelcomeBack"];
 export type ReminderLink = Schemas["ReminderLinkOut"];
+export type PhraseLibrary = Schemas["LibraryOut"];
+export type LibraryWord = Schemas["LibraryWord"];
+export type ReviewQueue = Schemas["ReviewQueueOut"];
+export type PausedCard = Schemas["PausedCard"];
 
 export const queryKeys = {
   me: ["me"],
@@ -44,6 +48,10 @@ export const queryKeys = {
   practiceRun: (id: string) => ["practice", "run", id],
   practiceSets: ["practice", "sets"],
   reminderLink: ["reminderLink"],
+  phrases: ["phrases"],
+  phraseLibrary: ["phrases", "library"],
+  phraseReviews: ["phrases", "review"],
+  phraseReview: (topic: string | null) => ["phrases", "review", topic ?? ""],
 } as const;
 
 export async function fetchMe(): Promise<Me> {
@@ -253,6 +261,55 @@ export function useShowRunInSets(): (run: PracticeRun) => void {
       sets ? { missed: withRun(sets.missed, run), sets: sets.sets.map((set) => withRun(set, run)) } : sets,
     );
   };
+}
+
+export function usePhraseLibrary() {
+  return useQuery({ queryKey: queryKeys.phraseLibrary, queryFn: () => call(api.GET("/api/phrases/library")) });
+}
+
+const topicQuery = (topic: string | null) => ({ query: topic === null ? {} : { topic } });
+
+export function usePhraseReview(topic: string | null) {
+  return useQuery({ queryKey: queryKeys.phraseReview(topic), queryFn: () => call(api.GET("/api/phrases/review", { params: topicQuery(topic) })) });
+}
+
+async function refreshPhrases(queryClient: QueryClient, kept: readonly string[]): Promise<void> {
+  const others = (keys: readonly unknown[]) => keys.join("/") !== kept.join("/");
+  await Promise.all(
+    [queryKeys.phraseLibrary, queryKeys.phraseReviews, queryKeys.study].map((queryKey) =>
+      queryClient.invalidateQueries({ queryKey, predicate: (query) => others(query.queryKey) }),
+    ),
+  );
+}
+
+const phrasesMutation = { scope: { id: "phrases" }, networkMode: "always" } as const;
+
+export function useRatePhrase() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    ...phrasesMutation,
+    mutationFn: ({ review, topic }: { review: Review; topic: string | null }) =>
+      call(api.POST("/api/phrases/review/ratings", { params: topicQuery(topic), body: review })),
+    onSuccess: (queue, { topic }) => {
+      queryClient.setQueryData(queryKeys.phraseReview(topic), queue);
+      void refreshPhrases(queryClient, queryKeys.phraseReview(topic));
+    },
+  });
+}
+
+export function useResumePhrase() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    ...phrasesMutation,
+    mutationFn: (cardId: string) => call(api.POST("/api/phrases/cards/{card_id}/resume", { params: { path: { card_id: cardId } } })),
+    onSuccess: (word) => {
+      queryClient.setQueryData<PhraseLibrary>(
+        queryKeys.phraseLibrary,
+        (library) => library && { ...library, words: library.words.map((each) => (each.item_id === word.item_id ? word : each)) },
+      );
+      void refreshPhrases(queryClient, []);
+    },
+  });
 }
 
 export function useReminderLink(token: string) {

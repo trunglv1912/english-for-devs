@@ -74,7 +74,8 @@ def by_address[T](
 ) -> T:
     ip_hash = keyed_hash(hash_key, ip)
     repo.lock_address(db, ip_hash)
-    if repo.count_attempts(db, AuthAttempt.ip_hash, ip_hash, now - RATE_WINDOW) >= RATE_LIMIT:
+    since = now - RATE_WINDOW
+    if repo.count_attempts(db, AuthAttempt.ip_hash, ip_hash, since, address_only=True) >= RATE_LIMIT:
         db.rollback()
         raise refused()
     try:

@@ -306,7 +306,7 @@ def _linked_learner(db: Session, key: str, token: str, now: datetime) -> uuid.UU
     if not key:
         log.warning("reminder link refused: REMINDER_LINK_KEY is not set")
     user_id = verify_link(key, token, REMINDER_PURPOSE, now)
-    if user_id is None or repo.find_settings(db, user_id) is None:
+    if user_id is None or not repo.has_live_settings(db, user_id):
         raise reminder_link_invalid()
     return user_id
 
