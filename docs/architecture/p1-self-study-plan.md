@@ -4,7 +4,7 @@ type: architecture
 status: Draft
 owner: Tech Lead
 related: [F-01, F-04, F-05, F-13, US-01, US-04, US-05, US-11, S01, S05, S06, S15, NFR-01, NFR-03, NFR-04, NFR-05, ADR-008, ADR-009, ADR-010, ADR-015, ADR-016, SPEC-002, SPEC-003]
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # P1 Self-study loop — slicing plan
@@ -195,3 +195,23 @@ Rows D23 to D39 in [`../_meta/import-notes.md`](../_meta/import-notes.md); the b
 - Revisit at 10x: per-learner FSRS parameter optimisation (needs the `fsrs[optimizer]` extra with torch,
   too heavy for Lambda: run offline), interval fuzz to spread load, a steps table if steps need queries,
   a second content pack (card ids would need the pack in the key).
+
+## 10. Build status and the P1 gate
+
+All five slices are merged to `main` as of 2026-11-29. Every spec is "In review" until the owner signs it off.
+
+| Slice | Spec | API | Web |
+| --- | --- | --- | --- |
+| Today session and warm-up | SPEC-003 | #18 | #20 |
+| Tense path | SPEC-004 | #21 | #24 |
+| Practice sets | SPEC-005 | #28 | #31 |
+| Phrases library | SPEC-006 | #30 | #33 |
+| Habit | SPEC-007 | #32 | #35 |
+
+The gate (5 full sessions a week for 2 weeks) has not started. It needs, in order:
+
+1. A deployed environment where drafts are allowed (staging), because every pack item is still `draft` (D30). Production serves an empty library and no sets until content is approved (BR-14).
+2. A scheduler that runs `python -m app.cli remind` every 15 minutes, and `REMINDER_LINK_KEY` set there (see [`../runbooks/reminders.md`](../runbooks/reminders.md)).
+3. Owner sign-off of SPEC-003 to SPEC-007 and of the open product rows in [`../_meta/import-notes.md`](../_meta/import-notes.md), first D95 (no "Nothing due tonight" night while a set is available) and D107 (Quick 5 restart after the daily cap is raised).
+
+Deploying is an owner step and is out of scope for the build agents.
