@@ -120,3 +120,9 @@
     text-align: left;
   }
 }
+
+.again {
+  font-size: var(--font-size-label);
+  font-weight: 600;
+  color: var(--color-violet);
+}

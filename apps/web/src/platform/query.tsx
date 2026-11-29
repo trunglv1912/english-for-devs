@@ -23,6 +23,7 @@ function queryConflicts(area: unknown): Keys {
 
 function mutationConflicts(scope: string | undefined): Keys {
   if (scope === "study") return [queryKeys.study];
+  if (scope === "started") return [queryKeys.today];
   if (scope === "tenses") return [queryKeys.tenses];
   return scope === "practice" ? [queryKeys.practice, queryKeys.tenses] : [];
 }

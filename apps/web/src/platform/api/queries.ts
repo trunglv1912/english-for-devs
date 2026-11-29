@@ -23,6 +23,8 @@ export type Answer = Schemas["AnswerIn"];
 export type PlanStep = Today["plan"]["steps"][number];
 export type StudyStep = StudySession["steps"][number];
 export type Summary = NonNullable<StudySession["summary"]>;
+export type PracticeSets = Schemas["PracticeSetsOut"];
+export type PracticeSet = Schemas["PracticeSetOut"];
 
 export const queryKeys = {
   me: ["me"],
@@ -36,6 +38,7 @@ export const queryKeys = {
   tenseUnit: (id: string) => ["tenses", "unit", id],
   practice: ["practice"],
   practiceRun: (id: string) => ["practice", "run", id],
+  practiceSets: ["practice", "sets"],
 } as const;
 
 export async function fetchMe(): Promise<Me> {
@@ -178,7 +181,11 @@ function useSaveRun(onAnswered: (answered: Answered) => void) {
     onAnswered(answered);
     queryClient.setQueryData(queryKeys.practiceRun(run.id), run);
     if (run.status === "active") return;
-    await Promise.all([queryClient.invalidateQueries({ queryKey: queryKeys.tenses }), queryClient.invalidateQueries({ queryKey: queryKeys.study })]);
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: queryKeys.tenses }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.study }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.practiceSets }),
+    ]);
   };
 }
 
@@ -199,4 +206,46 @@ export function useSelfCheck(runId: string, onAnswered: (answered: Answered) => 
       call(api.POST("/api/practice/runs/{run_id}/answers/{answer_id}/self-check", { params: { path: { run_id: runId, answer_id: answerId } }, body: { right } })),
     onSuccess: saveRun,
   });
+}
+
+export function usePracticeSets() {
+  return useQuery({ queryKey: queryKeys.practiceSets, queryFn: () => call(api.GET("/api/practice/sets")) });
+}
+
+const startMutation = { scope: { id: "started" }, networkMode: "always" } as const;
+
+export function useStartSet(setId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    ...startMutation,
+    mutationFn: () => call(api.POST("/api/practice/sets/{set_id}/runs", { params: { path: { set_id: setId } } })),
+    onSuccess: (run) => {
+      queryClient.setQueryData(queryKeys.practiceRun(run.id), run);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.practiceSets });
+    },
+  });
+}
+
+export function useStartSessionPractice(sessionId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    ...startMutation,
+    mutationFn: () => call(api.POST("/api/study/sessions/{session_id}/practice", { params: { path: { session_id: sessionId } } })),
+    onSuccess: (run) => queryClient.setQueryData(queryKeys.practiceRun(run.id), run),
+  });
+}
+
+function withRun(set: PracticeSet, run: PracticeRun): PracticeSet {
+  if (set.id !== run.ref) return set;
+  return { ...set, run: run.status === "active" ? { id: run.id, position: run.position, total: run.total } : null };
+}
+
+export function useShowRunInSets(): (run: PracticeRun) => void {
+  const queryClient = useQueryClient();
+  return (run) => {
+    if (run.kind !== "set") return;
+    queryClient.setQueryData<PracticeSets>(queryKeys.practiceSets, (sets) =>
+      sets ? { missed: withRun(sets.missed, run), sets: sets.sets.map((set) => withRun(set, run)) } : sets,
+    );
+  };
 }

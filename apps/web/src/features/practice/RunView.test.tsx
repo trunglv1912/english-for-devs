@@ -101,7 +101,7 @@ describe("S05 guided practice run", () => {
     expect(init).toMatchObject({ body: { right: true }, params: { path: { answer_id: check.id } } });
 
     fireEvent.click(screen.getByRole("button", { name: "Finish" }));
-    expect(onFinish).toHaveBeenCalledWith(finished);
+    expect(onFinish).toHaveBeenCalledWith(finished, 0);
   });
 
   it("focuses the first prompt when the run starts, but the pending comparison when it resumes (PR #22 M1)", async () => {
@@ -112,6 +112,19 @@ describe("S05 guided practice run", () => {
     const check = practiceAnswerFixture({ item_id: rewriteItem.id, outcome: "check", yours: "Yesterday we deployed it.", sentence: "Yesterday I deployed the new version." });
     renderWithClient(<RunView run={runFixture({ position: 2, item: rewriteItem, pending: check })} aboveTabs={false} onFinish={vi.fn()} />);
     await waitFor(() => expect(document.activeElement?.textContent).toContain("Compare with this answer"));
+  });
+
+  it("moves focus to the prompt after Not yet on a resumed comparison when the same question comes back", async () => {
+    const check = practiceAnswerFixture({ item_id: rewriteItem.id, outcome: "check", yours: "Yesterday we deployed it.", sentence: "Yesterday I deployed the new version." });
+    const pending = runFixture({ kind: "set", ref: "A2", total: 1, item: rewriteItem, pending: check });
+    const back: PracticeRun = { ...pending, done: 1, pending: null, returned: { position: 1, total: 1 } };
+    route("POST", { [SELF_CHECK]: () => reply({ answer: { ...check, outcome: "wrong" }, run: back }) });
+    renderWithClient(<RunView run={pending} aboveTabs={false} onFinish={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Not yet" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Next" }));
+    expect(await screen.findByText("You missed this one earlier. Try it again.")).toBeTruthy();
+    await waitFor(() => expect(document.activeElement?.textContent).toBe(rewriteItem.prompt));
+    expect(screen.getByRole("textbox")).toHaveProperty("value", "");
   });
 
   it("keeps the comparison and says so when the self-check fails to save or is stale", async () => {

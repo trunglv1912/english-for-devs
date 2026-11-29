@@ -9,7 +9,7 @@ test("AC-01.5 the session shows its progress and keeps Next disabled until the s
   await expect(page.getByRole("navigation", { name: "Main" })).toHaveCount(0);
   if (wide) {
     const bar = page.getByRole("region", { name: "Tonight's session" });
-    await expect(bar.getByText("Session · 1 of 2")).toBeVisible();
+    await expect(bar.getByText("Session · 1 of 3")).toBeVisible();
     await expect(bar.getByRole("button", { name: "Exit" })).toBeVisible();
     await expect(bar.getByRole("button", { name: "Next: Tense path" })).toBeDisabled();
     await expect(page.getByRole("button", { name: "Leave session" })).toBeHidden();
