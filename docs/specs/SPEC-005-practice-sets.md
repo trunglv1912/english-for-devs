@@ -302,6 +302,8 @@ Existing keys reused unchanged: `practice.card.*`, `practice.feedback.*`. New ke
 | `practice.start.missed.one` / `.other` | Start · {count} from your misses |
 | `practice.start.set` | Start · {level} set |
 | `practice.start.error` | We couldn’t start that set. Try again. |
+| `practice.start.unknown` | That set isn’t available. Pick another one. |
+| `practice.start.resume` | Resume · {set} |
 | `practice.card.again` | You missed this one earlier. Try it again. |
 | `practice.card.againCount` | Again {position} / {total} |
 | `practice.result.title` | Set done |
@@ -310,9 +312,11 @@ Existing keys reused unchanged: `practice.card.*`, `practice.feedback.*`. New ke
 | `practice.result.back` | Back to sets |
 | `practice.result.misses.one` / `.other` | Practise the {count} miss now / Practise the {count} misses now |
 | `practice.session.none` | Nothing left to practise tonight. |
-| `session.step.practice` | Practice set |
-| `today.plan.practice.one` / `.other` | Practice · {count} question / Practice · {count} questions |
-| `session.done.practice` | Practice: {right} of {total} right first time |
+| `common.nav.practice` | Practice |
+| `common.title.practice` | Practice · {product.name} |
+| `today.bar.next.practice` | Next: Practice set |
+| `today.step.practice.title.one` / `.other` | Practice · {count} question / Practice · {count} questions |
+| `today.sessionDone.practice` | Practice: {right} of {total} right first time |
 
 The chip label and the two `session.*` and `today.*` keys take the prefix and style their neighbours
 already use in `en.json`; the names above are the intent, the existing naming wins.
@@ -407,3 +411,6 @@ Import-notes rows to add (D59 to D66 are taken by the SPEC-004 web PR):
 | 2026-11-29 | Draft for the P1 build |
 | 2026-11-29 | API build: real constraint, index and migration names; `items` and the index need a visible unit; `Shelf`, `open_set`, `set_tally`; `returned` and `practice` are optional fields so the current web keeps compiling; measured statement counts |
 | 2026-11-29 | Review fixes: optional `attempt_no` on `AnswerIn`; start resumes an active run before checking the pool; a card with an active run counts it; a fresh pick deletes old attempts; a session run with no visible question gets a fresh pick; start over carries the practice run; rollback note on stored steps; Learn-run resume and retired items' score recorded |
+| 2026-11-29 | Web build: the copy table names the keys as built (`common.nav.practice`, `common.title.practice`, `today.bar.next.practice`, `today.step.practice.title`, `today.sessionDone.practice`; the copy test allows no `session.*` prefix). The session step uses `practice.title` as its step name and `practice.card.progress` as its progress label; the set's detail on Today is its name ("A2 set", "Missed in practice"). A set answer sends `attempt_no` from `run.returned`. Import notes D95 to D97 |
+| 2026-11-29 | Web review fixes: a returned question is a new try (draft, form and focus keyed by item and try); start queries sit under `["started", …]`, outside the practice conflict prefix, and the run view is keyed by run id, so a 409 never starts a new run; an unknown `?set=` (404) reads `practice.start.unknown` with Back to sets; a session start conflict reloads Today; with no set the step counts 1 / 1; Today names the practice score after a practice-only night |
+| 2026-11-29 | Web QA fixes: a start is a mutation fired once on entry (`useStartOnce`), never a query; a finished Learn set replaces the address with the list and keeps the result on screen, so a reload or Back/Forward never starts a new run; Back to sets on the result is a button; the list's action docks above the tabs on a phone; a set with an open run reads Resume on the missed card and the action (`practice.start.resume`); the list row moves at Next, with the card; the session result counts what came back (`done − right` of a finished set run); Session done with no warm-up leads with the practice score |

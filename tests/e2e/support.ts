@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { test as base, expect, type Browser, type Locator, type Page, type TestInfo } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { BASE_URL, E2E_PROXY_SECRET, MAILPIT_API } from "./env";
 
@@ -158,6 +158,13 @@ export async function finishWarmUp(page: Page): Promise<void> {
 export async function finishTenseStep(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("heading", { name: "Step done" })).toBeFocused();
+  await page.getByRole("button", { name: "Next: Practice set" }).filter({ visible: true }).click();
+  await expect(page.getByRole("button", { name: "Check" })).toBeVisible();
+}
+
+export async function finishPracticeStep(page: Page, outcome: (index: number, returned: boolean) => Outcome = () => "right"): Promise<void> {
+  await playSet(page, outcome);
+  await expect(page.getByRole("heading", { name: "Set done" })).toBeFocused();
   await page.getByRole("button", { name: "Finish" }).filter({ visible: true }).click();
   await expect(page).toHaveURL(/\/session\/done\/$/);
 }
@@ -165,6 +172,7 @@ export async function finishTenseStep(page: Page): Promise<void> {
 export async function finishSession(page: Page): Promise<void> {
   await finishWarmUp(page);
   await finishTenseStep(page);
+  await finishPracticeStep(page);
 }
 
 export const UNIT_ONE = {
@@ -203,6 +211,62 @@ export async function passUnitOne(page: Page): Promise<void> {
   await answer(page, UNIT_ONE.rewrite, "Right");
   await page.getByRole("button", { name: "Finish" }).click();
   await expect(page.getByRole("heading", { name: "3 of 3 right" })).toBeFocused();
+}
+
+type PackItem = { id: string; type: "choose" | "fill" | "rewrite"; prompt: string; source?: string; options?: string[]; answer: string; accept: string[] };
+export type Outcome = "right" | "wrong" | "also";
+
+const PACK: PackItem[] = JSON.parse(readFileSync(join(ROOT, "content", "content", "practice.json"), "utf8"));
+const squash = (text: string) => text.replace(/___/g, "").replace(/\s+/g, "");
+
+export async function shownItem(page: Page): Promise<PackItem> {
+  await expect(page.getByRole("button", { name: "Check" })).toBeVisible();
+  const texts = await page.locator("form section p").allTextContents();
+  const key = squash(texts.join(""));
+  const item = PACK.find((candidate) => squash(candidate.prompt + (candidate.source ?? "")) === key);
+  if (!item) throw new Error(`no pack item for ${key}`);
+  return item;
+}
+
+function typed(item: PackItem, outcome: Outcome): string {
+  if (outcome === "right") return item.answer;
+  if (outcome === "also") return item.accept[0] ?? item.answer;
+  if (item.type === "choose") return item.options?.find((option) => option !== item.answer) ?? "";
+  return "zzz";
+}
+
+export async function answerItem(page: Page, outcome: Outcome): Promise<PackItem> {
+  await expect(page.getByRole("button", { name: "Check" })).toBeVisible();
+  const item = await shownItem(page);
+  const text = typed(item, outcome);
+  if (item.type === "choose") await page.getByRole("radio", { name: text, exact: true }).check();
+  else await page.getByRole("textbox").fill(text);
+  await page.getByRole("button", { name: "Check" }).click();
+  const after = page.locator("form").getByRole("button", { name: /^(Next|Finish|See result|Not yet)$/ }).filter({ visible: true });
+  await expect(after.first()).toBeVisible();
+  if (await page.getByRole("button", { name: "Not yet" }).count()) {
+    await page.getByRole("button", { name: outcome === "wrong" ? "Not yet" : "Mine matches" }).click();
+  }
+  return item;
+}
+
+export async function nextInSet(page: Page): Promise<boolean> {
+  const button = page.locator("form").getByRole("button", { name: /^(Next|Finish|See result)$/ }).filter({ visible: true }).first();
+  const label = await button.textContent();
+  await button.click();
+  if (label !== "Next") return false;
+  await expect(page.locator("form p[tabindex='-1']")).toBeFocused();
+  return true;
+}
+
+export async function playSet(page: Page, outcome: (index: number, returned: boolean) => Outcome): Promise<number> {
+  let index = 0;
+  for (;;) {
+    const returned = (await page.getByText("You missed this one earlier. Try it again.").count()) > 0;
+    await answerItem(page, outcome(index, returned));
+    index += 1;
+    if (!(await nextInSet(page))) return index;
+  }
 }
 
 export async function newPage(browser: Browser): Promise<Page> {

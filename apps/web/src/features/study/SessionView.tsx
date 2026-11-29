@@ -14,6 +14,7 @@ import { ReviewCard } from "@/features/phrases/ReviewCard";
 import { PageError, SessionGate } from "@/features/session/SessionGate";
 import { currentStep, finishLabel, sessionTarget, type TenseStudyStep } from "@/features/study/study";
 import { SessionFrame } from "@/features/study/SessionFrame";
+import { PracticeSession } from "@/features/study/PracticeSession";
 import { TenseSession } from "@/features/study/TenseSession";
 import styles from "./study.module.css";
 
@@ -37,6 +38,7 @@ function SessionContent() {
     onFinish: () => complete.mutate({ sessionId: session.id, position: step.position }),
   };
   if (step.kind === "tense") return <TenseStep key={step.position} session={session} step={step} onAct={complete.reset} {...finish} />;
+  if (step.kind === "practice") return <PracticeSession key={step.position} session={session} step={step} {...finish} />;
   return <WarmUpSession key={step.position} session={session} step={step} todayFailed={today.isError} onRetryToday={retryToday} onRate={complete.reset} {...finish} />;
 }
 

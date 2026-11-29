@@ -1,7 +1,7 @@
 import { SubNav } from "@/components/SubNav/SubNav";
 import { t } from "@/platform/copy";
 
-export type LearnSection = "tenses" | "phrases";
+export type LearnSection = "tenses" | "phrases" | "practice";
 
 export function LearnNav({ current }: { current: LearnSection }) {
   return (
@@ -10,6 +10,7 @@ export function LearnNav({ current }: { current: LearnSection }) {
       items={[
         { key: "tenses", label: t("common.nav.tenses"), href: "/learn/tenses/" },
         { key: "phrases", label: t("common.nav.phrases"), href: "/learn/phrases/" },
+        { key: "practice", label: t("common.nav.practice"), href: "/learn/practice/" },
       ]}
       current={current}
     />

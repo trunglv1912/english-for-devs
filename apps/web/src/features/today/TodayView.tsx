@@ -17,6 +17,7 @@ import { PageError } from "@/features/session/SessionGate";
 import { useSettingsSave, useStatus } from "@/features/settings/useSettingsSave";
 import { tenseLines } from "@/features/study/SessionDoneView";
 import { currentStep, knownSteps, reviewedCount, stepName, tensePlanStep, todayState } from "@/features/study/study";
+import { setName } from "@/features/practice/sets";
 import { stepName as stepLabel } from "@/features/tenses/tenses";
 import styles from "./today.module.css";
 
@@ -150,6 +151,7 @@ function ReadySession({ me, today, starting, onStart }: ReadyProps) {
 function planStepText(step: PlanStep): [string, string] | null {
   if (step.kind === "tense") return [t("today.step.tense.title", { title: step.title }), t("today.step.tense.detail", { step: step.unit_step, name: stepLabel(step.step_key) })];
   if (step.kind === "warm_up") return [tPlural("today.step.warmUp.title", step.count, { count: step.count }), step.topics.join(" · ")];
+  if (step.kind === "practice") return [tPlural("today.step.practice.title", step.questions, { count: step.questions }), setName(step)];
   return null;
 }
 
@@ -215,7 +217,9 @@ function ResumeSession({ today, starting, onStartOver }: { today: Today; startin
 function doneLine(today: Today): string {
   const reviewed = today.finished ? reviewedCount(today.finished) : 0;
   const tense = today.finished?.summary?.tense;
+  const practice = today.finished?.summary?.practice;
   if (reviewed === 0 && tense) return tenseLines(tense)[0] ?? "";
+  if (reviewed === 0 && practice) return t("today.sessionDone.practice", { right: practice.right, total: practice.total });
   return tPlural("today.done.line", reviewed, { reviewed });
 }
 

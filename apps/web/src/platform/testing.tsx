@@ -10,6 +10,8 @@ import type {
   PracticeItem,
   PracticeRun,
   PhraseLibrary,
+  PracticeSet,
+  PracticeSets,
   ReviewCard,
   ReviewQueue,
   StudySession,
@@ -305,4 +307,15 @@ export function libraryFixture(overrides: Partial<PhraseLibrary> = {}): PhraseLi
 
 export function queueFixture(overrides: Partial<ReviewQueue> = {}): ReviewQueue {
   return { topic: null, due: 1, due_total: 1, cards: [cardFixture({ seen: 3 })], suggestion: null, next_due_days: null, paused: null, ...overrides };
+}
+export function practiceSetFixture(overrides: Partial<PracticeSet> = {}): PracticeSet {
+  return { id: "A2", kind: "level", level: "A2", skills: ["tense", "pattern"], questions: 10, minutes: 5, run: null, ...overrides };
+}
+
+export function practiceSetsFixture(overrides: Partial<PracticeSets> = {}): PracticeSets {
+  return {
+    missed: practiceSetFixture({ id: "missed", kind: "missed", level: null, skills: ["tense"], questions: 3, minutes: 2 }),
+    sets: [practiceSetFixture({ id: "A1", level: "A1" }), practiceSetFixture(), practiceSetFixture({ id: "C1", level: "C1", questions: 7, minutes: 4 })],
+    ...overrides,
+  };
 }

@@ -4,9 +4,10 @@ import type { CopyKey } from "@/platform/copy";
 export type TodayState = "active" | "done" | "empty" | "ready";
 export type TensePlanStep = Extract<PlanStep, { kind: "tense" }>;
 export type TenseStudyStep = Extract<StudyStep, { kind: "tense" }>;
+export type PracticeStudyStep = Extract<StudyStep, { kind: "practice" }>;
 
-const STEP_NAMES: Record<string, CopyKey> = { warm_up: "phrases.review.progress", tense: "tenses.unit.progress" };
-const NEXT_LABELS: Record<string, CopyKey> = { tense: "today.bar.next.tense" };
+const STEP_NAMES: Record<string, CopyKey> = { warm_up: "phrases.review.progress", tense: "tenses.unit.progress", practice: "practice.title" };
+const NEXT_LABELS: Record<string, CopyKey> = { tense: "today.bar.next.tense", practice: "today.bar.next.practice" };
 
 export function isKnownStep(kind: string): boolean {
   return Object.hasOwn(STEP_NAMES, kind);
