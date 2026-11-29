@@ -1,0 +1,246 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 168px;
+}
+
+.kicker {
+  font-size: var(--font-size-label);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.count {
+  display: none;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  color: var(--color-text-muted);
+}
+
+.promptBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.promptLabel {
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.prompt {
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.term {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.pos {
+  font-size: var(--font-size-small);
+  font-weight: 400;
+  font-style: italic;
+  color: var(--color-text-muted);
+}
+
+.typeField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.textarea {
+  width: 100%;
+  padding: var(--space-3) 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: 400 16px var(--font-sans);
+  resize: vertical;
+}
+
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.answerMain,
+.answerMore {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-3) 14px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.answerMain {
+  border: 2px solid var(--color-accent);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.answerMore {
+  border: 1px solid var(--color-border);
+}
+
+.meaning {
+  font-size: var(--font-size-body);
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
+.collocations {
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.source {
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+.rating {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.rateLabel {
+  font-size: var(--font-size-small);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.rates {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.rate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: var(--space-1) 2px;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-body);
+  cursor: pointer;
+}
+
+.rate:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.rateName {
+  font-weight: 600;
+}
+
+.rateWhen {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-label);
+}
+
+.again {
+  border: 1px solid var(--color-attention-border);
+  background: var(--color-attention-subtle);
+  color: var(--color-attention-text);
+}
+
+.neutral {
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.good {
+  border: 2px solid var(--color-accent);
+  background: var(--color-accent-subtle);
+  color: var(--color-accent-strong);
+}
+
+@media (width >= 761px) {
+  .card {
+    align-items: center;
+    gap: var(--space-4);
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 40px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    text-align: center;
+  }
+
+  .kicker {
+    display: none;
+  }
+
+  .count {
+    display: block;
+  }
+
+  .promptBlock {
+    align-items: center;
+    gap: 14px;
+  }
+
+  .promptLabel {
+    font-size: var(--font-size-small);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-attention-text);
+  }
+
+  .prompt {
+    font-size: 26px;
+  }
+
+  .typeField,
+  .answer,
+  .rating {
+    width: 100%;
+    max-width: 560px;
+    text-align: left;
+  }
+
+  .answerMain,
+  .answerMore {
+    border-radius: var(--radius-md);
+  }
+
+  .answerMain {
+    border: 0;
+    background: var(--color-accent-subtle);
+  }
+
+  .answerMore {
+    border: 0;
+    background: var(--color-bg);
+  }
+
+  .card > :last-child {
+    align-self: center;
+    width: 100%;
+    max-width: 560px;
+  }
+}
