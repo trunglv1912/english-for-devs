@@ -240,7 +240,7 @@ detail = topic names, minutes); primary action docked above the tab bar: "Start 
 progress (`Edge-Account` T1): the section becomes a card "Continue tonight's session", "Step 1 of 1 ·
 Warm-up · 2 min left", buttons Continue and Start over, line "Saved until 04:00."; no docked Start. Done:
 card "Done for tonight" with "6 phrases reviewed." and a link "See summary". Nothing due: "Nothing due
-tonight" and "New phrases arrive tomorrow." Catch-up: one line under the step list, "40 tonight. The rest
+tonight" and "You’re all caught up." Catch-up: one line under the step list, "40 tonight. The rest
 are spread over 4 days".
 
 **Today, 1280 px** (`Main`): side navigation; header line "Sat, Nov 28 · 12-day streak · 5 of 7 this week"
@@ -290,15 +290,15 @@ contradicts T1 (D32).
 | --- | --- |
 | `today.habit.*` | `streak` "{days}-day streak · {done} of 7 this week" · `week` "{done} of 7 this week" · `strip` "Practised on {days} of the last 14 days" |
 | `today.session.*` | `title` "Tonight’s session" · `length` "Session length" · `minutes` "{minutes} min" · `summary.one/.other` "{steps} step(s) · ~{minutes} min" · `start` "Start · about {minutes} min" |
-| `today.step.warmUp.*` | `title.one/.other` "Warm-up · {count} phrase(s)" · `minutes` "{minutes} min" |
+| `today.step.warmUp.*` | `title.one/.other` "Warm-up · {count} phrase(s)" (minutes use `today.session.minutes`) |
 | `today.resume.*` | `title` "Continue tonight’s session" · `detail` "Step {step} of {total} · {name} · {minutes} min left" · `continue` "Continue" · `startOver` "Start over" · `saved` "Saved until 04:00." |
 | `today.catchUp.*` | `line.one/.other` "{tonight} tonight. The rest are spread over {days} day(s)" |
 | `today.done.*` | `title` "Done for tonight" · `line.one/.other` "{reviewed} phrase(s) reviewed." · `summary` "See summary" |
-| `today.empty.*` | `title` "Nothing due tonight" · `body` "New phrases arrive tomorrow." |
+| `today.empty.*` | `title` "Nothing due tonight" · `body` "You’re all caught up." |
 | `today.bar.*` | `label` "Tonight's session" · `step` "Session · {step} of {total}" · `exit` "Exit" · `finish` "Finish" · `leave` "Leave session" |
 | `today.leave.*` | `title` "Leave this session?" · `body` "Your progress is saved. You can continue until 04:00." · `keep` "Keep going" · `leave` "Leave" |
 | `today.sessionDone.*` | `kicker` "Session done · {minutes} min" · `kickerPlain` "Session done" · `score` "{right} of {total} correct" · `cheer.clean` "Clean set. See you tomorrow." · `cheer.misses` "Strong set. One more look at the items below will fix the rest." · `streak` "Streak" · `days.one/.other` · `week` "This week" · `weekValue` "{done} of 7" · `byTopic` "By topic" · `topicLine.one/.other` "{right} of {total} right · next review in {days} day(s)" · `strength` "Strength {strength} of 5" · `misses` "Look at these again" · `tomorrow.one/.other` "Tomorrow: {due} phrase(s) due. Your progress is saved." · `back` "Back to Today" |
-| `phrases.review.*` | `kicker` "Warm-up · {topic}" · `progress` "Warm-up" · `recognise` "What does it mean?" · `produce` "Say it in English" · `typeFirst` "Type it first (optional)" · `typePlaceholder` "Your English version" · `reveal` "Reveal" · `answer` "Answer" · `source.starter` "Starter · seen {seen} times" · `rate` "How well did you know it? Next review:" · `again` `hard` `good` `easy` · `today` "today" · `days.one/.other` "{days} day(s)" · `done` "Warm-up done" · `saveError` "We couldn’t save that. Try again." · `stale` "Updated on another device." |
+| `phrases.review.*` | `kicker` "Warm-up · {topic}" · `progress` "Warm-up" · `recognise` "What does it mean?" · `produce` "Say it in English" · `typeFirst` "Type it first (optional)" · `typePlaceholder` "Your English version" · `reveal` "Reveal" · `answer` "Answer" · `source.starter.one/.other` "Starter · seen {seen} time(s)" · `rate` "How well did you know it? Next review:" · `again` `hard` `good` `easy` · `today` "today" · `days.one/.other` "{days} day(s)" · `done` "Warm-up done" · `saveError` "We couldn’t save that. Try again." · `stale` "Updated on another device." |
 | `common.title.*` | `session`, `sessionDone` |
 
 Sample data in tests: only the UX writing fixtures (Minh, `minh.tran@example.com`) and real seed words.
@@ -362,3 +362,4 @@ job), interval fuzz, a steps table, offline review with a service worker (ADR-01
 | --- | --- |
 | 2026-11-28 | Draft for the P1 build |
 | 2026-11-29 | As built: drifted names fixed, `403 onboarding_required`, public `phrases.schemas`, start lock and restart rule, carried-over cards, query bounds (D40 to D43) |
+| 2026-11-29 | Web as built: extra copy keys `today.habit.date`, `today.step.next`, `phrases.review.count`, `phrases.review.countTopic`, `phrases.review.rateSeparator`; a step kind the web does not know is skipped on Today and sends `/session/` back to Today; the leave dialog is a bottom sheet on phones; from 761 px the card shows "2 / 6 · topic" as its progress |

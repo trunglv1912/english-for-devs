@@ -3,13 +3,14 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { forgetReturn } from "@/platform/navigation";
 import { applyAppearance, isAppearance } from "@/platform/theme";
 
-export function useRedirect(target: string | null): void {
+export function useRedirect(target: string | null, mode: "replace" | "push" = "replace"): void {
   const router = useRouter();
   useEffect(() => {
     if (!target) return;
     if (!target.startsWith("/signin/")) forgetReturn();
-    router.replace(target);
-  }, [router, target]);
+    if (mode === "push") router.push(target);
+    else router.replace(target);
+  }, [router, target, mode]);
 }
 
 export function useCountdown(seconds: number, restartKey: number): number {

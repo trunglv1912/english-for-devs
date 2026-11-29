@@ -101,6 +101,10 @@ Written during the import from claude.ai artifacts. Not a source doc: it records
 | D49 | L5 "Ask your teacher" | L5: link if a teacher exists; no teacher flow before P3. P1 ships: No link |
 | D50 | Section chips with one tab | `Phone-Tenses` shows five Learn tabs. P1 ships: Only "Tenses" until SPEC-005 and SPEC-006 add theirs |
 | D51 | `Lesson` vs pack fields | Board: coloured pattern segments with notes, teammate and client pairs; pack: `form` lines, no pairs. P1 ships: One segment per `form` line; watch-out from the first common mistake; pairs hidden |
+| D52 | Rating buttons | `Phrases` (desktop) draws pills without intervals and Easy in the success colour; `Phone-Phrases` shows the interval under each label and Good in the accent colour. P1 ships: The phone style (intervals, Good in accent) at both widths |
+| D53 | Session inside the app shell | `Phrases` and `SessionBar` put the session inside the app shell with the side navigation; SPEC-003 renders `/session/` and `/session/done/` without it. P1 ships: No app shell in a session |
+| D54 | Draft kept across sign-in | X12 says a draft is restored after signing in again; the optional "Type it first" text stays in the browser only. P1 ships: The typed text is not kept across sign-in; ratings already saved are |
+| D55 | Small session rules | A card that returns after Again shows three identical "1 day" intervals; Start over asks no confirmation; Today's "done" line counts only the finished session. P1 ships: As described, for the designer and Product Owner to confirm |
 
 ## Repo reorganisation (Nov 1, 2026)
 

@@ -1,0 +1,98 @@
+"use client";
+
+import { ButtonLink } from "@/components/Button/Button";
+import { DockedAction } from "@/components/DockedAction/DockedAction";
+import { Skeleton } from "@/components/Skeleton/Skeleton";
+import { StatTile } from "@/components/StatTile/StatTile";
+import { useToday, type Today } from "@/platform/api/queries";
+import { t, tPlural } from "@/platform/copy";
+import { useFocusOnMount, useRedirect } from "@/platform/effects";
+import { PageError, SessionGate } from "@/features/session/SessionGate";
+import styles from "./study.module.css";
+
+export function SessionDoneView() {
+  return <SessionGate page="app">{() => <SessionDoneContent />}</SessionGate>;
+}
+
+function SessionDoneContent() {
+  const today = useToday();
+  const summary = today.data?.finished?.summary;
+  useRedirect(today.data && !summary ? "/today/" : null);
+  return (
+    <main className={styles.session}>
+      <div className={styles.body}>
+        {today.isError && !today.data && <PageError onRetry={() => void today.refetch()} />}
+        {today.data && summary ? <Summary today={today.data} summary={summary} /> : !today.isError && <Skeleton label={t("common.loading")} shape="page" />}
+      </div>
+    </main>
+  );
+}
+
+type SummaryData = NonNullable<NonNullable<Today["finished"]>["summary"]>;
+
+function Summary({ today, summary }: { today: Today; summary: SummaryData }) {
+  const headingRef = useFocusOnMount<HTMLHeadingElement>();
+  const { streak_days: streak, week_done: week } = today.habit;
+  return (
+    <div className={styles.summary}>
+      <p className={styles.kicker}>
+        {summary.minutes_spent === null ? t("today.sessionDone.kickerPlain") : t("today.sessionDone.kicker", { minutes: summary.minutes_spent })}
+      </p>
+      <div className={styles.scoreBlock}>
+        <h1 ref={headingRef} tabIndex={-1} className={styles.score}>
+          {t("today.sessionDone.score", { right: summary.right, total: summary.total })}
+        </h1>
+        <p className={styles.cheer}>{t(summary.misses.length > 0 ? "today.sessionDone.cheer.misses" : "today.sessionDone.cheer.clean")}</p>
+      </div>
+      <div className={styles.tiles}>
+        <StatTile label={t("today.sessionDone.streak")} value={tPlural("today.sessionDone.days", streak, { days: streak })} />
+        <StatTile label={t("today.sessionDone.week")} value={t("today.sessionDone.weekValue", { done: week })} />
+      </div>
+      <section aria-labelledby="by-topic" className={styles.panel}>
+        <h2 id="by-topic" className={styles.sectionTitle}>
+          {t("today.sessionDone.byTopic")}
+        </h2>
+        <ul className={styles.topics}>
+          {summary.topics.map((topic) => (
+            <li key={topic.name} className={styles.topic}>
+              <span className={styles.topicName}>{topic.name}</span>
+              <span role="img" aria-label={t("today.sessionDone.strength", { strength: topic.strength })} className={styles.pips}>
+                {[1, 2, 3, 4, 5].map((pip) => (
+                  <i key={pip} className={pip <= topic.strength ? styles.pipOn : styles.pip} />
+                ))}
+              </span>
+              <span className={styles.topicLine}>
+                {tPlural("today.sessionDone.topicLine", topic.next_review_days, {
+                  right: topic.right,
+                  total: topic.total,
+                  days: topic.next_review_days,
+                })}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      {summary.misses.length > 0 && (
+        <section aria-labelledby="misses" className={styles.misses}>
+          <h2 id="misses" className={styles.sectionTitle}>
+            {t("today.sessionDone.misses")}
+          </h2>
+          {summary.misses.map((miss) => (
+            <div key={miss.term} className={styles.miss}>
+              <span className={styles.missTerm}>{miss.term}</span>
+              <span lang="vi" className={styles.missMeaning}>
+                {miss.meaning_vi}
+              </span>
+            </div>
+          ))}
+        </section>
+      )}
+      <p className={styles.tomorrow}>{tPlural("today.sessionDone.tomorrow", summary.tomorrow_due, { due: summary.tomorrow_due })}</p>
+      <DockedAction>
+        <ButtonLink href="/today/" block>
+          {t("today.sessionDone.back")}
+        </ButtonLink>
+      </DockedAction>
+    </div>
+  );
+}

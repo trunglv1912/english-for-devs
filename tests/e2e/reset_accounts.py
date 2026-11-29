@@ -1,9 +1,8 @@
-import os
 import sys
 
+from local_guard import local_settings
 from sqlalchemy import delete
 
-from app.core.config import Settings
 from app.core.container import build_container
 from app.core.security import keyed_hash, normalize_email
 from app.modules.account.models import User
@@ -13,7 +12,7 @@ from app.modules.emails.models import EmailOutbox
 
 
 def reset(emails: list[str]) -> None:
-    settings = Settings()
+    settings = local_settings()
     container = build_container(settings)
     try:
         with container.session_factory() as db:
@@ -31,6 +30,4 @@ def reset(emails: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    if os.environ.get("APP_ENV") not in ("local", "test"):
-        sys.exit("reset_accounts.py runs only with APP_ENV=local or APP_ENV=test")
     reset([normalize_email(email) for email in sys.argv[1:]])

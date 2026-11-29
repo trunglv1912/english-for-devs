@@ -1,0 +1,32 @@
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.card {
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.title,
+.row {
+  display: block;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+}
+
+.title {
+  width: 60%;
+  height: 32px;
+}
+
+.row {
+  height: 64px;
+}
+
+.card .row {
+  height: 20px;
+}

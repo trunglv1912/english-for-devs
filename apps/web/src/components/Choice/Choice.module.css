@@ -85,6 +85,10 @@
   padding: var(--space-3) 0;
 }
 
+.segmentBare {
+  display: inline-flex;
+}
+
 .segmentLegend {
   font-weight: 500;
   white-space: nowrap;
@@ -135,5 +139,4 @@
   .segment {
     min-height: 40px;
   }
-
 }

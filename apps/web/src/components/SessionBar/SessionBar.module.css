@@ -1,0 +1,85 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: 6px var(--space-3) 6px var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+  font-size: 14px;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.stepText {
+  font-weight: 600;
+}
+
+.dots {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+.dot,
+.dotOn {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+}
+
+.dot {
+  background: var(--color-text-inverse);
+  opacity: 0.25;
+}
+
+.dotOn {
+  background: var(--color-sky-inverse);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.exit,
+.finish {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.exit {
+  padding: 0 var(--space-3);
+  background: transparent;
+  color: var(--color-text-inverse-muted);
+}
+
+.exit:hover {
+  color: var(--color-text-inverse);
+}
+
+.finish {
+  padding: 0 var(--space-4);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.finish:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.bar :focus-visible {
+  outline-color: var(--color-sky-inverse);
+}
