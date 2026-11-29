@@ -44,6 +44,9 @@ All must pass locally, and the PR says so:
 ## Pull request
 
 - **Title**: a Conventional Commit header (it becomes the squash commit).
-- **Body**: follow `.github/pull_request_template.md`: Summary, IDs, Verification (commands run with
-  results, screenshots), Checklist. Say what was not verified.
+- **Body**: follow `.github/pull_request_template.md`: Summary, Motivation, Changes, Testing (commands run
+  with results; say what was not tested), Screenshots (UI changes), Risks and rollback, Related (IDs and
+  linked PRs). Drop a section that does not apply.
+- The body is about the change only: no links to chat threads, agent sessions or other internal tools, and
+  no "requested by" line (CY, 2026-11-29).
 - Review all commits in the PR, not only the last one. Open it ready for review; the owner merges.
