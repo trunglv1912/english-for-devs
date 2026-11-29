@@ -9,7 +9,9 @@ RunStatus = Literal["active", "passed", "failed"]
 OutcomeName = Literal["right", "also", "wrong", "check"]
 ItemType = Literal["choose", "fill", "rewrite"]
 Audience = Literal["teammate", "manager", "client"]
-AnswerText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
+AnswerText = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300, pattern=r"^[^\x00]*$")
+]
 ItemId = Annotated[str, StringConstraints(min_length=1, max_length=80)]
 
 

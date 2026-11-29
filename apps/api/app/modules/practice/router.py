@@ -14,8 +14,11 @@ CONFLICT = error_responses(409)
 
 
 @router.get("/runs/{run_id}", operation_id="getPracticeRun")
-def get_run(principal: OnboardedPrincipal, run_id: uuid.UUID, db: DbDep, settings: SettingsDep) -> RunOut:
-    return service.run_out(db, content.catalog(db, settings.is_production), principal.user_id, run_id)
+def get_run(
+    principal: OnboardedPrincipal, run_id: uuid.UUID, db: DbDep, settings: SettingsDep, clock: ClockDep
+) -> RunOut:
+    catalog = content.catalog(db, settings.is_production)
+    return service.run_out(db, catalog, principal.user_id, run_id, clock.now())
 
 
 @router.post("/runs/{run_id}/answers", operation_id="answerPracticeItem", responses=CONFLICT)

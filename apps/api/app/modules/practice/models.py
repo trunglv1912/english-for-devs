@@ -30,6 +30,8 @@ class PracticeRun(IdMixin, CreatedAtMixin, Base):
     __table_args__ = (
         CheckConstraint(meta.sql_in("kind", RUN_KINDS), name="kind"),
         CheckConstraint(meta.sql_in("status", RUN_STATUSES), name="status"),
+        CheckConstraint("right_count >= 0", name="right_count"),
+        CheckConstraint("(status = 'active') = (finished_at IS NULL)", name="finished_at"),
         Index(None, "user_id", "kind", "ref", unique=True, postgresql_where=text("status = 'active'")),
         Index(None, "user_id", "kind", "ref", "status"),
     )

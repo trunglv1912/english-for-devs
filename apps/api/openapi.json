@@ -78,6 +78,7 @@
           "answer": {
             "maxLength": 300,
             "minLength": 1,
+            "pattern": "^[^\\x00]*$",
             "title": "Answer",
             "type": "string"
           },

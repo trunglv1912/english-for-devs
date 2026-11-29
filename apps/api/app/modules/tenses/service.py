@@ -171,7 +171,12 @@ def _lesson(unit: content.Unit) -> Lesson:
 
 
 def _unit_out(
-    db: Session, catalog: content.Catalog, user_id: uuid.UUID, learner: LearnerPath, entry: Entry
+    db: Session,
+    catalog: content.Catalog,
+    user_id: uuid.UUID,
+    learner: LearnerPath,
+    entry: Entry,
+    now: datetime,
 ) -> TenseUnitOut:
     unit, results = entry.unit, entry.results
     following = learner.after(entry)
@@ -190,7 +195,7 @@ def _unit_out(
             passed=results.passed,
             fails=results.fails,
             best=BestScore(right=results.best[0], total=results.best[1]) if results.best else None,
-            run=practice.active_run(db, catalog, user_id, practice.UNIT, unit.id),
+            run=practice.active_run(db, catalog, user_id, practice.UNIT, unit.id, now),
         ),
         use=UnitUse(prompt=unit.use, seen=4 in entry.done_steps),
         unlock=Unlock(
@@ -199,9 +204,11 @@ def _unit_out(
     )
 
 
-def unit(db: Session, catalog: content.Catalog, user_id: uuid.UUID, unit_id: str) -> TenseUnitOut:
+def unit(
+    db: Session, catalog: content.Catalog, user_id: uuid.UUID, unit_id: str, now: datetime
+) -> TenseUnitOut:
     learner = learner_path(db, catalog, user_id)
-    return _unit_out(db, catalog, user_id, learner, _open_entry(learner, unit_id))
+    return _unit_out(db, catalog, user_id, learner, _open_entry(learner, unit_id), now)
 
 
 def _require_steps_before(entry: Entry, step: int) -> None:
@@ -215,11 +222,11 @@ def complete_step(
     learner = learner_path(db, catalog, user_id)
     entry = _open_entry(learner, unit_id)
     if step in entry.done_steps:
-        return _unit_out(db, catalog, user_id, learner, entry)
+        return _unit_out(db, catalog, user_id, learner, entry, now)
     _require_steps_before(entry, step)
     repo.mark_step(db, user_id, unit_id, PROGRESS_COLUMNS[step], now)
     db.commit()
-    return unit(db, catalog, user_id, unit_id)
+    return unit(db, catalog, user_id, unit_id, now)
 
 
 def start_practice(
@@ -233,10 +240,8 @@ def start_practice(
     return practice.start_run(db, catalog, user_id, practice.UNIT, unit_id, [item.id for item in items], now)
 
 
-def _minutes(db: Session, catalog: content.Catalog, entry: Entry, step: StepNumber) -> int:
-    if step != PRACTICE:
-        return STEP_MINUTES[step]
-    return max(MIN_PRACTICE_MINUTES, len(content.items(db, catalog, entry.unit.practice_ids)))
+def _item_count(db: Session, catalog: content.Catalog, entry: Entry) -> int:
+    return len(content.items(db, catalog, entry.unit.practice_ids))
 
 
 def tonight(db: Session, catalog: content.Catalog, learner: LearnerPath) -> TenseStep | None:
@@ -244,6 +249,12 @@ def tonight(db: Session, catalog: content.Catalog, learner: LearnerPath) -> Tens
     step = entry.next_step if entry else None
     if entry is None or step is None:
         return None
+    minutes = STEP_MINUTES.get(step, 0)
+    if step == PRACTICE:
+        items = _item_count(db, catalog, entry)
+        if not items:
+            return None
+        minutes = max(MIN_PRACTICE_MINUTES, items)
     return TenseStep(
         unit_id=entry.unit.id,
         title=entry.unit.title,
@@ -251,19 +262,26 @@ def tonight(db: Session, catalog: content.Catalog, learner: LearnerPath) -> Tens
         number=entry.number,
         unit_step=step,
         step_key=STEP_KEYS[step],
-        minutes=_minutes(db, catalog, entry, step),
+        minutes=minutes,
     )
 
 
 def step_done(
-    db: Session, user_id: uuid.UUID, learner: LearnerPath, unit_id: str, step: StepNumber, since: datetime
+    db: Session,
+    catalog: content.Catalog,
+    user_id: uuid.UUID,
+    learner: LearnerPath,
+    unit_id: str,
+    step: StepNumber,
+    since: datetime,
 ) -> bool:
     entry = learner.find(unit_id)
     if entry is None or step in entry.done_steps:
         return True
     if step != PRACTICE:
         return False
-    return any(run.status != "active" for run in practice.recent_unit_runs(db, user_id, unit_id, since))
+    runs = practice.recent_unit_runs(db, user_id, unit_id, since)
+    return any(run.status != "active" for run in runs) or not _item_count(db, catalog, entry)
 
 
 def session_step(
@@ -274,6 +292,7 @@ def session_step(
     unit_id: str,
     step: StepNumber,
     since: datetime,
+    until: datetime | None,
 ) -> SessionStep:
     entry = learner.find(unit_id)
     key = STEP_KEYS[step]
@@ -293,15 +312,16 @@ def session_step(
             opened=None,
         )
     runs = practice.recent_unit_runs(db, user_id, unit_id, since)
-    finished = [run for run in runs if run.status != "active"]
+    finished = [run for run in runs if run.finished_at and (until is None or run.finished_at <= until)]
     last = finished[-1] if finished else None
     latest = runs[-1] if runs else None
+    total = latest.total if latest else _item_count(db, catalog, entry)
     following = learner.after(entry)
     return SessionStep(
         title=entry.unit.title,
         step_key=key,
-        total=latest.total if latest else len(content.items(db, catalog, entry.unit.practice_ids)),
-        done=latest.done if latest else 0,
+        total=total,
+        done=latest.done if latest else total * (PRACTICE in entry.done_steps),
         practice=last,
         unit_done=entry.state == "done",
         opened=following.ref() if following and last and last.status == "passed" else None,

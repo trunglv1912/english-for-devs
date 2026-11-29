@@ -85,10 +85,6 @@ class Learner:
     def tonight_ends(self) -> datetime:
         return day_end(self.today, self.zone)
 
-    @property
-    def tonight_starts(self) -> datetime:
-        return day_end(self.today - ONE_DAY, self.zone)
-
 
 def _learner(db: Session, user_id: uuid.UUID, is_production: bool, now: datetime) -> Learner:
     settings = account.settings_of(db, user_id)
@@ -120,9 +116,18 @@ def _load(db: Session, learner: Learner, session: StudySession) -> phrases.WarmU
     return phrases.load_warm_up(db, learner.catalog, learner.user_id, session.id, card_ids)
 
 
-def _tense(db: Session, learner: Learner, path: tenses.LearnerPath, step: StoredTense) -> tenses.SessionStep:
+def _tense(
+    db: Session, learner: Learner, path: tenses.LearnerPath, session: StudySession, step: StoredTense
+) -> tenses.SessionStep:
     return tenses.session_step(
-        db, learner.catalog, learner.user_id, path, step.unit_id, step.unit_step, learner.tonight_starts
+        db,
+        learner.catalog,
+        learner.user_id,
+        path,
+        step.unit_id,
+        step.unit_step,
+        session.started_at,
+        session.finished_at,
     )
 
 
@@ -204,7 +209,7 @@ def _out(
     steps = _steps(session)
     pending = [position for position, step in enumerate(steps, start=1) if step.status == "pending"]
     tense = {
-        position: (step, _tense(db, learner, path, step))
+        position: (step, _tense(db, learner, path, session, step))
         for position, step in enumerate(steps, start=1)
         if isinstance(step, StoredTense)
     }
@@ -393,11 +398,18 @@ def review(
 
 
 def _step_finished(
-    db: Session, learner: Learner, path: tenses.LearnerPath, step: StoredStep, warm_up: phrases.WarmUp
+    db: Session,
+    learner: Learner,
+    path: tenses.LearnerPath,
+    session: StudySession,
+    step: StoredStep,
+    warm_up: phrases.WarmUp,
 ) -> bool:
     if isinstance(step, StoredWarmUp):
         return not warm_up.progress().remaining
-    return tenses.step_done(db, learner.user_id, path, step.unit_id, step.unit_step, learner.tonight_starts)
+    return tenses.step_done(
+        db, learner.catalog, learner.user_id, path, step.unit_id, step.unit_step, session.started_at
+    )
 
 
 def complete_step(
@@ -415,7 +427,7 @@ def complete_step(
     if position != pending:
         raise ApiError(409, ErrorCode.STEP_OUT_OF_ORDER, "finish the earlier steps first")
     warm_up = _load(db, learner, session)
-    if not _step_finished(db, learner, path, steps[position - 1], warm_up):
+    if not _step_finished(db, learner, path, session, steps[position - 1], warm_up):
         raise ApiError(409, ErrorCode.STEP_NOT_FINISHED, "this step is not finished yet")
     steps[position - 1] = steps[position - 1].model_copy(update={"status": "done"})
     session.steps = STEPS.dump_python(steps, mode="json")

@@ -321,6 +321,97 @@ def test_ac01_5_a_finished_run_of_any_outcome_completes_the_practice_step(
     assert done.json()["summary"]["tense"]["opened"] == opened
 
 
+def practice_ready(client: TestClient, db: Session) -> None:
+    retire(db, "content_words")
+    ack(client, FIRST_UNIT, 1)
+    ack(client, FIRST_UNIT, 2)
+
+
+def retire_practice(db: Session) -> None:
+    db.execute(
+        text("UPDATE content_practice_items SET status = 'retired' WHERE id LIKE :unit"),
+        {"unit": f"{FIRST_UNIT}-%"},
+    )
+    db.commit()
+
+
+def test_h1_a_practice_step_without_items_is_not_planned(learner: TestClient, db: Session) -> None:
+    practice_ready(learner, db)
+    retire_practice(db)
+
+    assert today(learner)["plan"] == {"minutes": 0, "steps": []}
+    assert error(learner.post("/api/study/sessions", json={})) == (409, "nothing_to_study")
+
+
+def test_h1_a_stored_practice_step_whose_items_were_retired_completes(
+    learner: TestClient, db: Session
+) -> None:
+    practice_ready(learner, db)
+    session = start_session(learner)
+    retire_practice(db)
+
+    done = complete(learner, session["id"])
+
+    assert done.status_code == 200, done.text
+    assert done.json()["status"] == "finished"
+
+
+def test_m3_a_run_finished_before_the_session_does_not_complete_the_practice_step(
+    learner: TestClient, db: Session, evening: FixedClock
+) -> None:
+    practice_ready(learner, db)
+    run_practice(learner, db, FIRST_UNIT, right=1)
+    evening.advance(timedelta(minutes=1))
+    session = start_session(learner)
+    practice_step = tense_step(1, minutes=3, total=3, unit_step=3, step_key="practice")
+
+    early = complete(learner, session["id"])
+    run_practice(learner, db, FIRST_UNIT, right=2)
+    done = complete(learner, session["id"])
+
+    assert session["steps"] == [practice_step]
+    assert error(early) == (409, "step_not_finished")
+    assert done.json()["steps"] == [practice_step | {"status": "done", "done": 3}]
+    assert done.json()["summary"]["tense"]["practice"] == {"right": 2, "total": 3, "passed": False}
+
+
+def test_m3_a_unit_that_already_passed_completes_its_practice_step_at_once(
+    learner: TestClient, db: Session
+) -> None:
+    practice_ready(learner, db)
+    session = start_session(learner)
+    run_practice(learner, db, FIRST_UNIT)
+    db.execute(
+        text(
+            "UPDATE practice_runs SET finished_at = finished_at - interval '1 hour',"
+            " started_at = started_at - interval '1 hour'"
+        )
+    )
+    db.commit()
+
+    active = today(learner)["active"]
+    done = complete(learner, session["id"])
+
+    assert (active["steps"][0]["done"], active["steps"][0]["total"]) == (3, 3)
+    assert done.status_code == 200, done.text
+
+
+def test_m3_the_summary_keeps_the_run_of_the_session(
+    learner: TestClient, db: Session, evening: FixedClock
+) -> None:
+    practice_ready(learner, db)
+    session = start_session(learner)
+    run_practice(learner, db, FIRST_UNIT, right=1)
+    complete(learner, session["id"])
+    evening.advance(timedelta(minutes=5))
+    run_practice(learner, db, FIRST_UNIT)
+
+    finished = today(learner)["finished"]
+
+    assert finished["id"] == session["id"]
+    assert finished["summary"]["tense"]["practice"] == {"right": 1, "total": 3, "passed": False}
+
+
 def test_ac01_2_a_stored_spec003_warm_up_session_still_loads(learner: TestClient, db: Session) -> None:
     session = start_session(learner)
     db.execute(text("UPDATE study_sessions SET steps = jsonb_build_array(steps -> 0)"))

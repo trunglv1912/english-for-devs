@@ -27,6 +27,10 @@ def upgrade() -> None:
         sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
         sa.CheckConstraint("kind IN ('unit')", name=op.f("ck_practice_runs_kind")),
         sa.CheckConstraint("status IN ('active', 'passed', 'failed')", name=op.f("ck_practice_runs_status")),
+        sa.CheckConstraint("right_count >= 0", name=op.f("ck_practice_runs_right_count")),
+        sa.CheckConstraint(
+            "(status = 'active') = (finished_at IS NULL)", name=op.f("ck_practice_runs_finished_at")
+        ),
         sa.ForeignKeyConstraint(
             ["user_id"], ["users.id"], name=op.f("fk_practice_runs_user_id_users"), ondelete="CASCADE"
         ),

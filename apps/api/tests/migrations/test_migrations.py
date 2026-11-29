@@ -88,6 +88,12 @@ def option_columns() -> list[tuple[str, str, object]]:
     return [*settings, *content, *outbox, *tokens, *sessions, *cards, *runs, *attempts]
 
 
+def coupled(table: str, column: str, value: object) -> dict[str, object]:
+    if (table, column) == ("practice_runs", "status"):
+        return {column: value, "finished_at": None if value == "active" else func.now()}
+    return {column: value}
+
+
 def one_row_per_checked_table(connection: Connection) -> None:
     tables = metadata.tables
     user_id = connection.scalar(
@@ -165,7 +171,7 @@ def test_m3_every_option_value_passes_the_migrated_checks(engine: Engine) -> Non
         for table, column, value in option_columns():
             savepoint = connection.begin_nested()
             try:
-                connection.execute(update(metadata.tables[table]).values({column: value}))
+                connection.execute(update(metadata.tables[table]).values(coupled(table, column, value)))
                 savepoint.commit()
             except IntegrityError:
                 savepoint.rollback()

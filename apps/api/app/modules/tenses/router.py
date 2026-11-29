@@ -18,8 +18,11 @@ def get_path(principal: OnboardedPrincipal, db: DbDep, settings: SettingsDep) ->
 
 
 @router.get("/units/{unit_id}", operation_id="getTenseUnit", responses=UNIT_ERRORS)
-def get_unit(principal: OnboardedPrincipal, unit_id: str, db: DbDep, settings: SettingsDep) -> TenseUnitOut:
-    return service.unit(db, content.catalog(db, settings.is_production), principal.user_id, unit_id)
+def get_unit(
+    principal: OnboardedPrincipal, unit_id: str, db: DbDep, settings: SettingsDep, clock: ClockDep
+) -> TenseUnitOut:
+    catalog = content.catalog(db, settings.is_production)
+    return service.unit(db, catalog, principal.user_id, unit_id, clock.now())
 
 
 @router.post("/units/{unit_id}/steps/{n}/complete", operation_id="completeTenseStep", responses=UNIT_ERRORS)

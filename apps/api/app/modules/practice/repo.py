@@ -3,7 +3,7 @@ from collections.abc import Collection
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Float, cast, func, or_, select
+from sqlalchemy import Float, and_, cast, func, or_, select
 from sqlalchemy.dialects.postgresql import aggregate_order_by, insert
 from sqlalchemy.orm import Session
 
@@ -59,9 +59,9 @@ def insert_attempt(db: Session, values: dict[str, Any]) -> PracticeAttempt | Non
 
 
 def results(db: Session, user_id: uuid.UUID, kind: str, refs: Collection[str]) -> list[tuple[Any, ...]]:
-    total = func.jsonb_array_length(PracticeRun.item_ids)
+    total = func.nullif(func.jsonb_array_length(PracticeRun.item_ids), 0)
     best = (
-        (cast(PracticeRun.right_count, Float) / total).desc(),
+        (cast(PracticeRun.right_count, Float) / total).desc().nulls_last(),
         PracticeRun.right_count.desc(),
         PracticeRun.finished_at,
     )
@@ -98,12 +98,16 @@ def recent_runs(
             PracticeRun.right_count,
             func.jsonb_array_length(PracticeRun.item_ids),
             resolved,
+            PracticeRun.finished_at,
         )
         .where(
             PracticeRun.user_id == user_id,
             PracticeRun.kind == kind,
             PracticeRun.ref == ref,
-            or_(PracticeRun.status == ACTIVE, PracticeRun.finished_at >= since),
+            or_(
+                PracticeRun.finished_at >= since,
+                and_(PracticeRun.status == ACTIVE, PracticeRun.started_at >= since),
+            ),
         )
         .order_by(PracticeRun.started_at, PracticeRun.id)
     )

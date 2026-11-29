@@ -6,10 +6,12 @@ from typing import Any
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy import text
+from sqlalchemy import func, text, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.adapters.memory.fakes import MemorySender
+from app.modules.practice.models import PracticeRun
 from tests.support import (
     ORIGIN,
     OTHER_EMAIL,
@@ -241,9 +243,128 @@ def test_x6_an_answer_id_from_another_run_is_409(
     assert error(response) == (409, "answer_conflict")
 
 
-@pytest.mark.parametrize("reply", ["", "   ", "x" * 301])
-def test_x6_an_empty_or_too_long_answer_is_422(learner: TestClient, run: dict[str, Any], reply: str) -> None:
+@pytest.mark.parametrize("reply", ["", "   ", "x" * 301, "ship\x00ped"])
+def test_x6_an_empty_too_long_or_nul_answer_is_422(
+    learner: TestClient, run: dict[str, Any], reply: str
+) -> None:
     assert error(answer(learner, run["id"], CHOOSE, reply)) == (422, "invalid_request")
+
+
+def set_status(db: Session, status: str, *item_ids: str) -> None:
+    db.execute(
+        text("UPDATE content_practice_items SET status = :status WHERE id = ANY(:ids)"),
+        {"status": status, "ids": list(item_ids)},
+    )
+    db.commit()
+
+
+def stored(db: Session, run_id: str) -> tuple[str, list[str], int | None]:
+    row = db.execute(
+        text("SELECT status, item_ids, right_count FROM practice_runs WHERE id = :id"), {"id": run_id}
+    ).one()
+    db.rollback()
+    return row.status, row.item_ids, row.right_count
+
+
+def test_m1_a_run_finishes_on_load_when_its_other_items_are_retired(
+    learner: TestClient, run: dict[str, Any], db: Session
+) -> None:
+    answer(learner, run["id"], CHOOSE, "shipped")
+    set_status(db, "retired", FILL, REWRITE)
+
+    loaded = learner.get(f"/api/practice/runs/{run['id']}").json()
+
+    assert (loaded["status"], loaded["total"], loaded["done"], loaded["right"], loaded["item"]) == (
+        "passed",
+        1,
+        1,
+        1,
+        None,
+    )
+    assert stored(db, run["id"]) == ("passed", [CHOOSE], 1)
+
+
+def test_m1_start_finishes_a_run_whose_other_items_are_retired(
+    learner: TestClient, run: dict[str, Any], db: Session
+) -> None:
+    answer(learner, run["id"], CHOOSE, "shipped")
+    set_status(db, "retired", FILL, REWRITE)
+
+    fresh = start_practice(learner, UNIT)
+
+    assert fresh["id"] != run["id"]
+    assert (fresh["status"], fresh["total"], fresh["done"]) == ("active", 1, 0)
+    assert stored(db, run["id"]) == ("passed", [CHOOSE], 1)
+
+
+def test_m1_a_run_with_every_item_retired_never_finishes_and_start_reuses_it(
+    learner: TestClient, db: Session
+) -> None:
+    ack(learner, UNIT, 1)
+    ack(learner, UNIT, 2)
+    set_status(db, "retired", FILL, REWRITE)
+    run = start_practice(learner, UNIT)
+    set_status(db, "retired", CHOOSE)
+    empty = learner.get(f"/api/practice/runs/{run['id']}").json()
+    set_status(db, "draft", FILL, REWRITE)
+
+    again = start_practice(learner, UNIT, status=200)
+
+    assert (empty["status"], empty["total"], empty["item"]) == ("active", 0, None)
+    assert stored(db, run["id"]) == ("active", [FILL, REWRITE], 0)
+    assert (again["id"], again["status"], again["total"], again["item"]["id"]) == (
+        run["id"],
+        "active",
+        2,
+        FILL,
+    )
+
+
+def test_m1_a_pending_check_on_a_retired_item_is_dropped(
+    learner: TestClient, run: dict[str, Any], db: Session
+) -> None:
+    answer(learner, run["id"], CHOOSE, "shipped")
+    answer(learner, run["id"], FILL, "wrote")
+    answer(learner, run["id"], REWRITE, "Yesterday we deployed the new build.")
+    set_status(db, "retired", REWRITE)
+
+    loaded = learner.get(f"/api/practice/runs/{run['id']}")
+    unit = learner.get(f"/api/tenses/units/{UNIT}")
+
+    assert (loaded.status_code, unit.status_code) == (200, 200)
+    assert (loaded.json()["status"], loaded.json()["pending"], loaded.json()["total"]) == ("passed", None, 2)
+    assert unit.json()["practice"]["run"] is None
+    assert unit.json()["practice"]["best"] == {"right": 2, "total": 2}
+
+
+def test_m1_results_skip_a_finished_run_without_items(
+    learner: TestClient, run: dict[str, Any], db: Session
+) -> None:
+    db.execute(
+        text(
+            "UPDATE practice_runs SET status = 'failed', item_ids = '[]'::jsonb, right_count = 0,"
+            " finished_at = started_at WHERE id = :id"
+        ),
+        {"id": run["id"]},
+    )
+    db.commit()
+
+    unit = learner.get(f"/api/tenses/units/{UNIT}")
+
+    assert unit.status_code == 200
+    assert (unit.json()["practice"]["best"], unit.json()["practice"]["passed"]) == (None, False)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [{"right_count": -1}, {"finished_at": func.now()}, {"status": "passed"}],
+)
+def test_m1_the_database_rejects_an_inconsistent_run(
+    run: dict[str, Any], db: Session, change: dict[str, object]
+) -> None:
+    with pytest.raises(IntegrityError):
+        db.execute(update(PracticeRun).where(PracticeRun.id == uuid.UUID(run["id"])).values(change))
+    db.rollback()
 
 
 def test_x6_two_concurrent_starts_give_one_active_run(app: FastAPI, learner: TestClient, db: Session) -> None:

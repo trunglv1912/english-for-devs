@@ -32,6 +32,7 @@ class RunTally:
     right: int
     total: int
     done: int
+    finished_at: datetime | None
 
 
 @dataclass
@@ -47,13 +48,18 @@ class _Run:
             if (attempt := self.attempts.get(item.id)) is not None and attempt.outcome != "check"
         ]
 
+    def right(self) -> int:
+        return sum(attempt.outcome in grading.RIGHT for attempt in self.resolved())
+
     def current(self) -> content.Item | None:
-        return next(
-            (item for item in self.items if item.id not in {a.item_id for a in self.resolved()}), None
-        )
+        resolved = {attempt.item_id for attempt in self.resolved()}
+        return next((item for item in self.items if item.id not in resolved), None)
 
     def pending(self) -> PracticeAttempt | None:
-        return next((attempt for attempt in self.attempts.values() if attempt.outcome == "check"), None)
+        visible = {item.id for item in self.items}
+        return next(
+            (a for a in self.attempts.values() if a.outcome == "check" and a.item_id in visible), None
+        )
 
     def find(self, attempt_id: uuid.UUID) -> PracticeAttempt | None:
         return next((attempt for attempt in self.attempts.values() if attempt.id == attempt_id), None)
@@ -77,12 +83,16 @@ def _not_active() -> ApiError:
     return ApiError(409, ErrorCode.RUN_NOT_ACTIVE, "this practice run is finished")
 
 
+def _run_of(db: Session, catalog: content.Catalog, row: PracticeRun) -> _Run:
+    attempts = {attempt.item_id: attempt for attempt in repo.run_attempts(db, row.user_id, row.id)}
+    return _Run(row=row, items=content.items(db, catalog, row.item_ids), attempts=attempts)
+
+
 def _load(db: Session, catalog: content.Catalog, user_id: uuid.UUID, run_id: uuid.UUID, lock: bool) -> _Run:
     row = repo.get_run(db, user_id, run_id, lock)
     if row is None:
         raise _not_found()
-    attempts = {attempt.item_id: attempt for attempt in repo.run_attempts(db, user_id, row.id)}
-    return _Run(row=row, items=content.items(db, catalog, row.item_ids), attempts=attempts)
+    return _run_of(db, catalog, row)
 
 
 def _item_out(item: content.Item) -> PracticeItem:
@@ -123,7 +133,7 @@ def _out(run: _Run) -> RunOut:
             "status": run.row.status,
             "total": len(run.items),
             "done": len(resolved),
-            "right": sum(attempt.outcome in grading.RIGHT for attempt in resolved),
+            "right": run.right(),
             "position": run.items.index(current) + 1 if current else len(run.items),
             "item": _item_out(current) if current else None,
             "pending": _answer_out(pending, run.item(pending.item_id), None) if pending else None,
@@ -143,14 +153,20 @@ def _answered(db: Session, catalog: content.Catalog, run: _Run, attempt: Practic
     return AnswerOut(answer=_answer_out(attempt, item, _rule_en(db, catalog, run, attempt)), run=_out(run))
 
 
-def _finish_if_done(run: _Run, now: datetime) -> None:
-    if run.current() is not None:
-        return
-    right = sum(attempt.outcome in grading.RIGHT for attempt in run.resolved())
-    row = run.row
+def _finish_if_done(run: _Run, now: datetime) -> bool:
+    if run.row.status != repo.ACTIVE or not run.items or run.current() is not None:
+        return False
+    right, row = run.right(), run.row
     row.item_ids = [item.id for item in run.items]
     row.right_count, row.finished_at = right, now
     row.status = "passed" if grading.passed(right, len(run.items)) else "failed"
+    return True
+
+
+def _settled(db: Session, run: _Run, now: datetime) -> _Run:
+    if _finish_if_done(run, now):
+        db.commit()
+    return run
 
 
 def start_run(
@@ -164,23 +180,30 @@ def start_run(
 ) -> tuple[RunOut, bool]:
     repo.lock_learner(db, user_id)
     active = repo.find_active(db, user_id, kind, ref)
-    row = active or repo.add_run(db, user_id, kind, ref, list(item_ids), now)
+    run = _run_of(db, catalog, active) if active else None
+    if run is not None and not run.items:
+        run.row.item_ids, run.row.started_at = list(item_ids), now
+    elif run is not None and _finish_if_done(run, now):
+        run = None
+    row = run.row if run else repo.add_run(db, user_id, kind, ref, list(item_ids), now)
     db.commit()
-    return run_out(db, catalog, user_id, row.id), active is None
+    return _out(_run_of(db, catalog, row)), run is None
 
 
-def run_out(db: Session, catalog: content.Catalog, user_id: uuid.UUID, run_id: uuid.UUID) -> RunOut:
-    return _out(_load(db, catalog, user_id, run_id, lock=False))
+def run_out(
+    db: Session, catalog: content.Catalog, user_id: uuid.UUID, run_id: uuid.UUID, now: datetime
+) -> RunOut:
+    return _out(_settled(db, _load(db, catalog, user_id, run_id, lock=True), now))
 
 
 def active_run(
-    db: Session, catalog: content.Catalog, user_id: uuid.UUID, kind: str, ref: str
+    db: Session, catalog: content.Catalog, user_id: uuid.UUID, kind: str, ref: str, now: datetime
 ) -> RunOut | None:
     row = repo.find_active(db, user_id, kind, ref)
     if row is None:
         return None
-    attempts = {attempt.item_id: attempt for attempt in repo.run_attempts(db, user_id, row.id)}
-    return _out(_Run(row=row, items=content.items(db, catalog, row.item_ids), attempts=attempts))
+    run = _settled(db, _run_of(db, catalog, row), now)
+    return _out(run) if run.row.status == repo.ACTIVE else None
 
 
 def answer(
@@ -266,15 +289,15 @@ def unit_results(db: Session, user_id: uuid.UUID, unit_ids: Collection[str]) -> 
     if not unit_ids:
         return {}
     return {
-        ref: Results(passed=passed, fails=fails, best=(right, total))
+        ref: Results(passed=passed, fails=fails, best=(right, total) if total else None)
         for ref, passed, fails, right, total in repo.results(db, user_id, UNIT, unit_ids)
     }
 
 
 def recent_unit_runs(db: Session, user_id: uuid.UUID, unit_id: str, since: datetime) -> list[RunTally]:
     return [
-        RunTally(status=status, right=right, total=total, done=done)
-        for status, right, total, done in repo.recent_runs(db, user_id, UNIT, unit_id, since)
+        RunTally(status=status, right=right, total=total, done=done, finished_at=finished_at)
+        for status, right, total, done, finished_at in repo.recent_runs(db, user_id, UNIT, unit_id, since)
     ]
 
 

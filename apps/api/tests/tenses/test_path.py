@@ -195,6 +195,7 @@ def test_ac05_3_a_done_unit_can_be_reread_and_practised_again(learner: TestClien
     assert (unit["state"], unit["practice"]["passed"], unit["practice"]["fails"]) == ("done", True, 1)
     assert unit["practice"]["best"] == {"right": 3, "total": 3}
     assert states(learner)[:2] == ["done", "current"]
+    assert get_unit(learner, SECOND)["state"] == "current"
 
 
 def test_l5_three_failed_runs_count_and_keep_the_next_unit_locked(learner: TestClient, db: Session) -> None:
