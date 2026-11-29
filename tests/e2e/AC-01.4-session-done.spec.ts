@@ -1,4 +1,4 @@
-import { checkScreen, EVENING, expect, finishWarmUp, onboardedUser, rate, startSession, test } from "./support";
+import { checkScreen, EVENING, expect, finishSession, onboardedUser, rate, startSession, test } from "./support";
 
 test("AC-01.4 Session done shows the score, topics and misses, then Today says done for tonight", async ({ page }) => {
   await page.clock.setFixedTime(EVENING);
@@ -8,7 +8,7 @@ test("AC-01.4 Session done shows the score, topics and misses, then Today says d
   const missed = [await rate(page, "Again"), await rate(page, "Again")];
   for (let card = 3; card <= 10; card++) await rate(page, "Good");
   for (const miss of missed) expect(await rate(page, "Hard")).toEqual(miss);
-  await finishWarmUp(page);
+  await finishSession(page);
 
   await expect(page.getByRole("heading", { level: 1, name: "8 of 10 correct" })).toBeFocused();
   await expect(page.getByText(/^Session done · \d+ min$/)).toBeVisible();

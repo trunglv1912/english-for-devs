@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { api, call, type Schemas } from "@/platform/api/client";
 import { rememberEmail } from "@/platform/navigation";
 
@@ -12,6 +12,17 @@ export type WarmUp = Schemas["WarmUpOut"];
 export type ReviewCard = Schemas["Card"];
 export type Rating = Schemas["ReviewIn"]["rating"];
 export type Review = Schemas["ReviewIn"];
+export type TensePath = Schemas["PathOut"];
+export type TenseUnit = Schemas["TenseUnitOut"];
+export type Lesson = Schemas["Lesson"];
+export type AckStep = Schemas["AckStep"];
+export type PracticeRun = Schemas["RunOut"];
+export type PracticeItem = Schemas["PracticeItem"];
+export type PracticeAnswer = Schemas["PracticeAnswer"];
+export type Answer = Schemas["AnswerIn"];
+export type PlanStep = Today["plan"]["steps"][number];
+export type StudyStep = StudySession["steps"][number];
+export type Summary = NonNullable<StudySession["summary"]>;
 
 export const queryKeys = {
   me: ["me"],
@@ -20,6 +31,11 @@ export const queryKeys = {
   study: ["study"],
   today: ["study", "today"],
   warmUp: (id: string) => ["study", "warmUp", id],
+  tenses: ["tenses"],
+  tensePath: ["tenses", "path"],
+  tenseUnit: (id: string) => ["tenses", "unit", id],
+  practice: ["practice"],
+  practiceRun: (id: string) => ["practice", "run", id],
 } as const;
 
 export async function fetchMe(): Promise<Me> {
@@ -98,5 +114,89 @@ export function useCompleteStep() {
       );
       await queryClient.invalidateQueries({ queryKey: queryKeys.today });
     },
+  });
+}
+
+export function useTensePath() {
+  return useQuery({ queryKey: queryKeys.tensePath, queryFn: () => call(api.GET("/api/tenses/path")) });
+}
+
+export function useTenseUnit(unitId: string | null) {
+  return useQuery({
+    queryKey: queryKeys.tenseUnit(unitId ?? ""),
+    queryFn: () => call(api.GET("/api/tenses/units/{unit_id}", { params: { path: { unit_id: unitId ?? "" } } })),
+    enabled: unitId !== null,
+  });
+}
+
+async function refreshProgress(queryClient: QueryClient): Promise<void> {
+  await Promise.all([queryClient.invalidateQueries({ queryKey: queryKeys.tensePath }), queryClient.invalidateQueries({ queryKey: queryKeys.today })]);
+}
+
+const tensesMutation = { scope: { id: "tenses" }, networkMode: "always" } as const;
+
+export function useCompleteTenseStep(unitId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    ...tensesMutation,
+    mutationFn: (step: AckStep) => call(api.POST("/api/tenses/units/{unit_id}/steps/{n}/complete", { params: { path: { unit_id: unitId, n: step } } })),
+    onSuccess: async (unit) => {
+      queryClient.setQueryData(queryKeys.tenseUnit(unitId), unit);
+      await refreshProgress(queryClient);
+    },
+  });
+}
+
+export function useStartTensePractice(unitId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    ...tensesMutation,
+    mutationFn: () => call(api.POST("/api/tenses/units/{unit_id}/practice", { params: { path: { unit_id: unitId } } })),
+    onSuccess: (run) => queryClient.setQueryData(queryKeys.practiceRun(run.id), run),
+  });
+}
+
+export function usePracticeRun(run: PracticeRun | null) {
+  const runId = run?.id ?? "";
+  return useQuery({
+    queryKey: queryKeys.practiceRun(runId),
+    queryFn: () => call(api.GET("/api/practice/runs/{run_id}", { params: { path: { run_id: runId } } })),
+    initialData: run ?? undefined,
+    enabled: run !== null,
+    staleTime: Infinity,
+  });
+}
+
+const practiceMutation = { scope: { id: "practice" }, networkMode: "always" } as const;
+
+type Answered = { answer: PracticeAnswer; run: PracticeRun };
+
+function useSaveRun(onAnswered: (answered: Answered) => void) {
+  const queryClient = useQueryClient();
+  return async (answered: Answered) => {
+    const { run } = answered;
+    onAnswered(answered);
+    queryClient.setQueryData(queryKeys.practiceRun(run.id), run);
+    if (run.status === "active") return;
+    await Promise.all([queryClient.invalidateQueries({ queryKey: queryKeys.tenses }), queryClient.invalidateQueries({ queryKey: queryKeys.study })]);
+  };
+}
+
+export function useAnswer(runId: string, onAnswered: (answered: Answered) => void) {
+  const saveRun = useSaveRun(onAnswered);
+  return useMutation({
+    ...practiceMutation,
+    mutationFn: (answer: Answer) => call(api.POST("/api/practice/runs/{run_id}/answers", { params: { path: { run_id: runId } }, body: answer })),
+    onSuccess: saveRun,
+  });
+}
+
+export function useSelfCheck(runId: string, onAnswered: (answered: Answered) => void) {
+  const saveRun = useSaveRun(onAnswered);
+  return useMutation({
+    ...practiceMutation,
+    mutationFn: ({ answerId, right }: { answerId: string; right: boolean }) =>
+      call(api.POST("/api/practice/runs/{run_id}/answers/{answer_id}/self-check", { params: { path: { run_id: runId, answer_id: answerId } }, body: { right } })),
+    onSuccess: saveRun,
   });
 }

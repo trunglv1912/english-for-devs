@@ -14,19 +14,32 @@ function retryable(failures: number, error: unknown): boolean {
   return !clientError && failures < 2;
 }
 
-function refreshAfter(client: QueryClient, error: unknown, conflictKey: readonly string[] | null): void {
+type Keys = readonly (readonly string[])[];
+
+function queryConflicts(area: unknown): Keys {
+  if (area === "study") return [queryKeys.today];
+  return area === "tenses" ? [queryKeys.tensePath] : [];
+}
+
+function mutationConflicts(scope: string | undefined): Keys {
+  if (scope === "study") return [queryKeys.study];
+  if (scope === "tenses") return [queryKeys.tenses];
+  return scope === "practice" ? [queryKeys.practice, queryKeys.tenses] : [];
+}
+
+function refreshAfter(client: QueryClient, error: unknown, conflictKeys: Keys): void {
   if (!(error instanceof ApiError)) return;
   if (error.code === "onboarding_required") void client.invalidateQueries({ queryKey: queryKeys.me });
-  if (error.status === 409 && conflictKey) void client.invalidateQueries({ queryKey: conflictKey });
+  if (error.status === 409) for (const queryKey of conflictKeys) void client.invalidateQueries({ queryKey });
 }
 
 export function createQueryClient(): QueryClient {
   const client: QueryClient = new QueryClient({
     queryCache: new QueryCache({
-      onError: (error, query) => refreshAfter(client, error, query.queryKey[0] === "study" ? queryKeys.today : null),
+      onError: (error, query) => refreshAfter(client, error, queryConflicts(query.queryKey[0])),
     }),
     mutationCache: new MutationCache({
-      onError: (error, _variables, _context, mutation) => refreshAfter(client, error, mutation.options.scope?.id === "study" ? queryKeys.study : null),
+      onError: (error, _variables, _context, mutation) => refreshAfter(client, error, mutationConflicts(mutation.options.scope?.id)),
     }),
     defaultOptions: {
       queries: { retry: retryable, refetchOnWindowFocus: false },
