@@ -318,6 +318,9 @@ export function useReminderLink(token: string) {
     queryFn: () => call(api.POST("/api/account/reminder-link/read", { body: { token } })),
     enabled: token !== "",
     staleTime: Infinity,
+    retry: false,
+    refetchOnReconnect: false,
+    refetchOnWindowFocus: false,
   });
 }
 

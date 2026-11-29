@@ -10,7 +10,8 @@ test("T2 a freeze keeps the streak over a missed day, Today says so without blam
   await expect(welcome).toContainText("A freeze kept your 9-day streak.");
   await expect(welcome).not.toContainText(/missed|\d+ days? ago/);
   await expect(page.getByText(/9-day streak · \d of 7 this week · 0 freezes$/)).toBeVisible();
-  await expect(page.getByText("Freeze used", { exact: true })).toBeVisible();
+  await expect(page.getByText("1 freeze used", { exact: true })).toBeVisible();
+  await expect(page.getByRole("img", { name: /^Practised on \d+ of the last 14 days, 1 freeze used$/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Start · about \d+ min$/ })).toBeVisible();
   await checkScreen(page, "s01-today-freeze-kept");
 

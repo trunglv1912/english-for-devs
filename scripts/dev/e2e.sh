@@ -5,7 +5,7 @@ set -euo pipefail
 HEALTH_URL="http://127.0.0.1:8000/api/health"
 export APP_ENV="${APP_ENV:-local}"
 export TRUST_PROXY_SECRET="${TRUST_PROXY_SECRET:-e2e-only-proxy-secret}"
-if [ -z "${REMINDER_LINK_KEY:-}" ] && ! grep -qs '^REMINDER_LINK_KEY=.' "$API_DIR/.env"; then
+if [ "$APP_ENV" = "local" ] && [ -z "${REMINDER_LINK_KEY:-}" ] && ! grep -qs '^REMINDER_LINK_KEY=.' "$API_DIR/.env"; then
   REMINDER_LINK_KEY="$(sed -n 's/^REMINDER_LINK_KEY=//p' "$API_DIR/.env.example")"
   export REMINDER_LINK_KEY
 fi

@@ -55,6 +55,7 @@ function TodayContent({ me }: { me: Me }) {
   return (
     <div className={styles.today}>
       <Header today={today.data} />
+      {today.data.welcome && (state === "ready" || state === "active") && <WelcomeCard welcome={today.data.welcome} catchUp={today.data.catch_up !== null} />}
       {state === "ready" && <ReadySession me={me} today={today.data} starting={start.isPending} onStart={(kind) => start.mutate({ restart: false, kind })} />}
       {state === "active" && (
         <ResumeSession today={today.data} starting={start.isPending} onStartOver={() => start.mutate({ restart: true, kind: today.data.active?.kind ?? "full" })} />
@@ -72,14 +73,25 @@ function habitLine({ streak_days: streak, week_done: done, freezes }: Today["hab
   return t("today.habit.withFreezes", { habit, freezes: tPlural("today.habit.freezes", freezes, { count: freezes }) });
 }
 
+function dayStyle(practised: boolean, frozen: boolean): string | undefined {
+  if (practised) return styles.dayOn;
+  return frozen ? styles.dayFrozen : styles.day;
+}
+
 function dayClass(practised: boolean, frozen: boolean, isToday: boolean): string {
-  const base = (practised ? styles.dayOn : frozen ? styles.dayFrozen : styles.day) ?? "";
+  const base = dayStyle(practised, frozen) ?? "";
   return isToday ? `${base} ${styles.dayToday}` : base;
+}
+
+function stripLabel(practised: number, frozen: number): string {
+  if (frozen === 0) return t("today.habit.strip", { days: practised });
+  return tPlural("today.habit.stripFrozen", frozen, { days: practised, count: frozen });
 }
 
 function Header({ today }: { today: Today }) {
   const { strip } = today.habit;
   const frozen = today.habit.frozen ?? [];
+  const frozenCount = frozen.filter(Boolean).length;
   return (
     <>
       <header className={styles.header}>
@@ -90,15 +102,15 @@ function Header({ today }: { today: Today }) {
         </p>
       </header>
       <div className={styles.stripRow}>
-        <div role="img" aria-label={t("today.habit.strip", { days: strip.filter(Boolean).length })} className={styles.strip}>
+        <div role="img" aria-label={stripLabel(strip.filter(Boolean).length, frozenCount)} className={styles.strip}>
           {strip.map((practised, index) => (
             <i key={index} className={dayClass(practised, frozen[index] === true, index === strip.length - 1)} />
           ))}
         </div>
-        {frozen.some(Boolean) && (
+        {frozenCount > 0 && (
           <p className={styles.frozenKey}>
             <i className={styles.dayFrozen} aria-hidden="true" />
-            {t("today.habit.frozenDay")}
+            {tPlural("today.habit.frozenDays", frozenCount, { count: frozenCount })}
           </p>
         )}
       </div>
@@ -133,7 +145,6 @@ function ReadySession({ me, today, starting, onStart }: ReadyProps) {
   const catchUp = today.welcome && today.catch_up;
   return (
     <>
-      {today.welcome && <WelcomeCard welcome={today.welcome} catchUp={today.catch_up !== null} />}
       <div className={styles.sessionArea}>
         <section aria-labelledby="session-title" className={styles.sessionCard}>
           <div className={styles.cardHead}>

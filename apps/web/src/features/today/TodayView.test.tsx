@@ -72,15 +72,26 @@ describe("S01 Today", () => {
     serve(todayFixture({ habit: { streak_days: 12, week_done: 4, strip, freezes: 1, next_freeze_in: 3, frozen } }));
     const { container } = renderWithClient(<TodayView />);
     expect(await screen.findByText("12-day streak · 4 of 7 this week · 1 freeze")).toBeTruthy();
-    expect(screen.getByText("Freeze used")).toBeTruthy();
+    expect(screen.getByText("1 freeze used")).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Practised on 12 of the last 14 days, 1 freeze used" })).toBeTruthy();
     expect(container.querySelectorAll('[role="img"] i')).toHaveLength(14);
+  });
+
+  it("counts several frozen days in the key and the strip label", async () => {
+    const frozen = Array.from({ length: 14 }, (_, index) => index === 4 || index === 9);
+    const strip = Array.from({ length: 14 }, (_, index) => index > 9);
+    serve(todayFixture({ habit: { streak_days: 4, week_done: 4, strip, freezes: 0, next_freeze_in: 3, frozen } }));
+    renderWithClient(<TodayView />);
+    expect(await screen.findByText("2 freezes used")).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Practised on 4 of the last 14 days, 2 freezes used" })).toBeTruthy();
   });
 
   it("leaves the frozen-day key out when no day was frozen", async () => {
     serve(todayFixture({ habit: { streak_days: 0, week_done: 0, strip: Array(14).fill(false), freezes: 0, next_freeze_in: 5, frozen: Array(14).fill(false) } }));
     renderWithClient(<TodayView />);
     expect(await screen.findByText("0 of 7 this week · 0 freezes")).toBeTruthy();
-    expect(screen.queryByText("Freeze used")).toBeNull();
+    expect(screen.queryByText(/freezes? used/)).toBeNull();
+    expect(screen.getByRole("img", { name: "Practised on 0 of the last 14 days" })).toBeTruthy();
   });
 
   it("welcomes the learner back when a freeze kept the streak, with the catch-up and Start catch-up (T2, T3)", async () => {
@@ -103,6 +114,15 @@ describe("S01 Today", () => {
     expect(card.textContent).toContain("Start a new streak tonight.");
     expect(card.textContent).not.toContain("catch-up");
     expect(screen.getByRole("button", { name: "Start · about 2 min" })).toBeTruthy();
+  });
+
+  it("keeps the welcome above a session in progress until tonight's session is finished (BR-34)", async () => {
+    serve(todayFixture({ welcome: { kind: "freeze_kept", streak_days: 12, missed_days: 1 }, active: sessionFixture() }));
+    renderWithClient(<TodayView />);
+    const card = await screen.findByRole("region", { name: "Welcome back" });
+    expect(card.textContent).toContain("A freeze kept your 12-day streak.");
+    expect(screen.getByRole("heading", { name: "Continue tonight’s session" })).toBeTruthy();
+    expect(card.compareDocumentPosition(screen.getByRole("heading", { name: "Continue tonight’s session" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("offers Quick 5 under the plan and starts a quick session (T5)", async () => {

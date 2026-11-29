@@ -5,7 +5,7 @@ import { rememberReturn, signInPath } from "@/platform/navigation";
 export type Schemas = components["schemas"];
 export type ErrorCode = Schemas["ErrorCode"];
 
-const GUEST_PATHS = ["/signin/", "/auth/confirm/", "/account/delete/"];
+const GUEST_PATHS = ["/signin/", "/auth/confirm/", "/account/delete/", "/reminder/"];
 
 export class ApiError extends Error {
   constructor(

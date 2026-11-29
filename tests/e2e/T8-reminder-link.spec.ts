@@ -36,8 +36,10 @@ test("T8 the reminder email opens a page that changes the time or stops reminder
   await guest.goto(links.stop);
   const stop = guest.getByRole("button", { name: "Stop reminders" });
   await expect(stop).toBeFocused();
-  await stop.click();
+  await stop.press("Enter");
   await expect(guest.getByRole("status").filter({ hasText: "Reminders are off. You can turn them back on in Settings." })).toBeVisible();
+  await expect(guest.getByRole("button", { name: "Stop reminders" })).toHaveCount(0);
+  await expect(guest.getByRole("button", { name: "Save" })).toBeFocused();
   await checkScreen(guest, "reminder-stopped");
   expect(await savedReminder(page)).toBe("none");
   expect(await guest.context().cookies()).toEqual([]);
@@ -48,10 +50,19 @@ test("T8 the reminder email opens a page that changes the time or stops reminder
   await checkScreen(guest, "reminder-invalid");
 
   if (test.info().project.name !== "desktop") {
-    await guest.setViewportSize({ width: 320, height: 640 });
+    await guest.setViewportSize({ width: 320, height: 568 });
     await guest.goto(links.change);
-    await expect(guest.getByRole("button", { name: "Stop reminders" })).toBeVisible();
+    const save = guest.getByRole("button", { name: "Save" });
+    await expect(save).toHaveAttribute("aria-disabled", "true");
+    await expect(guest.getByRole("radio", { checked: true })).toHaveCount(0);
+    await expect(guest.getByRole("button", { name: "Stop reminders" })).toHaveCount(0);
     await fitsWidth(guest);
+    await guest.getByRole("radio", { name: chosen }).check();
+    await save.focus();
+    await save.press("Enter");
+    const saved = guest.getByRole("status").filter({ hasText: `Saved. Your reminder is at ${chosen}.` });
+    await expect(saved).toBeInViewport();
+    await expect(save).toBeFocused();
   }
   await guest.context().close();
 });

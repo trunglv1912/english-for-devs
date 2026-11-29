@@ -10,12 +10,13 @@ import { Loading, LiveRegion, Notice } from "@/components/Status/Status";
 import { ApiError } from "@/platform/api/client";
 import { useChangeReminder, useReminderLink, type ReminderLink } from "@/platform/api/queries";
 import { t } from "@/platform/copy";
-import { useFocusOnChange } from "@/platform/effects";
+import { useFocusOnChange, useForgetParam } from "@/platform/effects";
 import styles from "./reminder.module.css";
 
 function ReminderFromUrl() {
   const params = useSearchParams();
-  return <ReminderView token={params.get("t") ?? ""} focusStop={params.get("stop") === "1"} />;
+  const [opened] = useState(() => ({ token: params.get("t") ?? "", focusStop: params.get("stop") === "1" }));
+  return <ReminderView token={opened.token} focusStop={opened.focusStop} />;
 }
 
 export function ReminderPage() {
@@ -26,47 +27,55 @@ export function ReminderPage() {
   );
 }
 
-function isInvalid(error: unknown): boolean {
-  return error instanceof ApiError && error.status === 400;
+function hasStatus(error: unknown, statuses: number[]): boolean {
+  return error instanceof ApiError && statuses.includes(error.status);
 }
 
 export function ReminderView({ token, focusStop }: { token: string; focusStop: boolean }) {
   const link = useReminderLink(token);
   const change = useChangeReminder(token);
-  const invalid = token === "" || isInvalid(link.error) || isInvalid(change.error);
+  const lostByChange = hasStatus(change.error, [400]);
+  const titleRef = useFocusOnChange<HTMLHeadingElement>(lostByChange);
+  useForgetParam("t", link.isFetched);
+  const invalid = token === "" || hasStatus(link.error, [400, 422]) || lostByChange;
   return (
     <CenteredPage footer={<Muted center>{t("common.privacyLine")}</Muted>}>
       <Card labelledBy="reminder-title">
         <div className={styles.stack}>
-          <h1 id="reminder-title" className={styles.title}>
+          <h1 id="reminder-title" ref={titleRef} tabIndex={-1} className={styles.title}>
             {t("today.reminder.title")}
           </h1>
-          {invalid && <InvalidLink />}
-          {!invalid && link.isError && (
-            <Notice
-              title={t("common.loadError.title")}
-              body={t("common.loadError.body")}
-              action={
-                <span>
-                  <Button variant="secondary" size="medium" onClick={() => void link.refetch()}>
-                    {t("common.retry")}
-                  </Button>
-                </span>
-              }
-            />
-          )}
-          {!invalid && !link.isError && !link.data && <Loading label={t("common.loading")} />}
-          {!invalid && link.data && <ReminderForm link={link.data} change={change} focusStop={focusStop} />}
+          {invalid ? <InvalidLink announce={lostByChange} /> : <ReminderBody link={link} change={change} focusStop={focusStop} />}
         </div>
       </Card>
     </CenteredPage>
   );
 }
 
-function InvalidLink() {
+function ReminderBody({ link, change, focusStop }: { link: ReturnType<typeof useReminderLink>; change: Change; focusStop: boolean }) {
+  if (link.data) return <ReminderForm link={link.data} change={change} focusStop={focusStop} />;
+  if (!link.isError) return <Loading label={t("common.loading")} />;
+  return (
+    <Notice
+      title={t("common.loadError.title")}
+      body={t("common.loadError.body")}
+      action={
+        <span>
+          <Button variant="secondary" size="medium" onClick={() => void link.refetch()}>
+            {t("common.retry")}
+          </Button>
+        </span>
+      }
+    />
+  );
+}
+
+function InvalidLink({ announce }: { announce: boolean }) {
   return (
     <>
-      <p className={styles.secondary}>{t("today.reminder.invalid")}</p>
+      <p className={styles.secondary} role={announce ? "alert" : undefined}>
+        {t("today.reminder.invalid")}
+      </p>
       <span>
         <ButtonLink href="/signin/" size="medium">
           {t("today.reminder.signIn")}
@@ -88,11 +97,16 @@ function outcome(change: Change): { text: string; tone: "success" | "error" | "n
 function ReminderForm({ link, change, focusStop }: { link: ReminderLink; change: Change; focusStop: boolean }) {
   const [picked, setPicked] = useState<string | null>(null);
   const stopRef = useFocusOnChange<HTMLButtonElement>("stop", focusStop);
-  const selected = picked ?? link.reminder_time ?? link.options[0] ?? "";
+  const justStopped = change.isSuccess && change.data.reminder_time === null ? change.submittedAt : 0;
+  const saveRef = useFocusOnChange<HTMLButtonElement>(justStopped);
+  const selected = picked ?? link.reminder_time ?? "";
   const status = outcome(change);
+  const busy = change.isPending;
+  const cannotSave = busy || selected === "";
   return (
     <>
       <p className={styles.secondary}>{link.reminder_time ? t("today.reminder.current", { time: link.reminder_time }) : t("today.reminder.off")}</p>
+      <LiveRegion tone={status.tone}>{status.text}</LiveRegion>
       <RadioCards
         legend={t("today.reminder.time.label")}
         choices={link.options.map((time) => ({ value: time, label: time }))}
@@ -101,14 +115,15 @@ function ReminderForm({ link, change, focusStop }: { link: ReminderLink; change:
         columns="auto"
       />
       <div className={styles.actions}>
-        <Button disabled={change.isPending || !selected} onClick={() => change.mutate(selected)}>
+        <Button ref={saveRef} aria-disabled={cannotSave} onClick={() => cannotSave || change.mutate(selected)}>
           {t("today.reminder.save")}
         </Button>
-        <Button ref={stopRef} variant="secondary" disabled={change.isPending} onClick={() => change.mutate(null)}>
-          {t("today.reminder.stop")}
-        </Button>
+        {link.reminder_time && (
+          <Button ref={stopRef} variant="secondary" aria-disabled={busy} onClick={() => busy || change.mutate(null)}>
+            {t("today.reminder.stop")}
+          </Button>
+        )}
       </div>
-      <LiveRegion tone={status.tone}>{status.text}</LiveRegion>
     </>
   );
 }
