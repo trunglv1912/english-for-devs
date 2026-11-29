@@ -37,15 +37,15 @@ tests, so a change starts there (change request), never here. A rule without a t
 | # | Rule | Value | Source | Enforced in | Test |
 | --- | --- | --- | --- | --- | --- |
 | BR-16 | Study day | Learner zone, day ends at 04:00 local; fixed on the session at creation | AC-01.8, X7 | `study.service.study_day` | `tests/study/test_rules.py` |
-| BR-17 | One active session | At most one per learner; resumable while its study day is today; older ones expire | AC-01.8, T1 | `study.service`, partial unique index | `tests/study/test_session.py` |
+| BR-17 | One active session | At most one per learner; resumable while its study day is today; sessions of any other study day expire; starts are serialised per learner; Start over with nothing left keeps the active session | AC-01.8, T1 | `study.service`, partial unique index | `tests/study/test_session.py` |
 | BR-18 | Session plan | Fixed order warm-up → tense → practice (P2: messages or journal); a step with nothing to do is left out; the estimate is the sum of the steps | AC-01.2, AC-01.3, deep-dive F-01 | `study.service.plan` | `tests/study/test_session.py` |
 | BR-19 | A session counts | Finished with at least one step done; all steps skipped does not count; one count per study day | AC-01.8, deep-dive F-01 (differs: D33) | `study.service` | `tests/study/test_session.py` |
 | BR-20 | Spaced review | FSRS, ratings Again, Hard, Good, Easy; desired retention 0.9; whole-day intervals; no fuzz | AC-04.3 | `phrases.scheduler` | `tests/phrases/test_scheduler.py` |
-| BR-21 | New cards a day | `user_settings.new_phrases_per_day` (default 10) per study day; none while more than 40 are due | AC-04.3, T3 | `phrases.service.build_queue` | `tests/study/test_session.py` |
-| BR-22 | Overdue cap | 40 reviews a night, oldest due first, then weakest (lowest stability); the rest stay due | AC-04.5, T3 | `phrases.service.build_queue` | `tests/study/test_review.py` |
+| BR-21 | New cards a day | `user_settings.new_phrases_per_day` (default 10) per study day, counting cards introduced on or after it; none while more than 40 are due; never-rated cards from an earlier session are carried over as new and fill the room first | AC-04.3, T3 | `phrases.service.build_queue` | `tests/study/test_session.py` |
+| BR-22 | Overdue cap | 40 reviews of rated cards a night, oldest due first, then weakest (lowest stability); the rest stay due | AC-04.5, T3 | `phrases.service.build_queue` | `tests/study/test_review.py` |
 | BR-23 | Again in a warm-up | The card comes back once at the end of the same warm-up; its second rating ends it for tonight | `Phone-Phrases` ("Again · today") | `phrases.service.remaining` | `tests/study/test_review.py` |
 | BR-24 | Card direction | First sight: English → meaning; after that: meaning → English | Deep-dive F-04 Decision 2 | `phrases.service` | `tests/study/test_review.py` |
-| BR-25 | New-card order | Start level (A2) first, then higher levels; levels below are not introduced | AC-12.3, L11 | `phrases.service.build_queue` | `tests/content/test_words.py` |
+| BR-25 | New-card order | Start level (A2) first, then higher levels; levels below are not introduced; carried-over and new cards in level order, then pack order | AC-12.3, L11 | `phrases.service.build_queue` | `tests/content/test_words.py`, `tests/study/test_start.py` |
 | BR-26 | Streak and weekly count | Streak = consecutive counted study days ending today or yesterday; week = Monday to Sunday in the learner zone | AC-01.8 (week shape: D34) | `study.service.habit` | `tests/study/test_rules.py` |
 
 ## Planned (rule decided in Phase 1, built later)

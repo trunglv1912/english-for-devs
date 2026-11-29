@@ -39,7 +39,7 @@ Today" (T1…T9) and "Cross-cutting" · Deep-dive F-01, F-04 · Canvas (all on `
 | AC / scenario | How this spec satisfies it | Test |
 | --- | --- | --- |
 | AC-01.1 | The 10 / 20 control on Today saves `session_minutes` through the existing `PATCH /api/me/settings`; a new session copies it to `study_sessions.minutes` | API: session takes the setting. Web unit: control saves. e2e AC-01.1 |
-| AC-01.3, T4 | `study.service.plan` asks each step provider for tonight's work and leaves out a step with none; the estimate is the sum of step minutes. With nothing due, new words of the learner's level fill the warm-up (BR-21, BR-25); with nothing at all the plan is empty and Today shows "Nothing due tonight" | API: plan with due only, new only, none. e2e T4 |
+| AC-01.3, T4 | `study.service.today` asks each step provider for tonight's work and leaves out a step with none; the estimate is the sum of step minutes. With nothing due, new words of the learner's level fill the warm-up (BR-21, BR-25); with nothing at all the plan is empty and Today shows "Nothing due tonight" | API: plan with due only, new only, none. e2e T4 |
 | AC-01.4 | A finished session carries `summary` (right of total, by topic, misses, tomorrow); Today shows the one-line "{reviewed} phrases reviewed" after it | API: summary values. e2e AC-01.4 |
 | AC-01.5 | In-session chrome on `/session/`: phone header (leave, progress, "2 / 6"), session bar from 761 px ("Session · 1 of 1", Exit, Finish) | Web unit. e2e AC-01.5 at both widths |
 | AC-01.8 (resume), T1 | The session is a server row; Today returns `active` while `study_day` is today's; Continue reopens the step with the remaining cards; Start over discards and plans again; after 04:00 local the session expires | API: resume before 04:00, expired after, start over. e2e T1 |
@@ -83,7 +83,7 @@ Browser (static export)                    API                                  
 | --- | --- |
 | `study` (new) | `models`, `repo`, `schemas`, `service`, `router`. Study day, plan, session lifecycle, habit numbers, summary. Imports `phrases.service`, `account.service` (settings), nothing else |
 | `phrases` (new) | `models`, `repo`, `schemas`, `service`, `scheduler` (the only file that imports `fsrs`). Cards, queue, review, interval preview, export rows. Imports `content.service` |
-| `content` | `service.words(db, is_production, ids \| levels)` and `service.level_order()`; repo read for words. No route |
+| `content` | `service.catalog(db, is_production)` (pack and visible statuses, read once per request), `service.words(db, catalog, ids)` in level order then pack order, `service.word_ids`, `service.new_words(db, catalog, exclude_ids, limit)` from `START_LEVEL` up; repo reads for words. No route |
 | `account` | `ExportOut` gains three lists; the router passes rows from `study.service` and `phrases.service` (same pattern as auth sessions). `service.settings_of(db, user_id)` if not already public |
 | `core` | `ErrorCode` gains the codes below |
 | `app.models`, `app.main` | Register the two modules |
@@ -118,7 +118,7 @@ library's values (1 learning, 2 review, 3 relearning).
 ### API
 
 JSON; errors `{"error": {"code", "message"}}`; session cookie; unsafe methods pass the CSRF check (ADR-015
-D3); a resource that is not the caller's is `404`. All routes need a signed-in, onboarded user.
+D3); a resource that is not the caller's is `404`. All routes need a signed-in, onboarded user: before onboarding is finished they answer `403 onboarding_required`. `phrases.schemas` is public (the study router returns `WarmUpOut` and takes `ReviewIn`); `phrases` models, repo and scheduler are reached only through `phrases.service`.
 
 | Method | Path | Purpose | Success | Errors |
 | --- | --- | --- | --- | --- |
@@ -162,21 +162,27 @@ New `ErrorCode` values: `nothing_to_study`, `session_not_active`, `step_not_fini
 - **Study day (BR-16).** `study_day(now, zone) = (now.astimezone(zone) − 4 h).date()`. "Due tonight" means
   `due_at <` the end of the study day (next 04:00 local, as a UTC instant), so a card reviewed at 21:30 is
   due the next evening at 21:00 as well.
-- **Plan (BR-18).** `study.service.plan` calls each step provider in the fixed order; in this slice only
+- **Plan (BR-18).** `study.service.today` calls each step provider in the fixed order; in this slice only
   `phrases.service.preview_queue`. `GET /today` never writes. Step minutes for the warm-up =
   `ceil(count × 20 s / 60)`.
-- **Start (BR-17).** In one transaction: mark the learner's active sessions of an earlier study day
-  `expired`; if an active session of today exists return it (`200`); with `restart: true` mark it
-  `discarded` first; build the queue; insert the session with `card_ids` in the step. An empty plan is
-  `409 nothing_to_study`. Two concurrent starts: the loser hits the unique partial index, rolls back and
-  returns the winner's session.
-- **Queue (BR-21, BR-22, BR-25).** `due` = the learner's cards due tonight whose word is visible (BR-14),
-  ordered `due_at ASC, stability ASC NULLS FIRST, id`, limit 40. `new_allowed = 0` when more than 40 are
-  due, else `min(40 − len(due), new_phrases_per_day − cards introduced on this study day)`. New words: visible
-  words without a card, levels from the start level (`content.service.START_LEVEL = "A2"`, AC-12.3) upward
-  in level order, then `order`; lower levels are never introduced. Each becomes a card with
-  `introduced_on = study_day`, `due_at = now`, `state = 1` (`ON CONFLICT DO NOTHING`). Queue = due, then new.
-  `catch_up.days = ceil((due_total − 40) / 40)`.
+- **Start (BR-17).** In one transaction, under a per-learner `pg_advisory_xact_lock`: mark the
+  learner's active sessions of any other study day `expired` (a zone change can put one after today, X7); if
+  an active session of today exists return it (`200`); build the queue; with `restart: true` mark the
+  active session `discarded` and insert the new one, except when the new queue is empty: then the active
+  session is returned unchanged (`200`) and the learner finishes it. With no active session an empty plan is
+  `409 nothing_to_study`. Concurrent starts wait on the lock, so the later ones return the first one's
+  session (`200`); the unique partial index stays as the backstop.
+- **Queue (BR-21, BR-22, BR-25).** `due` = the learner's rated cards (`reps > 0`) due tonight whose
+  word is visible (BR-14), ordered `due_at ASC, stability ASC NULLS FIRST, id`, limit 40. `room = 0` when
+  more than 40 are due, else `40 − due_total`. Carried-over cards: never-rated cards (`reps = 0`, left from
+  an expired or restarted session) with a visible word, in level order then pack `order`; they are new,
+  not due, and take the room first. `new_allowed = min(room − carried, new_phrases_per_day − cards
+  introduced on or after this study day)` (on or after, so a zone change cannot give a second batch the
+  same evening). New words: visible words without a card, levels from the start level
+  (`content.service.START_LEVEL = "A2"`, AC-12.3) upward in level order, then `order`; lower levels are
+  never introduced. Each becomes a card with `introduced_on = study_day`, `due_at = now`, `state = 1`
+  (`ON CONFLICT DO NOTHING`). Queue = due, then carried-over, then new; `fresh` counts carried-over and new.
+  `catch_up.days = ceil((due_total − 40) / 40)` over rated cards only.
 - **Card direction (BR-24).** `recognise` while `reps = 0` (prompt: the word and part of speech; answer:
   meaning, example, collocations). `produce` after that (prompt: the meaning; answer: the word, example,
   collocations). The meaning is Vietnamese for every learner in P1 (D29).
@@ -301,7 +307,7 @@ Sample data in tests: only the UX writing fixtures (Minh, `minh.tran@example.com
 
 | NFR | Impact and how it is met |
 | --- | --- |
-| NFR-01 latency | `GET /today`: settings, sessions of today, counted days (≤ 400 rows of one column), due count and first 40, new-word count: five indexed reads. Review: session lock, reviews of the session, card lock, insert, update. No network call in the request path. `fsrs` imports in about 40 ms (measured locally), paid once per cold start |
+| NFR-01 latency | Indexed reads only; the pack is resolved once per request and a session's cards, words and ratings load once. Statement bounds asserted in `tests/study/test_queries.py`, auth included: `GET /today` ≤ 21 (with an active and a finished session), one review ≤ 12 (session lock, reviews, card lock, insert, update). No network call in the request path. `fsrs` imports in about 15 ms warm, 24 ms cold (measured locally), paid once per cold start |
 | NFR-03 responsive | Phone-first CSS from 360 px, breakpoints 761 and 1024; rating buttons 56 px, every target ≥ 44 px; docked action respects the safe area; e2e at 390 and 1280, X11 check at 320 |
 | NFR-04 accessibility | Radio group for the length control, `role="progressbar"`, `role="status"` for the answer and for save errors, focus moves on Reveal and on the next card, strip and pips have text alternatives, meaning never by colour alone (rating buttons carry text), axe in e2e |
 | NFR-05 privacy | No free learner text is sent or stored; logs hold ids and counts; the new tables are in the export and are purged by cascade |
@@ -355,3 +361,4 @@ job), interval fuzz, a steps table, offline review with a service worker (ADR-01
 | Date | Change |
 | --- | --- |
 | 2026-11-28 | Draft for the P1 build |
+| 2026-11-29 | As built: drifted names fixed, `403 onboarding_required`, public `phrases.schemas`, start lock and restart rule, carried-over cards, query bounds (D40 to D43) |
