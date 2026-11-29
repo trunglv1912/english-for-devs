@@ -9,6 +9,7 @@ from app.adapters.memory.fakes import FixedClock, MemorySender
 from app.core.container import Container
 from tests.conftest import client_with
 from tests.support import (
+    OTHER_EMAIL,
     ack,
     onboard,
     pass_unit,
@@ -245,6 +246,24 @@ def test_br27_without_tense_units_the_path_is_empty(learner: TestClient, db: Ses
     db.commit()
 
     assert get_path(learner) == {"done": 0, "total": 0, "current": None, "units": []}
+
+
+def test_nfr08_another_learner_s_progress_and_runs_stay_theirs(
+    learner: TestClient, other_client: TestClient, db: Session, sender: MemorySender
+) -> None:
+    pass_unit(learner, db, FIRST)
+    ack(learner, SECOND, 1)
+    ack(learner, SECOND, 2)
+    mine = start_practice(learner, SECOND)
+    onboard(other_client, db, sender, OTHER_EMAIL)
+
+    theirs = get_unit(other_client, FIRST)
+
+    assert states(other_client)[:2] == ["current", "locked"]
+    assert steps_done(theirs) == [False, False, False, False]
+    assert theirs["practice"] == {"count": 3, "passed": False, "fails": 0, "best": None, "run": None}
+    assert error(other_client.get(f"/api/tenses/units/{SECOND}")) == (409, "unit_locked")
+    assert other_client.get(f"/api/practice/runs/{mine['id']}").status_code == 404
 
 
 def test_403_tense_routes_need_a_finished_onboarding(
