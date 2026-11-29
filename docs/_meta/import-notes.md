@@ -93,6 +93,14 @@ Written during the import from claude.ai artifacts. Not a source doc: it records
 | D41 | Direction of a card that returns after Again | BR-24: first sight is English → meaning; a new card rated Again returns in the same warm-up with `reps = 1`. P1 ships: The returning card is already "produce" (meaning → English) |
 | D42 | 10 / 20 minutes and the warm-up | AC-01.1: the length choice; the warm-up is bounded by the 40-card cap, not by the minutes. P1 ships: 40 due cards give a 14-minute estimate at either setting |
 | D43 | Start over and rated cards | T1: "Start over" plans again; cards already rated keep their new schedule. P1 ships: Rated cards leave tonight's queue; only unrated ones are carried into the new session |
+| D44 | Units below the start level | AC-05.3 and AC-12.5: lower levels stay open for review; F-15 is not placed (D23). P1 ships: The path lists A2 to C1; A1 tense units are not shown |
+| D45 | Path size and numbers | `Tenses` boards: 8 units, "Unit 3 · B1" (C5); pack: 21 tense units from A2. P1 ships: Numbers run over the whole path: "Unit 8 · B1", "2 / 21 done" |
+| D46 | Unlock line | The boards print it in Vietnamese and include the real-use half. P1 ships: English UI copy, practice half only; the missing real use is one line after a pass |
+| D47 | Final punctuation | `Exercises` board: final punctuation ignored; pack README: case, spaces, apostrophes. P1 ships: Final `.`, `!`, `?` ignored for all three types |
+| D48 | "Use it for real" in P1 | AC-05.1 names the step; nothing can check it before P2. P1 ships: The prompt is shown; "Done" marks it seen |
+| D49 | L5 "Ask your teacher" | L5: link if a teacher exists; no teacher flow before P3. P1 ships: No link |
+| D50 | Section chips with one tab | `Phone-Tenses` shows five Learn tabs. P1 ships: Only "Tenses" until SPEC-005 and SPEC-006 add theirs |
+| D51 | `Lesson` vs pack fields | Board: coloured pattern segments with notes, teammate and client pairs; pack: `form` lines, no pairs. P1 ships: One segment per `form` line; watch-out from the first common mistake; pairs hidden |
 
 ## Repo reorganisation (Nov 1, 2026)
 
