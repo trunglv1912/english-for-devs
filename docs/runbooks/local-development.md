@@ -31,6 +31,12 @@ updated: 2026-11-28
 | Playwright at 390 and 1280 px, screenshots in `tests/e2e/artifacts/` | `make e2e` |
 | Stop services | `make down` |
 
+`make e2e` (`scripts/dev/e2e.sh`) runs Playwright against the preview on `http://127.0.0.1:8000`. To run
+it against another server (for example a second worktree with its own `DATABASE_URL` on a free port), start
+the API with `APP_ORIGIN` set to that address and run `pnpm e2e` in `apps/web` with `E2E_BASE_URL` set to the
+same value: sign-in links in Mailpit are matched against `E2E_BASE_URL`, so it must equal the API's public
+URL. Playwright reuses a server that already answers on that address.
+
 ## Where things are
 
 | Path | What |
