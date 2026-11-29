@@ -266,7 +266,9 @@ def test_x6_a_stale_first_try_in_a_one_question_missed_set_is_409(learner: TestC
     assert learner.get(f"/api/practice/runs/{run['id']}").json()["status"] == "active"
 
 
-def test_br30_an_active_run_resumes_after_its_level_drops_below_seven(learner: TestClient, db: Session) -> None:
+def test_br30_an_active_run_resumes_after_its_level_drops_below_seven(
+    learner: TestClient, db: Session
+) -> None:
     run = start_set(learner, "C1")
     db.execute(text("UPDATE content_practice_items SET status = 'retired' WHERE id = 'C1-T-01-P01'"))
     db.commit()

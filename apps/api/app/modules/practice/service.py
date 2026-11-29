@@ -427,6 +427,7 @@ class SetTally:
     total: int
     done: int
     returned: int
+    empty: bool
 
 
 def set_kind(set_id: str) -> PracticeSetKind:
@@ -523,6 +524,7 @@ def set_tally(db: Session, shelf: Shelf, run_id: uuid.UUID) -> SetTally | None:
         total=len(ids),
         done=len(tries.resolved()),
         returned=len(tries.returned_ids()),
+        empty=row.status == repo.ACTIVE and not ids,
     )
 
 

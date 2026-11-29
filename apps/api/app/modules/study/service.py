@@ -373,7 +373,10 @@ def today(db: Session, user_id: uuid.UUID, is_production: bool, now: datetime) -
 
 
 def _planned_steps(
-    card_ids: list[uuid.UUID], tonight: tenses.TenseStep | None, choice: practice.SetChoice | None
+    card_ids: list[uuid.UUID],
+    tonight: tenses.TenseStep | None,
+    choice: practice.SetChoice | None,
+    carried: StoredPractice | None = None,
 ) -> list[StoredStep]:
     steps: list[StoredStep] = []
     if card_ids:
@@ -392,7 +395,9 @@ def _planned_steps(
                 unit_step=tonight.unit_step,
             )
         )
-    if choice:
+    if carried:
+        steps.append(carried)
+    elif choice:
         steps.append(
             StoredPractice(
                 kind="practice",
@@ -404,6 +409,11 @@ def _planned_steps(
             )
         )
     return steps
+
+
+def _carried(session: StudySession | None) -> StoredPractice | None:
+    steps = _steps(session) if session else []
+    return next((step for step in steps if isinstance(step, StoredPractice) and step.run_id), None)
 
 
 def _same_tense(session: StudySession, tonight: tenses.TenseStep | None) -> bool:
@@ -447,7 +457,8 @@ def start(
     if active is not None and not card_ids and _same_tense(active, tonight):
         db.commit()
         return _out(db, learner, active, path, shelf), False
-    steps = _planned_steps(card_ids, tonight, _tonight_set(shelf, path))
+    carried = _carried(active)
+    steps = _planned_steps(card_ids, tonight, None if carried else _tonight_set(shelf, path), carried)
     if not steps:
         raise ApiError(409, ErrorCode.NOTHING_TO_STUDY, "nothing to study tonight")
     if active is not None:
@@ -567,11 +578,13 @@ def start_practice(
     step = steps[position - 1] if position else None
     if position is None or not isinstance(step, StoredPractice):
         raise ApiError(409, ErrorCode.STEP_OUT_OF_ORDER, "the practice step is not the current one")
-    if step.run_id is not None:
+    shelf = _shelf(db, learner, now)
+    tally = _tally(db, shelf, step)
+    if step.run_id is not None and not (tally and tally.empty and shelf.available(step.set_id)):
         run = practice.run_out(db, learner.catalog, user_id, step.run_id, now)
         db.commit()
         return run, False
-    if not _shelf(db, learner, now).available(step.set_id):
+    if not shelf.available(step.set_id):
         raise ApiError(409, ErrorCode.NOTHING_TO_PRACTISE, "nothing left to practise tonight")
     run, created = practice.open_set(
         db, learner.catalog, user_id, step.set_id, practice.SESSION_SET_SIZE, now

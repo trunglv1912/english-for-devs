@@ -180,3 +180,58 @@ def test_nfr08_another_learner_s_session_practice_is_404(
     onboard(other_client, db, sender, OTHER_EMAIL)
 
     assert error(other_client.post(f"/api/study/sessions/{session['id']}/practice")) == (404, "not_found")
+
+
+def run_items(db: Session, run_id: str) -> list[str]:
+    ids = db.scalar(text("SELECT item_ids FROM practice_runs WHERE id = :id"), {"id": run_id})
+    db.rollback()
+    return list(ids)
+
+
+def set_runs(db: Session) -> int:
+    count = db.scalar(text("SELECT count(*) FROM practice_runs WHERE kind = 'set'"))
+    db.rollback()
+    return int(count or 0)
+
+
+def test_br32_a_session_run_with_no_visible_item_gets_a_fresh_pick(learner: TestClient, db: Session) -> None:
+    session = to_practice(learner)
+    run = start_practice(learner, session["id"])
+    old = run_items(db, run["id"])
+    db.execute(
+        text("UPDATE content_practice_items SET status = 'retired' WHERE id = ANY(:ids)"), {"ids": old}
+    )
+    db.commit()
+
+    again = start_practice(learner, session["id"], status=200)
+    step = learner.get("/api/study/today").json()["active"]["steps"][2]
+
+    assert (again["id"], again["status"], again["position"]) == (run["id"], "active", 1)
+    assert again["total"] > 0
+    assert set(run_items(db, run["id"])).isdisjoint(old)
+    assert (step["run_id"], step["total"]) == (run["id"], again["total"])
+
+
+def test_t1_br32_restart_carries_a_started_practice_run(learner: TestClient, db: Session) -> None:
+    session = to_practice(learner)
+    run = start_practice(learner, session["id"])
+
+    restarted = start_session(learner, restart=True)
+
+    assert restarted["id"] != session["id"]
+    assert [step["kind"] for step in restarted["steps"]][-1] == "practice"
+    assert (restarted["steps"][-1]["run_id"], restarted["steps"][-1]["status"]) == (run["id"], "pending")
+    assert set_runs(db) == 1
+
+
+def test_t1_br32_restart_carries_a_done_practice_run(learner: TestClient, db: Session) -> None:
+    session = to_practice(learner)
+    answers = all_answers(db)
+    done = play_set(learner, start_practice(learner, session["id"]), lambda item_id, _: answers[item_id])
+
+    restarted = start_session(learner, restart=True)
+    step = restarted["steps"][-1]
+
+    assert done["status"] == "done"
+    assert (step["kind"], step["run_id"], step["done"], step["total"]) == ("practice", done["id"], 7, 7)
+    assert set_runs(db) == 1
