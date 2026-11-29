@@ -24,7 +24,7 @@ test("T1 a learner leaves mid-session, continues where they left, then starts ov
 
   await expect(page).toHaveURL(/\/today\/$/);
   await expect(page.getByRole("heading", { name: "Continue tonight’s session" })).toBeVisible();
-  await expect(page.getByText(/^Step 1 of 1 · Warm-up · \d+ min left$/)).toBeVisible();
+  await expect(page.getByText(/^Step 1 of 2 · Warm-up · \d+ min left$/)).toBeVisible();
   await expect(page.getByText("Saved until 04:00.")).toBeVisible();
   await expect(page.getByText("Warm-up · 10 phrases")).toBeHidden();
   await expect(page.getByRole("button", { name: /^Start · about/ })).toHaveCount(0);

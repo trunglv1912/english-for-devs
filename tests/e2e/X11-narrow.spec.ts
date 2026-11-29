@@ -1,4 +1,4 @@
-import { EVENING, expect, finishWarmUp, onboardedUser, rate, startSession, test, type Locator, type Page } from "./support";
+import { EVENING, expect, finishSession, onboardedUser, openTenses, rate, startSession, test, UNIT_ONE, type Locator, type Page } from "./support";
 
 async function fitsWidth(page: Page): Promise<void> {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -26,9 +26,28 @@ test("X11 Today, the session and Session done fit a 320 px screen without sidewa
   await fitsWidth(page);
   await page.getByRole("button", { name: /^Good · / }).click();
   for (let card = 2; card <= 10; card++) await rate(page, "Good");
-  await finishWarmUp(page);
+  await finishSession(page);
   await expect(page.getByRole("heading", { level: 1, name: "10 of 10 correct" })).toBeVisible();
   await fitsWidth(page);
+});
+
+test("X11 Learn › Tenses and guided practice fit a 320 px screen without sideways scrolling", async ({ page }) => {
+  test.skip(test.info().project.name === "desktop", "a phone-width check");
+  await page.clock.setFixedTime(EVENING);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await onboardedUser(page, "x11-learn");
+  await openTenses(page);
+  await fitsWidth(page);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { name: "Common mistakes" })).toBeVisible();
+  await fitsWidth(page);
+  await page.getByRole("button", { name: "Practise this · 3 questions" }).click();
+  await page.getByRole("radio", { name: UNIT_ONE.choose, exact: true }).check();
+  await page.getByRole("button", { name: "Check" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Right" })).toBeFocused();
+  await fitsWidth(page);
+  const option = await box(page.locator("label").filter({ has: page.getByRole("radio", { name: UNIT_ONE.choose, exact: true }) }));
+  expect(option.height).toBeGreaterThanOrEqual(44);
 });
 
 async function scrollToEnd(locator: Locator): Promise<void> {

@@ -43,6 +43,10 @@ export function seedCards(email: string, count: number, dueInDays: number): void
   runApiScript("seed_cards.py", email, String(count), String(dueInDays));
 }
 
+export function seedProgress(email: string, done: number, fails = 0): void {
+  runApiScript("seed_progress.py", email, String(done), String(fails));
+}
+
 export async function freshAccount(email: string): Promise<void> {
   runApiScript("reset_accounts.py", email);
   const query = encodeURIComponent(`to:"${email}"`);
@@ -142,9 +146,58 @@ export async function rate(page: Page, rating: "Again" | "Hard" | "Good" | "Easy
 
 export async function finishWarmUp(page: Page): Promise<void> {
   await expect(page.getByRole("heading", { name: "Warm-up done" })).toBeVisible();
-  const finish = page.getByRole("button", { name: "Finish" }).filter({ visible: true });
-  await finish.click();
+  await page.getByRole("button", { name: "Next: Tense path" }).filter({ visible: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+}
+
+export async function finishTenseStep(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { name: "Step done" })).toBeFocused();
+  await page.getByRole("button", { name: "Finish" }).filter({ visible: true }).click();
   await expect(page).toHaveURL(/\/session\/done\/$/);
+}
+
+export async function finishSession(page: Page): Promise<void> {
+  await finishWarmUp(page);
+  await finishTenseStep(page);
+}
+
+export const UNIT_ONE = {
+  title: "Past Simple: regular and irregular",
+  choose: "shipped",
+  fill: "wrote",
+  rewrite: "Yesterday I deployed the new version.",
+  rewriteAlso: "I deployed the new version yesterday.",
+};
+
+export async function openTenses(page: Page): Promise<void> {
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Learn" }).click();
+  await expect(page).toHaveURL(/\/learn\/tenses\/$/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+}
+
+export async function answer(page: Page, text: string, outcome: string | RegExp): Promise<void> {
+  await expect(page.getByRole("button", { name: "Check" })).toBeVisible();
+  const choice = page.getByRole("radio", { name: text, exact: true });
+  if (await choice.count()) await choice.check();
+  else await page.getByRole("textbox").fill(text);
+  await page.getByRole("button", { name: "Check" }).click();
+  await expect(page.getByRole("status").filter({ hasText: outcome }).first()).toBeFocused();
+}
+
+export async function nextQuestion(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.locator("form p[tabindex='-1']")).toBeFocused();
+}
+
+export async function passUnitOne(page: Page): Promise<void> {
+  await answer(page, UNIT_ONE.choose, "Right");
+  await nextQuestion(page);
+  await answer(page, UNIT_ONE.fill, "Right");
+  await nextQuestion(page);
+  await answer(page, UNIT_ONE.rewrite, "Right");
+  await page.getByRole("button", { name: "Finish" }).click();
+  await expect(page.getByRole("heading", { name: "3 of 3 right" })).toBeFocused();
 }
 
 export async function newPage(browser: Browser): Promise<Page> {
