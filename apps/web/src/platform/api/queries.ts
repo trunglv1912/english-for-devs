@@ -23,6 +23,8 @@ export type Answer = Schemas["AnswerIn"];
 export type PlanStep = Today["plan"]["steps"][number];
 export type StudyStep = StudySession["steps"][number];
 export type Summary = NonNullable<StudySession["summary"]>;
+export type PracticeSets = Schemas["PracticeSetsOut"];
+export type PracticeSet = Schemas["PracticeSetOut"];
 
 export const queryKeys = {
   me: ["me"],
@@ -36,6 +38,9 @@ export const queryKeys = {
   tenseUnit: (id: string) => ["tenses", "unit", id],
   practice: ["practice"],
   practiceRun: (id: string) => ["practice", "run", id],
+  practiceSets: ["practice", "sets"],
+  setRun: (setId: string) => ["practice", "start", setId],
+  sessionPractice: (sessionId: string) => ["practice", "session", sessionId],
 } as const;
 
 export async function fetchMe(): Promise<Me> {
@@ -178,7 +183,11 @@ function useSaveRun(onAnswered: (answered: Answered) => void) {
     onAnswered(answered);
     queryClient.setQueryData(queryKeys.practiceRun(run.id), run);
     if (run.status === "active") return;
-    await Promise.all([queryClient.invalidateQueries({ queryKey: queryKeys.tenses }), queryClient.invalidateQueries({ queryKey: queryKeys.study })]);
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: queryKeys.tenses }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.study }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.practiceSets }),
+    ]);
   };
 }
 
@@ -198,5 +207,28 @@ export function useSelfCheck(runId: string, onAnswered: (answered: Answered) => 
     mutationFn: ({ answerId, right }: { answerId: string; right: boolean }) =>
       call(api.POST("/api/practice/runs/{run_id}/answers/{answer_id}/self-check", { params: { path: { run_id: runId, answer_id: answerId } }, body: { right } })),
     onSuccess: saveRun,
+  });
+}
+
+export function usePracticeSets() {
+  return useQuery({ queryKey: queryKeys.practiceSets, queryFn: () => call(api.GET("/api/practice/sets")) });
+}
+
+const startedRun = { staleTime: Infinity, gcTime: 0, refetchOnWindowFocus: false, refetchOnReconnect: false } as const;
+
+export function useSetRun(setId: string) {
+  return useQuery({
+    ...startedRun,
+    queryKey: queryKeys.setRun(setId),
+    queryFn: () => call(api.POST("/api/practice/sets/{set_id}/runs", { params: { path: { set_id: setId } } })),
+  });
+}
+
+export function useSessionPractice(sessionId: string, available: boolean) {
+  return useQuery({
+    ...startedRun,
+    queryKey: queryKeys.sessionPractice(sessionId),
+    queryFn: () => call(api.POST("/api/study/sessions/{session_id}/practice", { params: { path: { session_id: sessionId } } })),
+    enabled: available,
   });
 }

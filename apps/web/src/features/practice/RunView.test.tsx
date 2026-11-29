@@ -101,7 +101,7 @@ describe("S05 guided practice run", () => {
     expect(init).toMatchObject({ body: { right: true }, params: { path: { answer_id: check.id } } });
 
     fireEvent.click(screen.getByRole("button", { name: "Finish" }));
-    expect(onFinish).toHaveBeenCalledWith(finished);
+    expect(onFinish).toHaveBeenCalledWith(finished, 0);
   });
 
   it("focuses the first prompt when the run starts, but the pending comparison when it resumes (PR #22 M1)", async () => {

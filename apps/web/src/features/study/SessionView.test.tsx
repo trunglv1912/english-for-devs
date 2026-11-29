@@ -428,3 +428,63 @@ describe("S01 session, tense step (S05 unit)", () => {
     await waitFor(() => expect(screen.queryByText("Updated on another device.")).toBeNull());
   });
 });
+
+const PRACTICE = "/api/study/sessions/{session_id}/practice";
+const practiceStep = { position: 3, kind: "practice", status: "pending", minutes: 4, set_id: "A2", set_kind: "level", level: "A2", total: 7, done: 0, run_id: null, available: true } as const;
+const doneTense = { ...tenseStep, status: "done", done: 1 } as const;
+
+describe("S01 session, practice step (S15 set)", () => {
+  it("names the tense Finish as the way to the practice set (AC-01.5)", async () => {
+    const session = sessionFixture({ current: 2, steps: [warmUpStep, tenseStep, practiceStep] });
+    route("GET", { "/api/me": () => reply(me), "/api/study/today": () => reply(todayFixture({ active: session })), [UNIT]: () => reply(tenseUnitFixture()) });
+    renderWithClient(<SessionView />);
+    expect(await screen.findByText("Session · 2 of 3")).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "Next: Practice set" }).length).toBeGreaterThan(0);
+  });
+
+  it("starts the session's set, runs it and enables Finish after See result (AC-01.2, AC-01.3)", async () => {
+    const session = sessionFixture({ current: 3, steps: [warmUpStep, doneTense, practiceStep] });
+    const last = runFixture({ kind: "set", ref: "A2", total: 7, position: 7, done: 6, right: 6 });
+    const done = runFixture({ kind: "set", ref: "A2", status: "done", total: 7, position: 7, done: 7, right: 7, item: null });
+    route("GET", { "/api/me": () => reply(me), "/api/study/today": () => reply(todayFixture({ active: session })) });
+    route("POST", { [PRACTICE]: () => reply(last), "/api/practice/runs/{run_id}/answers": () => reply({ answer: practiceAnswerFixture(), run: done }) });
+    renderWithClient(<SessionView />);
+    expect(await screen.findByText("Session · 3 of 3")).toBeTruthy();
+    expect((await screen.findAllByRole("progressbar", { name: "Set progress" }))[0]?.getAttribute("aria-valuetext")).toBe("A2 set · 7 / 7");
+    expect(apiMock.POST).toHaveBeenCalledWith(PRACTICE, { params: { path: { session_id: session.id } } });
+    expect(screen.getByRole("button", { name: "Finish" })).toHaveProperty("disabled", true);
+
+    fireEvent.click(screen.getByRole("radio", { name: "shipped" }));
+    fireEvent.click(screen.getByRole("button", { name: "Check" }));
+    fireEvent.click(await screen.findByRole("button", { name: "See result" }));
+    const heading = await screen.findByRole("heading", { name: "Set done" });
+    await waitFor(() => expect(document.activeElement).toBe(heading));
+    expect(screen.getByText("7 of 7 right first time")).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "Finish" }).every((button) => !(button as HTMLButtonElement).disabled)).toBe(true);
+  });
+
+  it("lets Finish through when no set is available, without starting one", async () => {
+    const session = sessionFixture({ current: 3, steps: [warmUpStep, doneTense, { ...practiceStep, available: false }] });
+    route("GET", { "/api/me": () => reply(me), "/api/study/today": () => reply(todayFixture({ active: session })) });
+    renderWithClient(<SessionView />);
+    expect(await screen.findByRole("heading", { name: "Nothing left to practise tonight." })).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "Finish" }).every((button) => !(button as HTMLButtonElement).disabled)).toBe(true);
+    expect(apiMock.POST.mock.calls.filter(([path]) => path === PRACTICE)).toEqual([]);
+  });
+
+  it("lets Finish through when the set has nothing left to practise (409)", async () => {
+    const session = sessionFixture({ current: 3, steps: [warmUpStep, doneTense, { ...practiceStep, set_id: "missed", set_kind: "missed", level: null }] });
+    route("GET", { "/api/me": () => reply(me), "/api/study/today": () => reply(todayFixture({ active: session })) });
+    route("POST", { [PRACTICE]: () => failure(409, { error: { code: "nothing_to_practise" } }) });
+    renderWithClient(<SessionView />);
+    expect(await screen.findByRole("heading", { name: "Nothing left to practise tonight." })).toBeTruthy();
+  });
+
+  it("shows the result of a set finished before a reload", async () => {
+    const session = sessionFixture({ current: 3, steps: [warmUpStep, doneTense, { ...practiceStep, done: 7, run_id: "00000000-0000-4000-8000-0000000000d1" }] });
+    route("GET", { "/api/me": () => reply(me), "/api/study/today": () => reply(todayFixture({ active: session })) });
+    route("POST", { [PRACTICE]: () => reply(runFixture({ kind: "set", ref: "A2", status: "done", total: 7, position: 7, done: 7, right: 4, item: null })) });
+    renderWithClient(<SessionView />);
+    expect(await screen.findByText("4 of 7 right first time")).toBeTruthy();
+  });
+});

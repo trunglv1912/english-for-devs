@@ -159,13 +159,23 @@ describe("S01 Today", () => {
     expect(within(steps).getAllByRole("listitem")).toHaveLength(1);
   });
 
-  it("leaves out a practice step until Today shows it", async () => {
-    const practice = { kind: "practice", minutes: 4, set_id: "level-A2", set_kind: "level", level: "A2", questions: 5 } as const;
-    serve(todayFixture({ plan: { minutes: 6, steps: [...todayFixture().plan.steps, practice] } }));
+  it("lists the practice step with its set (AC-01.2)", async () => {
+    const level = { kind: "practice", minutes: 4, set_id: "A2", set_kind: "level", level: "A2", questions: 7 } as const;
+    serve(todayFixture({ plan: { minutes: 6, steps: [...todayFixture().plan.steps, level] } }));
     renderWithClient(<TodayView />);
-    expect(await screen.findByText("Warm-up · 6 phrases")).toBeTruthy();
-    const steps = screen.getByRole("region", { name: "Tonight’s session" });
-    expect(within(steps).getAllByRole("listitem")).toHaveLength(1);
+    const steps = await screen.findByRole("region", { name: "Tonight’s session" });
+    expect(within(steps).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      expect.stringContaining("Warm-up · 6 phrases"),
+      expect.stringContaining("Practice · 7 questionsA2 set"),
+    ]);
+  });
+
+  it("names the missed set on the practice step", async () => {
+    const missed = { kind: "practice", minutes: 2, set_id: "missed", set_kind: "missed", level: null, questions: 3 } as const;
+    serve(todayFixture({ plan: { minutes: 4, steps: [...todayFixture().plan.steps, missed] } }));
+    renderWithClient(<TodayView />);
+    expect(await screen.findByText("Missed in practice")).toBeTruthy();
+    expect(screen.getByText("Practice · 3 questions")).toBeTruthy();
   });
 
   it("shows skeleton rows, not a spinner, while Today loads (X9)", async () => {
