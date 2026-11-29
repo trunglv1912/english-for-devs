@@ -39,8 +39,8 @@ function runApiScript(script: string, ...args: string[]): void {
   });
 }
 
-export function seedCards(email: string, count: number, dueInDays: number): void {
-  runApiScript("seed_cards.py", email, String(count), String(dueInDays));
+export function seedCards(email: string, count: number, dueInDays: number, lapses = 0): void {
+  runApiScript("seed_cards.py", email, String(count), String(dueInDays), String(lapses));
 }
 
 export function seedProgress(email: string, done: number, fails = 0): void {
@@ -228,4 +228,30 @@ export async function checkScreen(page: Page, screen: string): Promise<void> {
   await page.setViewportSize({ width: viewport.width, height: Math.max(height, viewport.height) });
   await page.screenshot({ path, animations: "disabled", caret: "hide" });
   await page.setViewportSize(viewport);
+}
+
+export async function openPhrases(page: Page, query = ""): Promise<void> {
+  await page.goto(`/learn/phrases/${query}`);
+  await expect(page.getByRole("heading", { level: 1, name: "Phrases" })).toBeVisible();
+}
+
+export async function warmUpCount(page: Page): Promise<number> {
+  const line = page.getByText(/^Warm-up · \d+ phrases?$/);
+  await expect(line).toBeVisible();
+  return Number(/\d+/.exec((await line.textContent()) ?? "")?.[0]);
+}
+
+type RatingName = "Again" | "Hard" | "Good" | "Easy";
+
+export async function revealAndRate(page: Page, pick: (term: string) => RatingName): Promise<string> {
+  await page.getByRole("button", { name: "Reveal" }).click();
+  const answer = page.getByRole("status", { name: "Answer" });
+  const term = (await answer.locator("span span").first().textContent()) ?? "";
+  await page.getByRole("button", { name: new RegExp(`^${pick(term)} · `) }).click();
+  await expect(answer).toBeHidden();
+  return term;
+}
+
+export function wordCards(page: Page): Locator {
+  return page.getByRole("tabpanel").getByRole("listitem");
 }

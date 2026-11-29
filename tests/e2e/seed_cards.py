@@ -11,7 +11,7 @@ from app.modules.content import service as content
 from app.modules.phrases.models import SrsCard
 
 
-def seed(email: str, count: int, due_in_days: int) -> None:
+def seed(email: str, count: int, due_in_days: int, lapses: int) -> None:
     container = build_container(local_settings())
     try:
         with container.session_factory() as db:
@@ -29,7 +29,8 @@ def seed(email: str, count: int, due_in_days: int) -> None:
                     stability=3.0,
                     difficulty=5.0,
                     last_review_at=now - timedelta(days=3),
-                    reps=1,
+                    reps=lapses + 1,
+                    lapses=lapses,
                 )
                 for word_id in word_ids
             )
@@ -39,4 +40,5 @@ def seed(email: str, count: int, due_in_days: int) -> None:
 
 
 if __name__ == "__main__":
-    seed(normalize_email(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]))
+    lapses = int(sys.argv[4]) if len(sys.argv) > 4 else 0
+    seed(normalize_email(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]), lapses)
