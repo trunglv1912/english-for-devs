@@ -21,7 +21,7 @@ export const test = base.extend({
   },
 });
 
-export { expect };
+export { expect, type Page };
 
 export function uniqueEmail(tag: string): string {
   return `e2e-${tag}-${Date.now().toString(36)}-${randomBytes(3).toString("hex")}@example.com`;
@@ -31,12 +31,20 @@ export function fixtureEmail(info: TestInfo, tag: string): string {
   return `minh.tran+${tag}${info.project.name === "desktop" ? ".d" : ""}@example.com`;
 }
 
-export async function freshAccount(email: string): Promise<void> {
-  execFileSync("uv", ["run", "python", join(__dirname, "reset_accounts.py"), email], {
+function runApiScript(script: string, ...args: string[]): void {
+  execFileSync("uv", ["run", "python", join(__dirname, script), ...args], {
     cwd: API_DIR,
     env: { ...process.env, PYTHONPATH: API_DIR },
     stdio: "pipe",
   });
+}
+
+export function seedCards(email: string, count: number, dueInDays: number): void {
+  runApiScript("seed_cards.py", email, String(count), String(dueInDays));
+}
+
+export async function freshAccount(email: string): Promise<void> {
+  runApiScript("reset_accounts.py", email);
   const query = encodeURIComponent(`to:"${email}"`);
   const cleared = await fetch(`${MAILPIT_API}/search?query=${query}`, { method: "DELETE" });
   expect(cleared.ok).toBe(true);
@@ -108,6 +116,35 @@ export async function onboardedUser(page: Page, tag: string): Promise<string> {
   await page.getByRole("button", { name: "Start" }).click();
   await expect(page).toHaveURL(/\/today\/$/);
   return email;
+}
+
+export const EVENING = new Date("2026-11-28T20:30:00+07:00");
+
+export async function startSession(page: Page): Promise<void> {
+  await page.getByRole("button", { name: /^Start · about \d+ min$/ }).click();
+  await expect(page).toHaveURL(/\/session\/$/);
+  await expect(page.getByRole("button", { name: "Reveal" })).toBeVisible();
+}
+
+export type Rated = { term: string; meaning: string };
+
+export async function rate(page: Page, rating: "Again" | "Hard" | "Good" | "Easy"): Promise<Rated> {
+  await page.getByRole("button", { name: "Reveal" }).click();
+  const answer = page.getByRole("status", { name: "Answer" });
+  const rated = {
+    term: (await answer.locator("span span").first().textContent()) ?? "",
+    meaning: (await answer.locator('[lang="vi"]').textContent()) ?? "",
+  };
+  await page.getByRole("button", { name: new RegExp(`^${rating} · `) }).click();
+  await expect(answer).toBeHidden();
+  return rated;
+}
+
+export async function finishWarmUp(page: Page): Promise<void> {
+  await expect(page.getByRole("heading", { name: "Warm-up done" })).toBeVisible();
+  const finish = page.getByRole("button", { name: "Finish" }).filter({ visible: true });
+  await finish.click();
+  await expect(page).toHaveURL(/\/session\/done\/$/);
 }
 
 export async function newPage(browser: Browser): Promise<Page> {
