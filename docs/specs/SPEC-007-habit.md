@@ -91,12 +91,14 @@ account router already composes export rows from other services).
 
 ### Data model
 
-One migration, `…_habit_kind_and_reminders.py`.
+Two migrations (M8, one concern each): `20261129_0044_habit_kind_and_reminders.py` and
+`20261129_0045_auth_attempts_address_only.py`.
 
 | Table | Change | Why |
 | --- | --- | --- |
 | `study_sessions` | `kind VARCHAR(8) NOT NULL DEFAULT 'full'`, check `kind IN ('full','quick')` | Light sessions (T5) |
 | `study_reminders` (new) | `user_id UUID PK REFERENCES users ON DELETE CASCADE`, `study_day DATE NOT NULL`, `sent_at TIMESTAMPTZ NOT NULL`; RLS as every user-owned table | "At most one a day" must survive concurrent and repeated runs |
+| `auth_attempts` | `email_hash` becomes nullable; downgrade deletes the rows without one | A failed reminder link counts against its address only (BR-37) |
 
 There is no `streak_freezes` table (the plan's sketch): freezes are a pure function of the counted days
 (see Alternatives). Stopping reminders sets the existing `user_settings.reminder_time` to `NULL`; no
@@ -126,9 +128,15 @@ ReminderChangeIn   { token: str, reminder_time: ReminderTime }      (null stops 
 ReminderLinkOut    { reminder_time: ReminderTime, options: ReminderTime[] }
 ```
 
-`ReminderTime` is the existing settings type ("20:30", "21:00", "21:30" or null). The two public routes
-take the token in the body so it stays out of access logs, share the per-address rate limit of the
-sign-in routes, and answer every bad, expired or unknown token with the same `400`.
+`ReminderTime` is the existing settings type ("20:30", "21:00", "21:30" or null); `options` lists the three
+times (null is the Stop button). The two public routes take the token in the body so it stays out of
+access logs, share the per-address rate limit of the sign-in routes, and answer every bad, expired or
+unknown token with the same `400`.
+
+As built, the new response fields (`Habit.freezes`, `next_freeze_in`, `frozen`, `SessionOut.kind`,
+`Summary.freeze_earned`, `TodayOut.welcome`, `quick`) are optional in the contract so the merged web keeps
+compiling; the API always sets them. `StartIn.kind` is optional too and null means `full`.
+`ExportOut` gains `study_reminders` and `ExportedStudySession.kind`.
 
 ### Rules
 
@@ -194,7 +202,30 @@ invalidate older links; they expire.
 - Who runs it (cron, a CI schedule, EventBridge) is decided at deploy time under ADR-010; until then
   the developer runs it by hand or with a local loop for the gate.
 
-### AI and prompts
+#**Settled in the API build.**
+
+- Rate limit: the only limiter is the sign-in link request's (5 an hour per email hash and per address,
+  `auth_attempts`). The link routes reuse its address half (`auth.service.by_address`): under the
+  address's advisory lock, an address with 5 rows in the last hour gets the uniform `400` even for a valid
+  link; a failed link adds an address-only row; a valid link adds none. Sign-in requests and failed links
+  count against the same 5.
+- Signing: there was no signing helper (sign-in tokens are random and stored hashed), so
+  `core.security.sign_link` and `verify_link` are new: HMAC-SHA256, base64url, `hmac.compare_digest`, over
+  `<purpose>.v1.<user id>.<expiry>`. The key is `REMINDER_LINK_KEY`; staging and production refuse a key
+  under 32 characters or equal to `AUTH_HASH_KEY`. Without a key the API starts, every link is the uniform
+  `400` (with a warning in the log) and `remind` exits non-zero. The token is never logged or put in a
+  URL the API serves; the outbox payload that carries it is scrubbed once sent.
+- Scanner safety: both routes are `POST`; a `GET` is `405`; reading changes nothing (AC-10.12).
+- Claim: `remind` takes the learner's session-start advisory lock, checks for any session row of the study
+  day, builds the plan, runs the claim upsert and queues the email in one transaction; two runs at once
+  send one email (tested with two threads).
+- Deletion grace: candidates exclude `deletion_requested_at IS NOT NULL`, and learners not onboarded.
+- Quick 5: the quick queue never introduces a card that it does not show: the new-card allowance is
+  `QUICK_CARDS` minus the due and carried cards, read with a zero-cap preview first.
+- Statements: `remind` runs 16 statements per learner inside the window plus 2 per run; `getToday` does
+  not rise (the counted-days read now returns the kind).
+
+## AI and prompts
 
 None.
 
@@ -376,3 +407,4 @@ table and `study_reminders`.
 | Date | Change |
 | --- | --- |
 | 2026-11-29 | Draft for the P1 build |
+| 2026-11-29 | API build: two migrations; address-only auth attempts for the shared limit; signing helper and key rules; optional response fields; quick allowance; measured statement counts |
