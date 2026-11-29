@@ -11,15 +11,16 @@ import { metadata as session } from "@/app/session/page";
 import { metadata as sessionDone } from "@/app/session/done/page";
 import { metadata as today } from "@/app/today/page";
 import { metadata as tenses } from "@/app/learn/tenses/page";
+import { metadata as phrases } from "@/app/learn/phrases/page";
 import { productName } from "@/platform/product";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), push: vi.fn() }), useSearchParams: () => new URLSearchParams() }));
 
 describe("route titles", () => {
   it("name each route with the product name", () => {
-    const titles = [signIn, confirm, onboarding, today, session, sessionDone, settings, deleteAccount, tenses].map((page) => page.title);
+    const titles = [signIn, confirm, onboarding, today, session, sessionDone, settings, deleteAccount, tenses, phrases].map((page) => page.title);
     expect(titles).toEqual(
-      ["Sign in", "Confirm sign-in", "Get started", "Today", "Tonight’s session", "Session done", "Settings", "Delete account", "Tenses"].map((name) => `${name} · ${productName}`),
+      ["Sign in", "Confirm sign-in", "Get started", "Today", "Tonight’s session", "Session done", "Settings", "Delete account", "Tenses", "Phrases"].map((name) => `${name} · ${productName}`),
     );
   });
 });
