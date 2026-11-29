@@ -432,6 +432,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/study/sessions/{session_id}/practice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Practice */
+        post: operations["startSessionPractice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/study/sessions/{session_id}/steps/{position}/complete": {
         parameters: {
             query?: never;
@@ -1267,7 +1284,7 @@ export interface components {
             /** Minutes */
             minutes: number;
             /** Steps */
-            steps: (components["schemas"]["WarmUpPlanStep"] | components["schemas"]["TensePlanStep"])[];
+            steps: (components["schemas"]["WarmUpPlanStep"] | components["schemas"]["TensePlanStep"] | components["schemas"]["PracticePlanStep"])[];
         };
         /** PracticeAnswer */
         PracticeAnswer: {
@@ -1310,6 +1327,27 @@ export interface components {
              */
             type: "choose" | "fill" | "rewrite";
         };
+        /** PracticePlanStep */
+        PracticePlanStep: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "practice";
+            /** Level */
+            level: string | null;
+            /** Minutes */
+            minutes: number;
+            /** Questions */
+            questions: number;
+            /** Set Id */
+            set_id: string;
+            /**
+             * Set Kind
+             * @enum {string}
+             */
+            set_kind: "missed" | "level";
+        };
         /** PracticeSetOut */
         PracticeSetOut: {
             /** Id */
@@ -1334,6 +1372,56 @@ export interface components {
             missed: components["schemas"]["PracticeSetOut"];
             /** Sets */
             sets: components["schemas"]["PracticeSetOut"][];
+        };
+        /** PracticeStudyStep */
+        PracticeStudyStep: {
+            /** Available */
+            available: boolean;
+            /** Done */
+            done: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "practice";
+            /** Level */
+            level: string | null;
+            /** Minutes */
+            minutes: number;
+            /** Position */
+            position: number;
+            /** Run Id */
+            run_id: string | null;
+            /** Set Id */
+            set_id: string;
+            /**
+             * Set Kind
+             * @enum {string}
+             */
+            set_kind: "missed" | "level";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "done";
+            /** Total */
+            total: number;
+        };
+        /** PracticeSummary */
+        PracticeSummary: {
+            /** Returned */
+            returned: number;
+            /** Right */
+            right: number;
+            /** Set Id */
+            set_id: string;
+            /**
+             * Set Kind
+             * @enum {string}
+             */
+            set_kind: "missed" | "level";
+            /** Total */
+            total: number;
         };
         /** PreviewOut */
         PreviewOut: {
@@ -1440,7 +1528,7 @@ export interface components {
              */
             status: "active" | "finished" | "expired" | "discarded";
             /** Steps */
-            steps: (components["schemas"]["WarmUpStudyStep"] | components["schemas"]["TenseStudyStep"])[];
+            steps: (components["schemas"]["WarmUpStudyStep"] | components["schemas"]["TenseStudyStep"] | components["schemas"]["PracticeStudyStep"])[];
             /**
              * Study Day
              * Format: date
@@ -1526,6 +1614,7 @@ export interface components {
             minutes_spent: number | null;
             /** Misses */
             misses: components["schemas"]["SummaryMiss"][];
+            practice?: components["schemas"]["PracticeSummary"] | null;
             /** Right */
             right: number;
             tense: components["schemas"]["TenseSummary"] | null;
@@ -3291,6 +3380,82 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    startSessionPractice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunOut"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

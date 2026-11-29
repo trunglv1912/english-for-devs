@@ -27,6 +27,7 @@ from app.modules.practice.schemas import (
 
 UNIT = "unit"
 SET = "set"
+SESSION_SET_SIZE = sets.SESSION_SET_SIZE
 SKILLS: tuple[PracticeSkill, ...] = ("tense", "pattern")
 log = logging.getLogger("app.practice")
 

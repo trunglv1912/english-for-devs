@@ -44,7 +44,7 @@ def test_x7_br21_the_cap_counts_cards_introduced_on_a_later_study_day(
 
     tonight = start_session(learner)
 
-    assert [step["kind"] for step in tonight["steps"]] == ["tense"]
+    assert [step["kind"] for step in tonight["steps"]] == ["tense", "practice"]
     assert db.scalar(text("SELECT count(*) FROM srs_cards")) == 10
 
 
@@ -105,7 +105,7 @@ def test_t1_m4_restart_with_no_new_cards_and_the_same_unit_step_keeps_the_sessio
     restarted = start_session(learner, restart=True, status=200)
 
     assert restarted["id"] == session["id"]
-    assert [step["kind"] for step in restarted["steps"]] == ["warm_up", "tense"]
+    assert [step["kind"] for step in restarted["steps"]] == ["warm_up", "tense", "practice"]
     assert statuses(db) == ["active"]
 
 
@@ -117,7 +117,10 @@ def test_t1_m4_restart_after_the_unit_step_moved_plans_again(learner: TestClient
     restarted = start_session(learner, restart=True)
 
     assert restarted["id"] != session["id"]
-    assert [(step["kind"], step.get("unit_step")) for step in restarted["steps"]] == [("tense", 2)]
+    assert [(step["kind"], step.get("unit_step")) for step in restarted["steps"]] == [
+        ("tense", 2),
+        ("practice", None),
+    ]
     assert statuses(db) == ["discarded", "active"]
 
 

@@ -232,6 +232,9 @@ def finish_session(client: TestClient, rating: str = "good") -> dict[str, Any]:
     for step in session["steps"]:
         if step["kind"] == "tense":
             do_tense_step(client, step)
+        if step["kind"] == "practice":
+            run = client.post(f"/api/study/sessions/{session['id']}/practice").json()
+            play_set(client, run, lambda *_: "no idea")
         response = complete(client, session["id"], step["position"])
         assert response.status_code == 200, response.text
     return dict(response.json())
