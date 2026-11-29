@@ -582,6 +582,10 @@ export interface components {
              * Format: date-time
              */
             exported_at: string;
+            /** Practice Attempts */
+            practice_attempts: components["schemas"]["ExportedPracticeAttempt"][];
+            /** Practice Runs */
+            practice_runs: components["schemas"]["ExportedPracticeRun"][];
             /** Sessions */
             sessions: components["schemas"]["ExportedSession"][];
             settings: components["schemas"]["SettingsOut"];
@@ -593,6 +597,8 @@ export interface components {
             study_sessions: components["schemas"]["ExportedStudySession"][];
             /** Teachers */
             teachers: components["schemas"]["TeacherOut"][];
+            /** Unit Progress */
+            unit_progress: components["schemas"]["ExportedUnitProgress"][];
             user: components["schemas"]["ExportedUser"];
         };
         /** ExportedCard */
@@ -635,6 +641,69 @@ export interface components {
             state: number;
             /** Step */
             step: number | null;
+        };
+        /** ExportedPracticeAttempt */
+        ExportedPracticeAttempt: {
+            /** Answer */
+            answer: string;
+            /**
+             * Answered At
+             * Format: date-time
+             */
+            answered_at: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Graded By */
+            graded_by: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Item Id */
+            item_id: string;
+            /** Item Version */
+            item_version: number;
+            /** Outcome */
+            outcome: string;
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+        };
+        /** ExportedPracticeRun */
+        ExportedPracticeRun: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Item Ids */
+            item_ids: string[];
+            /** Kind */
+            kind: string;
+            /** Ref */
+            ref: string;
+            /** Right Count */
+            right_count: number;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Status */
+            status: string;
         };
         /** ExportedReview */
         ExportedReview: {
@@ -732,6 +801,32 @@ export interface components {
              * Format: date
              */
             study_day: string;
+        };
+        /** ExportedUnitProgress */
+        ExportedUnitProgress: {
+            /** Concept At */
+            concept_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Examples At */
+            examples_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Unit Id */
+            unit_id: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Use Seen At */
+            use_seen_at: string | null;
         };
         /** ExportedUser */
         ExportedUser: {

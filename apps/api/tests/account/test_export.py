@@ -16,6 +16,9 @@ EXPORT_KEY_BY_TABLE = {
     "study_sessions": "study_sessions",
     "srs_cards": "srs_cards",
     "srs_reviews": "srs_reviews",
+    "unit_progress": "unit_progress",
+    "practice_runs": "practice_runs",
+    "practice_attempts": "practice_attempts",
 }
 
 

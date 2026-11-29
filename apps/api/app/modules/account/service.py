@@ -17,9 +17,12 @@ from app.modules.account.models import User
 from app.modules.account.schemas import (
     DeletionOut,
     ExportedCard,
+    ExportedPracticeAttempt,
+    ExportedPracticeRun,
     ExportedReview,
     ExportedSession,
     ExportedStudySession,
+    ExportedUnitProgress,
     ExportedUser,
     ExportOut,
     MeOut,
@@ -177,6 +180,9 @@ class OwnedRows:
     study_sessions: Sequence[object]
     srs_cards: Sequence[object]
     srs_reviews: Sequence[object]
+    unit_progress: Sequence[object]
+    practice_runs: Sequence[object]
+    practice_attempts: Sequence[object]
 
 
 def export(db: Session, user_id: uuid.UUID, rows: OwnedRows, now: datetime) -> ExportOut:
@@ -189,6 +195,9 @@ def export(db: Session, user_id: uuid.UUID, rows: OwnedRows, now: datetime) -> E
         study_sessions=[ExportedStudySession.model_validate(row) for row in rows.study_sessions],
         srs_cards=[ExportedCard.model_validate(row) for row in rows.srs_cards],
         srs_reviews=[ExportedReview.model_validate(row) for row in rows.srs_reviews],
+        unit_progress=[ExportedUnitProgress.model_validate(row) for row in rows.unit_progress],
+        practice_runs=[ExportedPracticeRun.model_validate(row) for row in rows.practice_runs],
+        practice_attempts=[ExportedPracticeAttempt.model_validate(row) for row in rows.practice_attempts],
     )
 
 

@@ -17,6 +17,7 @@ from app.modules.content import models as content_models
 from app.modules.emails import models as email_models
 from app.modules.meta import service as meta
 from app.modules.phrases import models as phrase_models
+from app.modules.practice import models as practice_models
 from app.modules.study import models as study_models
 from tests.support import TEST_DATABASE_URL, alembic_config, public_tables
 
@@ -76,7 +77,15 @@ def option_columns() -> list[tuple[str, str, object]]:
         *(("study_sessions", "status", status) for status in study_models.STATUSES),
     ]
     cards = [("srs_cards", "item_kind", kind) for kind in phrase_models.ITEM_KINDS]
-    return [*settings, *content, *outbox, *tokens, *sessions, *cards]
+    runs = [
+        *(("practice_runs", "kind", kind) for kind in practice_models.RUN_KINDS),
+        *(("practice_runs", "status", status) for status in practice_models.RUN_STATUSES),
+    ]
+    attempts = [
+        *(("practice_attempts", "outcome", outcome) for outcome in practice_models.OUTCOMES),
+        *(("practice_attempts", "graded_by", grader) for grader in practice_models.GRADERS),
+    ]
+    return [*settings, *content, *outbox, *tokens, *sessions, *cards, *runs, *attempts]
 
 
 def one_row_per_checked_table(connection: Connection) -> None:
@@ -131,6 +140,22 @@ def one_row_per_checked_table(connection: Connection) -> None:
     ]
     for table, values in rows:
         connection.execute(insert(tables[table]).values(values))
+    run_id = connection.scalar(
+        insert(tables["practice_runs"])
+        .values(user_id=user_id, kind="unit", ref="A2-T-01", item_ids=[], started_at=func.now())
+        .returning(tables["practice_runs"].c.id)
+    )
+    attempt = {
+        "user_id": user_id,
+        "run_id": run_id,
+        "item_id": "A2-T-01-P01",
+        "item_version": 1,
+        "answer": "shipped",
+        "outcome": "right",
+        "graded_by": "rule",
+        "answered_at": func.now(),
+    }
+    connection.execute(insert(tables["practice_attempts"]).values(attempt))
 
 
 def test_m3_every_option_value_passes_the_migrated_checks(engine: Engine) -> None:

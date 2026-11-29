@@ -251,6 +251,46 @@ class ExportedReview(BaseModel):
     due_after: datetime
 
 
+class ExportedUnitProgress(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    created_at: datetime
+    unit_id: str
+    concept_at: datetime | None
+    examples_at: datetime | None
+    use_seen_at: datetime | None
+    updated_at: datetime
+
+
+class ExportedPracticeRun(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    created_at: datetime
+    kind: str
+    ref: str
+    item_ids: list[str]
+    status: str
+    right_count: int
+    started_at: datetime
+    finished_at: datetime | None
+
+
+class ExportedPracticeAttempt(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    created_at: datetime
+    run_id: uuid.UUID
+    item_id: str
+    item_version: int
+    answer: str
+    outcome: str
+    graded_by: str
+    answered_at: datetime
+
+
 class ExportOut(BaseModel):
     exported_at: datetime
     user: ExportedUser
@@ -260,3 +300,6 @@ class ExportOut(BaseModel):
     study_sessions: list[ExportedStudySession]
     srs_cards: list[ExportedCard]
     srs_reviews: list[ExportedReview]
+    unit_progress: list[ExportedUnitProgress]
+    practice_runs: list[ExportedPracticeRun]
+    practice_attempts: list[ExportedPracticeAttempt]

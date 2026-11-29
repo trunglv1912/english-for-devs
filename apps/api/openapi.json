@@ -386,6 +386,20 @@
             "title": "Exported At",
             "type": "string"
           },
+          "practice_attempts": {
+            "items": {
+              "$ref": "#/components/schemas/ExportedPracticeAttempt"
+            },
+            "title": "Practice Attempts",
+            "type": "array"
+          },
+          "practice_runs": {
+            "items": {
+              "$ref": "#/components/schemas/ExportedPracticeRun"
+            },
+            "title": "Practice Runs",
+            "type": "array"
+          },
           "sessions": {
             "items": {
               "$ref": "#/components/schemas/ExportedSession"
@@ -424,6 +438,13 @@
             "title": "Teachers",
             "type": "array"
           },
+          "unit_progress": {
+            "items": {
+              "$ref": "#/components/schemas/ExportedUnitProgress"
+            },
+            "title": "Unit Progress",
+            "type": "array"
+          },
           "user": {
             "$ref": "#/components/schemas/ExportedUser"
           }
@@ -436,7 +457,10 @@
           "sessions",
           "study_sessions",
           "srs_cards",
-          "srs_reviews"
+          "srs_reviews",
+          "unit_progress",
+          "practice_runs",
+          "practice_attempts"
         ],
         "title": "ExportOut",
         "type": "object"
@@ -545,6 +569,130 @@
           "lapses"
         ],
         "title": "ExportedCard",
+        "type": "object"
+      },
+      "ExportedPracticeAttempt": {
+        "properties": {
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "answered_at": {
+            "format": "date-time",
+            "title": "Answered At",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "graded_by": {
+            "title": "Graded By",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "item_id": {
+            "title": "Item Id",
+            "type": "string"
+          },
+          "item_version": {
+            "title": "Item Version",
+            "type": "integer"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": "string"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "run_id",
+          "item_id",
+          "item_version",
+          "answer",
+          "outcome",
+          "graded_by",
+          "answered_at"
+        ],
+        "title": "ExportedPracticeAttempt",
+        "type": "object"
+      },
+      "ExportedPracticeRun": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "item_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Item Ids",
+            "type": "array"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "right_count": {
+            "title": "Right Count",
+            "type": "integer"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "kind",
+          "ref",
+          "item_ids",
+          "status",
+          "right_count",
+          "started_at",
+          "finished_at"
+        ],
+        "title": "ExportedPracticeRun",
         "type": "object"
       },
       "ExportedReview": {
@@ -722,6 +870,76 @@
           "finished_at"
         ],
         "title": "ExportedStudySession",
+        "type": "object"
+      },
+      "ExportedUnitProgress": {
+        "properties": {
+          "concept_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Concept At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "examples_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Examples At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "unit_id": {
+            "title": "Unit Id",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "use_seen_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Use Seen At"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "unit_id",
+          "concept_at",
+          "examples_at",
+          "use_seen_at",
+          "updated_at"
+        ],
+        "title": "ExportedUnitProgress",
         "type": "object"
       },
       "ExportedUser": {
