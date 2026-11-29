@@ -79,6 +79,7 @@ def test_ac10_4_export_contains_the_study_rows(learner: TestClient) -> None:
     assert data["study_sessions"][0]["steps"][0]["kind"] == "warm_up"
     assert data["study_sessions"][0]["kind"] == "full"
     assert len(data["srs_cards"]) == 10
+    assert {row["suspended_at"] for row in data["srs_cards"]} == {None}
     assert [(row["id"], row["card_id"], row["rating"]) for row in data["srs_reviews"]] == [
         (review["id"], card["id"], 3)
     ]

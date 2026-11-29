@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 from alembic import command
 from alembic.autogenerate import compare_metadata
+from alembic.config import Config
 from alembic.runtime.migration import MigrationContext
 from alembic.script import ScriptDirectory
 from sqlalchemy import Connection, Engine, create_engine, func, insert, make_url, text, update
@@ -234,6 +235,15 @@ def test_m4_upgrade_downgrade_upgrade_on_an_empty_database(scratch_url: str) -> 
         scratch.dispose()
 
 
+SET_RUNS = "b3d5a8e1c7f2"
+SUSPENDED_AT = "e4a7c2d9b6f1"
+HABIT = "e4a7c2b9d1f6"
+
+
+def downgrade_past(config: Config, revision: str) -> None:
+    command.downgrade(config, str(scripts().get_revision(revision).down_revision))
+
+
 def test_m4_downgrade_removes_set_runs_and_second_tries(scratch_url: str) -> None:
     config = alembic_config(scratch_url)
     scratch = create_engine(scratch_url)
@@ -259,12 +269,31 @@ def test_m4_downgrade_removes_set_runs_and_second_tries(scratch_url: str) -> Non
                     {"user": user_id, "run": run_id, "no": attempt_no},
                 )
 
-        command.downgrade(config, "5c1e0f7a9d24")
+        downgrade_past(config, SET_RUNS)
 
         with scratch.connect() as connection:
             kinds = list(connection.scalars(text("SELECT kind FROM practice_runs")))
             attempts = connection.scalar(text("SELECT count(*) FROM practice_attempts"))
         assert (kinds, attempts) == (["unit"], 1)
+        command.upgrade(config, "head")
+    finally:
+        scratch.dispose()
+
+
+def test_m4_l7_downgrade_keeps_paused_cards_as_active_ones(scratch_url: str) -> None:
+    config = alembic_config(scratch_url)
+    scratch = create_engine(scratch_url)
+    try:
+        command.upgrade(config, "head")
+        with scratch.begin() as connection:
+            one_row_per_checked_table(connection)
+            connection.execute(text("UPDATE srs_cards SET suspended_at = now(), lapses = 6, reps = 7"))
+
+        downgrade_past(config, SUSPENDED_AT)
+
+        with scratch.connect() as connection:
+            cards = connection.execute(text("SELECT item_id, lapses, reps FROM srs_cards")).all()
+        assert [tuple(card) for card in cards] == [("W1", 6, 7)]
         command.upgrade(config, "head")
     finally:
         scratch.dispose()
@@ -299,7 +328,7 @@ def test_m4_habit_revisions_go_down_and_up_with_quick_sessions_and_address_attem
                 )
             )
 
-        command.downgrade(config, "b3d5a8e1c7f2")
+        downgrade_past(config, HABIT)
 
         with scratch.connect() as connection:
             attempts = connection.scalar(text("SELECT count(*) FROM auth_attempts"))

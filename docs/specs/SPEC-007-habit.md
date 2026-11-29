@@ -91,8 +91,8 @@ account router already composes export rows from other services).
 
 ### Data model
 
-Two migrations (M8, one concern each): `20261129_0044_habit_kind_and_reminders.py` and
-`20261129_0045_auth_attempts_address_only.py`.
+Two migrations (M8, one concern each): `20261129_0045_habit_kind_and_reminders.py` and
+`20261129_0046_auth_attempts_address_only.py`.
 
 | Table | Change | Why |
 | --- | --- | --- |

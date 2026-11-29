@@ -83,8 +83,8 @@ sequenceDiagram
 
 | Module | Change |
 | --- | --- |
-| `phrases` | New `router.py` (the module had none; its two session routes stay in `study`). `service`: `library`, `review_queue`, `rate`, `resume`; the rating core is shared with the warm-up and gains the leech step. `repo`: due queries skip paused cards. `models`, `schemas` widened |
-| `content` | `Word` gains `level`; `word_ids(db, catalog, topic=None)`; `all_words(db, catalog)` in pack order |
+| `phrases` | New `router.py` (the module had none; its two session routes stay in `study`). `service`: `library`, `review_queue`, `rate`, `resume`; the rating core (`apply_rating`, with `leech_step`) is shared with the warm-up; `unpause` for resume. `repo`: due queries skip paused cards, `next_due`, `session_reviews(…, card_ids, since)`, `lock_card` returns nothing for another learner's card. `models`, `schemas` widened |
+| `content` | `Word` gains `level`; `all_words(db, catalog, limit)` in pack order (level order, then pack order). `word_ids` is unchanged: the queue filters the due cards by their word's topic in `phrases.service` |
 | `study` | `load_warm_up` is called with the session start so outside ratings count; `study_day` and `day_end` move to `app/core/studyday.py` (pure) so `phrases.router` can use them. No shape change |
 | `account` | Export of `srs_cards` gains `suspended_at` |
 
@@ -94,7 +94,7 @@ arguments. `phrases.router` joins the protected list in import-linter.
 
 ### Data model
 
-One migration, `…_srs_cards_suspended_at.py`: `srs_cards.suspended_at TIMESTAMPTZ NULL`. A paused card
+One migration, `20261129_0044_srs_cards_suspended_at.py` (after SPEC-005's `0043`): `srs_cards.suspended_at TIMESTAMPTZ NULL`. A paused card
 is a card with `suspended_at` set; FSRS state, `due_at` and `lapses` stay as they are. No new index:
 the due reads keep `(user_id, due_at)` and add `suspended_at IS NULL` as a filter; a learner has at most
 one card per pack word. `srs_reviews.session_id` is already nullable and stays `NULL` for a review
@@ -116,7 +116,8 @@ error, it gives the L8 empty state.
 | `POST /api/phrases/cards/{card_id}/resume` | `resumePhraseCard` | `200 LibraryWord` (also when the card is already active) · `404 not_found` |
 | `POST /api/study/sessions/{id}/warm-up/reviews` | unchanged id | `WarmUpOut` gains `paused` |
 
-New and changed shapes (names are new to `openapi.json`):
+New and changed shapes (`LibraryWord`, `LibraryTopic`, `LibraryOut`, `PausedCard` and `ReviewQueueOut`
+are new to `openapi.json`; `WordState` is an inline enum, like the other `Literal` types):
 
 ```text
 WordState        "new" | "learning" | "due" | "paused"
@@ -129,7 +130,7 @@ LibraryOut       { total: int, started: int, due: int, paused: int,
 PausedCard       { card_id: uuid, term: str, lapses: int }
 ReviewQueueOut   { topic: str | null, due: int, due_total: int, cards: Card[],
                    suggestion: str | null, next_due_days: int | null, paused: PausedCard | null }
-WarmUpOut (changed)   new field paused: PausedCard | null
+WarmUpOut (changed)   new optional field paused: PausedCard | null (optional so the current web compiles)
 ```
 
 `Card`, `Intervals` and `ReviewIn` are the SPEC-003 shapes, unchanged. `ReviewQueueOut.cards` holds at
@@ -145,8 +146,10 @@ count, unchanged; an Again on a card that returns in the same warm-up counts too
 `lapses` to a multiple of `LEECH_LAPSES = 6`, the card is paused in the same transaction:
 `suspended_at = now`. A paused card is never due: it is left out of tonight's plan, the due counts, the
 review queue and the rest of the current warm-up (it does not return by BR-23). The response to that
-rating carries `paused`. "Bring it back" clears `suspended_at` and makes the card due today; its FSRS
-state and its lapse count stay, so it is paused again 6 lapses later.
+rating carries `paused`. "Bring it back" clears `suspended_at` and sets `due_at` to now; its FSRS
+state and its lapse count stay, so it is paused again 6 lapses later. A card paused in tonight's warm-up
+stays out of that warm-up after "Bring it back" (its step can be done already); it is due in Review
+outside the session only.
 
 **Review outside the session** (extends BR-20 and BR-22; no new rule number).
 
@@ -159,9 +162,10 @@ state and its lapse count stay, so it is paused again 6 lapses later.
 - The learner may go on past 40 cards in one night; the cap of AC-04.5 limits what the session plans,
   not what the learner chooses to do (D80).
 - Tonight's warm-up: a session's card that was rated outside the session after the session started
-  counts as rated in the warm-up (`load_warm_up` reads reviews with that session id or with
-  `session_id NULL` and `reviewed_at ≥ started_at`). Before a session starts, rated cards are simply no
-  longer due. This extends D43.
+  counts as rated in the warm-up (`load_warm_up` reads reviews with that session id or, for the
+  session's cards, with `session_id NULL` and `reviewed_at ≥ started_at`). An Again given outside is
+  therefore the card's first warm-up rating and the card returns once at the end of the warm-up (BR-23).
+  Before a session starts, rated cards are simply no longer due. This extends D43.
 - It does not finish a session and does not count for the streak (BR-19 unchanged).
 
 **L8 empty states** (a screen rule; no row of its own in `business-rules.md`).
@@ -171,7 +175,11 @@ next due card (null when the learner has no cards). Library with an unknown topi
 shows the same empty state and suggests the first topic.
 
 **Library state of a word.** `new`: no card. `paused`: `suspended_at` set. `due`: due by the end of
-the study day. `learning`: the rest. `strength` is the SPEC-003 `strength(interval days)`; words of
+the study day. `learning`: the rest, including a card introduced by a session and not rated yet (it is
+not in the review queue, which takes rated cards only). `strength` is the SPEC-003
+`strength(interval days)`, with the interval taken from the kept FSRS stability (at retention 0.9 they
+are equal), so "Bring it back" does not change it; null until the first rating. `next_review_days` counts study days from the
+end of tonight (0 when due) and is null for `new`, `paused` and unrated cards. Words of
 levels below the start level are listed and stay `new` because BR-25 never introduces them (D84).
 
 State of a card (new parts in this spec are the two pause edges):
@@ -263,7 +271,7 @@ The chip label key follows the existing `SubNav` chip keys in `en.json`.
 | API | `tests/phrases/test_library.py` | Counts, topics with due counts, states, pack order, BR-14 visibility, source, A1 words stay `new`, cap and `more` |
 | API | `tests/phrases/test_review_outside.py` | Queue order and batch; topic filter; no new cards; rating updates the card and writes a review with no session; replay; `review_conflict`; `card_not_due`; other learner 404; L8 suggestion and `next_due_days`; going past 40 |
 | API | `tests/phrases/test_leech.py` | Pause from a warm-up and from outside; `paused` in both responses and on replay; paused card leaves the warm-up and Today's count; resume; resume twice |
-| API | `tests/study/test_review.py`, `test_session.py` | A card rated outside after the session started leaves the warm-up and is in the summary; one rated before the start is not planned |
+| API | `tests/study/test_review.py` | A card rated outside after the session started leaves the warm-up and is in the summary; one rated before the start is not planned |
 | API | `tests/phrases/test_queries.py`, `tests/study/test_queries.py` | Statement budgets below |
 | API | `tests/account/test_export.py`, `test_deletion.py` | `suspended_at` in the export; cascade unchanged |
 | Migration | existing upgrade and downgrade check | Downgrade with paused cards |
@@ -273,7 +281,7 @@ The chip label key follows the existing `SubNav` chip keys in `en.json`.
 
 | NFR | Impact and how it is met |
 | --- | --- |
-| NFR-01 latency | Fixed statement counts, as tests: `LIBRARY_STATEMENTS ≤ 8` (visible words 1, the learner's cards 1, plus auth, settings and catalog), `QUEUE_STATEMENTS ≤ 10`, `RATE_STATEMENTS ≤ 13`, `REVIEW_STATEMENTS` (warm-up) stays 12, `TODAY_STATEMENTS` unchanged: the due reads gain a filter, not a query. None grows with cards or reviews |
+| NFR-01 latency | Fixed statement counts, as tests: `LIBRARY_STATEMENTS ≤ 8` (visible words 1, the learner's cards 1, plus auth, settings and catalog), `QUEUE_STATEMENTS ≤ 10`, `RATE_STATEMENTS ≤ 13`, `RESUME_STATEMENTS ≤ 8`, `REVIEW_STATEMENTS` (warm-up) stays 12, `TODAY_STATEMENTS` unchanged: the due reads gain a filter, not a query. None grows with cards or reviews. Measured at the API build: library 7, queue 8 (7 when empty), rating 11, resume 7, warm-up review 12, Today 21 of 27 |
 | NFR-03 responsive | Phone-first from 360 px; chips and rating buttons at least 44 px, docked ratings 52 px; grid from the desktop breakpoint; e2e at 390 and 1280, one case at 320 |
 | NFR-04 accessibility | The switch is a tab list; chips are buttons with `aria-pressed`; strength has a text label; Vietnamese text has `lang="vi"`; the leech notice is a heading that takes focus; the resume result is announced in the live region |
 | NFR-05 privacy | No new learner text is stored ("Type it first" stays in the browser, D54). `suspended_at` is added to the export |
@@ -333,9 +341,13 @@ Import-notes rows to add (next free D76):
 | Q7 | Two pairs of near-duplicate topic names in the pack (D77) | Merge or rename in pack v0.2; no code change needed | Content lead | Pack v0.2 |
 | Q8 | The phone library, the leech notice and the empty states have no board (G7) | Build from tokens and existing components; designer reviews the web PR screenshots | Product Designer | Web PR |
 | Q9 | Production shows "No words yet" until pack rows are approved (BR-14, D30) | Approve the A2 and B1 words before the gate | Content lead | Before the gate |
+| Q10 | Review outside loads every due card of the learner to count topics and pick the batch | Accept: bounded by the pack (one card per word, 96 today); page it with the library past 300 visible items | Tech Lead | Pack v0.2 |
+| Q11 | On a 25-hour DST day an Again can stay due until the day ends, and "days to the next review" can be off by one near the change | Accept: whole-day intervals and the 04:00 day make it rare and harmless; revisit if a learner zone with DST joins the beta | Tech Lead | P1 gate |
 
 ## Change log
 
 | Date | Change |
 | --- | --- |
 | 2026-11-29 | Draft for the P1 build |
+| 2026-11-29 | API build: real names (`all_words(db, catalog, limit)`, no topic argument on `word_ids`; migration `0044` after `0043`; `WordState` inline); `WarmUpOut.paused` optional so the current web compiles; resume sets `due_at` to now; library fields of an unrated card; an Again outside during an open session returns once in its warm-up; `RESUME_STATEMENTS` and the measured statement counts |
+| 2026-11-29 | Review fixes: a warm-up rating re-checks the card after its lock (a rating outside meanwhile is `409 card_not_in_queue`); an outside rating finds its review id after the lock (two posts of one id both succeed); a card paused in tonight's warm-up stays out of it after resume; strength comes from the kept stability; Q10 and Q11 |

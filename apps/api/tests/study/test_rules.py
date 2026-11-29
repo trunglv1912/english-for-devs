@@ -5,6 +5,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+from app.core import studyday
 from app.modules.phrases import service as phrases
 from app.modules.study import service as study
 from app.modules.study.schemas import WelcomeBack
@@ -19,9 +20,9 @@ days = st.dates(min_value=date(2026, 1, 1), max_value=date(2026, 12, 31))
 
 @given(now=instants, zone=zones)
 def test_br16_x7_study_day_runs_from_4am_to_4am_local(now: datetime, zone: ZoneInfo) -> None:
-    day = study.study_day(now, zone)
+    day = studyday.study_day(now, zone)
 
-    assert study.day_end(day - timedelta(days=1), zone) <= now < study.day_end(day, zone)
+    assert studyday.day_end(day - timedelta(days=1), zone) <= now < studyday.day_end(day, zone)
     assert day == (now.astimezone(zone) - timedelta(hours=4)).date()
 
 
@@ -31,23 +32,23 @@ def test_br16_x7_0359_is_yesterday_and_0400_is_today(zone: str) -> None:
     for local_day in (date(2026, 3, 29), date(2026, 3, 8), date(2026, 11, 1), date(2026, 11, 28)):
         four = datetime(local_day.year, local_day.month, local_day.day, 4, tzinfo=tz).astimezone(UTC)
 
-        assert study.study_day(four - timedelta(minutes=1), tz) == local_day - timedelta(days=1)
-        assert study.study_day(four, tz) == local_day
+        assert studyday.study_day(four - timedelta(minutes=1), tz) == local_day - timedelta(days=1)
+        assert studyday.study_day(four, tz) == local_day
 
 
 def test_br16_dst_day_is_23_or_25_hours_long() -> None:
     berlin = ZoneInfo("Europe/Berlin")
 
-    spring = study.day_end(date(2026, 3, 29), berlin) - study.day_end(date(2026, 3, 28), berlin)
-    autumn = study.day_end(date(2026, 10, 25), berlin) - study.day_end(date(2026, 10, 24), berlin)
+    spring = studyday.day_end(date(2026, 3, 29), berlin) - studyday.day_end(date(2026, 3, 28), berlin)
+    autumn = studyday.day_end(date(2026, 10, 25), berlin) - studyday.day_end(date(2026, 10, 24), berlin)
 
     assert (spring, autumn) == (timedelta(hours=24), timedelta(hours=24))
-    assert study.day_end(date(2026, 3, 28), berlin) - study.day_end(date(2026, 3, 27), berlin) == timedelta(
-        hours=23
-    )
-    assert study.day_end(date(2026, 10, 24), berlin) - study.day_end(date(2026, 10, 23), berlin) == timedelta(
-        hours=25
-    )
+    assert studyday.day_end(date(2026, 3, 28), berlin) - studyday.day_end(
+        date(2026, 3, 27), berlin
+    ) == timedelta(hours=23)
+    assert studyday.day_end(date(2026, 10, 24), berlin) - studyday.day_end(
+        date(2026, 10, 23), berlin
+    ) == timedelta(hours=25)
 
 
 @given(counted=st.sets(days, max_size=60), today=days)

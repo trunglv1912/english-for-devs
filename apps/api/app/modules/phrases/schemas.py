@@ -31,10 +31,65 @@ class Card(BaseModel):
     returns: bool
 
 
+class PausedCard(BaseModel):
+    card_id: uuid.UUID
+    term: str
+    lapses: int
+
+
 class WarmUpOut(BaseModel):
     total: int
     done: int
     cards: list[Card]
+    paused: PausedCard | None = None
+
+
+WordState = Literal["new", "learning", "due", "paused"]
+
+
+class LibraryWord(BaseModel):
+    item_id: str
+    topic: str
+    level: str
+    term: str
+    pos: str
+    meaning_vi: str
+    example: str
+    collocations: list[str]
+    register_: str = Field(alias="register")
+    source: Literal["starter"]
+    state: WordState
+    card_id: uuid.UUID | None
+    strength: int | None
+    next_review_days: int | None
+    seen: int
+    lapses: int
+
+
+class LibraryTopic(BaseModel):
+    name: str
+    words: int
+    due: int
+
+
+class LibraryOut(BaseModel):
+    total: int
+    started: int
+    due: int
+    paused: int
+    topics: list[LibraryTopic]
+    words: list[LibraryWord]
+    more: bool
+
+
+class ReviewQueueOut(BaseModel):
+    topic: str | None
+    due: int
+    due_total: int
+    cards: list[Card]
+    suggestion: str | None
+    next_due_days: int | None
+    paused: PausedCard | None
 
 
 class ReviewIn(Input):

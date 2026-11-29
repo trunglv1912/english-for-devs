@@ -12,6 +12,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError, ErrorCode
+from app.core.studyday import ONE_DAY, day_end, study_day
 from app.modules.account import service as account
 from app.modules.content import service as content
 from app.modules.emails import service as emails
@@ -49,8 +50,6 @@ from app.modules.study.schemas import (
 )
 from app.modules.tenses import service as tenses
 
-DAY_STARTS_AT = time(4)
-ONE_DAY = timedelta(days=1)
 SECONDS_PER_CARD = 20
 STRIP_DAYS = 14
 MAX_FREEZES = 2
@@ -65,14 +64,6 @@ QUICK: Final = "quick"
 LONGEST_TIMED_SESSION = 60
 ACTIVE_KEY = "ix_study_sessions_user_id"
 STEPS = TypeAdapter(list[StoredStep])
-
-
-def study_day(now: datetime, zone: ZoneInfo) -> date:
-    return (now.astimezone(zone) - timedelta(hours=DAY_STARTS_AT.hour)).date()
-
-
-def day_end(day: date, zone: ZoneInfo) -> datetime:
-    return datetime.combine(day + ONE_DAY, DAY_STARTS_AT, tzinfo=zone).astimezone(UTC)
 
 
 def step_minutes(cards: int) -> int:
@@ -195,7 +186,9 @@ def _warm_up_cards(steps: list[StoredStep]) -> list[uuid.UUID]:
 
 def _load(db: Session, learner: Learner, session: StudySession) -> phrases.WarmUp:
     card_ids = _warm_up_cards(_steps(session))
-    return phrases.load_warm_up(db, learner.catalog, learner.user_id, session.id, card_ids)
+    return phrases.load_warm_up(
+        db, learner.catalog, learner.user_id, session.id, card_ids, session.started_at
+    )
 
 
 def _tense(
