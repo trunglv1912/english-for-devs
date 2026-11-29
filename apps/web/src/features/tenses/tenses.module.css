@@ -271,9 +271,16 @@ a.rowInner:hover .rowName {
   }
 
   .pathColumn {
+    position: sticky;
+    top: var(--space-5);
     display: block;
     flex: 1 1 260px;
     min-width: 0;
+    max-height: calc(100dvh - 2 * var(--space-5));
+    margin: -4px;
+    padding: 4px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .path {

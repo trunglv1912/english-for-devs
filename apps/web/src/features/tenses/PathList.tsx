@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { TensePath } from "@/platform/api/queries";
 import { t } from "@/platform/copy";
+import { useScrollIntoView } from "@/platform/effects";
 import styles from "./tenses.module.css";
 
 type PathUnit = TensePath["units"][number];
@@ -14,7 +15,10 @@ export function pathTitle(path: TensePath): string {
   return t("tenses.path.title", { done: path.done, total: path.total });
 }
 
-export function PathList({ path, viewing }: { path: TensePath; viewing: string }) {
+type PathListProps = { path: TensePath; viewing: string | null; followViewing?: boolean };
+
+export function PathList({ path, viewing, followViewing = false }: PathListProps) {
+  const viewingRef = useScrollIntoView<HTMLLIElement>(followViewing ? viewing : null);
   return (
     <ol className={styles.path}>
       {path.units.map((unit) => {
@@ -28,7 +32,7 @@ export function PathList({ path, viewing }: { path: TensePath; viewing: string }
           </>
         );
         return (
-          <li key={unit.id} className={`${styles.row} ${styles[unit.state]}`}>
+          <li key={unit.id} ref={followViewing && unit.id === viewing ? viewingRef : undefined} className={`${styles.row} ${styles[unit.state]}`}>
             {unit.state === "locked" ? (
               <span className={styles.rowInner}>{content}</span>
             ) : (
