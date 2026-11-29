@@ -15,10 +15,12 @@ from app.modules.phrases.scheduler import RATINGS
 from tests.phrases.conftest import card_of, set_card
 from tests.support import (
     OTHER_EMAIL,
+    complete,
     onboard,
     phrase_library,
     phrase_queue,
     rate,
+    rate_all,
     rate_phrase,
     resume_card,
     start_session,
@@ -172,6 +174,40 @@ def test_l7_br33_a_6th_lapse_in_the_warm_up_pauses_and_the_card_does_not_return(
     assert warm_up(studied, session["id"])["paused"] is None
     refused = rate(studied, session["id"], card["id"], "good")
     assert (refused.status_code, refused.json()["error"]["code"]) == (409, "card_not_in_queue")
+
+
+def test_l7_br33_a_card_paused_tonight_stays_out_of_the_warm_up_after_resume(
+    studied: TestClient, db: Session
+) -> None:
+    set_card(db, LEECH, lapses=5)
+    session = start_session(studied)
+    card = next(card for card in warm_up(studied, session["id"])["cards"] if card["item_id"] == LEECH)
+    rate(studied, session["id"], card["id"], "again")
+    rate_all(studied, session["id"])
+    assert complete(studied, session["id"]).status_code == 200
+
+    assert resume_card(studied, card["id"]).status_code == 200
+    after = warm_up(studied, session["id"])
+    rated_again = rate(studied, session["id"], card["id"], "good")
+
+    assert (after["done"], after["total"], after["cards"]) == (after["total"], after["total"], [])
+    assert (rated_again.status_code, rated_again.json()["error"]["code"]) == (409, "card_not_in_queue")
+    assert card["id"] in {item["id"] for item in phrase_queue(studied)["cards"]}
+
+
+def test_br33_resume_keeps_the_strength_shown_in_the_library(
+    studied: TestClient, db: Session, evening: FixedClock, leech: dict[str, Any]
+) -> None:
+    set_card(db, LEECH, stability=60.0)
+    rate_phrase(studied, leech["id"], "again")
+    paused = next(word for word in phrase_library(studied)["words"] if word["item_id"] == LEECH)
+    evening.advance(timedelta(hours=12))
+
+    resumed = resume_card(studied, leech["id"]).json()
+
+    assert paused["state"] == "paused"
+    assert paused["strength"] >= 2
+    assert resumed["strength"] == paused["strength"]
 
 
 def test_l7_a_paused_card_leaves_today_s_count_and_a_new_warm_up(

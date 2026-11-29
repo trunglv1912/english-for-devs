@@ -134,9 +134,16 @@ class WarmUp:
     ratings: dict[uuid.UUID, list[int]]
 
     def remaining(self) -> list[tuple[SrsCard, bool]]:
-        active = [card for card in self.cards if card.suspended_at is None]
-        unseen = [(card, False) for card in active if not self.ratings.get(card.id)]
-        returning = [(card, True) for card in active if self.ratings.get(card.id) == [AGAIN]]
+        unseen = [
+            (card, False)
+            for card in self.cards
+            if card.suspended_at is None and not self.ratings.get(card.id)
+        ]
+        returning = [
+            (card, True)
+            for card in self.cards
+            if self.ratings.get(card.id) == [AGAIN] and not is_leech(card.lapses)
+        ]
         return unseen + returning
 
     def progress(self) -> Progress:
@@ -241,10 +248,14 @@ def _locked(db: Session, user_id: uuid.UUID, card_id: uuid.UUID) -> SrsCard:
     return card
 
 
+def is_leech(lapses: int) -> bool:
+    return lapses > 0 and lapses % LEECH_LAPSES == 0
+
+
 def leech_step(lapses: int, reps: int, rating: int) -> tuple[int, bool]:
     lapse = rating == AGAIN and reps > 0
     lapses += lapse
-    return lapses, lapse and lapses % LEECH_LAPSES == 0
+    return lapses, lapse and is_leech(lapses)
 
 
 def apply_rating(card: SrsCard, rating: scheduler.RatingName, now: datetime) -> scheduler.CardState:
@@ -305,8 +316,9 @@ def review(db: Session, user_id: uuid.UUID, warm_up: WarmUp, body: ReviewIn, now
         word = warm_up.words.get(card.item_id) if card else None
         return warm_up_out(warm_up, now, _paused(card, word, existing.reviewed_at))
     _check_in_queue(db, user_id, warm_up, body.card_id)
+    reps_seen = next(card.reps for card in warm_up.cards if card.id == body.card_id)
     card = _locked(db, user_id, body.card_id)
-    if card.suspended_at is not None:
+    if card.suspended_at is not None or card.reps != reps_seen:
         raise _not_in_queue()
     _rate(db, user_id, card, body, warm_up.session_id, now)
     warm_up.ratings[card.id].append(RATING_VALUES[body.rating])
@@ -318,7 +330,7 @@ def strength(days: int) -> int:
 
 
 def _interval_days(card: SrsCard) -> int:
-    return (card.due_at - (card.last_review_at or card.due_at)).days
+    return scheduler.interval_days(card.stability) if card.stability is not None else 0
 
 
 def summary(warm_up: WarmUp) -> WarmUpSummary:
@@ -460,14 +472,12 @@ def rate(
     now: datetime,
 ) -> ReviewQueueOut:
     visible = set(content.word_ids(db, catalog))
+    card = _locked(db, user_id, body.card_id)
     existing = repo.find_review(db, user_id, body.id)
     if existing is not None:
         if not _same_review(existing, None, body):
             raise _review_conflict()
-        replayed = repo.get_card(db, user_id, body.card_id)
-        rated = (replayed, existing.reviewed_at) if replayed else None
-        return _review_queue(db, catalog, user_id, visible, topic, until, now, rated)
-    card = _locked(db, user_id, body.card_id)
+        return _review_queue(db, catalog, user_id, visible, topic, until, now, (card, existing.reviewed_at))
     if not (is_due(card, until) and card.item_id in visible):
         raise ApiError(409, ErrorCode.CARD_NOT_DUE, "this card is not due for review")
     _rate(db, user_id, card, body, None, now)

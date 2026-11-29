@@ -1,12 +1,18 @@
 import uuid
-from datetime import timedelta
+from datetime import datetime, timedelta
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.adapters.memory.fakes import FixedClock, MemorySender
 from app.core.container import Container
+from app.modules.content import service as content
+from app.modules.phrases import repo as phrases_repo
+from app.modules.phrases import service as phrases
+from app.modules.phrases.models import SrsCard
+from app.modules.phrases.schemas import ReviewIn
 from tests.conftest import client_with
 from tests.phrases.conftest import card_of, cards, reviews
 from tests.study.test_review import seed_due_cards
@@ -16,7 +22,10 @@ from tests.support import (
     onboard,
     phrase_queue,
     production,
+    rate,
     rate_phrase,
+    start_session,
+    warm_up,
 )
 
 BUGS = "Bugs and testing"
@@ -238,3 +247,56 @@ def test_topic_longer_than_64_characters_is_refused(learner: TestClient) -> None
 def test_the_routes_need_a_session(client: TestClient) -> None:
     assert client.get("/api/phrases/review").status_code == 401
     assert client.get("/api/phrases/library").status_code == 401
+
+
+def rate_first_in_another_connection(
+    monkeypatch: pytest.MonkeyPatch, container: Container, now: datetime, review_id: uuid.UUID
+) -> None:
+    real_lock = phrases_repo.lock_card
+
+    def racing_lock(db: Session, user_id: uuid.UUID, card_id: uuid.UUID) -> SrsCard | None:
+        monkeypatch.setattr(phrases_repo, "lock_card", real_lock)
+        with container.session_factory() as other:
+            body = ReviewIn(id=review_id, card_id=card_id, rating="good")
+            catalog = content.catalog(other, False)
+            phrases.rate(other, catalog, user_id, body, None, now + timedelta(hours=1), now)
+        return real_lock(db, user_id, card_id)
+
+    monkeypatch.setattr(phrases_repo, "lock_card", racing_lock)
+
+
+def test_x6_a_warm_up_rating_racing_one_outside_is_refused(
+    studied: TestClient,
+    db: Session,
+    container: Container,
+    evening: FixedClock,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    session = start_session(studied)
+    card = next(card for card in warm_up(studied, session["id"])["cards"] if card["direction"] == "produce")
+    rate_first_in_another_connection(monkeypatch, container, evening.now(), uuid.uuid4())
+
+    response = rate(studied, session["id"], card["id"], "again")
+
+    assert (response.status_code, response.json()["error"]["code"]) == (409, "card_not_in_queue")
+    assert len(reviews(db)) == 11
+    assert (card_of(db, card["item_id"])["reps"], card_of(db, card["item_id"])["lapses"]) == (2, 0)
+
+
+def test_x6_two_posts_of_one_review_id_at_once_both_succeed(
+    studied: TestClient,
+    db: Session,
+    container: Container,
+    evening: FixedClock,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    card = phrase_queue(studied)["cards"][0]
+    review_id = uuid.uuid4()
+    rate_first_in_another_connection(monkeypatch, container, evening.now(), review_id)
+
+    response = rate_phrase(studied, card["id"], "good", str(review_id))
+
+    assert response.status_code == 200, response.text
+    assert card["id"] not in {item["id"] for item in response.json()["cards"]}
+    assert len(reviews(db)) == 11
+    assert card_of(db, card["item_id"])["reps"] == 2
