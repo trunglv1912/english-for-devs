@@ -108,6 +108,10 @@ Written during the import from claude.ai artifacts. Not a source doc: it records
 | D56 | One session per study day | T6 offers "one more" after a finish; BR-17 allowed a new start once the plan had work. P1 ships: One planned session per study day; "one more" is P2; raising the new-card cap after finishing no longer gives a second session that night |
 | D57 | When a unit is `done` | AC-05.2: a pass opens the next unit. P1 ships: A unit is `done` only after the step 4 tap, but the next unit opens on the pass, so `current` and tonight's step can stay on an earlier unit's step 4 |
 | D58 | Pack edits and unlocks | Unlocks follow pack order. P1 ships: Inserting or approving an earlier unit can re-lock later units; accepted for pack v0.1 |
+| D59 | Path column with 21 units | `Tenses` boards draw 8 units in a full-height column. P1 ships: On wide the path is a sticky aside capped at the viewport height with its own scroll, scrolled to the viewed unit; on the phone it stays a collapsed "Your path" panel |
+| D60 | Exercise options and Check | `Exercises` board: A/B/C keys on the options and Check enabled before a choice, drawn in the muted style. P1 ships: Radio circles and Check disabled until there is an answer; the board's muted disabled style failed axe colour contrast in e2e and was reverted to the shared disabled button |
+| D61 | Rewrite without AI | `Exercises` note: when AI is unavailable the app "compares with a sample answer and continues". P1 ships: The learner compares and grades it ("Mine matches" / "Not yet", D27) |
+| D62 | Today with a tense step | `Main` board: step title and detail differ from the SPEC-004 copy; Tonight's pattern is drawn on the phone only; the board's compact lesson shows the Vietnamese gloss. P1 ships: SPEC-004 copy ("{title}", "Step {step} of 4 · {name}"); Tonight's pattern at both widths; the compact Lesson keeps the gloss for Vietnamese learners |
 
 ## Repo reorganisation (Nov 1, 2026)
 
