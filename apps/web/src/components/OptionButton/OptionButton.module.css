@@ -1,0 +1,68 @@
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: var(--space-3) 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color var(--motion-fast) var(--ease-out);
+}
+
+.option:hover {
+  border-color: var(--color-accent);
+}
+
+.option:has(.radio:checked) {
+  padding: 11px 13px;
+  border: 2px solid var(--color-accent);
+  background: var(--color-accent-subtle);
+}
+
+.option:has(.radio:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.option:has(.radio:disabled) {
+  cursor: default;
+}
+
+.right,
+.option.right:has(.radio:checked) {
+  padding: 11px 13px;
+  border: 2px solid var(--color-success);
+  background: var(--color-success-subtle);
+}
+
+.wrong,
+.option.wrong:has(.radio:checked) {
+  padding: 11px 13px;
+  border: 2px solid var(--color-attention);
+  background: var(--color-attention-subtle);
+}
+
+.faded {
+  opacity: 0.55;
+}
+
+.radio {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.radio:focus-visible {
+  outline: none;
+}
+
+.label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
