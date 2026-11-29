@@ -19,6 +19,7 @@ START_LEVEL = "A2"
 @dataclass(frozen=True)
 class Word:
     id: str
+    level: str
     topic: str
     term: str
     pos: str
@@ -132,6 +133,7 @@ def _word(row: ContentWord) -> Word:
     body = row.body
     return Word(
         id=row.id,
+        level=row.level,
         topic=row.topic,
         term=body["term"],
         pos=body["pos"],
@@ -161,6 +163,12 @@ def words(db: Session, catalog: Catalog, ids: Collection[str]) -> dict[str, Word
 
 def word_ids(db: Session, catalog: Catalog) -> list[str]:
     return repo.visible_word_ids(db, catalog.pack, catalog.statuses) if catalog.pack else []
+
+
+def all_words(db: Session, catalog: Catalog, limit: int) -> list[Word]:
+    if catalog.pack is None:
+        return []
+    return [_word(row) for row in repo.words_in_order(db, catalog.pack, catalog.statuses, limit)]
 
 
 def new_words(db: Session, catalog: Catalog, exclude_ids: Collection[str], limit: int) -> list[Word]:

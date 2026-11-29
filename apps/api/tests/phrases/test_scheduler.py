@@ -45,3 +45,15 @@ def test_br20_intervals_are_whole_days_and_grow_with_the_rating(steps: list[tupl
     intervals = scheduler.preview(state, now)
 
     assert intervals["again"] <= intervals["hard"] <= intervals["good"] <= intervals["easy"]
+
+
+@given(steps=history, rating=ratings)
+def test_ac01_4_br33_the_interval_follows_from_the_kept_stability(
+    steps: list[tuple[RatingName, int]], rating: RatingName
+) -> None:
+    state, now = replay(steps)
+
+    reviewed = scheduler.review(state, rating, now)
+
+    assert reviewed.stability is not None
+    assert scheduler.interval_days(reviewed.stability) == (reviewed.due_at - now).days

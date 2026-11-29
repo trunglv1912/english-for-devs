@@ -235,6 +235,7 @@ class ExportedCard(BaseModel):
     last_review_at: datetime | None
     reps: int
     lapses: int
+    suspended_at: datetime | None
 
 
 class ExportedReview(BaseModel):

@@ -58,5 +58,10 @@ def review(card: CardState, rating: RatingName, now: datetime) -> CardState:
     )
 
 
+def interval_days(stability: float) -> int:
+    # WHY: at the desired retention of 0.9 an FSRS interval equals the stability; test_scheduler checks it.
+    return min(max(round(stability), 1), SCHEDULER.maximum_interval)
+
+
 def preview(card: CardState, now: datetime) -> dict[RatingName, int]:
     return {rating: (review(card, rating, now).due_at - now).days for rating in RATINGS}

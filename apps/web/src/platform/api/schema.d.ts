@@ -330,6 +330,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/phrases/cards/{card_id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resume Card */
+        post: operations["resumePhraseCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/phrases/library": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Library */
+        get: operations["getPhraseLibrary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/phrases/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Review */
+        get: operations["getPhraseReview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/phrases/review/ratings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rate Card */
+        post: operations["ratePhraseCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/practice/runs/{run_id}": {
         parameters: {
             query?: never;
@@ -777,7 +845,7 @@ export interface components {
          * ErrorCode
          * @enum {string}
          */
-        ErrorCode: "invalid_request" | "not_authenticated" | "csrf_rejected" | "not_found" | "method_not_allowed" | "link_invalid" | "teacher_exists" | "onboarding_step_locked" | "onboarding_required" | "nothing_to_study" | "session_not_active" | "step_not_finished" | "step_out_of_order" | "card_not_in_queue" | "review_conflict" | "unit_locked" | "run_not_active" | "item_not_in_run" | "answer_conflict" | "nothing_to_practise" | "http_error" | "internal_error";
+        ErrorCode: "invalid_request" | "not_authenticated" | "csrf_rejected" | "not_found" | "method_not_allowed" | "link_invalid" | "teacher_exists" | "onboarding_step_locked" | "onboarding_required" | "nothing_to_study" | "session_not_active" | "step_not_finished" | "step_out_of_order" | "card_not_in_queue" | "review_conflict" | "card_not_due" | "unit_locked" | "run_not_active" | "item_not_in_run" | "answer_conflict" | "nothing_to_practise" | "http_error" | "internal_error";
         /** ErrorDetail */
         ErrorDetail: {
             code: components["schemas"]["ErrorCode"];
@@ -854,6 +922,8 @@ export interface components {
             state: number;
             /** Step */
             step: number | null;
+            /** Suspended At */
+            suspended_at: string | null;
         };
         /** ExportedPracticeAttempt */
         ExportedPracticeAttempt: {
@@ -1189,6 +1259,73 @@ export interface components {
             /** Tense */
             tense: string[];
         };
+        /** LibraryOut */
+        LibraryOut: {
+            /** Due */
+            due: number;
+            /** More */
+            more: boolean;
+            /** Paused */
+            paused: number;
+            /** Started */
+            started: number;
+            /** Topics */
+            topics: components["schemas"]["LibraryTopic"][];
+            /** Total */
+            total: number;
+            /** Words */
+            words: components["schemas"]["LibraryWord"][];
+        };
+        /** LibraryTopic */
+        LibraryTopic: {
+            /** Due */
+            due: number;
+            /** Name */
+            name: string;
+            /** Words */
+            words: number;
+        };
+        /** LibraryWord */
+        LibraryWord: {
+            /** Card Id */
+            card_id: string | null;
+            /** Collocations */
+            collocations: string[];
+            /** Example */
+            example: string;
+            /** Item Id */
+            item_id: string;
+            /** Lapses */
+            lapses: number;
+            /** Level */
+            level: string;
+            /** Meaning Vi */
+            meaning_vi: string;
+            /** Next Review Days */
+            next_review_days: number | null;
+            /** Pos */
+            pos: string;
+            /** Register */
+            register: string;
+            /** Seen */
+            seen: number;
+            /**
+             * Source
+             * @constant
+             */
+            source: "starter";
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "new" | "learning" | "due" | "paused";
+            /** Strength */
+            strength: number | null;
+            /** Term */
+            term: string;
+            /** Topic */
+            topic: string;
+        };
         /** LinkInvalidOut */
         LinkInvalidOut: {
             /** Email */
@@ -1280,6 +1417,18 @@ export interface components {
             step: (1 | 2 | 3 | 4) | null;
             /** Title */
             title: string;
+        };
+        /** PausedCard */
+        PausedCard: {
+            /**
+             * Card Id
+             * Format: uuid
+             */
+            card_id: string;
+            /** Lapses */
+            lapses: number;
+            /** Term */
+            term: string;
         };
         /** Plan */
         Plan: {
@@ -1460,6 +1609,22 @@ export interface components {
              * @enum {string}
              */
             rating: "again" | "hard" | "good" | "easy";
+        };
+        /** ReviewQueueOut */
+        ReviewQueueOut: {
+            /** Cards */
+            cards: components["schemas"]["Card"][];
+            /** Due */
+            due: number;
+            /** Due Total */
+            due_total: number;
+            /** Next Due Days */
+            next_due_days: number | null;
+            paused: components["schemas"]["PausedCard"] | null;
+            /** Suggestion */
+            suggestion: string | null;
+            /** Topic */
+            topic: string | null;
         };
         /** RunOut */
         RunOut: {
@@ -1906,6 +2071,7 @@ export interface components {
             cards: components["schemas"]["Card"][];
             /** Done */
             done: number;
+            paused?: components["schemas"]["PausedCard"] | null;
             /** Total */
             total: number;
         };
@@ -3003,6 +3169,231 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OptionsOut"];
+                };
+            };
+        };
+    };
+    resumePhraseCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                card_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryWord"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getPhraseLibrary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getPhraseReview: {
+        parameters: {
+            query?: {
+                topic?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewQueueOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    ratePhraseCard: {
+        parameters: {
+            query?: {
+                topic?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewQueueOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

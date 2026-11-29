@@ -1,6 +1,6 @@
 from collections.abc import Collection
 
-from sqlalchemy import func, select
+from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
 from app.modules.content.models import (
@@ -45,16 +45,23 @@ def visible_units(db: Session, pack: str, statuses: Collection[str]) -> list[Con
     return list(db.scalars(query.order_by(ContentUnit.level, ContentUnit.kind, ContentUnit.order)))
 
 
+def _words_in_order(pack: str, statuses: Collection[str]) -> Select[ContentWord]:
+    return (
+        select(ContentWord)
+        .join(ContentLevel, ContentLevel.id == ContentWord.level)
+        .where(ContentWord.pack == pack, ContentWord.status.in_(statuses))
+        .order_by(ContentLevel.order, ContentWord.order, ContentWord.id)
+    )
+
+
 def visible_words(
     db: Session, pack: str, statuses: Collection[str], ids: Collection[str]
 ) -> list[ContentWord]:
-    query = (
-        select(ContentWord)
-        .join(ContentLevel, ContentLevel.id == ContentWord.level)
-        .where(ContentWord.pack == pack, ContentWord.status.in_(statuses), ContentWord.id.in_(ids))
-        .order_by(ContentLevel.order, ContentWord.order, ContentWord.id)
-    )
-    return list(db.scalars(query))
+    return list(db.scalars(_words_in_order(pack, statuses).where(ContentWord.id.in_(ids))))
+
+
+def words_in_order(db: Session, pack: str, statuses: Collection[str], limit: int) -> list[ContentWord]:
+    return list(db.scalars(_words_in_order(pack, statuses).limit(limit)))
 
 
 def visible_word_ids(db: Session, pack: str, statuses: Collection[str]) -> list[str]:

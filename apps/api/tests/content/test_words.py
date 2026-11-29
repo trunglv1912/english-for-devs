@@ -34,6 +34,7 @@ def test_words_returns_the_card_fields_of_visible_words(db: Session) -> None:
     assert words == {
         "A2-W-T2-01": content.Word(
             id="A2-W-T2-01",
+            level="A2",
             topic="Meetings",
             term="agenda",
             pos="noun",
@@ -73,3 +74,39 @@ def test_without_a_pack_there_are_no_words(db: Session) -> None:
 
     assert content.new_words(db, content.catalog(db, False), exclude_ids=[], limit=10) == []
     assert content.word_ids(db, content.catalog(db, False)) == []
+    assert content.all_words(db, content.catalog(db, False), limit=10) == []
+
+
+def test_ac04_4_all_words_list_the_pack_in_level_then_pack_order(db: Session) -> None:
+    found = content.all_words(db, content.catalog(db, False), limit=300)
+
+    assert len(found) == 96
+    assert [word.id for word in found[:2]] == ["A1-W-T1-01", "A1-W-T1-02"]
+    assert [word.id for word in found[15:17]] == ["A1-W-T2-08", "A2-W-T1-01"]
+    assert found[-1].id == "C1-W-T2-08"
+    assert list(dict.fromkeys(word.topic for word in found))[:3] == [
+        "Team and roles",
+        "Daily work",
+        "Bugs and testing",
+    ]
+    assert {word.level for word in found} == {"A1", "A2", "B1", "B2", "C1"}
+
+
+def test_ac04_4_all_words_stop_at_the_limit(db: Session) -> None:
+    assert [word.id for word in content.all_words(db, content.catalog(db, False), limit=3)] == [
+        "A1-W-T1-01",
+        "A1-W-T1-02",
+        "A1-W-T1-03",
+    ]
+
+
+def test_br14_all_words_hide_what_the_catalog_hides(db: Session) -> None:
+    db.execute(text("UPDATE content_words SET status = 'approved' WHERE id = 'B1-W-T1-01'"))
+    db.execute(text("UPDATE content_words SET status = 'retired' WHERE id = 'A1-W-T1-01'"))
+    db.commit()
+
+    production = content.all_words(db, content.catalog(db, True), limit=300)
+    preview = content.all_words(db, content.catalog(db, False), limit=300)
+
+    assert [word.id for word in production] == ["B1-W-T1-01"]
+    assert len(preview) == 95

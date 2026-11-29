@@ -10,9 +10,13 @@ from app.adapters.memory.fakes import FixedClock, MemorySender
 from tests.support import (
     OTHER_EMAIL,
     complete,
+    finish_session,
+    finish_steps,
     onboard,
+    phrase_queue,
     rate,
     rate_all,
+    rate_phrase,
     start_session,
     warm_up,
 )
@@ -81,7 +85,7 @@ def test_br23_again_returns_the_card_once_at_the_end(learner: TestClient) -> Non
     assert after_next["done"] == 1
     assert len(returning["cards"]) == 8
     assert all(card["returns"] for card in returning["cards"])
-    assert after_all == {"total": 10, "done": 10, "cards": []}
+    assert after_all == {"total": 10, "done": 10, "cards": [], "paused": None}
 
 
 def test_x6_the_same_review_id_twice_changes_nothing(learner: TestClient, db: Session) -> None:
@@ -247,3 +251,52 @@ def test_ac04_5_t3_200_due_cards_give_40_a_night_oldest_then_weakest(
 
     assert next_night["catch_up"] == {"due_total": 160, "tonight": 40, "days": 3}
     assert [card["item_id"] for card in warm_up(learner, following["id"])["cards"]] == order[40:80]
+
+
+def test_d85_ac04_5_a_card_rated_outside_after_the_start_counts_in_the_warm_up(
+    learner: TestClient, db: Session, evening: FixedClock
+) -> None:
+    finish_session(learner)
+    evening.advance(timedelta(days=2))
+    session = start_session(learner)
+    before = warm_up(learner, session["id"])
+    outside = phrase_queue(learner)["cards"][0]
+
+    assert rate_phrase(learner, outside["id"], "good").status_code == 200
+    after = warm_up(learner, session["id"])
+    done = finish_steps(learner, session)
+
+    assert outside["id"] in {card["id"] for card in before["cards"]}
+    assert outside["id"] not in {card["id"] for card in after["cards"]}
+    assert (after["total"], after["done"]) == (before["total"], 1)
+    assert done["summary"]["total"] == before["total"]
+    assert db.scalar(text("SELECT count(*) FROM srs_reviews WHERE session_id IS NULL")) == 1
+
+
+def test_d85_an_again_outside_after_the_start_returns_once_in_the_warm_up(
+    learner: TestClient, evening: FixedClock
+) -> None:
+    finish_session(learner)
+    evening.advance(timedelta(days=2))
+    session = start_session(learner)
+    outside = phrase_queue(learner)["cards"][0]
+
+    rate_phrase(learner, outside["id"], "again")
+    returning = warm_up(learner, session["id"])["cards"][-1]
+
+    assert (returning["id"], returning["returns"]) == (outside["id"], True)
+
+
+def test_d85_a_card_rated_outside_before_the_start_is_not_planned(
+    learner: TestClient, evening: FixedClock
+) -> None:
+    finish_session(learner)
+    evening.advance(timedelta(days=2))
+    outside = phrase_queue(learner)["cards"][0]
+    rate_phrase(learner, outside["id"], "good")
+
+    plan = learner.get("/api/study/today").json()["plan"]["steps"][0]
+    session = start_session(learner)
+
+    assert (plan["due"], plan["fresh"]) == (9, 10)
+    assert outside["id"] not in {card["id"] for card in warm_up(learner, session["id"])["cards"]}
