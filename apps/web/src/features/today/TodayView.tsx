@@ -3,18 +3,20 @@
 import Link from "next/link";
 import { Button, ButtonLink } from "@/components/Button/Button";
 import { Segmented } from "@/components/Choice/Choice";
+import { Lesson } from "@/components/Lesson/Lesson";
 import { DockedAction } from "@/components/DockedAction/DockedAction";
 import { Skeleton } from "@/components/Skeleton/Skeleton";
 import { LiveRegion } from "@/components/Status/Status";
 import { ApiError } from "@/platform/api/client";
-import { useOptions, useStartSession, useToday, type Me, type Today } from "@/platform/api/queries";
+import { useOptions, useStartSession, useTenseUnit, useToday, type Me, type PlanStep, type Today } from "@/platform/api/queries";
 import { t, tPlural } from "@/platform/copy";
 import { useRedirect } from "@/platform/effects";
 import { dayLabel, dayPart } from "@/platform/format";
 import { AppPage } from "@/features/session/AppPage";
 import { PageError } from "@/features/session/SessionGate";
 import { useSettingsSave, useStatus } from "@/features/settings/useSettingsSave";
-import { currentStep, isWarmUp, reviewedCount, stepName, todayState } from "@/features/study/study";
+import { currentStep, knownSteps, reviewedCount, stepName, tensePlanStep, todayState } from "@/features/study/study";
+import { stepName as stepLabel } from "@/features/tenses/tenses";
 import styles from "./today.module.css";
 
 const GREETING = {
@@ -102,46 +104,71 @@ function SessionLength({ me }: { me: Me }) {
 
 type ReadyProps = { me: Me; today: Today; starting: boolean; onStart: () => void };
 
-type WarmUpPlanStep = Extract<Today["plan"]["steps"][number], { kind: "warm_up" }>;
-
 function ReadySession({ me, today, starting, onStart }: ReadyProps) {
-  const steps = today.plan.steps.filter((step): step is WarmUpPlanStep => isWarmUp(step.kind));
+  const steps = knownSteps(today);
+  const tense = tensePlanStep(today);
   return (
-    <div className={styles.sessionArea}>
-      <section aria-labelledby="session-title" className={styles.sessionCard}>
-        <div className={styles.cardHead}>
-          <h2 id="session-title" className={styles.cardTitle}>
-            {t("today.session.title")}
-          </h2>
-          <span className={styles.summary}>{tPlural("today.session.summary", steps.length, { steps: steps.length, minutes: today.plan.minutes })}</span>
-          <SessionLength me={me} />
-        </div>
-        <ol className={styles.steps}>
-          {steps.map((step, index) => (
-            <li key={step.kind} className={styles.step}>
-              <span className={styles.stepNumber} aria-hidden="true">
-                {index + 1}
-              </span>
-              <span className={styles.stepText}>
-                <span className={styles.stepTitle}>{tPlural("today.step.warmUp.title", step.count, { count: step.count })}</span>
-                <span className={styles.stepDetail}>{step.topics.join(" · ")}</span>
-              </span>
-              <span className={styles.stepMinutes}>{t("today.session.minutes", { minutes: step.minutes })}</span>
-            </li>
-          ))}
-        </ol>
-        {today.catch_up && (
-          <p className={styles.muted}>
-            {tPlural("today.catchUp.line", today.catch_up.days, { tonight: today.catch_up.tonight, days: today.catch_up.days })}
-          </p>
-        )}
-      </section>
-      <DockedAction aboveTabs>
-        <Button block disabled={starting} onClick={onStart}>
-          {t("today.session.start", { minutes: today.plan.minutes })}
-        </Button>
-      </DockedAction>
-    </div>
+    <>
+      <div className={styles.sessionArea}>
+        <section aria-labelledby="session-title" className={styles.sessionCard}>
+          <div className={styles.cardHead}>
+            <h2 id="session-title" className={styles.cardTitle}>
+              {t("today.session.title")}
+            </h2>
+            <span className={styles.summary}>{tPlural("today.session.summary", steps.length, { steps: steps.length, minutes: today.plan.minutes })}</span>
+            <SessionLength me={me} />
+          </div>
+          <ol className={styles.steps}>
+            {steps.map((step, index) => (
+              <li key={step.kind} className={styles.step}>
+                <span className={styles.stepNumber} aria-hidden="true">
+                  {index + 1}
+                </span>
+                <PlanStepText step={step} />
+                <span className={styles.stepMinutes}>{t("today.session.minutes", { minutes: step.minutes })}</span>
+              </li>
+            ))}
+          </ol>
+          {today.catch_up && (
+            <p className={styles.muted}>
+              {tPlural("today.catchUp.line", today.catch_up.days, { tonight: today.catch_up.tonight, days: today.catch_up.days })}
+            </p>
+          )}
+        </section>
+        <DockedAction aboveTabs>
+          <Button block disabled={starting} onClick={onStart}>
+            {t("today.session.start", { minutes: today.plan.minutes })}
+          </Button>
+        </DockedAction>
+      </div>
+      {tense && <TonightPattern unitId={tense.unit_id} showGloss={me.settings.explanation_lang === "vi"} />}
+    </>
+  );
+}
+
+function PlanStepText({ step }: { step: PlanStep }) {
+  const [title, detail] =
+    step.kind === "tense"
+      ? [t("today.step.tense.title", { title: step.title }), t("today.step.tense.detail", { step: step.unit_step, name: stepLabel(step.step_key) })]
+      : [tPlural("today.step.warmUp.title", step.count, { count: step.count }), step.topics.join(" · ")];
+  return (
+    <span className={styles.stepText}>
+      <span className={styles.stepTitle}>{title}</span>
+      <span className={styles.stepDetail}>{detail}</span>
+    </span>
+  );
+}
+
+function TonightPattern({ unitId, showGloss }: { unitId: string; showGloss: boolean }) {
+  const unit = useTenseUnit(unitId);
+  if (!unit.data) return null;
+  return (
+    <section aria-labelledby="pattern-title" className={styles.pattern}>
+      <h2 id="pattern-title" className={styles.patternTitle}>
+        {t("today.pattern.title")}
+      </h2>
+      <Lesson lesson={unit.data.lesson} title={unit.data.title} showGloss={showGloss} compact />
+    </section>
   );
 }
 
