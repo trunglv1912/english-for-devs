@@ -182,7 +182,10 @@ function useSaveRun(onAnswered: (answered: Answered) => void) {
     const { run } = answered;
     onAnswered(answered);
     queryClient.setQueryData(queryKeys.practiceRun(run.id), run);
-    if (run.status === "active") return;
+    if (run.status === "active") {
+      if (run.kind === "set") await queryClient.invalidateQueries({ queryKey: queryKeys.practiceSets });
+      return;
+    }
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.tenses }),
       queryClient.invalidateQueries({ queryKey: queryKeys.study }),
@@ -217,10 +220,15 @@ export function usePracticeSets() {
 const startedRun = { staleTime: Infinity, gcTime: 0, refetchOnWindowFocus: false, refetchOnReconnect: false } as const;
 
 export function useSetRun(setId: string) {
+  const queryClient = useQueryClient();
   return useQuery({
     ...startedRun,
     queryKey: queryKeys.setRun(setId),
-    queryFn: () => call(api.POST("/api/practice/sets/{set_id}/runs", { params: { path: { set_id: setId } } })),
+    queryFn: async () => {
+      const run = await call(api.POST("/api/practice/sets/{set_id}/runs", { params: { path: { set_id: setId } } }));
+      void queryClient.invalidateQueries({ queryKey: queryKeys.practiceSets });
+      return run;
+    },
   });
 }
 

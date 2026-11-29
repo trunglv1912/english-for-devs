@@ -1,4 +1,4 @@
-import { EVENING, expect, finishSession, finishWarmUp, onboardedUser, openTenses, rate, startSession, test, UNIT_ONE, type Locator, type Page } from "./support";
+import { answerItem, EVENING, expect, finishSession, finishWarmUp, onboardedUser, openTenses, rate, startSession, test, UNIT_ONE, type Locator, type Page } from "./support";
 
 async function fitsWidth(page: Page): Promise<void> {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -48,6 +48,20 @@ test("X11 Learn › Tenses and guided practice fit a 320 px screen without sidew
   await fitsWidth(page);
   const option = await box(page.locator("label").filter({ has: page.getByRole("radio", { name: UNIT_ONE.choose, exact: true }) }));
   expect(option.height).toBeGreaterThanOrEqual(44);
+});
+
+test("X11 Learn › Practice and a set run fit a 320 px screen without sideways scrolling (S15)", async ({ page }) => {
+  test.skip(test.info().project.name === "desktop", "a phone-width check");
+  await page.clock.setFixedTime(EVENING);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await onboardedUser(page, "x11-practice");
+  await page.goto("/learn/practice/");
+  await expect(page.getByRole("region", { name: "Level sets" }).getByRole("link")).toHaveCount(5);
+  await fitsWidth(page);
+  expect((await box(page.getByRole("region", { name: "Level sets" }).getByRole("link").first())).height).toBeGreaterThanOrEqual(52);
+  await page.goto("/learn/practice/?set=B2");
+  await answerItem(page, "wrong");
+  await fitsWidth(page);
 });
 
 async function scrollToEnd(locator: Locator): Promise<void> {
