@@ -463,6 +463,8 @@
           "answer_conflict",
           "nothing_to_practise",
           "reminder_link_invalid",
+          "rate_limited",
+          "service_unavailable",
           "http_error",
           "internal_error"
         ],

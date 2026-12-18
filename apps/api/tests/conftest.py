@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 from app.adapters.memory.fakes import FixedClock, InlineJobQueue, MemorySender
 from app.core.config import CONTENT_DIR, Settings
 from app.core.container import Container, build_container
+from app.core.db import SET_TIMEOUTS
 from app.core.deps import get_clock, get_jobs, get_sender
 from app.main import create_app
 from app.modules.content import service as content
@@ -126,7 +127,8 @@ def statements(container: Container) -> Callable[[], Any]:
         seen: list[str] = []
 
         def record(*args: Any) -> None:
-            seen.append(args[2])
+            if args[2] != SET_TIMEOUTS:
+                seen.append(args[2])
 
         event.listen(container.engine, "before_cursor_execute", record)
         try:

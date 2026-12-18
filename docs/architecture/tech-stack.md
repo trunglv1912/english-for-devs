@@ -23,7 +23,7 @@ One row per choice. The reason lives in the ADR; exact versions live in the lock
 | Database | Postgres 17 (Supabase Free in production, local Postgres in dev) | ADR-009 | Local built |
 | Auth | Own email-link sign-in, server-side sessions | ADR-012 | Built |
 | Email | SMTP to Mailpit locally; Amazon SES | ADR-011 (Proposed) | Local built |
-| Jobs | Outbox + CLI; SQS, worker Lambda, EventBridge Scheduler | ADR-010 (Proposed) | Outbox built |
+| Jobs | Outbox + CLI; SQS, worker Lambda, EventBridge Scheduler | ADR-010 | Outbox, CLI, SQS adapter and `/events` built |
 | Hosting | Cloudflare static assets + Worker; AWS Lambda arm64 (Web Adapter), `ap-southeast-1` | ADR-008, SPEC-008 | Worker and API image built, run locally |
 | IaC | Terraform + GitHub OIDC | ADR-008 | Planned |
 | AI | Model API behind masking; chat assistant with CopilotKit later | P2 spec; ADR-014 (Proposed) | Planned |

@@ -4,6 +4,7 @@ version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = [
     "alembic>=1.20.1",
+    "boto3>=1.40",
     "email-validator>=2.4.0",
     "fastapi>=0.165.0",
     "fsrs>=6.3,<7",
@@ -46,6 +47,10 @@ strict = true
 python_version = "3.13"
 files = ["app", "tests", "migrations"]
 plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["boto3", "botocore.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

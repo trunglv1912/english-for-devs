@@ -5,6 +5,8 @@ import { rememberReturn, signInPath } from "@/platform/navigation";
 export type Schemas = components["schemas"];
 export type ErrorCode = Schemas["ErrorCode"];
 
+export const REQUEST_TIMEOUT_MS = 15_000;
+
 const GUEST_PATHS = ["/signin/", "/auth/confirm/", "/account/delete/", "/reminder/"];
 
 export class ApiError extends Error {
@@ -30,7 +32,11 @@ export const routeToSignIn: Middleware = {
   },
 };
 
-export const api = createClient<paths>({ credentials: "same-origin" });
+export function withTimeout(request: Request, timeoutMs = REQUEST_TIMEOUT_MS): Promise<Response> {
+  return fetch(request, { signal: AbortSignal.any([request.signal, AbortSignal.timeout(timeoutMs)]) });
+}
+
+export const api = createClient<paths>({ credentials: "same-origin", fetch: (request) => withTimeout(request) });
 api.use(routeToSignIn);
 
 type Result<T> = { data?: T; error?: unknown; response: Response };

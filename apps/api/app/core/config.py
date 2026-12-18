@@ -1,13 +1,14 @@
 from pathlib import Path
 from typing import Literal, Self
 
-from pydantic import SecretStr, model_validator
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 CONTENT_DIR = Path(__file__).resolve().parents[4] / "content" / "pack"
 LOCAL_HASH_KEY = "local-only-auth-hash-key-not-secret"
 SAFE_TO_RELAX = ("local", "test")
 MIN_SECRET = 32
+JOB_STATEMENT_TIMEOUT_MS = 60_000
 
 
 class Settings(BaseSettings):
@@ -32,11 +33,24 @@ class Settings(BaseSettings):
     product_name: str = "Clearline"
     auth_hash_key: SecretStr = SecretStr(LOCAL_HASH_KEY)
     reminder_link_key: SecretStr = SecretStr("")
+    db_statement_timeout_ms: int = Field(default=5000, gt=0)
+    db_lock_timeout_ms: int = Field(default=3000, gt=0)
+    db_connect_timeout_s: int = Field(default=5, gt=0)
+    db_pool_overflow: int = Field(default=4, ge=0)
+    job_queue: Literal["thread", "sqs"] = "thread"
+    jobs_queue_url: str = ""
+    jobs_endpoint: bool = False
 
     @model_validator(mode="after")
     def smtp_credentials_come_together(self) -> Self:
         if bool(self.smtp_username) != (self.smtp_password is not None):
             raise ValueError("SMTP_USERNAME and SMTP_PASSWORD must be set together")
+        return self
+
+    @model_validator(mode="after")
+    def sqs_needs_a_queue(self) -> Self:
+        if self.job_queue == "sqs" and not self.jobs_queue_url:
+            raise ValueError("JOBS_QUEUE_URL must be set when JOB_QUEUE is sqs")
         return self
 
     @model_validator(mode="after")
@@ -51,6 +65,7 @@ class Settings(BaseSettings):
                 ("WEB_DIST must be empty", self.web_dist is not None),
                 ("EMAIL_PROVIDER must be smtp", self.email_provider != "smtp"),
                 ("SMTP_STARTTLS must be true", not self.smtp_starttls),
+                ("JOB_QUEUE must be sqs in production", self.is_production and self.job_queue != "sqs"),
                 ("PRODUCT_NAME must be set", "product_name" not in self.model_fields_set),
                 (
                     "AUTH_HASH_KEY must be a secret of 32+ characters",
@@ -79,6 +94,10 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.app_env == "production"
+
+    def for_jobs(self) -> Self:
+        timeout = max(self.db_statement_timeout_ms, JOB_STATEMENT_TIMEOUT_MS)
+        return self.model_copy(update={"db_statement_timeout_ms": timeout})
 
     @property
     def origin(self) -> str:

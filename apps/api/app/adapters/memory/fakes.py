@@ -1,7 +1,7 @@
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
-from app.core.ports import Email
+from app.core.ports import Email, QueuedJob
 
 
 class MemorySender:
@@ -24,5 +24,17 @@ class FixedClock:
 
 
 class InlineJobQueue:
-    def enqueue(self, job: Callable[[], object]) -> None:
-        job()
+    def enqueue(self, name: QueuedJob, run: Callable[[], object]) -> None:
+        run()
+
+
+class RecordingSqs:
+    def __init__(self, error: Exception | None = None) -> None:
+        self.sent: list[dict[str, str]] = []
+        self._error = error
+
+    def send_message(self, *, QueueUrl: str, MessageBody: str) -> object:  # noqa: N803
+        if self._error is not None:
+            raise self._error
+        self.sent.append({"QueueUrl": QueueUrl, "MessageBody": MessageBody})
+        return {}

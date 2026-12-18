@@ -46,7 +46,7 @@ system runs on one machine with no cloud account.
 | Edge | Cloudflare assets + Worker | Serve the export, proxy `/api`, security headers, outer rate limit | Planned (deploy) |
 | API | FastAPI, Python 3.13 | Auth, accounts, content, all rules; the only writer to the database | Built: auth, account, content, meta, emails, study, phrases, tenses, practice |
 | Database | Postgres 17 | All data; RLS deny-all backstop | Built locally |
-| Jobs | Outbox + CLI now; SQS + worker Lambda + EventBridge later | Email, clean-up, purge; AI checks from P2 | Built: outbox, CLI |
+| Jobs | Outbox + CLI locally; SQS + worker Lambda (`POST /events`) + EventBridge Scheduler in the cloud | Email, reminders, clean-up, purge; AI checks from P2 | Built: outbox, CLI, SQS adapter, `/events` |
 | Email | Mailpit locally; SES later | Sign-in links and notices | Built locally |
 | AI | Model API behind the masking step | Feedback on learner writing | Planned (P2) |
 
