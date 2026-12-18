@@ -6,8 +6,8 @@ import { CenteredPage } from "@/components/Page/Page";
 import { Loading, Notice } from "@/components/Status/Status";
 import type { Me } from "@/platform/api/queries";
 import { t } from "@/platform/copy";
-import { useSession } from "@/features/session/useSession";
-import type { PageKind } from "@/features/session/guard";
+import { useSession } from "@/features/shell/useSession";
+import type { PageKind } from "@/features/shell/guard";
 
 export function PageError({ onRetry }: { onRetry: () => void }) {
   return (

@@ -10,9 +10,9 @@ import { useTensePath, useTenseUnit, type Me, type TensePath, type TenseUnit } f
 import { isGone } from "@/platform/api/retry";
 import { t } from "@/platform/copy";
 import { useFocusOnChange } from "@/platform/effects";
-import { AppPage } from "@/features/session/AppPage";
-import { LearnNav } from "@/features/learn/LearnNav";
-import { PageError } from "@/features/session/SessionGate";
+import { AppPage } from "@/features/shell";
+import { LearnNav } from "@/features/learn";
+import { PageError } from "@/features/shell";
 import { PathList, pathTitle } from "@/features/tenses/PathList";
 import { practiseLabel, StepBody, UnitHeader } from "@/features/tenses/UnitView";
 import { firstView, pickUnit, unlockLine, type StepNumber, type View } from "@/features/tenses/tenses";

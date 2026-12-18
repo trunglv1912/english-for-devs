@@ -12,9 +12,9 @@ import { api, call, stepTag, type Schemas } from "@/platform/api/client";
 import { queryKeys, type Me, type Options } from "@/platform/api/queries";
 import { t, tOr, type CopyKey } from "@/platform/copy";
 import { useFocusOnChange } from "@/platform/effects";
-import { keyedChoices, languageChoices, minuteChoices, reminderChoices, reminderValue, NO_REMINDER } from "@/features/session/options";
-import { OptionsGate } from "@/features/session/OptionsGate";
-import { SessionGate } from "@/features/session/SessionGate";
+import { keyedChoices, languageChoices, minuteChoices, reminderChoices, reminderValue, NO_REMINDER } from "@/features/shell";
+import { OptionsGate } from "@/features/shell";
+import { SessionGate } from "@/features/shell";
 import styles from "./onboarding.module.css";
 
 type StepBody = Schemas["AboutYouStep"] | Schemas["GoalStep"] | Schemas["SessionStep"];

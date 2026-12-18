@@ -9,12 +9,12 @@ import { usePracticeRun, useTenseUnit, type StudySession, type TenseUnit } from 
 import { isGone, PRACTICE_NOTICE, saveNotice } from "@/platform/api/retry";
 import { t } from "@/platform/copy";
 import { useFocusOnMount } from "@/platform/effects";
-import { PageError } from "@/features/session/SessionGate";
+import { PageError } from "@/features/shell";
 import { SessionFrame } from "@/features/study/SessionFrame";
 import { finishLabel, type TenseStudyStep } from "@/features/study/study";
-import { unlockLine } from "@/features/tenses/tenses";
-import { practiseLabel, StepBody, UnitHeader } from "@/features/tenses/UnitView";
-import { useUnitFlow, type UnitFlow } from "@/features/tenses/useUnitFlow";
+import { unlockLine } from "@/features/tenses";
+import { practiseLabel, StepBody, UnitHeader } from "@/features/tenses";
+import { useUnitFlow, type UnitFlow } from "@/features/tenses";
 import styles from "./study.module.css";
 
 type TenseSessionProps = {

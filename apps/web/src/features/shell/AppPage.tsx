@@ -3,8 +3,8 @@
 import type { ReactNode } from "react";
 import { AppShell, type Section } from "@/components/AppShell/AppShell";
 import type { Me } from "@/platform/api/queries";
-import { DeletionBanner } from "@/features/deletion/DeletionBanner";
-import { SessionGate } from "@/features/session/SessionGate";
+import { DeletionBanner } from "@/features/deletion";
+import { SessionGate } from "@/features/shell/SessionGate";
 
 type AppPageProps = { section: Section; aside?: ReactNode; wide?: boolean; children: (me: Me) => ReactNode };
 

@@ -12,13 +12,13 @@ import { useOptions, useStartSession, useTenseUnit, useToday, type Me, type Plan
 import { t, tPlural } from "@/platform/copy";
 import { useRedirect } from "@/platform/effects";
 import { dayLabel, dayPart } from "@/platform/format";
-import { AppPage } from "@/features/session/AppPage";
-import { PageError } from "@/features/session/SessionGate";
-import { useSettingsSave, useStatus } from "@/features/settings/useSettingsSave";
-import { tenseLines } from "@/features/study/SessionDoneView";
-import { currentStep, knownSteps, reviewedCount, stepName, tensePlanStep, todayState } from "@/features/study/study";
-import { setName } from "@/features/practice/sets";
-import { stepName as stepLabel } from "@/features/tenses/tenses";
+import { AppPage } from "@/features/shell";
+import { PageError } from "@/features/shell";
+import { useSettingsSave, useStatus } from "@/features/settings";
+import { tenseLines } from "@/features/study";
+import { currentStep, knownSteps, reviewedCount, stepName, tensePlanStep, todayState } from "@/features/study";
+import { setName } from "@/features/practice";
+import { stepName as stepLabel } from "@/features/tenses";
 import styles from "./today.module.css";
 
 const GREETING = {

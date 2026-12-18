@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { t } from "@/platform/copy";
-import { PhrasesView } from "@/features/phrases/PhrasesView";
+import { PhrasesView } from "@/features/phrases";
 
 export const metadata: Metadata = { title: t("common.title.phrases") };
 

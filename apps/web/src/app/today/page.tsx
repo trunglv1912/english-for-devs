@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { t } from "@/platform/copy";
-import { TodayView } from "@/features/today/TodayView";
+import { TodayView } from "@/features/today";
 
 export const metadata: Metadata = { title: t("common.title.today") };
 

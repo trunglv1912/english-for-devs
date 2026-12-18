@@ -10,9 +10,9 @@ import { usePracticeRun, useStartSessionPractice, type PracticeRun, type StudySe
 import { isConflict, PRACTICE_NOTICE, saveNotice } from "@/platform/api/retry";
 import { t, tPlural } from "@/platform/copy";
 import { useFocusOnMount, useStartOnce } from "@/platform/effects";
-import { RunView } from "@/features/practice/RunView";
-import { cameBackIn, setName } from "@/features/practice/sets";
-import { PageError } from "@/features/session/SessionGate";
+import { RunView } from "@/features/practice";
+import { cameBackIn, setName } from "@/features/practice";
+import { PageError } from "@/features/shell";
 import { SessionFrame } from "@/features/study/SessionFrame";
 import { finishLabel, type PracticeStudyStep } from "@/features/study/study";
 import styles from "./study.module.css";

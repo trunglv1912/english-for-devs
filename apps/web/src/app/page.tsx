@@ -1,6 +1,6 @@
 "use client";
 
-import { SessionGate } from "@/features/session/SessionGate";
+import { SessionGate } from "@/features/shell";
 
 export default function RootPage() {
   return <SessionGate page="root">{() => null}</SessionGate>;

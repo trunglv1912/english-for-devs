@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Loading } from "@/components/Status/Status";
 import { useOptions, type Options } from "@/platform/api/queries";
 import { t } from "@/platform/copy";
-import { PageError } from "@/features/session/SessionGate";
+import { PageError } from "@/features/shell/SessionGate";
 
 type OptionsGateProps = { frame?: (content: ReactNode) => ReactNode; children: (options: Options) => ReactNode };
 

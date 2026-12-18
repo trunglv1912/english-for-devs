@@ -48,7 +48,8 @@ apps/
     pyproject.toml, uv.lock, .env.example
   web/                 Next.js static export (frontend-dev)
     src/app/           routes, manifest.ts, not-found and error pages
-    src/features/      one folder per feature (auth, onboarding, settings, deletion, session, today)
+    src/features/      one folder per feature; others import it only through its index.ts (shell holds the
+                       signed-in page, session gate and route guard)
     src/components/    shared components (Brand, AppShell, Button, Field, …)
     src/styles/tokens.css
     src/copy/en.json

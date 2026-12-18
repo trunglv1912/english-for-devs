@@ -7,7 +7,7 @@ import { usePhraseReview, useRatePhrase, type PhraseLibrary, type Rating, type R
 import { attemptFor, REVIEW_NOTICE, saveNotice, type Attempt } from "@/platform/api/retry";
 import { t, tPlural } from "@/platform/copy";
 import { useFocusOnLaterChange } from "@/platform/effects";
-import { PageError } from "@/features/session/SessionGate";
+import { PageError } from "@/features/shell";
 import { EmptyTopic } from "@/features/phrases/EmptyTopic";
 import { LeechNotice } from "@/features/phrases/LeechNotice";
 import { phrasesHref } from "@/features/phrases/phrases";

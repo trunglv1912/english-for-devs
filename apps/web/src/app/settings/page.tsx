@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { t } from "@/platform/copy";
-import { SettingsView } from "@/features/settings/SettingsView";
+import { SettingsView } from "@/features/settings";
 
 export const metadata: Metadata = { title: t("common.title.settings") };
 
