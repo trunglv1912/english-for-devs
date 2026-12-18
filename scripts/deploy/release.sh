@@ -18,7 +18,8 @@ docker build ${PLATFORM:+--platform "$PLATFORM"} -f "$ROOT/infra/api/Dockerfile"
 node -e '
   const headers = require(process.argv[1]);
   const lines = Object.entries(headers).map(([name, value]) => "  " + name + ": " + value);
-  process.stdout.write(["/*", ...lines, ""].join("\n"));
+  const immutable = ["/_next/static/*", "  ! Cache-Control", "  Cache-Control: public, max-age=31536000, immutable"];
+  process.stdout.write(["/*", ...lines, ...immutable, ""].join("\n"));
 ' "$EDGE_DIR/src/headers.json" >"$out/_headers"
 tar -czf "$out/web.tar.gz" -C "$ROOT/apps/web/out" . -C "$out" _headers
 rm "$out/_headers"
