@@ -50,7 +50,7 @@ const restrict = ({ patterns, effects = true, network = true }) => ({
     ...(effects ? effectSyntax : []),
     ...(network ? networkSyntax : []),
   ],
-  "no-restricted-globals": ["error", ...(network ? networkGlobals : [])],
+  "no-restricted-globals": network ? ["error", ...networkGlobals] : "off",
 });
 
 const unknownFolder = {

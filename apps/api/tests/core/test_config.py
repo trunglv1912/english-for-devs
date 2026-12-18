@@ -127,3 +127,17 @@ def test_ac10_10_cookie_flags_production(container: Container, db: Session) -> N
     assert cookie.startswith("__Host-efd_session=")
     assert all(flag in cookie for flag in ("HttpOnly", "Secure", "Path=/", "SameSite=lax"))
     assert "Domain" not in cookie
+
+
+def test_spec009_production_refuses_the_thread_job_queue() -> None:
+    with pytest.raises(ValidationError, match="JOB_QUEUE must be sqs in production"):
+        production(job_queue="thread")
+
+
+def test_spec009_staging_may_run_jobs_in_process() -> None:
+    assert production(app_env="staging", job_queue="thread").job_queue == "thread"
+
+
+def test_spec009_sqs_needs_a_queue_url() -> None:
+    with pytest.raises(ValidationError, match="JOBS_QUEUE_URL must be set"):
+        Settings(_env_file=None, app_env="test", job_queue="sqs")

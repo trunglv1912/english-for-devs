@@ -1,7 +1,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Protocol
+from typing import Literal, Protocol
 
 
 @dataclass(frozen=True)
@@ -20,5 +20,8 @@ class Clock(Protocol):
     def now(self) -> datetime: ...
 
 
+type QueuedJob = Literal["drain-outbox"]
+
+
 class JobQueue(Protocol):
-    def enqueue(self, job: Callable[[], object]) -> None: ...
+    def enqueue(self, name: QueuedJob, run: Callable[[], object]) -> None: ...

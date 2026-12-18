@@ -1,4 +1,3 @@
-import argparse
 import dataclasses
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
@@ -9,7 +8,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy import table as sa_table
 from sqlalchemy.orm import Session
 
-from app import cli
+from app import jobs
 from app.adapters.memory.fakes import FixedClock, MemorySender
 from app.core.config import Settings
 from app.core.container import Container
@@ -47,7 +46,7 @@ def confirm_deletion(client: TestClient, token: str) -> dict[str, str]:
 @pytest.fixture
 def purge(container: Container, clock: FixedClock, sender: MemorySender) -> Purge:
     worker = dataclasses.replace(container, clock=clock, sender=sender)
-    return lambda: cli.purge(worker, argparse.Namespace())
+    return lambda: jobs.purge(worker)
 
 
 def user_id(db: Session) -> object:
@@ -119,7 +118,7 @@ def test_ac10_13_reminder_survives_a_mail_outage(
     clock.advance(timedelta(days=23))
     outage = dataclasses.replace(container, clock=clock, sender=BrokenSender())
 
-    assert cli.purge(outage, argparse.Namespace()) == {"reminded": 1, "purged": 0, "outbox_sent": 0}
+    assert jobs.purge(outage) == {"reminded": 1, "purged": 0, "outbox_sent": 0}
     assert reminded_at(db) is None
 
     clock.advance(timedelta(days=1))

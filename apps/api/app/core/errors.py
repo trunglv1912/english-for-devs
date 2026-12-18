@@ -5,6 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+from sqlalchemy.exc import OperationalError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 
@@ -31,6 +32,8 @@ class ErrorCode(StrEnum):
     ANSWER_CONFLICT = "answer_conflict"
     NOTHING_TO_PRACTISE = "nothing_to_practise"
     REMINDER_LINK_INVALID = "reminder_link_invalid"
+    RATE_LIMITED = "rate_limited"
+    SERVICE_UNAVAILABLE = "service_unavailable"
     HTTP_ERROR = "http_error"
     INTERNAL_ERROR = "internal_error"
 
@@ -79,6 +82,11 @@ def install_error_handlers(app: FastAPI) -> None:
     def http_error(_: Request, exc: StarletteHTTPException) -> JSONResponse:
         code = HTTP_CODES.get(exc.status_code, ErrorCode.HTTP_ERROR)
         return error_json(exc.status_code, code, str(exc.detail))
+
+    @app.exception_handler(OperationalError)
+    def database_unavailable(request: Request, exc: OperationalError) -> JSONResponse:
+        request.state.error = type(exc.orig).__name__ if exc.orig is not None else type(exc).__name__
+        return error_json(503, ErrorCode.SERVICE_UNAVAILABLE, "database busy or unreachable")
 
     @app.exception_handler(RequestValidationError)
     def validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:

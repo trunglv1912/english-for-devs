@@ -48,6 +48,8 @@ PRODUCTION: dict[str, Any] = {
     "smtp_starttls": True,
     "product_name": "Working Name",
     "database_url": TEST_DATABASE_URL,
+    "job_queue": "sqs",
+    "jobs_queue_url": "https://sqs.ap-southeast-1.amazonaws.com/000000000000/jobs",
 }
 
 

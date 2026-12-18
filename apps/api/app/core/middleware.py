@@ -70,14 +70,18 @@ def install_middleware(app: FastAPI, settings: Settings) -> None:
         request.state.user_id = None
         request.state.error = None
         response = await call_next(request)
+        fields = {
+            "request_id": uuid.uuid4().hex,
+            "method": request.method,
+            "route": _route_template(request),
+            "status": response.status_code,
+            "ms": round((time.perf_counter() - started) * 1000, 1),
+            "user": str(request.state.user_id) if request.state.user_id else None,
+            "error": request.state.error,
+        }
         log.info(
             "request id=%s method=%s route=%s status=%s ms=%.1f user=%s error=%s",
-            uuid.uuid4().hex,
-            request.method,
-            _route_template(request),
-            response.status_code,
-            (time.perf_counter() - started) * 1000,
-            request.state.user_id,
-            request.state.error,
+            *fields.values(),
+            extra=fields,
         )
         return response

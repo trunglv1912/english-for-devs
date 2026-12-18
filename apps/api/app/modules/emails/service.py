@@ -60,22 +60,24 @@ def _send_one(row: EmailOutbox, sender: EmailSender, product: str, now: datetime
 
 def _drain_batch(
     factory: sessionmaker[Session], sender: EmailSender, now: datetime, product: str
-) -> tuple[int, int]:
+) -> tuple[int, int, int]:
     with factory() as db:
-        _fail_stale(db, now)
+        failed = _fail_stale(db, now)
         rows = repo.claim_due(db, now, BATCH_SIZE)
         sent = sum(_send_one(row, sender, product, now) for row in rows)
+        failed += sum(row.status == "failed" for row in rows)
         db.commit()
-    return len(rows), sent
+    return len(rows), sent, failed
 
 
 def drain(factory: sessionmaker[Session], sender: EmailSender, clock: Clock, product: str) -> int:
-    total = 0
+    total = failed = 0
     claimed = BATCH_SIZE
     while claimed == BATCH_SIZE:
-        claimed, sent = _drain_batch(factory, sender, clock.now(), product)
+        claimed, sent, dropped = _drain_batch(factory, sender, clock.now(), product)
         total += sent
-    log.info("outbox drained sent=%s", total)
+        failed += dropped
+    log.info("outbox drained sent=%s failed=%s", total, failed, extra={"sent": total, "failed": failed})
     return total
 
 
@@ -83,7 +85,7 @@ def drain_later(
     jobs: JobsDep, factory: SessionFactoryDep, sender: SenderDep, clock: ClockDep, settings: SettingsDep
 ) -> Callable[[], None]:
     def kick() -> None:
-        jobs.enqueue(partial(drain, factory, sender, clock, settings.product_name))
+        jobs.enqueue("drain-outbox", partial(drain, factory, sender, clock, settings.product_name))
 
     return kick
 
