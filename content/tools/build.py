@@ -8,7 +8,7 @@ for u in lib.UNITS: u['rule_en']=RULE_EN[u['id']]
 for p in lib.PRACTICE:
     p['grading']='ai_rubric' if p['type']=='rewrite' else 'exact_normalised'
 lib.UNITS.sort(key=lambda u:(u['level'],u['kind']!='tense',u['order']))
-OUT = os.path.join(os.path.dirname(__file__), '..', 'content')
+OUT = os.path.join(os.path.dirname(__file__), '..', 'pack')
 os.makedirs(OUT, exist_ok=True)
 VERSION = "0.1.0"
 LEVELS = [

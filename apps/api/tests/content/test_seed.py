@@ -8,12 +8,13 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.adapters.memory.fakes import FixedClock, MemorySender
+from app.core.config import CONTENT_DIR
 from app.core.container import Container
 from app.modules.content import service as content
 from tests.conftest import client_with
 from tests.support import production, sign_in
 
-MANIFEST = json.loads((content.DEFAULT_PACK_DIR / "manifest.json").read_text())
+MANIFEST = json.loads((CONTENT_DIR / "manifest.json").read_text())
 COUNTS = {
     key: MANIFEST["counts"][key] for key in ("levels", "units", "practice_items", "words", "placement_items")
 }
@@ -24,7 +25,7 @@ def test_p0_seed_counts_match_the_manifest(seeded: dict[str, int]) -> None:
 
 
 def test_p0_seed_is_idempotent(db: Session, clock: FixedClock, seeded: dict[str, int]) -> None:
-    again = content.seed(db, content.DEFAULT_PACK_DIR, clock.now())
+    again = content.seed(db, CONTENT_DIR, clock.now())
 
     assert again == seeded
     assert db.scalar(text("SELECT count(*) FROM content_units")) == COUNTS["units"]
@@ -32,7 +33,7 @@ def test_p0_seed_is_idempotent(db: Session, clock: FixedClock, seeded: dict[str,
 
 
 def test_seed_refuses_a_pack_whose_counts_disagree(db: Session, clock: FixedClock, tmp_path: Path) -> None:
-    pack = shutil.copytree(content.DEFAULT_PACK_DIR, tmp_path / "pack")
+    pack = shutil.copytree(CONTENT_DIR, tmp_path / "pack")
     manifest = {**MANIFEST, "counts": {**MANIFEST["counts"], "units": 53}}
     (pack / "manifest.json").write_text(json.dumps(manifest))
 
@@ -46,7 +47,7 @@ def test_seed_refuses_a_pack_whose_counts_disagree(db: Session, clock: FixedCloc
 def test_br14_seed_refuses_a_pack_that_drops_loaded_items(
     db: Session, clock: FixedClock, tmp_path: Path
 ) -> None:
-    pack = shutil.copytree(content.DEFAULT_PACK_DIR, tmp_path / "pack")
+    pack = shutil.copytree(CONTENT_DIR, tmp_path / "pack")
     words = json.loads((pack / "words.json").read_text())
     (pack / "words.json").write_text(json.dumps(words[1:]))
     manifest = {**MANIFEST, "counts": {**MANIFEST["counts"], "words": COUNTS["words"] - 1}}
@@ -60,7 +61,7 @@ def test_br14_seed_refuses_a_pack_that_drops_loaded_items(
 
 @pytest.mark.usefixtures("seeded")
 def test_seed_refuses_a_second_pack_such_as_a_rename(db: Session, clock: FixedClock, tmp_path: Path) -> None:
-    pack = shutil.copytree(content.DEFAULT_PACK_DIR, tmp_path / "pack")
+    pack = shutil.copytree(CONTENT_DIR, tmp_path / "pack")
     (pack / "manifest.json").write_text(json.dumps({**MANIFEST, "pack": "software-v2"}))
 
     with pytest.raises(ValueError, match=r"holds pack software;.* one pack at a time"):
