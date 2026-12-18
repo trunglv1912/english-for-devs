@@ -177,6 +177,24 @@ Coordination with the local deploy scripts work: it owns `scripts/deploy/`, `Mak
 `infra/`; PR 1 changes `scripts/dev/seed.sh` and the content path, so land PR 1 first or rebase it on
 top. None of the moves above touch `design/` or the doc mirrors.
 
+## 5. Status
+
+CY approved the plan on 2026-12-18.
+
+| Finding | Outcome |
+| --- | --- |
+| H1 module graph | Done in #62: `layers` contract, export in `app/export.py`. Routers may still import `auth.service` for the principal, so `account.router → auth` stays by design |
+| H2 public surface | Done in #59: `service` + `schemas` public in every module, `tests/test_boundaries.py` |
+| H3 content path | Done in #50: `CONTENT_DIR`; the deploy image (#49) copies the pack |
+| M1, M2 web features | #63: `index.ts` per feature, deep-import rule, `features/shell` |
+| M3 e2e folder | Helpers moved in #52. Screenshots stay committed: they are how a PR carries UI evidence today; revisit when CI uploads them as artifacts |
+| M4 content layout | Done in #50: `content/pack`, `content/tools` |
+| M5 docs | SPEC-001 and `high-level-architecture.md` updated in each PR; `levels`, `notebook` are still not built, so "Planned" is correct |
+| L1 `sessions` table | Not done: the migration standard asks for expand/contract over releases for a rename, which costs more than the name |
+| L2 `studyday` | Named as the shared kernel in `high-level-architecture.md` |
+| L3 `run.sh` | Kept: `README.md` uses it as the one-command start |
+| L4 empty doc folders | Kept as placeholders |
+
 ## Sources
 
 - [import-linter contract types](https://import-linter.readthedocs.io/en/stable/contract_types/) (forbidden, protected, layers, independence, acyclic siblings)

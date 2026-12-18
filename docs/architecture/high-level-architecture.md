@@ -78,6 +78,7 @@ lives in the composition root (`app/export.py`).
 
 | Concern | How |
 | --- | --- |
+| Shared kernel | `app/core/studyday.py`: the study day starts at 04:00 local time; used by `study` and `phrases`, so it sits in `core` |
 | Identity | Email link + confirm page, server-side sessions in an HttpOnly cookie (ADR-012) |
 | Authorization | In the app: every query on user data filters by `user_id` (ADR-009) |
 | CSRF | SameSite=Lax + Fetch Metadata / Origin check (ADR-015 D3) |
