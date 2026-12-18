@@ -4,6 +4,7 @@ from typing import Literal, Self
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+CONTENT_DIR = Path(__file__).resolve().parents[4] / "content" / "pack"
 LOCAL_HASH_KEY = "local-only-auth-hash-key-not-secret"
 SAFE_TO_RELAX = ("local", "test")
 MIN_SECRET = 32
@@ -28,6 +29,7 @@ class Settings(BaseSettings):
     session_cookie_secure: bool = False
     trust_proxy_secret: SecretStr = SecretStr("")
     web_dist: Path | None = None
+    content_dir: Path = CONTENT_DIR
     product_name: str = "Clearline"
     auth_hash_key: SecretStr = SecretStr(LOCAL_HASH_KEY)
     reminder_link_key: SecretStr = SecretStr("")

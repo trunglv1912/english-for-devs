@@ -1,7 +1,6 @@
 import sys
 from datetime import timedelta
 
-from local_guard import local_settings
 from sqlalchemy import select
 
 from app.core.container import build_container
@@ -9,6 +8,7 @@ from app.core.security import normalize_email
 from app.modules.account.models import User
 from app.modules.content import service as content
 from app.modules.phrases.models import SrsCard
+from tests.e2e_support.local_guard import local_settings
 
 
 def seed(email: str, count: int, due_in_days: int, lapses: int) -> None:

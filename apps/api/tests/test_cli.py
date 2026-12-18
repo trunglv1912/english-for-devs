@@ -46,6 +46,16 @@ def test_cli_seed_loads_the_pack(capsys: pytest.CaptureFixture[str]) -> None:
 
 
 @pytest.mark.usefixtures("cli_env")
+def test_cli_seed_reads_the_pack_from_content_dir(
+    capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("CONTENT_DIR", str(tmp_path))
+
+    with pytest.raises(FileNotFoundError, match=str(tmp_path)):
+        run(capsys, "seed")
+
+
+@pytest.mark.usefixtures("cli_env")
 def test_cli_purge_drain_and_cleanup_run(capsys: pytest.CaptureFixture[str]) -> None:
     assert run(capsys, "purge") == {"outbox_sent": 0, "purged": 0, "reminded": 0}
     assert run(capsys, "drain-outbox") == {"sent": 0}

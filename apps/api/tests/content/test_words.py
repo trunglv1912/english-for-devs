@@ -3,12 +3,13 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.adapters.memory.fakes import FixedClock
+from app.core.config import CONTENT_DIR
 from app.modules.content import service as content
 
 
 @pytest.fixture(autouse=True)
 def _seeded(db: Session, clock: FixedClock) -> None:
-    content.seed(db, content.DEFAULT_PACK_DIR, clock.now())
+    content.seed(db, CONTENT_DIR, clock.now())
 
 
 def test_br25_new_words_start_at_a2_in_order_and_never_go_lower(db: Session) -> None:
