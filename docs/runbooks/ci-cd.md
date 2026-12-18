@@ -5,7 +5,7 @@ status: Active
 owner: Tech Lead
 related: [SPEC-001, NFR-08]
 last_tested: 2026-11-28
-updated: 2026-11-28
+updated: 2026-12-18
 ---
 
 # CI, release and dependency updates — runbook
@@ -14,7 +14,7 @@ updated: 2026-11-28
 
 | Workflow | Trigger | Does | Permissions |
 | --- | --- | --- | --- |
-| `ci.yml` | `pull_request`, push to `main` | `repo`: lint scripts, hook tests, `make lint-github`. `commits`: PR title, branch and commit headers (skipped for Dependabot). `api`: ruff, import-linter, mypy, pytest on Postgres 17. `web`: eslint, stylelint, tsc, vitest, static build, OpenAPI drift. Playwright stays local (`make e2e`, SPEC-001) | `contents: read` |
+| `ci.yml` | `pull_request`, push to `main` | `repo`: lint scripts, hook tests, `make lint-github`. `commits`: PR title, branch and commit headers (skipped for Dependabot). `api`: ruff, import-linter, mypy, pytest on Postgres 17. `web`: eslint, stylelint, tsc, vitest, static build, OpenAPI drift. `edge`: eslint, tsc, Vitest for the Worker. `image`: builds `infra/api/Dockerfile` and runs the CLI (SPEC-008). Playwright stays local (`make e2e`, SPEC-001) | `contents: read` |
 | `release.yml` | push to `main` | release-please CLI: tags and publishes a merged release PR, then opens or updates the next one | `contents: write`, `pull-requests: write` |
 | Dependabot | Monday 06:00 ICT | `uv` (`apps/api`), `npm` (`apps/web`, pnpm lockfile), `docker-compose` (`compose.yaml`), `github-actions` | n/a |
 
@@ -29,8 +29,8 @@ secrets beyond `GITHUB_TOKEN`. `make lint-github` (actionlint, zizmor, Dependabo
 3. Merge that PR to cut the release: tag `vx.y.z` and a GitHub release are created.
 4. Before 1.0.0: `feat` and `feat!` bump the minor, `fix` bumps the patch. The first release is `v0.1.0`.
 
-Versioning is one version for the whole repo (API and web ship together). No deploy runs yet; deploy jobs
-(Cloudflare, Lambda, ADR-008) join `release.yml` after the P0 gate.
+Versioning is one version for the whole repo (API and web ship together). No cloud deploy runs yet; the same steps run locally
+(`local-deploy.md`, SPEC-008), and cloud deploy jobs (Cloudflare, Lambda, ADR-008) join `release.yml` later.
 
 ## Dependabot
 
@@ -66,3 +66,4 @@ Versioning is one version for the whole repo (API and web ship together). No dep
 | --- | --- |
 | 2026-11-28 | First version: CI hardening, release-please, grouped Dependabot |
 | 2026-11-28 | Repo settings checked against the API; ruleset bypass for release PRs, `PR_TITLE` squash title |
+| 2026-12-18 | `edge` and `image` jobs; Dependabot for `infra/edge`, `infra/api` and `infra/local` (SPEC-008) |

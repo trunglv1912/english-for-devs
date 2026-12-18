@@ -1,0 +1,76 @@
+name: efd-local
+
+x-api: &api
+  image: efd-api:${SHA:?SHA is required}
+  env_file: ../../.deploy/local/secrets.env
+  environment:
+    APP_ENV: staging
+    DATABASE_URL: postgresql+psycopg://efd:efd@postgres:5432/efd
+    APP_ORIGIN: https://localhost:8443
+    SMTP_HOST: mailpit
+    SMTP_PORT: "1025"
+    SMTP_STARTTLS: "true"
+    SESSION_COOKIE_SECURE: "true"
+    MAIL_FROM: hello@example.com
+    PRODUCT_NAME: ${PRODUCT_NAME:?PRODUCT_NAME is required}
+    SSL_CERT_FILE: /tls/ca.crt
+  volumes:
+    - ../../.deploy/local/tls/ca.crt:/tls/ca.crt:ro
+  depends_on:
+    postgres:
+      condition: service_healthy
+    mailpit:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:17.12-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    environment:
+      POSTGRES_USER: efd
+      POSTGRES_PASSWORD: efd
+      POSTGRES_DB: efd
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U efd -d efd"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:v1.34.0@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e
+    environment:
+      MP_SMTP_TLS_CERT: /tls/localhost.crt
+      MP_SMTP_TLS_KEY: /tls/localhost.key
+      MP_SMTP_REQUIRE_STARTTLS: "true"
+    volumes:
+      - ../../.deploy/local/tls/localhost.crt:/tls/localhost.crt:ro
+      - ../../.deploy/local/tls/localhost.key:/tls/localhost.key:ro
+    ports:
+      - "127.0.0.1:11025:1025"
+      - "127.0.0.1:18025:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    <<: *api
+    ports:
+      - "127.0.0.1:18080:8080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/health')"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  scheduler:
+    <<: *api
+    init: true
+    command: ["sh", "-c", "while true; do python -m app.cli remind; sleep 900; done"]
+
+volumes:
+  pgdata:

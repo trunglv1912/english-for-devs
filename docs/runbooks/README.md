@@ -2,7 +2,7 @@
 title: Runbooks
 type: meta
 status: Active
-updated: 2026-11-28
+updated: 2026-12-18
 ---
 
 # Runbooks
@@ -15,3 +15,4 @@ Repeatable steps for alerts, jobs and manual operations: `<slug>.md` from [`../_
 | [Database migrations — standard](database-migrations.md) | Rules, zero-downtime patterns, commands |
 | [CI, release and dependency updates](ci-cd.md) | Workflows, release-please flow, Dependabot, repo settings |
 | [Reminder email schedule](reminders.md) | `cli remind` schedule contract, checks, P1 gate queries |
+| [Local deploy pipeline](local-deploy.md) | `make release`, `deploy`, `smoke`, `rollback`, `undeploy` on the local target |

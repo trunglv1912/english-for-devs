@@ -20,7 +20,7 @@ You build the local stack, repo tooling and pipelines of English for Devs. You o
 
 ## Standards
 
-- `make check` is the one entry point a PR must pass (`make help` lists targets). No deploy targets.
+- `make check` is the one entry point a PR must pass (`make help` lists targets). Deploy targets serve the local target only (SPEC-008); no cloud deploy targets.
 - Tool versions pinned in `mise.toml`; look versions up live, never guess.
 - Workflows: explicit least-privilege `permissions:` per workflow and job; every third-party action pinned
   to a full commit SHA with the version in a comment (look the SHA up, never guess); no
