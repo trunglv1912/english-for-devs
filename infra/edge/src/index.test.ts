@@ -1,13 +1,20 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import worker, { secured, toOrigin, type Env } from "./index";
+import worker, { secured, toOrigin, withinLimit, type Env } from "./index";
 
 const SECRET = "edge-secret-for-tests-only-0123456789";
 
-function env(assets: Response = new Response("page")): Env {
+function limiter(success = true): RateLimit {
+  return { limit: vi.fn(async () => ({ success })) } as unknown as RateLimit;
+}
+
+function env(assets: Response = new Response("page"), limiters: Partial<Env> = {}): Env {
   return {
     API_ORIGIN: "http://api.internal:8080",
     ORIGIN_AUTH: SECRET,
     ASSETS: { fetch: vi.fn(async () => assets) } as unknown as Fetcher,
+    AUTH_LIMITER: limiter(),
+    API_LIMITER: limiter(),
+    ...limiters,
   };
 }
 
@@ -88,5 +95,43 @@ describe("fetch", () => {
     expect(bindings.ASSETS.fetch).toHaveBeenCalledOnce();
     expect(origin).not.toHaveBeenCalled();
     expect(response.headers.get("x-frame-options")).toBe("DENY");
+  });
+});
+
+describe("rate limit", () => {
+  it("limits sign-in, deletion and reminder links by client IP", async () => {
+    for (const path of ["/api/auth/link", "/api/me/deletion/confirm", "/api/account/reminder-link/read"]) {
+      const bindings = env();
+      const request = new Request(`https://localhost:8443${path}`, { headers: { "cf-connecting-ip": "203.0.113.9" } });
+      expect(await withinLimit(request, bindings)).toBe(true);
+      expect(bindings.AUTH_LIMITER.limit).toHaveBeenCalledWith({ key: "ip:203.0.113.9" });
+      expect(bindings.API_LIMITER.limit).not.toHaveBeenCalled();
+    }
+  });
+
+  it("limits the rest of the API by a hash of the session cookie, never the cookie itself", async () => {
+    const bindings = env();
+    const request = new Request("https://localhost:8443/api/me", { headers: { cookie: "efd_session=secret-token" } });
+    await withinLimit(request, bindings);
+    const key = vi.mocked(bindings.API_LIMITER.limit).mock.calls[0]?.[0].key;
+    expect(key).toMatch(/^session:[0-9a-f]{64}$/);
+    expect(key).not.toContain("secret-token");
+  });
+
+  it("answers 429 with Retry-After and the error shape without calling the API", async () => {
+    const origin = vi.fn();
+    vi.stubGlobal("fetch", origin);
+    const response = await call(new Request("https://localhost:8443/api/me"), env(undefined, { API_LIMITER: limiter(false) }));
+    expect(response.status).toBe(429);
+    expect(response.headers.get("retry-after")).toBe("60");
+    expect(await response.json()).toEqual({ error: { code: "rate_limited", message: "too many requests" } });
+    expect(response.headers.get("x-frame-options")).toBe("DENY");
+    expect(origin).not.toHaveBeenCalled();
+  });
+
+  it("never limits static assets", async () => {
+    const bindings = env(undefined, { API_LIMITER: limiter(false), AUTH_LIMITER: limiter(false) });
+    const response = await call(new Request("https://localhost:8443/today/"), bindings);
+    expect(response.status).toBe(200);
   });
 });
