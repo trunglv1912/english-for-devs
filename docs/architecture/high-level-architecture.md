@@ -54,7 +54,10 @@ system runs on one machine with no cloud account.
 
 Modules live in `apps/api/app/modules/<name>/` and reach each other only through `service.py` (functions)
 and `schemas.py` (DTOs); every other file is private (checked by import-linter, and `tests/test_boundaries.py`
-fails when a module has no contract or a new file is left out of it).
+fails when a module has no contract or a new file is left out of it). Modules depend only downward:
+`study` → `tenses` → `practice` | `phrases` → `auth` | `content` → `account` → `emails` → `meta`
+(import-linter `layers`). Routers may use the auth principal; the data export, which reads every module,
+lives in the composition root (`app/export.py`).
 
 | Module | Owns | State |
 | --- | --- | --- |

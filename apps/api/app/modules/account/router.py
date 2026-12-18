@@ -1,13 +1,12 @@
 import uuid
 
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, Request
 
 from app.core.deps import ClockDep, DbDep, SettingsDep
 from app.core.errors import error_responses
 from app.core.security import client_ip
 from app.modules.account import service
 from app.modules.account.schemas import (
-    ExportOut,
     MeOut,
     OnboardingUpdate,
     ReminderChangeIn,
@@ -20,11 +19,6 @@ from app.modules.account.schemas import (
     TeacherUpdate,
 )
 from app.modules.auth.service import CurrentPrincipal, by_address
-from app.modules.auth.service import list_sessions as auth_sessions
-from app.modules.phrases import service as phrases
-from app.modules.practice import service as practice
-from app.modules.study import service as study
-from app.modules.tenses import service as tenses
 
 router = APIRouter(prefix="/api/me", tags=["account"], responses=error_responses(401, 403))
 public = APIRouter(prefix="/api/account", tags=["account"], responses=error_responses(400, 403))
@@ -69,24 +63,6 @@ def update_teacher(
 @router.delete("/teachers/{teacher_id}", status_code=204, operation_id="removeTeacher", responses=NOT_FOUND)
 def remove_teacher(principal: CurrentPrincipal, teacher_id: uuid.UUID, db: DbDep) -> None:
     service.remove_teacher(db, principal.user_id, teacher_id)
-
-
-@router.get("/export", operation_id="exportMyData")
-def export_my_data(principal: CurrentPrincipal, response: Response, db: DbDep, clock: ClockDep) -> ExportOut:
-    now = clock.now()
-    response.headers["Content-Disposition"] = f'attachment; filename="my-data-{now:%Y-%m-%d}.json"'
-    user_id = principal.user_id
-    rows = service.OwnedRows(
-        sessions=auth_sessions(db, user_id),
-        study_sessions=study.export_rows(db, user_id),
-        srs_cards=phrases.export_cards(db, user_id),
-        srs_reviews=phrases.export_reviews(db, user_id),
-        unit_progress=tenses.export_rows(db, user_id),
-        practice_runs=practice.export_runs(db, user_id),
-        practice_attempts=practice.export_attempts(db, user_id),
-        study_reminders=study.export_reminders(db, user_id),
-    )
-    return service.export(db, user_id, rows, now)
 
 
 @router.delete("/deletion", status_code=204, operation_id="cancelAccountDeletion")
