@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type * as Client from "@/platform/api/client";
 import { failure, reply, route } from "@/platform/apiMock";
 import { renderWithClient } from "@/platform/testing";
-import { emailProblem } from "@/features/auth/emailTypo";
+import { emailProblem } from "@/features/auth";
 import { TeachersSection } from "@/features/settings/TeachersSection";
 import { useStatus } from "@/features/settings/useSettingsSave";
 

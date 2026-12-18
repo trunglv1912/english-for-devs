@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type * as Client from "@/platform/api/client";
 import { reply, route, settle } from "@/platform/apiMock";
 import { meFixture, renderWithClient } from "@/platform/testing";
-import { SessionGate } from "@/features/session/SessionGate";
+import { SessionGate } from "@/features/shell/SessionGate";
 
 const replace = vi.fn();
 const router = { replace, push: vi.fn() };

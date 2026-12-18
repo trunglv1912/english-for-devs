@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { t } from "@/platform/copy";
-import { SignInPage } from "@/features/auth/SignInView";
+import { SignInPage } from "@/features/auth";
 
 export const metadata: Metadata = { title: t("common.title.signIn") };
 

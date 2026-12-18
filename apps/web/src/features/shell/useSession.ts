@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMe, useSaveTimezone } from "@/platform/api/queries";
 import { useAppearance, useRedirect, useTimezoneSync } from "@/platform/effects";
 import { rememberedReturn, returnTarget, signInPath } from "@/platform/navigation";
-import { guardTarget, sessionState, type PageKind } from "@/features/session/guard";
+import { guardTarget, sessionState, type PageKind } from "@/features/shell/guard";
 
 export function useSession(page: PageKind) {
   const me = useMe();

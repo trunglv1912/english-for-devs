@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type * as Client from "@/platform/api/client";
 import { apiMock, reply, route, settle } from "@/platform/apiMock";
 import { meFixture, renderWithClient } from "@/platform/testing";
-import { SessionGate } from "@/features/session/SessionGate";
+import { SessionGate } from "@/features/shell/SessionGate";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), push: vi.fn() }) }));
 vi.mock("@/platform/api/client", async (load) => ({

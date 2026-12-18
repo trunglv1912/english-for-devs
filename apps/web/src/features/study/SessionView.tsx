@@ -9,9 +9,9 @@ import { useCompleteStep, useMe, useReview, useToday, useWarmUp, type Rating, ty
 import { attemptFor, isConflict, REVIEW_NOTICE, saveNotice, type Attempt } from "@/platform/api/retry";
 import { t } from "@/platform/copy";
 import { useFocusOnChange, useRedirect } from "@/platform/effects";
-import { LeechNotice } from "@/features/phrases/LeechNotice";
-import { ReviewCard } from "@/features/phrases/ReviewCard";
-import { PageError, SessionGate } from "@/features/session/SessionGate";
+import { LeechNotice } from "@/features/phrases";
+import { ReviewCard } from "@/features/phrases";
+import { PageError, SessionGate } from "@/features/shell";
 import { currentStep, finishLabel, sessionTarget, type TenseStudyStep } from "@/features/study/study";
 import { SessionFrame } from "@/features/study/SessionFrame";
 import { PracticeSession } from "@/features/study/PracticeSession";

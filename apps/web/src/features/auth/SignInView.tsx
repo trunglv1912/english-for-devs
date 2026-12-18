@@ -12,7 +12,7 @@ import { readStored, STORAGE_KEYS } from "@/platform/storage";
 import { emailProblem, suggestEmail, type TypoSuggestion } from "@/features/auth/emailTypo";
 import { SentView } from "@/features/auth/SentView";
 import { useSendLink } from "@/features/auth/useSendLink";
-import { useSession } from "@/features/session/useSession";
+import { useSession } from "@/features/shell";
 import styles from "./auth.module.css";
 
 const PROBLEM_COPY = {

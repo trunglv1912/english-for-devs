@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { t } from "@/platform/copy";
-import { ReminderPage } from "@/features/reminder/ReminderView";
+import { ReminderPage } from "@/features/reminder";
 
 export const metadata: Metadata = { title: t("common.title.reminder") };
 

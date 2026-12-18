@@ -6,7 +6,7 @@ import { StepBar } from "@/components/StepBar/StepBar";
 import type { PracticeRun, TenseUnit } from "@/platform/api/queries";
 import { t, tPlural, type CopyKey } from "@/platform/copy";
 import { useFocusOnMount } from "@/platform/effects";
-import { RunView } from "@/features/practice/RunView";
+import { RunView } from "@/features/practice";
 import { kicker, needsAnotherWay, stepBar, workedExamples, type View } from "@/features/tenses/tenses";
 import type { UnitFlow } from "@/features/tenses/useUnitFlow";
 import styles from "./tenses.module.css";

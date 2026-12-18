@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type * as Client from "@/platform/api/client";
 import { apiMock, failure, offline, reply, route } from "@/platform/apiMock";
 import { renderWithClient } from "@/platform/testing";
-import { ConfirmView } from "@/features/auth/ConfirmView";
+import { ConfirmView } from "@/features/auth";
 import { DeleteConfirmView } from "@/features/deletion/DeleteConfirmView";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), push: vi.fn() }) }));

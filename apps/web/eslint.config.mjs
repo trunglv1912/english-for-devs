@@ -1,3 +1,5 @@
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
 import js from "@eslint/js";
 import react from "eslint-plugin-react";
 import reactHooks from "eslint-plugin-react-hooks";
@@ -10,6 +12,14 @@ const NETWORK_MESSAGE = "Call the API through the generated client in src/platfo
 const KNOWN_FOLDERS = ["app", "features", "components", "platform"];
 
 const layer = (...names) => names.map((name) => ({ group: [`@/${name}`, `@/${name}/**`], message: `Imports only point down: app → features → components → platform.` }));
+
+const FEATURES = readdirSync(join(import.meta.dirname, "src", "features"), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name);
+const deepFeature = (own) => ({
+  group: ["@/features/*/*", ...(own ? [`!@/features/${own}/*`] : [])],
+  message: "Import another feature through its index: @/features/<name>.",
+});
 
 const parentImports = { group: ["../*", "../**"], message: "Use the @/ alias across folders." };
 const copyData = { group: ["@/copy/*"], message: "Read copy through t() from @/platform/copy." };
@@ -86,8 +96,11 @@ export default tseslint.config(
   },
   { files: ["src/**/*.{ts,tsx,js,jsx,mjs}"], rules: restrict({ patterns: [...layer(...KNOWN_FOLDERS), copyData] }) },
   { files: ["src/**/*.{ts,tsx,js,jsx,mjs}"], ignores: KNOWN_FOLDERS.map((name) => `src/${name}/**`), rules: unknownFolder },
-  { files: ["src/app/**"], rules: restrict({ patterns: [copyData] }) },
-  { files: ["src/features/**"], rules: restrict({ patterns: [...layer("app"), copyData] }) },
+  { files: ["src/app/**"], rules: restrict({ patterns: [copyData, deepFeature()] }) },
+  ...FEATURES.map((name) => ({
+    files: [`src/features/${name}/**`],
+    rules: restrict({ patterns: [...layer("app"), copyData, deepFeature(name)] }),
+  })),
   { files: ["src/components/**"], rules: restrict({ patterns: [...layer("app", "features"), copyData] }) },
   { files: ["src/platform/**"], rules: restrict({ patterns: layer("app", "features", "components"), effects: false }) },
   { files: ["src/platform/api/**"], rules: restrict({ patterns: layer("app", "features", "components"), effects: false, network: false }) },

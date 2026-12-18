@@ -7,8 +7,8 @@ import { StatTile } from "@/components/StatTile/StatTile";
 import { usePracticeSets, useToday, type Today } from "@/platform/api/queries";
 import { t, tPlural } from "@/platform/copy";
 import { useFocusOnMount, useRedirect } from "@/platform/effects";
-import { setHref } from "@/features/practice/sets";
-import { PageError, SessionGate } from "@/features/session/SessionGate";
+import { setHref } from "@/features/practice";
+import { PageError, SessionGate } from "@/features/shell";
 import styles from "./study.module.css";
 
 export function SessionDoneView() {

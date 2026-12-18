@@ -11,8 +11,8 @@ import { api, call } from "@/platform/api/client";
 import { t } from "@/platform/copy";
 import { shortDate } from "@/platform/format";
 import { rememberEmail } from "@/platform/navigation";
-import { LinkCheckFailed } from "@/features/auth/LinkCheckFailed";
-import { isDeadLink, useLinkPreview } from "@/features/auth/useLinkPreview";
+import { LinkCheckFailed } from "@/features/auth";
+import { isDeadLink, useLinkPreview } from "@/features/auth";
 import styles from "./deletion.module.css";
 
 function DeleteConfirmFromUrl() {

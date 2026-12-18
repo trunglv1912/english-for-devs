@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "@/platform/api/client";
 import { meFixture } from "@/platform/testing";
-import { guardTarget, sessionState, type SessionState } from "@/features/session/guard";
+import { guardTarget, sessionState, type SessionState } from "@/features/shell/guard";
 
 const signedIn = (onboarded: boolean, deletionPending = false): SessionState => ({ status: "signedIn", onboarded, deletionPending });
 
