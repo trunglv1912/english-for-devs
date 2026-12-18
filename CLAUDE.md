@@ -54,6 +54,7 @@ Also: `docs/product/feature-deep-dive.md` (options and recommendations for 26 de
 | `apps/api/` | FastAPI app (Python 3.13, uv, SQLAlchemy 2, Alembic). `openapi.json` is generated and committed |
 | `apps/web/` | Next.js static export (TypeScript, pnpm). Tokens in `src/styles/tokens.css`, copy in `src/copy/en.json` |
 | `tests/e2e/` | Playwright flows named by scenario ID, 390 px then 1280 px, with axe |
+| `infra/` | `api/Dockerfile` (Lambda Web Adapter image), `edge/` (Cloudflare Worker), `local/` (local deploy target); `make release`, `deploy`, `smoke`, `rollback` (SPEC-008, `docs/runbooks/local-deploy.md`) |
 | `compose.yaml`, `Makefile`, `mise.toml`, `scripts/`, `.github/` | Local stack, entry points (`make help`), CI |
 | `.claude/`, `.mcp.json` | efd-team agents, skills (`/efd-plan`, `/efd-run`, `/efd-review`, `/efd-verify`, `adr-authoring`, `pr-conventions`), hooks (guard, lint on edit), Playwright MCP |
 | `docs/architecture/` | Current: high-level architecture, system design, tech stack, database design, business rules. Parked drafts: `architecture-overview.md`, `system-design.md` |
