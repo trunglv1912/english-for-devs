@@ -74,12 +74,13 @@ def test_br36_due_cards_come_first_and_new_ones_fill_the_rest(
     learner.patch("/api/me/settings", json={"new_phrases_per_day": 20})
     db.execute(
         text(
-            "UPDATE srs_cards SET due_at = now() - interval '1 day'"
+            "UPDATE srs_cards SET due_at = :now - interval '1 day'"
             " WHERE id IN (SELECT id FROM srs_cards ORDER BY id LIMIT 3)"
-        )
+        ),
+        {"now": evening.now()},
     )
     db.commit()
-    due = set(db.scalars(text("SELECT id::text FROM srs_cards WHERE due_at < now()")))
+    due = set(db.scalars(text("SELECT id::text FROM srs_cards WHERE due_at < :now"), {"now": evening.now()}))
     db.rollback()
 
     session = start(learner, "quick")
