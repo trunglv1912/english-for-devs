@@ -10,7 +10,6 @@ from app.modules.content import loader, repo
 from app.modules.content.models import STATUSES, ContentPack, ContentPracticeItem, ContentUnit, ContentWord
 from app.modules.content.schemas import ContentCounts, LevelOut, LevelUnits, SummaryOut, UnitOut
 
-DEFAULT_PACK_DIR = Path(__file__).resolve().parents[5] / "content" / "content"
 SHIPPABLE = ("approved",)
 PREVIEWABLE = tuple(status for status in STATUSES if status != "retired")
 START_LEVEL = "A2"

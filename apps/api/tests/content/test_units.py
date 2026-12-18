@@ -3,6 +3,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.adapters.memory.fakes import FixedClock
+from app.core.config import CONTENT_DIR
 from app.modules.content import service as content
 
 PATH_LEVELS = ["A2"] * 5 + ["B1"] * 6 + ["B2"] * 7 + ["C1"] * 3
@@ -10,7 +11,7 @@ PATH_LEVELS = ["A2"] * 5 + ["B1"] * 6 + ["B2"] * 7 + ["C1"] * 3
 
 @pytest.fixture(autouse=True)
 def _seeded(db: Session, clock: FixedClock) -> None:
-    content.seed(db, content.DEFAULT_PACK_DIR, clock.now())
+    content.seed(db, CONTENT_DIR, clock.now())
 
 
 def test_br27_tense_units_run_from_the_start_level_in_level_then_unit_order(db: Session) -> None:

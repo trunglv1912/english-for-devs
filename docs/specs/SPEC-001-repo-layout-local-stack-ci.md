@@ -6,7 +6,7 @@ status: In progress
 owner: Tech Lead
 reviewers: [CY]
 related: [ADR-008, ADR-009, ADR-012, ADR-015, NFR-01, NFR-03, NFR-04, NFR-08, SPEC-002]
-updated: 2026-11-28
+updated: 2026-12-18
 ---
 
 # SPEC-001 Repo layout, local stack and CI — tech spec
@@ -55,7 +55,7 @@ apps/
     src/platform/      api (generated schema.d.ts + client), product name, effects
     public/            icons
 tests/e2e/             Playwright specs by scenario ID (frontend-dev)
-content/               seed pack (data; orchestrator + validator)
+content/               seed pack: pack/ (JSON), tools/ (build, validate), review/ (orchestrator)
 design/                canvas export (never edited)
 docs/                  specs, ADRs, runbooks (orchestrator); mirrors (never edited)
 compose.yaml, Makefile, mise.toml, .github/, scripts/   (devops-engineer)
@@ -89,6 +89,7 @@ scheduler will call later.
 | `TRUST_PROXY_SECRET` | empty | When set, `X-Client-IP` from the edge is trusted only with a matching `X-Origin-Auth` (ADR-008); ≥ 32 characters, required outside `local`/`test` |
 | `SMTP_STARTTLS`, `SMTP_USERNAME`, `SMTP_PASSWORD` | `false`, empty, empty | STARTTLS and login for the relay; STARTTLS is required outside `local`/`test` |
 | `WEB_DIST` | empty | Folder of the static export to serve (never set on Lambda) |
+| `CONTENT_DIR` | `content/pack` in the repo | Folder of the content pack that `seed` loads; a deploy bundle copies the pack and points this at it |
 | `AUTH_HASH_KEY` | local default | Secret (never printed, like `TRUST_PROXY_SECRET` and `SMTP_PASSWORD`). Key for the rate-limit hashes; ≥ 32 characters and not the default outside `local`/`test` |
 | `EMAIL_PROVIDER` | `smtp` | Adapter behind the `EmailSender` port (`smtp`, `memory`) |
 | `PRODUCT_NAME` | `Clearline` | Value of `{product.name}` in emails |
@@ -181,3 +182,4 @@ because some build machines have no Docker; `DATABASE_URL` and `SMTP_*` make the
 | --- | --- |
 | 2026-11-28 | Draft for the P0 build |
 | 2026-11-28 | Release workflow and Dependabot details moved in scope; see the CI/CD runbook |
+| 2026-12-18 | `CONTENT_DIR` setting; `content/content` → `content/pack`, `content/src` → `content/tools` (structure review H3, M4) |

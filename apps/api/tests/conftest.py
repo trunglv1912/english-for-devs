@@ -11,7 +11,7 @@ from sqlalchemy import Engine, create_engine, event, make_url, text
 from sqlalchemy.orm import Session
 
 from app.adapters.memory.fakes import FixedClock, InlineJobQueue, MemorySender
-from app.core.config import Settings
+from app.core.config import CONTENT_DIR, Settings
 from app.core.container import Container, build_container
 from app.core.deps import get_clock, get_jobs, get_sender
 from app.main import create_app
@@ -113,7 +113,7 @@ def db(container: Container) -> Iterator[Session]:
 
 @pytest.fixture
 def seeded(db: Session, clock: FixedClock) -> dict[str, int]:
-    return content.seed(db, content.DEFAULT_PACK_DIR, clock.now())
+    return content.seed(db, CONTENT_DIR, clock.now())
 
 
 Counter = Callable[[], Any]
