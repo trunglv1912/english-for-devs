@@ -2,13 +2,13 @@ import sys
 from datetime import UTC, datetime, time, timedelta
 from zoneinfo import ZoneInfo, available_timezones
 
-from local_guard import local_settings
 from sqlalchemy import select, update
 
 from app import cli
 from app.core.container import build_container
 from app.core.security import normalize_email
 from app.modules.account.models import User, UserSettings
+from tests.e2e_support.local_guard import local_settings
 
 TIMES = ("20:30", "21:00", "21:30")
 EARLIEST = timedelta(minutes=2)
@@ -35,7 +35,11 @@ def prepare(email: str) -> None:
         with container.session_factory() as db:
             zone, chosen = evening_for(container.clock.now().astimezone(UTC))
             user_id = db.scalars(select(User.id).where(User.email == email)).one()
-            db.execute(update(UserSettings).where(UserSettings.user_id == user_id).values(timezone=zone, reminder_time=chosen))
+            db.execute(
+                update(UserSettings)
+                .where(UserSettings.user_id == user_id)
+                .values(timezone=zone, reminder_time=chosen)
+            )
             db.commit()
     finally:
         container.close()
