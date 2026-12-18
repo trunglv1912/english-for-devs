@@ -24,3 +24,8 @@ playwright-report/
 .env.*
 !.env.example
 .claude/worktrees/
+
+# Local deploy target
+.deploy/
+infra/edge/.dev.vars
+.wrangler/

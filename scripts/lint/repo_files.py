@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SCAN_ROOTS = ("apps", "tests/e2e")
+SCAN_ROOTS = ("apps", "infra", "tests/e2e")
 GENERATED_FILES = frozenset({"schema.d.ts", "next-env.d.ts"})
 SKIP_DIRS = frozenset({"node_modules", ".next", "out", ".venv", "__pycache__", ".git"})
 

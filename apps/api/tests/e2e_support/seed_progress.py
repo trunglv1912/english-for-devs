@@ -2,7 +2,6 @@ import sys
 import uuid
 from datetime import datetime, timedelta
 
-from local_guard import local_settings
 from sqlalchemy import select
 
 from app.core.container import build_container
@@ -11,6 +10,7 @@ from app.modules.account.models import User
 from app.modules.content import service as content
 from app.modules.practice.models import PracticeRun
 from app.modules.tenses.models import UnitProgress
+from tests.e2e_support.local_guard import local_settings
 
 
 def seed(email: str, done: int, fails: int) -> None:

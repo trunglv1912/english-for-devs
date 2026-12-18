@@ -31,28 +31,28 @@ export function fixtureEmail(info: TestInfo, tag: string): string {
   return `minh.tran+${tag}${info.project.name === "desktop" ? ".d" : ""}@example.com`;
 }
 
-function runApiScript(script: string, ...args: string[]): void {
-  execFileSync("uv", ["run", "python", join(__dirname, script), ...args], {
+function runApiModule(module: string, ...args: string[]): void {
+  execFileSync("uv", ["run", "python", "-m", `tests.e2e_support.${module}`, ...args], {
     cwd: API_DIR,
-    env: { ...process.env, PYTHONPATH: API_DIR, APP_ORIGIN: BASE_URL },
+    env: { ...process.env, APP_ORIGIN: BASE_URL },
     stdio: "pipe",
   });
 }
 
 export function seedCards(email: string, count: number, dueInDays: number, lapses = 0): void {
-  runApiScript("seed_cards.py", email, String(count), String(dueInDays), String(lapses));
+  runApiModule("seed_cards", email, String(count), String(dueInDays), String(lapses));
 }
 
 export function seedProgress(email: string, done: number, fails = 0): void {
-  runApiScript("seed_progress.py", email, String(done), String(fails));
+  runApiModule("seed_progress", email, String(done), String(fails));
 }
 
 export function seedHistory(email: string, daysAgo: string[]): void {
-  runApiScript("seed_history.py", email, daysAgo.join(","));
+  runApiModule("seed_history", email, daysAgo.join(","));
 }
 
 export async function freshAccount(email: string): Promise<void> {
-  runApiScript("reset_accounts.py", email);
+  runApiModule("reset_accounts", email);
   const query = encodeURIComponent(`to:"${email}"`);
   const cleared = await fetch(`${MAILPIT_API}/search?query=${query}`, { method: "DELETE" });
   expect(cleared.ok).toBe(true);
@@ -103,7 +103,7 @@ export type ReminderLinks = { change: string; stop: string };
 
 export async function remindTonight(email: string): Promise<ReminderLinks> {
   const seen = await mailIds(email);
-  runApiScript("remind_tonight.py", email);
+  runApiModule("remind_tonight", email);
   const pattern = new RegExp(`${BASE_URL.replace(/[.]/g, "\\.")}\\/reminder\\/\\?t=[\\w.-]+(&stop=1)?`, "g");
   const text = (await newMail(email, /\/reminder\/\?t=/, seen)).Text;
   const links = [...text.matchAll(pattern)].map((match) => match[0]);
@@ -234,7 +234,7 @@ export async function passUnitOne(page: Page): Promise<void> {
 type PackItem = { id: string; type: "choose" | "fill" | "rewrite"; prompt: string; source?: string; options?: string[]; answer: string; accept: string[] };
 export type Outcome = "right" | "wrong" | "also";
 
-const PACK: PackItem[] = JSON.parse(readFileSync(join(ROOT, "content", "content", "practice.json"), "utf8"));
+const PACK: PackItem[] = JSON.parse(readFileSync(join(ROOT, "content", "pack", "practice.json"), "utf8"));
 const squash = (text: string) => text.replace(/___/g, "").replace(/\s+/g, "");
 
 export async function shownItem(page: Page): Promise<PackItem> {

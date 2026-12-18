@@ -2,7 +2,7 @@ import json, os
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.worksheet.datavalidation import DataValidation
-D=os.path.join(os.path.dirname(__file__),'..','content')
+D=os.path.join(os.path.dirname(__file__),'..','pack')
 L=lambda n: json.load(open(os.path.join(D,n),encoding='utf-8'))
 units,practice,words,placement,man=L('units.json'),L('practice.json'),L('words.json'),L('placement.json'),L('manifest.json')
 wb=Workbook()

@@ -18,4 +18,5 @@ One build plan per feature or module, written before code: `SPEC-0xx-<slug>.md` 
 | SPEC-005 | Practice sets and the session practice step | F-13, F-01 | In review |
 | SPEC-006 | Phrases library, review outside the session and leeches | F-04 | In review |
 | SPEC-007 | Habit: streak freezes, welcome back, Quick 5 and the reminder | F-01 | In review |
+| SPEC-008 | Local deploy pipeline | — | In review |
 | SPEC-009 | Deploy readiness: jobs on SQS, timeouts, edge rate limit, JSON logs | — | In progress |

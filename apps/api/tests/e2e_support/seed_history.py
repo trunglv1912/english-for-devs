@@ -2,7 +2,6 @@ import sys
 from datetime import timedelta
 from zoneinfo import ZoneInfo
 
-from local_guard import local_settings
 from sqlalchemy import select
 
 from app.core.container import build_container
@@ -10,6 +9,7 @@ from app.core.security import normalize_email
 from app.core.studyday import study_day
 from app.modules.account.models import User, UserSettings
 from app.modules.study.models import StudySession
+from tests.e2e_support.local_guard import local_settings
 
 
 def seed(email: str, days: list[str]) -> None:
@@ -18,7 +18,9 @@ def seed(email: str, days: list[str]) -> None:
         with container.session_factory() as db:
             now = container.clock.now()
             user_id = db.scalars(select(User.id).where(User.email == email)).one()
-            zone = ZoneInfo(db.scalars(select(UserSettings.timezone).where(UserSettings.user_id == user_id)).one())
+            zone = ZoneInfo(
+                db.scalars(select(UserSettings.timezone).where(UserSettings.user_id == user_id)).one()
+            )
             today = study_day(now, zone)
             for day in days:
                 back = int(day.rstrip("q"))

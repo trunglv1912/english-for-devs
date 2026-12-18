@@ -23,12 +23,12 @@ repos:
         name: no comments in product code
         entry: python3 scripts/lint/no_comments.py
         language: system
-        files: ^(apps|tests/e2e|scripts)/.*\.(py|ts|tsx|css|mjs|js)$
+        files: ^(apps|infra|tests/e2e|scripts)/.*\.(py|ts|tsx|css|mjs|js)$
       - id: product-name
         name: product name only in config
         entry: python3 scripts/lint/product_name.py
         language: system
-        files: ^(apps|tests/e2e)/
+        files: ^(apps|infra|tests/e2e)/
       - id: commit-msg
         name: conventional commit subject
         entry: python3 scripts/lint/commit_msg.py
