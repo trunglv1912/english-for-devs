@@ -158,7 +158,7 @@ sequenceDiagram
 
 Email goes through `email_outbox` (ADR-015 D4): written in the request's transaction, sent after commit.
 `python -m app.cli` exposes `seed`, `export-openapi`, `drain-outbox`, `cleanup`, `purge`, `remind`, `allowlist`. A scheduler
-calls the same commands later (ADR-010). `remind` runs every 15 minutes (BR-35, `docs/runbooks/reminders.md`): it reads
+calls the same commands later (ADR-010). The job functions live in `app/jobs.py`; the CLI and the worker's `POST /events` (mounted only with `JOBS_ENDPOINT=true`, fed by SQS or EventBridge Scheduler through the Lambda Web Adapter) both run them, with a 60 s statement timeout. After a commit that queued email the API calls `JobQueue.enqueue("drain-outbox", ...)`: a thread locally, an SQS message `{"job": "drain-outbox"}` on Lambda (SPEC-009). `remind` runs every 15 minutes (BR-35, `docs/runbooks/reminders.md`): it reads
 learners with a reminder time in keyset batches of 200, and for each one inside the window takes the learner's start lock,
 checks for a session row, builds tonight's plan (16 statements a learner), claims the day in `study_reminders` and queues
 `email.reminder` in one transaction, then drains the outbox. A learner whose reminder raises is rolled back and
@@ -168,7 +168,8 @@ logged by user id; the run goes on and exits non-zero at the end. It refuses to 
 
 | Risk | Handling now | Revisit at |
 | --- | --- | --- |
-| Lambda cold start vs NFR-01 | No work at import time; `/api/health` without a database call for a warm-up ping | First deploy: measure |
+| Lambda cold start vs NFR-01 | No work at import time (`boto3` loads only when a job is sent); `/api/health` without a database call for a warm-up ping | First deploy: measure |
+| Slow query or lock wait holding the only connection | `SET LOCAL` statement (5 s) and lock (3 s) timeouts per transaction, 5 s connect timeout; `503 service_unavailable`; web requests abort after 15 s (SPEC-009) | — |
 | One database connection per Lambda (ADR-009) | Sync sessions, short transactions | Streaming AI responses (P2) |
 | Supabase pause after 7 idle days | Daily keep-alive (planned with ADR-010) | Deploy |
 | Email delivery failure | Outbox retries with backoff at each drain (a request, `drain-outbox`, `cleanup` or `purge`); token mail is dropped after 15 minutes and a reminder after 90; a drain runs until nothing is due and a bad row fails alone; "Resend" in the UI after 30 s | SES bounce handling (P3) |
