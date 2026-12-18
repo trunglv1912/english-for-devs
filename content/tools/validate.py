@@ -1,5 +1,5 @@
 import json, os, re, sys
-D=os.path.join(os.path.dirname(__file__),'..','content')
+D=os.path.join(os.path.dirname(__file__),'..','pack')
 L=lambda n: json.load(open(os.path.join(D,n),encoding='utf-8'))
 levels,units,words,practice,placement=L('levels.json'),L('units.json'),L('words.json'),L('practice.json'),L('placement.json')
 err=[]; LV={l['id'] for l in levels}; ids=set()

@@ -19,7 +19,7 @@ OPENAPI_PATH = Path(__file__).resolve().parents[1] / "openapi.json"
 
 def seed(container: Container, args: argparse.Namespace) -> object:
     with container.session_factory() as db:
-        return content.seed(db, args.dir, container.clock.now())
+        return content.seed(db, args.dir or container.settings.content_dir, container.clock.now())
 
 
 def export_openapi(_: Container, args: argparse.Namespace) -> object:
@@ -84,7 +84,7 @@ def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(prog="python -m app.cli")
     commands = root.add_subparsers(required=True)
     seed_cmd = commands.add_parser("seed", help="load the content pack (idempotent)")
-    seed_cmd.add_argument("--dir", type=Path, default=content.DEFAULT_PACK_DIR)
+    seed_cmd.add_argument("--dir", type=Path, help="defaults to CONTENT_DIR")
     seed_cmd.set_defaults(run=seed)
     openapi_cmd = commands.add_parser("export-openapi", help="write openapi.json")
     openapi_cmd.add_argument("--out", type=Path, default=OPENAPI_PATH)
