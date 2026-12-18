@@ -78,37 +78,37 @@ forbidden_modules = ["app.main", "app.cli", "app.models"]
 [[tool.importlinter.contracts]]
 name = "account is reached only through its service"
 type = "protected"
-protected_modules = ["app.modules.account.models", "app.modules.account.repo", "app.modules.account.router", "app.modules.account.schemas"]
+protected_modules = ["app.modules.account.models", "app.modules.account.repo", "app.modules.account.router"]
 allowed_importers = ["app.modules.account", "app.main", "app.models"]
 
 [[tool.importlinter.contracts]]
 name = "auth is reached only through its service"
 type = "protected"
-protected_modules = ["app.modules.auth.models", "app.modules.auth.repo", "app.modules.auth.router", "app.modules.auth.schemas"]
+protected_modules = ["app.modules.auth.models", "app.modules.auth.repo", "app.modules.auth.router"]
 allowed_importers = ["app.modules.auth", "app.main", "app.models"]
 
 [[tool.importlinter.contracts]]
 name = "emails is reached only through its service"
 type = "protected"
 protected_modules = ["app.modules.emails.models", "app.modules.emails.repo", "app.modules.emails.templates"]
-allowed_importers = ["app.modules.emails", "app.models"]
+allowed_importers = ["app.modules.emails", "app.main", "app.models"]
 
 [[tool.importlinter.contracts]]
 name = "content is reached only through its service"
 type = "protected"
-protected_modules = ["app.modules.content.models", "app.modules.content.repo", "app.modules.content.router", "app.modules.content.schemas", "app.modules.content.loader"]
+protected_modules = ["app.modules.content.loader", "app.modules.content.models", "app.modules.content.repo", "app.modules.content.router"]
 allowed_importers = ["app.modules.content", "app.main", "app.models"]
 
 [[tool.importlinter.contracts]]
 name = "study is reached only through its service"
 type = "protected"
-protected_modules = ["app.modules.study.models", "app.modules.study.repo", "app.modules.study.router", "app.modules.study.schemas"]
+protected_modules = ["app.modules.study.models", "app.modules.study.repo", "app.modules.study.router"]
 allowed_importers = ["app.modules.study", "app.main", "app.models"]
 
 [[tool.importlinter.contracts]]
 name = "phrases is reached only through its service"
 type = "protected"
-protected_modules = ["app.modules.phrases.models", "app.modules.phrases.repo", "app.modules.phrases.scheduler", "app.modules.phrases.router"]
+protected_modules = ["app.modules.phrases.models", "app.modules.phrases.repo", "app.modules.phrases.router", "app.modules.phrases.scheduler"]
 allowed_importers = ["app.modules.phrases", "app.main", "app.models"]
 
 [[tool.importlinter.contracts]]
@@ -121,13 +121,13 @@ ignore_imports = ["app.modules.phrases.scheduler -> fsrs"]
 [[tool.importlinter.contracts]]
 name = "meta is reached only through its service"
 type = "protected"
-protected_modules = ["app.modules.meta.router", "app.modules.meta.schemas"]
-allowed_importers = ["app.modules.meta", "app.main"]
+protected_modules = ["app.modules.meta.router"]
+allowed_importers = ["app.modules.meta", "app.main", "app.models"]
 
 [[tool.importlinter.contracts]]
 name = "practice is reached only through its service"
 type = "protected"
-protected_modules = ["app.modules.practice.models", "app.modules.practice.repo", "app.modules.practice.grading", "app.modules.practice.sets", "app.modules.practice.router"]
+protected_modules = ["app.modules.practice.grading", "app.modules.practice.models", "app.modules.practice.repo", "app.modules.practice.router", "app.modules.practice.sets"]
 allowed_importers = ["app.modules.practice", "app.main", "app.models"]
 
 [[tool.importlinter.contracts]]

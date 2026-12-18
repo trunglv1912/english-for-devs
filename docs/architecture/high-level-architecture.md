@@ -52,8 +52,9 @@ system runs on one machine with no cloud account.
 
 ## Domain modules (API)
 
-Modules live in `apps/api/app/modules/<name>/` and call each other only through `service.py`
-(checked by import-linter).
+Modules live in `apps/api/app/modules/<name>/` and reach each other only through `service.py` (functions)
+and `schemas.py` (DTOs); every other file is private (checked by import-linter, and `tests/test_boundaries.py`
+fails when a module has no contract or a new file is left out of it).
 
 | Module | Owns | State |
 | --- | --- | --- |
