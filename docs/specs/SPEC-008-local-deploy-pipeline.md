@@ -49,7 +49,7 @@ Deploy and rollback only use artifacts that exist; they never build. `.deploy/` 
 - Lambda Web Adapter copied from `public.ecr.aws/awsguru/aws-lambda-adapter` (pinned by digest) into
   `/opt/extensions`; it is inert outside Lambda, so the same image runs in Docker and on Lambda.
 - `PORT=8080`, `AWS_LWA_INVOKE_MODE=response_stream`; `CMD` runs `uvicorn app.main:app` on `0.0.0.0:8080`.
-- Ships `alembic.ini`, `migrations/` and the content pack at `/srv/content` so migrate and seed run from the
+- Ships `alembic.ini`, `migrations/` and the content pack at `/srv/content` (`CONTENT_DIR`) so migrate and seed run from the
   artifact itself.
 
 ### D3 Edge Worker (`infra/edge/`)

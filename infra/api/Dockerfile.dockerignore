@@ -4,5 +4,5 @@
 !apps/api/alembic.ini
 !apps/api/app/
 !apps/api/migrations/
-!content/content/
+!content/pack/
 **/__pycache__

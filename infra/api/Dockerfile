@@ -12,13 +12,14 @@ FROM python:3.13.18-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7af
 RUN useradd --system --uid 10001 --no-create-home --shell /usr/sbin/nologin app
 COPY --from=lambda-adapter /lambda-adapter /opt/extensions/lambda-adapter
 COPY --from=build /srv/venv /srv/venv
-COPY content/content /srv/content
+COPY content/pack /srv/content
 COPY apps/api/alembic.ini /srv/api/alembic.ini
 COPY apps/api/migrations /srv/api/migrations
 COPY apps/api/app /srv/api/app
 ENV PATH=/srv/venv/bin:$PATH \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
+    CONTENT_DIR=/srv/content \
     PORT=8080 \
     AWS_LWA_INVOKE_MODE=response_stream
 WORKDIR /srv/api

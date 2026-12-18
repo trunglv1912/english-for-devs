@@ -130,6 +130,8 @@ jobs:
       - run: docker build --platform linux/amd64 -f infra/api/Dockerfile -t efd-api:ci .
       - name: The image starts the CLI
         run: docker run --rm -e APP_ENV=test efd-api:ci python -m app.cli --help
+      - name: The image ships the content pack at CONTENT_DIR
+        run: docker run --rm -e APP_ENV=test efd-api:ci sh -c 'test -f "$CONTENT_DIR/manifest.json"'
 
   commits:
     if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'

@@ -92,7 +92,7 @@ ensure_secrets
 ensure_tls
 local_compose up -d --wait postgres mailpit
 local_compose run --rm --no-deps api alembic upgrade head
-local_compose run --rm --no-deps api python -m app.cli seed --dir /srv/content
+local_compose run --rm --no-deps api python -m app.cli seed
 local_compose up -d --wait api scheduler
 start_edge
 "$DEPLOY_DIR/smoke.sh" local
