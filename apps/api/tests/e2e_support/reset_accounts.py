@@ -1,6 +1,5 @@
 import sys
 
-from local_guard import local_settings
 from sqlalchemy import delete
 
 from app.core.container import build_container
@@ -9,6 +8,7 @@ from app.modules.account.models import User
 from app.modules.auth import service as auth
 from app.modules.auth.models import AuthAttempt, LoginToken
 from app.modules.emails.models import EmailOutbox
+from tests.e2e_support.local_guard import local_settings
 
 
 def reset(emails: list[str]) -> None:
