@@ -77,11 +77,10 @@ def test_br36_due_cards_come_first_and_new_ones_fill_the_rest(
             "UPDATE srs_cards SET due_at = :now - interval '1 day'"
             " WHERE id IN (SELECT id FROM srs_cards ORDER BY id LIMIT 3)"
         ),
-        {"now": evening.current},
+        {"now": evening.now()},
     )
     db.commit()
-    due_query = text("SELECT id::text FROM srs_cards WHERE due_at < :now")
-    due = set(db.scalars(due_query, {"now": evening.current}))
+    due = set(db.scalars(text("SELECT id::text FROM srs_cards WHERE due_at < :now"), {"now": evening.now()}))
     db.rollback()
 
     session = start(learner, "quick")
