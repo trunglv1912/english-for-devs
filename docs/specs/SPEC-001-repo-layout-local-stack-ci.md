@@ -126,7 +126,7 @@ All run in `make lint` and in the Claude `PostToolUse` hook on the edited file.
 | No comments in product code, except tool directives and lines starting `WHY:` | `scripts/lint/no_comments.py` | devops-engineer |
 | The product name literal appears only in config (`PRODUCT_NAME`, `product.ts`) | `scripts/lint/product_name.py` | devops-engineer |
 | Conventional Commit subject | `scripts/lint/commit_msg.py` (pre-commit `commit-msg`) | devops-engineer |
-| API modules import each other only through `service`; `core` imports no module | import-linter | backend-dev |
+| API modules import each other only through `service` and `schemas`; `core` imports no module | import-linter + `tests/test_boundaries.py` | backend-dev |
 | Strict types | `mypy --strict`; `tsc` strict + `noUncheckedIndexedAccess` | both |
 | No commented-out code, no unused code, no `print` | ruff (`ERA`, `F`, `T20`, `S`, `B`, `UP`, `SIM`) | backend-dev |
 | Web layers `app → features → components → platform`, imports only point down | ESLint `no-restricted-imports` per folder | frontend-dev |
