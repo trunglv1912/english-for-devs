@@ -78,7 +78,14 @@ ignore_imports = ["app.core.container -> app.adapters.**"]
 name = "modules never reach the entry points"
 type = "forbidden"
 source_modules = ["app.modules", "app.adapters"]
-forbidden_modules = ["app.main", "app.cli", "app.models"]
+forbidden_modules = ["app.main", "app.cli", "app.models", "app.export"]
+
+[[tool.importlinter.contracts]]
+name = "modules depend only downward; routers may use the auth principal"
+type = "layers"
+containers = ["app.modules"]
+layers = ["study", "tenses", "practice | phrases", "auth | content", "account", "emails", "meta"]
+ignore_imports = ["app.modules.*.router -> app.modules.auth.service"]
 
 [[tool.importlinter.contracts]]
 name = "account is reached only through its service"
