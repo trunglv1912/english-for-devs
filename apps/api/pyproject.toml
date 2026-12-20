@@ -6,23 +6,23 @@ dependencies = [
     "alembic>=1.20.1",
     "boto3>=1.40",
     "email-validator>=2.4.0",
-    "fastapi>=0.165.0",
-    "fsrs>=6.3,<7",
+    "fastapi>=0.168.0",
+    "fsrs>=6.3.4,<7",
     "psycopg[binary]>=3.3.9",
     "pydantic>=2.14.4",
-    "pydantic-settings>=2.16.3",
-    "sqlalchemy>=2.1.9",
-    "uvicorn>=0.54.0",
+    "pydantic-settings>=2.16.4",
+    "sqlalchemy>=2.1.10",
+    "uvicorn>=0.56.0",
 ]
 
 [dependency-groups]
 dev = [
-    "httpx2>=2.16.2",
-    "hypothesis>=6.170.23",
+    "httpx2>=2.18.1",
+    "hypothesis>=6.173.2",
     "import-linter>=2.17",
     "mypy>=2.4.1",
     "pytest>=9.2.0",
-    "ruff>=0.17.6",
+    "ruff>=0.17.7",
 ]
 
 [tool.uv]
