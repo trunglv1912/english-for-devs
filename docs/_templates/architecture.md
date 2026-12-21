@@ -1,7 +1,7 @@
 ---
 title: <System or subsystem> — architecture
 type: architecture
-status: Planned             # Planned | In progress | In review | Signed off
+status: Planned             # Planned | In progress | In review | Signed off | Done
 owner: <Tech Lead>
 related: [ADR-0xx, NFR-xx]
 updated: YYYY-MM-DD

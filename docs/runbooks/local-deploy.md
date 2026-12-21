@@ -1,7 +1,7 @@
 ---
 title: Local deploy pipeline — runbook
 type: runbook
-status: In progress
+status: Active
 owner: Tech Lead
 related: [SPEC-008, ADR-008, ADR-009, ADR-010, NFR-05, NFR-08]
 last_tested: 2026-12-18
@@ -10,7 +10,7 @@ updated: 2026-12-18
 
 # Local deploy pipeline — runbook
 
-> Written for someone tired at 23:00. Never paste a secret, a sign-in link or a learner email into tickets, logs or chat.
+> Never paste a secret, a sign-in link or a learner email into tickets, logs or chat.
 
 ## When to use
 

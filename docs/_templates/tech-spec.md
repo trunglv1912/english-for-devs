@@ -2,7 +2,7 @@
 id: SPEC-0xx
 title: <Feature or module> — tech spec
 type: spec
-status: Planned             # Planned | In progress | In review | Signed off
+status: Planned             # Planned | In progress | In review | Signed off | Done
 owner: <name>
 reviewers: [<Tech Lead>, <Product Owner>]
 related: [F-xx, US-xx, AC-xx.y, S-xx, NFR-xx, ADR-0xx]

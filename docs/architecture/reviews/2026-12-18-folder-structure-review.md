@@ -1,7 +1,7 @@
 ---
 title: "Folder structure — modular monolith review"
 type: review
-status: In review           # Planned | In progress | In review | Signed off
+status: Signed off
 owner: Tech Lead
 reviewers: [Solution Architect]
 reviewed: [apps/api, apps/web, content, scripts, tests/e2e, docs, root tooling]

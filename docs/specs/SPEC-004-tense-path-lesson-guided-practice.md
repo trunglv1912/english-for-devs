@@ -2,11 +2,11 @@
 id: SPEC-004
 title: F-05 Tense path, lesson, guided practice and unlock — tech spec
 type: spec
-status: In review
+status: Done
 owner: Tech Lead
 reviewers: [CY]
 related: [F-05, F-01, US-05, US-01, AC-05.1, AC-05.2, AC-05.3, AC-01.2, AC-01.3, AC-01.5, AC-10.6, S05, S01, NFR-01, NFR-03, NFR-04, NFR-05, NFR-06, NFR-08, ADR-008, ADR-009, ADR-015, ADR-016, SPEC-002, SPEC-003]
-updated: 2026-11-29
+updated: 2026-12-21
 ---
 
 # SPEC-004 F-05 Tense path, lesson, guided practice and unlock — tech spec

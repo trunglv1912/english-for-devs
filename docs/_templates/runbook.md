@@ -10,7 +10,7 @@ updated: YYYY-MM-DD
 
 # <Alert or operation> — runbook
 
-> Written for someone tired at 23:00. Short steps, exact commands, no theory. Never paste learner text, tokens or secrets into tickets, logs or chat.
+> Short steps, exact commands, no theory. Never paste learner text, tokens or secrets into tickets, logs or chat.
 
 ## When to use
 

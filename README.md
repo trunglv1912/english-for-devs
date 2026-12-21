@@ -1,34 +1,56 @@
 # English for Devs
 
-## Running locally
+A phone-first web app that helps a Vietnamese software engineer write clear, natural English at work
+(Slack, email, PRs) in a 10 to 20 minute evening session. *English for Devs* is the codename; the product
+name is not final.
 
-1. Install [mise](https://mise.jdx.dev) and Docker, then run `mise install`
-2. Run `./run.sh`
-3. Open the URLs printed after a successful start:
+**Status:** P0 (accounts, onboarding, settings) and P1 (self-study loop: Today session, tenses, practice
+sets, phrases, habit) are built and run locally. Nothing is deployed yet.
 
-   ```text
-   - App:     http://127.0.0.1:3000
-   - API:     http://127.0.0.1:8000/api/docs
-   - Mailbox: http://127.0.0.1:8025
-   ```
+**Stack:** Next.js static export (TypeScript) · FastAPI (Python 3.13) · Postgres · Cloudflare + AWS
+Lambda on free tiers. Details in [Tech stack](docs/architecture/tech-stack.md).
 
-## Notes
+## Run locally
 
-- Sign-in is invite only. Invite yourself with `cd apps/api && uv run python -m app.cli allowlist add you@example.com`; the sign-in link arrives in the local mailbox.
-- No Docker? Any Postgres 16 or newer (CI and compose use 17) and Mailpit already running on the default ports work too.
-- **Do not** deploy, merge or push to `main` from a dev machine. The owner merges PRs.
-- Everything else is in [`docs/`](docs/README.md): [local development](docs/runbooks/local-development.md), [architecture](docs/architecture/README.md), [decisions](docs/adr/README.md), [specs](docs/specs/README.md).
+1. Install [mise](https://mise.jdx.dev) and Docker, then run `mise install`.
+2. Run `./run.sh` (setup, services, migrations, seed, dev servers).
+3. Open the app at <http://127.0.0.1:3000>, the API docs at <http://127.0.0.1:8000/api/docs> and the
+   local mailbox at <http://127.0.0.1:8025>.
 
-## Testing
+Sign-in is invite only. Add yourself, then sign in; the link arrives in the local mailbox:
 
-Run every check a PR must pass
+```sh
+cd apps/api && uv run python -m app.cli allowlist add you@example.com
+```
 
-> make check
+No Docker? Any running Postgres 16+ and Mailpit on the default ports work too.
 
-Run the end-to-end flows
+## Common commands
 
-> make e2e
+| Command | Does |
+| --- | --- |
+| `make help` | List every target |
+| `make dev` | API on :8000 and web on :3000 with reload |
+| `make check` | Lint, types, tests, web build, OpenAPI drift (required before a PR) |
+| `make e2e` | Playwright flows at 390 and 1280 px with axe |
+| `make openapi` | Regenerate `openapi.json` and the web API types |
 
-Run one API test file
+More in [Local development](docs/runbooks/local-development.md).
 
-> cd apps/api && uv run pytest tests/auth/test_link.py
+## Repository
+
+| Path | What |
+| --- | --- |
+| `apps/api` | FastAPI service: auth, accounts, content and all product rules |
+| `apps/web` | Next.js static export: screens, copy and design tokens |
+| `tests/e2e` | Playwright flows, one file per acceptance criterion or scenario ID |
+| `infra` | API image, Cloudflare Worker, local deploy target |
+| `content` | Seed curriculum (JSON) |
+| `design` | Design canvas export, read-only |
+| `docs` | Product, architecture, decisions, specs and runbooks ([start here](docs/README.md)) |
+
+## Contributing
+
+- Work from a user story (`US-xx`) and its approved spec (`docs/specs/`).
+- Small PRs, Conventional Commits, tests with the change; `make check` must pass.
+- Do not deploy or push to `main`. PRs are squash-merged after CI and review.

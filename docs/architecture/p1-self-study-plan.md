@@ -1,7 +1,7 @@
 ---
 title: P1 Self-study loop — slicing plan
 type: architecture
-status: Draft
+status: Done
 owner: Tech Lead
 related: [F-01, F-04, F-05, F-13, US-01, US-04, US-05, US-11, S01, S05, S06, S15, NFR-01, NFR-03, NFR-04, NFR-05, ADR-008, ADR-009, ADR-010, ADR-015, ADR-016, SPEC-002, SPEC-003]
 updated: 2026-11-29

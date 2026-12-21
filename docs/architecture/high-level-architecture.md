@@ -4,14 +4,14 @@ type: architecture
 status: In progress
 owner: Tech Lead
 related: [ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-015, NFR-01, NFR-05, NFR-06]
-updated: 2026-11-29
+updated: 2026-12-21
 ---
 
 # High-level architecture
 
 A static web app (PWA, phone-first) talks to one FastAPI service on the same origin; the service owns all
 rules and data in one Postgres database. Reasons are in the ADRs; this page only shows the parts.
-Built = exists in the repo today (P0). Planned = decided or drafted, not built.
+Built = exists in the repo today (P0 and P1). Planned = decided or drafted, not built.
 
 ## System context
 
@@ -42,7 +42,7 @@ system runs on one machine with no cloud account.
 
 | Container | Tech | Responsibility | State |
 | --- | --- | --- | --- |
-| Web | Next.js static export, TypeScript | Screens S01…S18, PWA shell; no business rules | Built: S12, S13, S14, S01 (Today with tonight's pattern, two-step session, Session done), S06 review card, S05 (Learn › Tenses, guided practice) |
+| Web | Next.js static export, TypeScript | Screens S01…S18, PWA shell; no business rules | Built: S01, S05, S06, S12, S13, S14, S15 |
 | Edge | Cloudflare assets + Worker | Serve the export, proxy `/api`, security headers, outer rate limit | Planned (deploy) |
 | API | FastAPI, Python 3.13 | Auth, accounts, content, all rules; the only writer to the database | Built: auth, account, content, meta, emails, study, phrases, tenses, practice |
 | Database | Postgres 17 | All data; RLS deny-all backstop | Built locally |

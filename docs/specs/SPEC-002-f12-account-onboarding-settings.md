@@ -2,11 +2,11 @@
 id: SPEC-002
 title: F-12 Sign in, onboarding and settings, plus seed content load — tech spec
 type: spec
-status: In progress
+status: Done
 owner: Tech Lead
 reviewers: [CY]
 related: [F-12, US-10, AC-10.1, AC-10.2, AC-10.3, AC-10.4, AC-10.5, AC-10.6, AC-10.7, AC-10.8, AC-10.9, AC-10.10, AC-10.11, AC-10.12, AC-10.13, S12, S13, S14, NFR-03, NFR-04, NFR-05, NFR-08, ADR-008, ADR-009, ADR-012, ADR-015, SPEC-001]
-updated: 2026-11-28
+updated: 2026-12-21
 ---
 
 # SPEC-002 F-12 Sign in, onboarding and settings, plus seed content load — tech spec
