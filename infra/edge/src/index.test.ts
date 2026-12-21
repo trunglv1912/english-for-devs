@@ -135,3 +135,13 @@ describe("rate limit", () => {
     expect(response.status).toBe(200);
   });
 });
+
+describe("module exports", () => {
+  it("exports only functions, because workerd rejects any other named export", async () => {
+    const module = await import("./index");
+    for (const [name, value] of Object.entries(module)) {
+      if (name === "default") continue;
+      expect(typeof value, name).toBe("function");
+    }
+  });
+});

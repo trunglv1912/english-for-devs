@@ -7,13 +7,13 @@ CLIENT_IP_CHECK='
 import sys
 from sqlalchemy import delete
 from app.core.config import Settings
-from app.core.db import make_engine
+from app.core.container import build_container
 from app.core.security import keyed_hash
 from app.modules.auth.models import AuthAttempt
 settings = Settings()
 key = settings.auth_hash_key.get_secret_value()
 email, spoofed = sys.argv[1:3]
-with make_engine(settings.database_url).begin() as db:
+with build_container(settings).engine.begin() as db:
     removed = delete(AuthAttempt).where(AuthAttempt.email_hash == keyed_hash(key, email))
     ip_hashes = db.execute(removed.returning(AuthAttempt.ip_hash)).scalars().all()
 sys.exit(0 if len(ip_hashes) == 1 and ip_hashes[0] != keyed_hash(key, spoofed) else 1)
