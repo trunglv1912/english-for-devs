@@ -2,11 +2,11 @@
 id: SPEC-003
 title: F-01 Today session and F-04 warm-up review — tech spec
 type: spec
-status: In review
+status: Done
 owner: Tech Lead
 reviewers: [CY]
 related: [F-01, F-04, US-01, US-04, AC-01.1, AC-01.3, AC-01.4, AC-01.5, AC-01.8, AC-04.2, AC-04.3, AC-04.4, AC-04.5, S01, S06, NFR-01, NFR-03, NFR-04, NFR-05, NFR-06, NFR-08, ADR-008, ADR-009, ADR-015, ADR-016, SPEC-002]
-updated: 2026-11-28
+updated: 2026-12-21
 ---
 
 # SPEC-003 F-01 Today session and F-04 warm-up review — tech spec

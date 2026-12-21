@@ -2,11 +2,11 @@
 id: SPEC-006
 title: F-04 Phrases library, review outside the session and leeches — tech spec
 type: spec
-status: In review
+status: Done
 owner: Tech Lead
 reviewers: [CY]
 related: [F-04, US-04, AC-04.2, AC-04.3, AC-04.4, AC-04.5, S06, NFR-01, NFR-03, NFR-04, NFR-05, NFR-06, NFR-08, ADR-008, ADR-009, ADR-015, ADR-016, SPEC-003, SPEC-004, SPEC-005]
-updated: 2026-11-29
+updated: 2026-12-21
 ---
 
 # SPEC-006 F-04 Phrases library, review outside the session and leeches — tech spec

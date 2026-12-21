@@ -2,11 +2,11 @@
 id: SPEC-008
 title: Local deploy pipeline — tech spec
 type: spec
-status: In review
+status: Done
 owner: Tech Lead
 reviewers: [CY]
 related: [ADR-008, ADR-009, ADR-010, ADR-012, NFR-01, NFR-05, NFR-08, SPEC-001, SPEC-007]
-updated: 2026-12-18
+updated: 2026-12-21
 ---
 
 # SPEC-008 Local deploy pipeline — tech spec

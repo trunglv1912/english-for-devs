@@ -2,11 +2,11 @@
 id: SPEC-009
 title: Deploy readiness — tech spec
 type: spec
-status: In progress
+status: Done
 owner: Tech Lead
 reviewers: [CY]
 related: [NFR-01, NFR-02, NFR-06, NFR-07, ADR-008, ADR-009, ADR-010, ADR-015, SPEC-008, BR-35]
-updated: 2026-12-18
+updated: 2026-12-21
 ---
 
 # SPEC-009 Deploy readiness — tech spec

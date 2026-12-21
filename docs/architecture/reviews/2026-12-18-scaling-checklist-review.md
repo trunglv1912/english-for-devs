@@ -1,7 +1,7 @@
 ---
 title: "System design vs the 9-point scaling checklist"
 type: review
-status: In review
+status: Signed off
 owner: Tech Lead
 reviewed: [docs/architecture/high-level-architecture.md, docs/architecture/system-design-build.md, docs/architecture/database-design.md, docs/architecture/tech-stack.md, ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, ADR-015, ADR-016, apps/api/app (main at 63739be), apps/web/src/platform]
 related: [NFR-01, NFR-02, NFR-05, NFR-06, NFR-07, ADR-008, ADR-009, ADR-010, ADR-011, ADR-015]

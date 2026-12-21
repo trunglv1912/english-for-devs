@@ -2,11 +2,11 @@
 id: SPEC-001
 title: Repo layout, local stack and CI — tech spec
 type: spec
-status: In progress
+status: Done
 owner: Tech Lead
 reviewers: [CY]
 related: [ADR-008, ADR-009, ADR-012, ADR-015, NFR-01, NFR-03, NFR-04, NFR-08, SPEC-002]
-updated: 2026-12-18
+updated: 2026-12-21
 ---
 
 # SPEC-001 Repo layout, local stack and CI — tech spec

@@ -1,7 +1,7 @@
 ---
 title: "Phase 2 drafts — architecture and DevOps review"
 type: review
-status: In review           # Planned | In progress | In review | Signed off
+status: Signed off
 owner: Tech Lead
 reviewers: [Solution Architect (sis-team), DevOps / Platform Engineer (sis-team)]
 reviewed: [docs/architecture/architecture-overview.md, docs/architecture/system-design.md, docs/adr/adrs.md]

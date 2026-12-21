@@ -2,11 +2,11 @@
 id: SPEC-007
 title: "F-01 Habit: streak freezes, welcome back, Quick 5 and the reminder — tech spec"
 type: spec
-status: In review
+status: Done
 owner: Tech Lead
 reviewers: [CY]
 related: [F-01, US-01, AC-01.7, AC-01.8, AC-07.5, AC-10.12, S01, S14, NFR-01, NFR-02, NFR-03, NFR-04, NFR-05, NFR-06, NFR-08, ADR-008, ADR-009, ADR-010, ADR-011, ADR-015, ADR-016, SPEC-003, SPEC-005, SPEC-006]
-updated: 2026-11-29
+updated: 2026-12-21
 ---
 
 # SPEC-007 F-01 Habit: streak freezes, welcome back, Quick 5 and the reminder — tech spec

@@ -83,52 +83,43 @@ Phase 1 scores 9.0 / 10 against the review below and is ready for engineering ha
 
 ## Repo map (local)
 
-> Repo-only section, not in the claude.ai source. It says where each file lives in this repo and where new docs go; it adds no product facts. Merged from the former `docs/index.md` on Nov 1, 2026.
+> Repo-only section, not in the claude.ai source. Keep it on re-export.
+
+The hub above is mirrored from claude.ai and still describes Phase 1. Today P0 and P1 are built; the
+binding technical docs are the accepted ADRs and the specs below.
 
 ### Folders
 
-| Folder | Holds | Phase | Source of truth? |
-| --- | --- | --- | --- |
-| [`README.md`](README.md) | This page. Above the marker: hub (current focus, doc list, handoff readiness, conventions), mirrored. Below: this repo map, local | 1 | Yes (mirror part) |
-| [`product/`](product/) | [PRD](product/prd.md), [Feature registry](product/feature-registry.md), [Feature deep-dive](product/feature-deep-dive.md), [Scenarios](product/scenarios.md) | 1 | Yes (mirror) |
-| [`ux/`](ux/) | [UX writing & content standards](ux/ux-writing.md) | 1 | Yes (mirror) |
-| [`content/`](content/) | [Content pack v0.1](content/content-pack.md) (the JSON lives in `/content`) | 1 | Yes (mirror) |
-| [`research/`](research/) | [Multi-industry expansion](research/multi-industry-expansion.md) | 1 | Yes (mirror) |
-| [`architecture/`](architecture/) | [Architecture overview](architecture/architecture-overview.md), [System design](architecture/system-design.md) | 2 | Parked draft, not binding |
-| [`adr/`](adr/) | [ADR drafts ADR-001…007](adr/adrs.md); one file per new ADR | 2 | Parked draft, not binding |
-| [`specs/`](specs/) | Tech specs / RFCs (`SPEC-0xx`) | 2 | Empty |
-| [`api/`](api/) | API contract per domain module | 2 | Empty |
-| [`testing/`](testing/) | Test plans per feature | 2 | Empty |
-| [`runbooks/`](runbooks/) | Runbooks and postmortems | 2 | Empty |
-| [`changes/`](changes/) | Feature change requests (`CR-0xx`) | 1–2 | Empty |
-| [`_templates/`](_templates/) | Boilerplate for every doc type above | — | — |
-| [`_meta/`](_meta/) | [Import notes](_meta/import-notes.md): export losses and open conflicts; [Claude project instructions](_meta/claude-project-instructions.md) (proposed) | — | No |
+| Folder | Holds | Kind |
+| --- | --- | --- |
+| [`product/`](product/) | [PRD](product/prd.md), [Feature registry](product/feature-registry.md), [Feature deep-dive](product/feature-deep-dive.md), [Scenarios](product/scenarios.md) | Mirror |
+| [`ux/`](ux/) | [UX writing & content standards](ux/ux-writing.md) | Mirror |
+| [`content/`](content/) | [Content pack](content/content-pack.md) (JSON in `/content`) | Mirror |
+| [`research/`](research/) | [Multi-industry expansion](research/multi-industry-expansion.md) | Mirror |
+| [`architecture/`](architecture/) | As-built architecture, system design, tech stack, database, business rules, reviews | Repo doc (two parked mirrors) |
+| [`adr/`](adr/) | One file per decision; [log](adr/README.md) | Repo doc (draft batch `adrs.md` is a mirror) |
+| [`specs/`](specs/) | Build specs `SPEC-0xx`; [index](specs/README.md) | Repo doc |
+| [`runbooks/`](runbooks/) | Local development, migrations, CI, reminders, local deploy | Repo doc |
+| [`api/`](api/), [`testing/`](testing/), [`changes/`](changes/) | API notes, test plans, change requests `CR-0xx` | Repo doc (empty) |
+| [`_templates/`](_templates/) | A template per doc type | — |
+| [`_meta/`](_meta/) | [Import notes](_meta/import-notes.md): export losses and open doc/canvas conflicts | — |
 
-The visual spec is in `/design` (canvas boards; index: [`../design/README.md`](../design/README.md)), the seed curriculum in `/content`.
+The visual spec is in `/design` ([index](../design/README.md)).
 
-### Two kinds of files
-
-- **Mirrors** (`mirror: true` in front matter): 1:1 Markdown exports of claude.ai docs, linked by `source`. Never edit the body here. Change the source, re-export, keep the front matter.
-- **Repo docs** (`mirror: false` or no `source`): written in the repo from `_templates/`. Phase 2 docs start here.
+**Mirrors** (`mirror: true`) are 1:1 exports of claude.ai docs: change the source and re-export, never
+the body here. **Repo docs** are written here from `_templates/`.
 
 ### Where a change starts
 
 | Change | Start in | Then |
 | --- | --- | --- |
-| Add / change / remove a feature | `changes/CR-0xx-*.md` → Feature registry row | PRD → canvas → copy → spec, tests |
-| A technical choice | `adr/ADR-0xx-*.md` | Architecture or spec that depends on it |
-| Build a feature | `specs/SPEC-0xx-*.md` + `testing/test-plan-F-xx-*.md` | `api/<module>.md` |
-| An alert or manual operation | `runbooks/<slug>.md` | — |
+| Add, change or remove a feature | `changes/CR-0xx-*.md`, Feature registry row | PRD, canvas, copy, spec, tests |
+| A technical choice | `adr/ADR-0xx-*.md` | The architecture doc or spec that depends on it |
+| Build a feature | `specs/SPEC-0xx-*.md` | Code, tests, `architecture/` in the same PR |
+| A manual operation | `runbooks/<slug>.md` | — |
 | A production problem | `runbooks/postmortems/YYYY-MM-DD-*.md` | Runbook, ADR, Scenarios |
 
-### IDs
-
-Existing (owned by the Phase 1 docs): `F-xx`, `S-xx`, `US-xx`, `AC-xx.y`, `NFR-xx`, `ADR-0xx`, scenario IDs (A1, M6…). New for Phase 2: `SPEC-0xx`, `CR-0xx`. Never renumber or reuse an ID.
-
-### Before Phase 2 starts
-
-1. Resolve the conflicts (C1–C12) in [`_meta/import-notes.md`](_meta/import-notes.md) in the source docs and canvas.
-2. Update the parked drafts for the gaps listed in `README.md` › Current focus (F-12, F-13, emails, dark theme, explanation language, shared components; masking model D7).
-3. When the Tech Lead accepts an ADR draft, copy it into `adr/ADR-0xx-<slug>.md` with the ADR template, as `adrs.md` prescribes.
+IDs (`F-xx`, `S-xx`, `US-xx`, `AC-xx.y`, `NFR-xx`, `ADR-0xx`, `SPEC-0xx`, `CR-0xx`, scenario IDs) are
+never renumbered or reused.
 
 <!-- END repo-local -->

@@ -22,9 +22,10 @@ Also: `docs/product/feature-deep-dive.md` (options and recommendations for 26 de
 | --- | --- |
 | `docs/README.md` | Hub, mirrored, plus a repo-only **Repo map (local)** section below the `BEGIN repo-local` marker (keep it on re-export) |
 | `docs/product/`, `docs/ux/`, `docs/content/`, `docs/research/` | Phase 1 docs, 1:1 mirrors of claude.ai Docs (`mirror: true`, `source:` URL in front matter) |
-| `docs/architecture/` | Phase 2 drafts `architecture-overview.md`, `system-design.md`: parked, reference only; known gaps in `docs/README.md` › Current focus |
+| `docs/architecture/` | As-built architecture docs and reviews; `architecture-overview.md`, `system-design.md` are parked Phase 2 mirrors |
 | `docs/adr/` | `adrs.md` (parked draft batch ADR-001…007) + one `ADR-0xx-<slug>.md` per accepted decision; log in `docs/adr/README.md` |
-| `docs/specs/`, `docs/api/`, `docs/testing/`, `docs/runbooks/`, `docs/changes/` | Phase 2 repo docs (empty for now): tech specs `SPEC-0xx`, API per module, test plans per feature, runbooks + postmortems, change requests `CR-0xx` |
+| `docs/specs/`, `docs/runbooks/` | Tech specs `SPEC-0xx` (index in `docs/specs/README.md`), runbooks + postmortems |
+| `docs/api/`, `docs/testing/`, `docs/changes/` | API notes, test plans, change requests `CR-0xx` (empty so far) |
 | `docs/_templates/` | Boilerplate: adr, tech-spec, architecture, api, runbook, test-plan, change-request, postmortem; `README.md` says which to use |
 | `docs/_meta/import-notes.md` | Import log: export losses, the reorg path map, doc/canvas conflicts still to decide (not a source doc) |
 | `design/README.md` | Repo-only index of the canvas: screens by IA section, phone views, DS, shared components, spec boards; folder conventions |

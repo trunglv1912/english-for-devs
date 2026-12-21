@@ -1,14 +1,14 @@
 ---
 title: Doc templates
 type: meta
-status: Proposed
+status: Active
 owner: Tech Lead
-updated: 2026-11-01
+updated: 2026-12-21
 ---
 
 # Doc templates
 
-Boilerplate for the docs Phase 2 will add. Copy a template, rename it, fill every `<placeholder>`, and delete guidance lines (`> …`) before review. These templates are new; they do not change any Phase 1 doc.
+Copy a template, rename it, fill every `<placeholder>`, and delete the guidance lines (`> …`) before review. Keep a doc as short as its subject allows.
 
 ## Which template
 
@@ -28,7 +28,7 @@ Boilerplate for the docs Phase 2 will add. Copy a template, rename it, fill ever
 - **Front matter first.** Every doc starts with the YAML block shown in its template: `title`, `type`, `status`, `owner`, `updated`, and `related` IDs.
 - **IDs, never prose references.** Link work to `F-xx`, `US-xx`, `AC-xx.y`, `NFR-xx`, `S-xx`, `ADR-0xx`, scenario IDs (A1, M6…). Never renumber or reuse an ID, including the new `SPEC-`, `CR-` IDs.
 - **Phase 1 docs win.** A Phase 2 doc that disagrees with the PRD, Feature registry, Scenarios or UX writing is wrong until the Phase 1 doc changes first. Flag the conflict in `docs/_meta/import-notes.md`; do not resolve it silently.
-- **Status words** follow `docs/README.md`: Planned → In progress → In review → Signed off. ADRs use Proposed → Accepted → Superseded by ADR-0xx. A parked draft is not binding.
+- **Status words** follow `docs/README.md`: Planned → In progress → In review → Signed off; a spec or plan that is fully built is Done. ADRs use Proposed → Accepted → Superseded by ADR-0xx. A parked draft is not binding.
 - **One fact, one place.** Link to the doc that owns a fact instead of copying it.
 - **Change log.** Significant changes get a dated line at the end of the doc.
 - **Sample data** only from the fixtures in `docs/ux/ux-writing.md`; product name only as `{product.name}`; URLs only `example.com`.

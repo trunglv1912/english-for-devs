@@ -2,11 +2,11 @@
 id: SPEC-005
 title: F-13 Practice sets and the session practice step — tech spec
 type: spec
-status: In review
+status: Done
 owner: Tech Lead
 reviewers: [CY]
 related: [F-13, F-01, US-11, US-01, AC-11.1, AC-11.2, AC-11.3, AC-11.4, AC-11.5, AC-01.2, AC-01.3, AC-01.5, S15, S01, NFR-01, NFR-03, NFR-04, NFR-05, NFR-06, NFR-08, ADR-008, ADR-009, ADR-015, ADR-016, SPEC-003, SPEC-004]
-updated: 2026-11-29
+updated: 2026-12-21
 ---
 
 # SPEC-005 F-13 Practice sets and the session practice step — tech spec

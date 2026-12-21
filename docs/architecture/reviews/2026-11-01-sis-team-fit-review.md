@@ -1,7 +1,7 @@
 ---
 title: "sis-team — fit review for building English for Devs"
 type: review
-status: In review
+status: Signed off
 owner: Tech Lead
 reviewed: [ship-it-safely origin/main f8ccd7d (2026-10-31) plugins/sis-team, .claude/skills, docs/adr/0001, progress note]
 related: [ADR-008, ADR-009, ADR-010, ADR-011, ADR-012, NFR-04, NFR-05, NFR-08]

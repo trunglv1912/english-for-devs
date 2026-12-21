@@ -1,7 +1,7 @@
 ---
 title: Reminder email schedule — runbook
 type: runbook
-status: In progress
+status: Active
 owner: Tech Lead
 related: [SPEC-007, F-01, AC-01.7, BR-35, BR-37, ADR-010, ADR-011, NFR-02, NFR-05]
 last_tested: 2026-11-29
@@ -10,7 +10,7 @@ updated: 2026-11-29
 
 # Reminder email schedule — runbook
 
-> Written for someone tired at 23:00. Never paste a reminder link, a learner email or a secret into tickets, logs or chat.
+> Never paste a reminder link, a learner email or a secret into tickets, logs or chat.
 
 ## When to use
 
