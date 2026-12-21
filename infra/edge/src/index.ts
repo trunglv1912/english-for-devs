@@ -9,7 +9,7 @@ export interface Env {
 }
 
 const STRICT_PATHS = ["/api/auth/", "/api/me/deletion", "/api/account/reminder-link/"];
-export const RETRY_AFTER_SECONDS = "60";
+const RETRY_AFTER_SECONDS = "60";
 
 async function sha256(value: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
